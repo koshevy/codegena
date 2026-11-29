@@ -3,6 +3,7 @@ import { expect, test } from '../../fixtures';
 import {
   expectEditorLine,
   expectGeneratedDeclaration,
+  getExampleButton,
   observeEmbeddedDiagnostics,
   onePasswordExample,
   openEmbeddedPlayground,
@@ -188,10 +189,7 @@ test('02.06 — search selection and closing do not leak into the next example',
   await expect(page.getByRole('heading', { name: 'Select example:', exact: true }))
     .toHaveCSS('opacity', '1');
 
-  const petstoreButton = page.getByRole('button', {
-    name: 'Simplest pet store',
-    exact: true,
-  });
+  const petstoreButton = getExampleButton(page, 'Simplest pet store');
 
   await expect(petstoreButton).toBeInViewport({ ratio: 1 });
   await petstoreButton.click();

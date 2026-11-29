@@ -1,28 +1,59 @@
+x-browser-runner: &browser-runner
+  image: landing-mf-host-e2e
+  pull_policy: never
+  init: true
+  cap_drop: [ALL]
+  security_opt:
+    - no-new-privileges:true
+
 services:
   playwright:
-    image: landing-mf-host-e2e
-    pull_policy: never
+    <<: *browser-runner
     build:
       context: ../..
       dockerfile: apps/landing-mf-host-e2e/Dockerfile
       target: playwright
-    init: true
     shm_size: 1gb
-    cap_drop: [ALL]
-    security_opt:
-      - no-new-privileges:true
+    network_mode: service:ssr
+    depends_on:
+      ssr:
+        condition: service_healthy
     environment:
+      BASE_URL: http://127.0.0.1:${LANDING_SSR_PORT:?}
       CI: ${CI:-}
       LANDING_E2E_CHROMIUM: /usr/bin/chromium-headless-shell
       VK_LOADER_DRIVERS_SELECT: "*lvp*"
+  iphone-safari:
+    <<: *browser-runner
+    profiles: [iphone-safari]
+    environment:
+      MOBILECLI_RPC_URL: http://host.docker.internal:12000/rpc
+      MOBILECLI_URL: ws://host.docker.internal:12000/ws
+      SAFARI_REPORT_DIR: &safari-report-dir ${PWD:?}/dist/.playwright/apps/landing-mf-host-e2e/iphone-safari
+    network_mode: service:ssr-safari
+    depends_on:
+      ssr-safari:
+        condition: service_healthy
+    volumes:
+      - type: bind
+        source: *safari-report-dir
+        target: *safari-report-dir
+    command: ["../../node_modules/.bin/mobilewright", "test", "--config=mobilewright.config.mts"]
+  ssr-checks:
+    <<: *browser-runner
+    profiles: [ssr-checks]
+    shm_size: 1gb
+    network_mode: service:caddy
+    depends_on:
+      caddy:
+        condition: service_healthy
+    environment:
+      CI: ${CI:-}
+      LANDING_E2E_CHROMIUM: /usr/bin/chromium-headless-shell
+    command: ["../../node_modules/.bin/playwright", "test", "--config=playwright.ssr.config.mts", "--retries=0", "--update-snapshots=none"]
   quality:
-    image: landing-mf-host-e2e
-    pull_policy: never
+    <<: *browser-runner
     profiles: [quality]
-    init: true
-    cap_drop: [ALL]
-    security_opt:
-      - no-new-privileges:true
     network_mode: service:caddy
     depends_on:
       chrome:
@@ -77,7 +108,12 @@ services:
       file: ../landing-mf-host-ssr/docker-compose.yml
       service: ssr
     pull_policy: never
-    profiles: [quality]
+  ssr-safari:
+    extends:
+      service: ssr
+    profiles: [iphone-safari]
+    ports:
+      - "127.0.0.1:8104:${LANDING_SSR_PORT:?}"
 
 volumes:
   caddy-data:

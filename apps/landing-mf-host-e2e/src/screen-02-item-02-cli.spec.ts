@@ -4,6 +4,7 @@ import { expect, test } from '../fixtures';
 import {
   observeLandingDiagnostics,
   scrollSecondScreenTo,
+  waitForLandingScrollbar,
   waitForPlaygroundIllustration,
 } from './landing-journey';
 
@@ -11,11 +12,25 @@ async function scrollCliToProgress(page: Page, progressPercent: number): Promise
   await scrollSecondScreenTo(page, (4 + 4 * progressPercent / 100) / 17);
 }
 
+async function prepareCliScreenshot(page: Page, isMobile: boolean): Promise<void> {
+  if (!isMobile) {
+    // Jump past pending hide timers, then reveal the scrollbar with time paused.
+    const captureTime = await page.evaluate(() => Date.now() + 60_000);
+
+    await page.clock.pauseAt(captureTime);
+    await page.mouse.move(12, 12);
+  }
+
+  await waitForLandingScrollbar(page, !isMobile);
+}
+
 test('02.02 — CLI story shows an animated command and its diagnostics', async ({
+  isMobile,
   page,
 }) => {
   const expectNoDiagnostics = observeLandingDiagnostics(page);
 
+  await page.clock.install();
   await page.goto('/?testingMode=true');
 
   const playground = page.getByRole('region', {
@@ -50,16 +65,15 @@ test('02.02 — CLI story shows an animated command and its diagnostics', async 
   await expect(terminal).toBeHidden();
 
   await scrollCliToProgress(page, 99);
+  await waitForPlaygroundIllustration(page);
   await expect(playground.getByText('02 / CLI')).toBeVisible();
   await expect(playground.getByText('01 / JSON SCHEMA')).toBeHidden();
   await expect(terminal).toBeVisible();
 
-  await expect(terminal).toContainText('Generated 69 TypeScript file(s) in 0.24s.');
+  await expect(terminal.getByText('Generated 69 TypeScript file(s) in 0.24s.'))
+    .toBeInViewport();
 
-  await playground.getByRole('heading', {
-    name: 'One CLI for humans and AI',
-  }).click();
-
+  await prepareCliScreenshot(page, isMobile);
   await expect(page).toHaveScreenshot('02-02-cli-terminal.png');
   expectNoDiagnostics();
 });
@@ -148,9 +162,14 @@ test('02.02 — touchpad scroll stays inside the terminal', {
   await expect(output).toContainText('Generated 69 TypeScript file(s) in 0.24s.', {
     timeout: 15_000,
   });
-  await output.click();
-  await page.keyboard.press('Home');
-  await expect(output.getByText('Welcome to')).toBeInViewport();
+  await waitForPlaygroundIllustration(page);
+  await expect.poll(() => output.evaluate((element) => (
+    element.closest('[inert]') === null
+  ))).toBe(true);
+  await output.hover();
+  await output.evaluate((element) => {
+    element.scrollTo({ top: 0, behavior: 'instant' });
+  });
 
   const pageScrollBeforeWheel = await page.evaluate(() => window.scrollY);
 

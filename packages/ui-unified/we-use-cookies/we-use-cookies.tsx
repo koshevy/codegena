@@ -1,5 +1,6 @@
 import Link from '@mui/material/Link';
 import Typography from '@mui/material/Typography';
+import useMediaQuery from '@mui/material/useMediaQuery';
 import { type ReactElement, useId } from 'react';
 
 import { saveCookieConsent } from './cookie-consent-storage';
@@ -17,6 +18,7 @@ export function WeUseCookies({
   rickNRollLink = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
 }: WeUseCookiesProps): ReactElement | null {
   const titleId = useId();
+  const canSlide = !useMediaQuery('(hover: none) and (pointer: coarse)');
   const consent = useCookieConsentSnapshot();
 
   if (consent === undefined) {
@@ -28,7 +30,12 @@ export function WeUseCookies({
       anchor="bottom"
       open={consent === null}
       PaperProps={{ 'aria-labelledby': titleId, 'role': 'region' }}
-      SlideProps={{ mountOnEnter: true, unmountOnExit: true }}
+      SlideProps={{
+        enter: canSlide,
+        exit: canSlide,
+        mountOnEnter: true,
+        unmountOnExit: true,
+      }}
       variant="persistent"
     >
       <Typography

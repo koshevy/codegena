@@ -41,9 +41,7 @@ export function SlideWindow({
     previewRef,
   } = usePeelDrawer();
 
-  const editorHeight = variant === 'code'
-    ? 'var(--landing-code-editor-height, min(54vh, 34rem))'
-    : '100%';
+  const isMac = navigator.platform.startsWith('Mac');
   const selectedSlide = slides[selectedIndex] ?? slides[0];
   const canExpandCode = isNarrow && !isOpen && selectedSlide.kind === 'code';
   const handleHeaderSelect = isOpen ? handleClose : handleOpen;
@@ -59,10 +57,7 @@ export function SlideWindow({
     const isSelected = selectedIndex === index;
     const isCode = slide.kind === 'code';
     const renderedCode = isCode && (
-      <CodeSlide
-        height={editorHeight}
-        slide={slide}
-      />
+      <CodeSlide slide={slide} />
     );
     const renderedContent = isCode ? renderedCode : slide.renderedContent;
 
@@ -72,6 +67,7 @@ export function SlideWindow({
         aria-hidden={!isSelected}
         aria-label={`Example ${index + 1}/${slides.length}: ${slide.fileName}`}
         className={slideWindowClasses.slide}
+        data-kind={slide.kind}
         data-lenis-prevent={isCode || undefined}
         inert={!isSelected}
         key={slide.fileName}
@@ -81,7 +77,6 @@ export function SlideWindow({
       </div>
     );
   }, [
-    editorHeight,
     selectedIndex,
     slides.length,
     variant,
@@ -110,7 +105,7 @@ export function SlideWindow({
     <motion.div
       className={slideWindowClasses.window}
       data-kind={selectedSlide.kind}
-      layout
+      layout={isNarrow ? 'position' : true}
       layoutId={isNarrow ? `landing-playground-${bulletNoun}` : undefined}
     >
       {renderedHeader}
@@ -138,6 +133,7 @@ export function SlideWindow({
   const renderedPortal = createPortal(
     <SlideWindowStyles
       data-drawer={isOpen ? 'true' : undefined}
+      data-mac={isMac || undefined}
       data-variant={variant}
     >
       {renderedWindow}

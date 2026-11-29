@@ -54,4 +54,17 @@ export const MenuFocusLayerStyles = styled(Box)(({ theme }) => `
     position: fixed;
     z-index: ${theme.zIndex.drawer};
   }
+
+  @supports (-webkit-touch-callout: none) {
+    @media (hover: none) and (pointer: coarse) {
+      /* The drawer and toggle position themselves. Keep the focus layer off the edges. */
+      & { position: static; }
+
+      /* Paint in document space so Safari does not clip the drawer at its toolbar. */
+      .MuiDrawer-paper {
+        position: absolute;
+        top: var(--menu-page-top);
+      }
+    }
+  }
 `);

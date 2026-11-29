@@ -2,6 +2,7 @@ import { alpha, styled } from '@mui/material/styles';
 import { motion } from 'motion/react';
 
 export const progressBlobClasses = {
+  hasStaticAppearance: 'ProgressBlob__static',
   paused: 'ProgressBlob__paused',
   shader: 'ProgressBlob__shader',
 } as const;
@@ -38,6 +39,11 @@ export const ProgressBlobStyles = styled(motion.div)(({
     filter: blur(12px);
     inset: 0;
     position: absolute;
+  }
+
+  &.${progressBlobClasses.hasStaticAppearance}::before {
+    animation: none;
+    filter: none;
   }
 
   &[data-has-shader='true']::before {

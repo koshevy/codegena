@@ -15,6 +15,8 @@ import {
 interface MenuContactProps {
   className?: string;
   emailRef?: Ref<HTMLAnchorElement>;
+  isSocialOnly?: boolean;
+  lastLinkRef?: Ref<HTMLAnchorElement>;
 }
 
 /**
@@ -23,6 +25,8 @@ interface MenuContactProps {
 export function MenuContact({
   className,
   emailRef,
+  isSocialOnly = false,
+  lastLinkRef,
 }: MenuContactProps): ReactElement {
   const renderedSocialLinks = (
     <Box
@@ -48,22 +52,29 @@ export function MenuContact({
         aria-label="LinkedIn"
         component="a"
         href="#"
+        ref={isSocialOnly ? lastLinkRef : undefined}
       >
         <LinkedInIcon aria-hidden />
       </IconButton>
     </Box>
   );
 
-  return (
-    <MenuContactStyles className={className}>
-      {renderedSocialLinks}
+  const renderedContactDetails = !isSocialOnly && (
+    <>
       <Typography component="span">Alexander Koshevoy · 2018–2026</Typography>
       <Link
         href="mailto:koshevy@gmail.com"
-        ref={emailRef}
+        ref={emailRef ?? lastLinkRef}
       >
         koshevy@gmail.com
       </Link>
+    </>
+  );
+
+  return (
+    <MenuContactStyles className={className}>
+      {renderedSocialLinks}
+      {renderedContactDetails}
     </MenuContactStyles>
   );
 }

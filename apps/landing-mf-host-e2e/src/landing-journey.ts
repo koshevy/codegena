@@ -10,13 +10,27 @@ export function observeLandingDiagnostics(page: Page): () => void {
   return () => expect(messages).toEqual([]);
 }
 
+export function getInteractiveLandingFeatures(page: Page): Locator {
+  const scrollProgress = page.getByRole('progressbar', {
+    includeHidden: true,
+    name: 'Current feature scroll progress',
+  });
+
+  return page.getByRole('region', { name: 'Landing feature sections' }).filter({
+    has: scrollProgress,
+  });
+}
+
+/** Waits for the interactive story to replace the static server preview. */
+export async function waitForLandingFeatures(page: Page): Promise<void> {
+  await expect(getInteractiveLandingFeatures(page)).toBeAttached();
+}
+
 /** Stops at a repeatable point on the user's vertical scroll path. */
 export async function scrollLandingTo(page: Page, top: number): Promise<void> {
   await page.getByRole('region', { name: 'Welcome' }).waitFor({ state: 'visible' });
 
-  await expect(page.getByRole('region', {
-    name: 'Landing feature sections',
-  })).toBeAttached();
+  await waitForLandingFeatures(page);
 
   await page.evaluate((offset) => {
     window.scrollTo({ top: offset, behavior: 'instant' });
@@ -38,9 +52,7 @@ export async function scrollSecondScreenTo(
   page: Page,
   progress: number,
 ): Promise<void> {
-  const playground = page.getByRole('region', {
-    name: 'Landing feature sections',
-  });
+  const playground = getInteractiveLandingFeatures(page);
   const scrollPoint = await playground.evaluate((element, storyProgress) => {
     const { height, top } = element.getBoundingClientRect();
     const storyTravel = height - window.innerHeight;

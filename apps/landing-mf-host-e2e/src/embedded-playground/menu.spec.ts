@@ -3,7 +3,7 @@ import { observeLandingDiagnostics } from '../landing-journey';
 import { onePasswordExample, openEmbeddedPlayground } from './journey';
 
 test('02.06 — embedded navigation selects examples and returns to the shared theme',
-  async ({ page }) => {
+  async ({ isMobile, page }) => {
     const expectNoDiagnostics = observeLandingDiagnostics(page);
     const overlay = await openEmbeddedPlayground(page);
 
@@ -35,8 +35,13 @@ test('02.06 — embedded navigation selects examples and returns to the shared t
       .toBeDisabled();
     await expect(examples.getByRole('button', { name: onePasswordExample }))
       .toHaveAttribute('aria-pressed', 'true');
-    await expect(page.getByRole('link', { name: 'koshevy@gmail.com', exact: true }))
+
+    const contact = page.getByRole('group', { name: 'Navigation contact' });
+
+    await expect(contact.getByRole('link', { name: 'GitHub', exact: true }))
       .toBeVisible();
+    await expect(contact.getByRole('link', { name: 'koshevy@gmail.com', exact: true }))
+      .toBeVisible({ visible: !isMobile });
     await examples.getByRole('button', { name: 'Simplest pet store' }).click();
 
     const petstore = page.getByRole('dialog', { name: 'Simplest pet store demo' });

@@ -14,7 +14,7 @@ export const ActionsStyles = styled(Box)`
 
   /* Keep the second action in place when its label becomes "See more". */
   & > .MuiButton-outlined {
-    min-inline-size: 11.5rem;
+    min-inline-size: 12.25rem;
   }
 
   @media (max-height: 800px) {
@@ -25,7 +25,26 @@ export const ActionsStyles = styled(Box)`
 
   @media (max-width: 520px) {
     & {
+      --hero-action-gap: 0.75rem;
+
+      align-items: stretch;
+      display: grid;
+      gap: var(--hero-action-gap);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin-inline: calc(var(--hero-action-gap) - var(--hero-inline-padding));
       margin-top: 1.5rem;
+    }
+
+    & > .MuiButton-root.MuiButton-sizeLarge {
+      column-gap: 0.45rem;
+      font-size: clamp(0.625rem, 3.15vw, 0.78rem);
+      min-inline-size: 0;
+      padding-inline: 0.5rem;
+      white-space: nowrap;
+    }
+
+    .MuiButton-endIcon {
+      margin-inline: 0;
     }
   }
 

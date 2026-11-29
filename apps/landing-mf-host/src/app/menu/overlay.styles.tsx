@@ -27,4 +27,16 @@ export const OverlayStyles = styled(Drawer)(({ theme }) => `
   @media (max-width: 900px) {
     .MuiDrawer-paper { padding: 1.25rem; }
   }
+
+  @supports (-webkit-touch-callout: none) {
+    @media (width <= 900px) and (hover: none) and (pointer: coarse) {
+      .MuiDrawer-paper {
+        --overlay-toolbar-overhang: calc(100lvh - 100dvh + 4rem);
+
+        height: calc(100dvh + var(--overlay-toolbar-overhang));
+        overscroll-behavior: contain;
+        padding-bottom: 0;
+      }
+    }
+  }
 `);

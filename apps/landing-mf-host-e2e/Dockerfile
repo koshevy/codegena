@@ -8,18 +8,18 @@ WORKDIR /workspace
 COPY package.json package-lock.json ./
 COPY apps/landing-mf-host-e2e/package.json ./apps/landing-mf-host-e2e/
 COPY packages/infr-nx/package.json ./packages/infr-nx/
+COPY packages/infr-docker-compose/package.json ./packages/infr-docker-compose/
 COPY packages/util-e2e/package.json ./packages/util-e2e/
 ENV PLAYWRIGHT_BROWSERS_PATH=/opt/playwright-browsers
-RUN npm ci --ignore-scripts --no-audit --no-fund \
+RUN --mount=type=cache,id=codegena-landing-e2e-npm,target=/root/.npm \
+    npm ci --prefer-offline --ignore-scripts --no-audit --no-fund \
     --workspace=landing-mf-host-e2e \
-  && npm exec --ignore-scripts -- playwright install ffmpeg \
-  && npm cache clean --force
+  && npm exec --ignore-scripts -- playwright install ffmpeg
 COPY nx.json tsconfig.base.json ./
 COPY packages/util-e2e/src/ ./packages/util-e2e/src/
 COPY --chown=node:node apps/landing-mf-host-e2e/ ./apps/landing-mf-host-e2e/
-COPY --chown=node:node dist/apps/landing-mf-host/ ./dist/apps/landing-mf-host/
-RUN cp dist/apps/landing-mf-host/index.html dist/apps/landing-mf-host/404.html \
-  && chown node:node dist
+RUN chmod +x apps/landing-mf-host-e2e/iphone-safari/remote-mobilecli.mts \
+  && mkdir dist && chown node:node dist
 USER node
 WORKDIR /workspace/apps/landing-mf-host-e2e
 CMD ["../../node_modules/.bin/playwright", "test", "--retries=0", "--update-snapshots=none"]

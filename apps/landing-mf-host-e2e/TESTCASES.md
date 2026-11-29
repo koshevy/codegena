@@ -7,11 +7,13 @@
 | Status | Priority | User path |
 | --- | --- | --- |
 | ✅ Implemented | 🔴 P0 | 01.01 — Open the welcome screen and check its stacked loop and CODEGENA wordmark, heading, actions, and image. |
-| ✅ Implemented | 🔴 P0 | 01.02 — Scroll through the hero title, intro, prompt, and final heading into the second screen. Check the title’s accent colors in motion, its single color at rest, the gently zooming contour pattern, and the second-screen code editor image. |
+| ✅ Implemented | 🔴 P0 | 01.02 — Scroll through the hero title, intro, prompt, and final heading into the second screen. Check the title’s accent colors in motion, its single color and line spacing at rest, the gently zooming contour pattern, and the second-screen code editor image. |
+| ✅ Implemented | 🔴 P0 | 01.02 — On a tall desktop viewport, keep headline text on screen while the install prompt appears. Verify both closing lines are fully visible as scrolling continues and reverses. |
+| ✅ Implemented | 🔴 P0 | iPhone Safari — Use How to install and check that both closing headline lines stay on-screen and steady while scrolling into and back out of the JSON Schema boundary. |
 | ✅ Implemented | 🔴 P0 | 01.07 — Enter the second screen and wait for its illustration to finish moving and scaling before capturing the code editor. The readiness check must not accept a nearly finished animation. |
 | ✅ Implemented | 🟡 P1 | 01.03 — Copy the full AI assistant prompt from the hero icon button; its tooltip explains the action on keyboard focus. |
 | ✅ Implemented | 🟡 P1 | 01.04 — As the playground panel enters, the hero contour pattern and glow fill the gaps on both sides while the panel covers them. |
-| ✅ Implemented | 🔴 P0 | 01.05 — Use the hero actions to reach the complete AI prompt, then the feature story, or jump directly to the browser playground. Check that the second screen peeks in without covering the hero controls. |
+| ✅ Implemented | 🔴 P0 | 01.05 — Use How to install to reach the complete AI prompt and the feature story. Verify that the hero Playground link opens the 1Password Connect specification directly. Check that the second screen peeks in without covering the hero controls. |
 | ✅ Implemented | 🟡 P1 | 01.06 — Find the shared navigation links in the header and overlay. On desktop, Get started and Playground occupy the right column with the same row spacing as the left; mobile retains one list. Check keyboard focus, the wordmark, and contact alignment. |
 | ✅ Implemented | 🟡 P1 | 01.08 — Choose Light from the header theme menu, reload, and retain that choice. Check the light welcome and overlay images. The overlay theme column is visible only at desktop widths. The Unified UI title uses primary text color until the blob covers the screen, then turns white. Scroll back to restore primary text color. “Select example:” stays near-white. |
 | ✅ Implemented | 🟡 P1 | 01.09 — Open the theme menu with the keyboard and restore focus on Escape. Choose System and follow device color changes; explicit Dark and Light choices remain stable. |
@@ -26,9 +28,9 @@
 | ✅ Implemented | 🔴 P0 | 01.19 — Open the production landing page in a fresh tab and see the welcome view and navigation within a 1 MB uncompressed startup budget. |
 | ✅ Implemented | 🟡 P1 | 01.20 — Load the page with JavaScript disabled. Check that the preload and stylesheet share the hashed reset URL, Golos preloads, and the themed message appears after 1.5 seconds. |
 | ✅ Implemented | 🟡 P1 | 01.21 — Block the Nebula download, scroll to Unified UI, and open the Petstore example. |
-| ✅ Implemented | 🟡 P1 | 01.22 — Click How it works, then open the menu as the hero scrolls. The hero stops moving and remains visible as the overlay slides in. |
+| ✅ Implemented | 🟡 P1 | 01.22 — Click How to install, then open the menu as the hero scrolls. The hero stops moving and remains visible as the overlay slides in. |
 | ✅ Implemented | 🟡 P1 | 01.23 — Hold the lower landing sections and observe the worker download the navigation overlay. Release the sections and see the worker download Search and the Playground entry while the editor and shaders remain deferred. Open the menu and verify it uses the cached script. |
-| ✅ Implemented | 🟡 P1 | 01.24 — Open the landing page and check that its Web App Manifest and both installation icons are available. |
+| ✅ Implemented | 🟡 P1 | 01.24 — Open the landing page and check that its Web App Manifest requests portrait orientation and that both installation icons are available. |
 | ✅ Implemented | 🟡 P1 | 01.25 — Read the cookie notice before feature bundles load, verify the privacy and repository links, and reload after declining analytics. |
 | ✅ Implemented | 🟡 P1 | 01.26 — Open navigation with the cookie notice visible, then close the menu and return to the notice. |
 | ✅ Implemented | 🟡 P1 | CONSENT-01 — Open each documentation and blog page with a fresh browser context and find the cookie notice. |
@@ -38,11 +40,12 @@
 | ✅ Implemented | 🟡 P1 | 02.00 — Scroll through a feature with WebGPU enabled and verify Chrome reports no layout shifts for the moving blob. |
 | ✅ Implemented | 🟡 P1 | 02.00 — Watch the blob start growing about 100px before section 05 ends, remain smaller than the screen there, then fill section 06 and stop. |
 | ✅ Implemented | 🟡 P1 | 02.06 — Choose each theme and open Unified UI. Pale description panels and example buttons retain dark accent text in both modes. |
-| ✅ Implemented | 🟡 P1 | 02.06 — Once the blob fills the screen, hold its rendered frame and pause its shape morph. Further downward scrolling keeps it frozen; scrolling backward resumes the same animation without resetting it. |
+| ✅ Implemented | 🟡 P1 | 02.06 — On desktop, once the blob fills the screen, hold its rendered frame and pause its shape morph. Further downward scrolling keeps it frozen; scrolling backward resumes the same animation without resetting it. |
 | ✅ Implemented | 🔴 P0 | 02.06 — With live WebGPU rendering enabled, reach Unified UI, see Nebula draw, and check that the blob pauses at full size and resumes on backward scrolling. The full shader registry stays unloaded. |
-| ✅ Implemented | 🔴 P0 | 02.01 — Visit each JSON Schema code example. Check its file, declaration, description, and image. Verify all examples have highlighted code before selection, only the active example is accessible, and changing captions preserves the editor height and page scroll position. |
+| ✅ Implemented | 🟡 P1 | 02.00 — On mobile with live WebGPU, scroll forward and back through the features. The animated blob follows the scroll path while the hero halo stays off. |
+| ✅ Implemented | 🔴 P0 | 02.01 — Visit each JSON Schema code example. Check its file, declaration, description, and image. Verify all examples have highlighted code before selection, only the active example is accessible, and changing captions preserves the editor height and page scroll position. Desktop screenshots also check the lower edge of the code preview. |
 | ✅ Implemented | 🟡 P1 | 02.01 — Scroll forward and back through the longer JSON Schema section; its active code example follows each equal share of the section's path. |
-| ✅ Implemented | 🟡 P1 | 02.01 — Scroll inside a code slide by wheel or touch without moving the landing page. On mobile, pan through the preview and scroll again in the expanded drawer. |
+| ✅ Implemented | 🟡 P1 | 02.01 — Scroll inside a code slide by wheel or touch without moving the landing page. On mobile, pan through the preview, check that code text keeps its height during expansion, and scroll again in the drawer. |
 | ✅ Implemented | 🟡 P1 | 02.02 — Read the CLI story with the same caption presentation as other illustrations, leave and return to the same scroll position, and check its image. |
 | ✅ Implemented | 🟡 P1 | 02.02 — Scroll through command typing, greeting, and diagnostics; pause and reverse to verify that the terminal follows page position. |
 | ✅ Implemented | 🟡 P1 | 02.02 — On desktop, a touchpad advances the page while terminal output fits; once output overflows, it scrolls inside the terminal. |
@@ -52,6 +55,7 @@
 | ✅ Implemented | 🟡 P1 | 02.03 — On desktop, manually collapse `vaults` in the preview. Continue scrolling and verify it reopens. |
 | ✅ Implemented | 🟡 P1 | 02.03 — On mobile, open the folder drawer, expand `items` in its tree, and close the drawer. |
 | ✅ Implemented | 🟡 P1 | 02.03 — Switch to the domain namespace example and inspect its filename, code, and explanation. |
+| ✅ Implemented | 🟡 P1 | 02.03 — Switch from the folder tree to the code slide and back. On iPhone Safari and Chromium, verify their edges stay joined and the tree remains opaque throughout the animation. |
 | ✅ Implemented | 🟡 P1 | 02.03 — On mobile, open the domain namespace code as a peel drawer. |
 | ✅ Implemented | 🟡 P1 | 02.03 — On desktop, scroll the generated folder list with a touchpad while the page stays still. |
 | ✅ Implemented | 🔴 P0 | 02.04 — Find the accessible GitHub API search button beside the circular invitation, open the dialog, and find a declaration from the prepared graph through the PWA virtual HTTP search service. |
@@ -60,7 +64,7 @@
 | ✅ Implemented | 🟡 P1 | 02.05 — Move between the graph-search and IDE stories; their rotating text circles keep the same screen center. |
 | ✅ Implemented | 🟡 P1 | 02.06 — See the browser-based Unified UI message, “Select example:” heading, and three demo choices as the blob fills the screen and holds its position. The heading keeps the ideology headings' relative letter spacing on desktop and mobile. |
 | ✅ Implemented | 🟡 P1 | 02.06 — Read opaque dark-secondary text on translucent contrasting surfaces in the description, demo buttons, and bottom progress labels. The pointer stays above the buttons, and the documentation link is absent only in Unified UI. |
-| ✅ Implemented | 🟡 P1 | 02.06 — Choose each Unified UI demo; the button list zooms toward the chosen button's center while the section copy slides and fades away, then the full-screen overlay appears. Return through the Playground navigation menu. |
+| ✅ Implemented | 🟡 P1 | 02.06 — Choose each Unified UI demo; the button list zooms toward the chosen button's center while the section copy slides and fades away, then the full-screen overlay appears. Cancel the pending conversion and verify that the landing scene returns to its original scale. |
 | ✅ Implemented | 🔴 P0 | 02.06 — Open the Petstore, 1Password, and GitHub examples through Module Federation. Each converts its selected same-origin specification through PWA, shows matching declarations in search, and opens its explicit specification URL. Escape closes search while keeping Playground open; Return to landing in the navigation menu returns to the existing section. |
 | ✅ Implemented | 🔴 P0 | 02.06 — Select the root namespace and a nested declaration in the embedded graph. Both code panels reveal the related lines. Check the active generated line against the declaration by name. Show all and closing/reopening details preserve navigation without native resize errors. |
 | ✅ Implemented | 🔴 P0 | 02.06 — Expand/collapse a directory in List, select its declaration, and reveal a root warning. Both editors navigate, selection survives collapsing the directory, and the warning source can expand and collapse. F8 opens Monaco’s warning viewer inside the overlay. |
@@ -137,8 +141,8 @@ case follows the existing `@desktop-menu` convention; other cases run on both de
 
 Run the [server rendering cases](ssr/server-rendering.spec.ts) with
 `npm exec -- nx run landing-mf-host-e2e:e2e-ssr`. Nx builds the production
-images, and Playwright starts and removes a dedicated Bun and Caddy stack.
-Docker Compose and local port 8443 must be available.
+images and runs desktop and mobile Chromium alongside Bun and Caddy in
+Docker Compose.
 
 - **SSR-01.** Read the welcome heading, the six feature sections, and Ideology
   with JavaScript disabled. Verify the example and footer links are present.
@@ -187,12 +191,11 @@ Run `npm exec -- nx sync:check` to verify project-reference synchronization.
 
 ## Browser and snapshot policy
 
-- Run `npm exec -- nx run landing-mf-host-e2e:e2e` to build the landing
-  production bundle, serve it in the project's Alpine container, and run desktop
-  and iPhone 15 Playwright tests. The `docker-compose-build` and
-  `docker-compose-up` targets provide the same build and execution steps.
-- Use `npm exec -- nx run landing-mf-host-e2e:e2e:native` to use an installed
-  Playwright Chromium and the native preview server instead.
+- Run `npm exec -- nx run landing-mf-host-e2e:e2e` to build and run the
+  `landing-mf-host-ssr` image alongside desktop and mobile Chromium in Docker.
+- Desktop and mobile Chromium run in the Linux container and use Linux image
+  baselines. The initial loading tests request the original HTML shell from
+  the same server.
 - Copy browser reports and test output from the stopped Playwright container.
 
   ```sh
@@ -202,13 +205,13 @@ Run `npm exec -- nx sync:check` to verify project-reference synchronization.
     dist/.playwright/apps/landing-mf-host-e2e/
   ```
 
-- Every landing journey **MUST** run in both desktop Chrome and iPhone 15 mode.
+- Run the shared landing journeys in desktop Chrome and mobile Chromium.
+  Use the iPhone Safari suite as the reference for iOS-specific behavior.
 - Device-specific gestures **MUST** run only where a person can perform them;
   the touchpad journey runs on desktop, and the peel drawer journey runs on
   iPhone 15 mode.
-- The iPhone 15 project emulates its viewport and touch capability in headless
-  Chromium with a Chrome mobile user agent. Safari behavior is outside this
-  suite.
+- The iPhone 15 Chromium project emulates viewport and touch capability.
+  The separate `iphone-safari` project runs Apple Safari in Xcode Simulator.
 - A changed image baseline **MUST NOT** be accepted without human approval.
   Show the old image, new image, and visual difference before asking. A failing
   image comparison stays failed until approval.
@@ -230,11 +233,64 @@ Run `npm exec -- nx sync:check` to verify project-reference synchronization.
   inputs and unsigned noise rotation without disabling compiler diagnostics.
 - Each significant phase **MUST** check browser console warnings and errors as
   well as visible, accessible results.
-- Run `npm exec -- nx run landing-mf-host-e2e:e2e:development` to check all three
-  federated examples, documentation routes, and embedded smoke paths against the
-  normal development server, on both devices. These checks include native window
-  errors, which can appear in the development overlay without a console or
-  Playwright page error.
+
+## iPhone Safari
+
+**iOS Safari first view** opens the landing page in a fresh Safari session. It
+checks the construction notice before acknowledgment, full viewport height
+without extra bottom padding, the cookie card’s clearance above the browser
+toolbar, and the two-row cookie controls. Accept all spans
+the first row. Disable analytics and the exit link share the second row equally.
+After dismissing the card, the test checks equal horizontal spacing around
+the hero buttons, then verifies that the hero copy keeps a stable height during its transition and the JSON Schema boundary follows page
+scrolling in both directions. It then swipes to collapse Safari’s native
+toolbar and captures the first code chapter covering the viewport. It scrolls to
+`array-min-scalar.ts` and checks that the shorter caption keeps the preview
+in the same position behind Safari’s toolbar. The CLI and foldering peels
+also extend behind the collapsed toolbar. The test opens a code peel, then
+checks the Playground chapter on a reverse swipe with the toolbar expanded.
+In the open code drawer, the final line can scroll into view above the toolbar.
+
+**iPhone Safari keeps the full landing scroll clear of its toolbar** checks the
+hero, six feature chapters, ideology, and footer against Docker SSR. It checks
+the feature edges on the return trip with the toolbar expanded. A swipe over
+the menu links scrolls the whole panel and reveals its footer with space above
+the toolbar. The test checks that the last line or row is reachable in the
+expanded JSON Schema, CLI, and foldering peels and that the GitHub search
+pointer stays still when scrolling stops.
+
+Start Docker Desktop and boot the iPhone 17 simulator in Xcode. On the Mac,
+start Mobilecli from the workspace root and leave it running:
+
+```sh
+npm exec -- mobilecli server start --listen 127.0.0.1:12000
+```
+
+Run the tests from another terminal:
+
+```sh
+npm exec -- nx run landing-mf-host-e2e:e2e-iphone-safari
+```
+
+Nx starts Docker SSR on loopback port 8104. Mobilewright runs in the Linux
+test container and connects to the Mac's Mobilecli server through
+`host.docker.internal:12000`. Safari runs on the iPhone simulator and opens the
+SSR site through the Mac's loopback port. Install Mobilecli's iOS agent on the
+simulator from the Mac before running the tests. Docker and the Mac share the
+same absolute report path so native recordings appear alongside screenshots.
+[Mobilecli Web Inspector](https://github.com/mobile-next/mobilecli#webview-inspection-)
+
+To include Safari in a local PR check, load `run_act` from the
+[local workflow guide](../../.agents/skills/gh-act/SKILL.md), then run:
+
+```sh
+run_act pull_request -P macos-latest=-self-hosted --var IPHONE_SAFARI=true
+```
+
+The Safari job launches the test containers after the security check. The
+HTML report, screenshots, and video are under
+`dist/.playwright/apps/landing-mf-host-e2e/iphone-safari` in the Safari job's
+workspace. Enable the act artifact server to retain them after the job.
 
 ## Adding the next second-screen item
 

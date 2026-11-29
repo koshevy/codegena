@@ -35,8 +35,10 @@ test('01.25 — decline analytics on the first visit and reload', async ({ page 
   try {
     await expect(notice).toBeVisible();
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    await expect(page.getByRole('region', { name: 'Landing feature sections' }))
-      .toHaveCount(0);
+    await expect(page.getByRole('progressbar', {
+      name: 'Current feature scroll progress',
+      includeHidden: true,
+    })).toHaveCount(0);
     await expect(notice.getByRole('link', { name: 'Privacy policy' }))
       .toHaveAttribute('href', '/docs/personal-data-privacy');
 

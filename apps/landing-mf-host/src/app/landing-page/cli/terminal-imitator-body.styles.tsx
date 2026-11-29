@@ -14,6 +14,7 @@ export const TerminalImitatorBodyStyles = styled(Box)(({ theme }) => `
   & {
     min-height: 100%;
     padding: 0.75rem;
+    padding-bottom: calc(0.75rem + var(--peel-toolbar-inset, 0px));
   }
 
   .${terminalImitatorBodyClasses.prompt} {

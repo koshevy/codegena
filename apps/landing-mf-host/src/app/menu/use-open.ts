@@ -6,6 +6,7 @@ interface OpenState {
   hasOpened: boolean;
   isOpen: boolean;
   lastLinkRef: RefObject<HTMLAnchorElement | null>;
+  pageScrollTop: number;
   toggleRef: RefObject<HTMLButtonElement | null>;
   toggleMenu: () => void;
 }
@@ -19,6 +20,7 @@ export function useOpen(
 ): OpenState {
   const lenis = useLenis();
   const [menuState, setMenuState] = useState<'unopened' | 'open' | 'closed'>('unopened');
+  const [pageScrollTop, setPageScrollTop] = useState(0);
   const lastLinkRef = useRef<HTMLAnchorElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const isOpen = menuState === 'open';
@@ -30,6 +32,7 @@ export function useOpen(
 
   const toggleMenu = useCallback((): void => {
     toggleRef.current?.focus({ preventScroll: true });
+    setPageScrollTop(window.scrollY);
     setMenuState((current) => current === 'open' ? 'closed' : 'open');
   }, []);
 
@@ -103,6 +106,7 @@ export function useOpen(
     hasOpened: menuState !== 'unopened',
     isOpen,
     lastLinkRef,
+    pageScrollTop,
     toggleMenu,
     toggleRef,
   };

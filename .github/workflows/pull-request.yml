@@ -274,6 +274,32 @@ jobs:
         uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4.0.0
         with: *pages-artifact
 
+  iphone-safari:
+    name: iPhone Safari E2E
+    needs: [checkout, security-issues]
+    if: >-
+      ${{ !cancelled() && vars.IPHONE_SAFARI == 'true'
+          && needs.checkout.result == 'success' && needs.security-issues.result == 'success' }}
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: env.ACT
+        with:
+          persist-credentials: false
+      - name: Install dependencies
+        if: env.ACT
+        run: npm ci
+      - name: Run iPhone Safari E2E
+        if: env.ACT
+        run: npm exec -- nx run landing-mf-host-e2e:e2e-iphone-safari
+      - name: iPhone Safari E2E Artifacts (act)
+        if: ${{ !cancelled() && env.ACT && env.ACTIONS_RESULTS_URL != '' }}
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        with:
+          name: iphone-safari-e2e-artifacts
+          path: dist/.playwright/apps/landing-mf-host-e2e/iphone-safari
+          if-no-files-found: ignore
+
   publish-test-reports:
     name: Publish test reports
     needs: nx-targets

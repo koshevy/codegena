@@ -52,4 +52,7 @@ Run `npm exec -- nx serve landing-mf-host-ssr` to serve the app at
 `127.0.0.1:8104`. Run `npm exec -- nx run landing-mf-host-e2e:e2e-ssr` to
 verify the full page with JavaScript disabled, keep the feature bundle pending
 during hydration, warm-reload into the live application, and open the federated
-documentation and Playground.
+documentation and Playground. The desktop and mobile Chromium checks use Linux
+containers and share their image references across machines. The iPhone Safari
+runner runs in Docker and drives the local Xcode simulator through Mobilecli.
+[Landing E2E cases](../../landing-mf-host-e2e/TESTCASES.md#iphone-safari)

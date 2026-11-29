@@ -3,9 +3,12 @@ import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
 import { HockeyStick } from 'lucide-react';
 import type { MotionValue } from 'motion/react';
 import type { ReactElement, RefObject } from 'react';
+import { useLocation } from 'react-router-dom';
 
 import { ActionsStyles } from './actions.styles';
 import { useNavigation } from './use-navigation';
+import { HostLink } from '../../navigation';
+import { defaultPlaygroundPath } from '../../playground-examples';
 
 interface ActionsProps {
   areFeaturesReady: boolean;
@@ -18,8 +21,9 @@ export function Actions({
   featureSectionsRef,
   scrollY,
 }: ActionsProps): ReactElement {
+  const { search } = useLocation();
+  const playgroundHref = `${defaultPlaygroundPath}${search}`;
   const {
-    handlePlaygroundClick,
     handleSecondaryClick,
     isPromptReady,
   } = useNavigation(scrollY, featureSectionsRef);
@@ -43,10 +47,10 @@ export function Actions({
   return (
     <ActionsStyles>
       <GradientButton
-        aria-description="Jump to the interactive Playground examples."
-        disabled={!areFeaturesReady}
+        aria-description="Open the 1Password Connect specification in Playground."
+        component={HostLink}
         endIcon={renderedPlaygroundIcon}
-        onClick={handlePlaygroundClick}
+        href={playgroundHref}
         size="large"
         variant="contained"
       >
@@ -59,7 +63,7 @@ export function Actions({
         size="large"
         variant="outlined"
       >
-        {isPromptReady ? 'See more' : 'How it works'}
+        {isPromptReady ? 'See more' : 'How to install'}
       </GradientButton>
     </ActionsStyles>
   );

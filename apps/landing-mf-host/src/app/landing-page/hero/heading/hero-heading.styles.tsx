@@ -13,20 +13,23 @@ export const HeroHeadingStyles = styled(Box)(({ theme }) => `
     font-size: clamp(1rem, 5.4vw, 4.5rem);
     font-weight: 600;
     letter-spacing: -0.075em;
-    line-height: 0.98;
+    line-height: 1.2;
     margin: 0 0 0 calc(50% - 50vw);
     position: relative;
     width: 100vw;
   }
 
   .${heroHeadingClasses.original} {
-    display: block;
+    display: grid;
     margin: auto;
     max-width: 900px;
+    row-gap: var(--hero-heading-line-gap, 0px);
   }
 
   @media (max-width: 700px) {
     & {
+      --hero-heading-line-gap: 0.125em;
+
       font-size: 1.5rem;
     }
   }

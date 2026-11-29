@@ -1,3 +1,6 @@
+export const introTransitionStart = 100;
+export const introTransitionEnd = 320;
+
 export const openingText = [
   'AI-friendly, deterministic code generation from OpenAPI,',
   'built for schemas of 20 MB and beyond. It supports plugins,',

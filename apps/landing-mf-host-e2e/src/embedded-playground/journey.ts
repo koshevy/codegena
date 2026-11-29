@@ -1,11 +1,18 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
 import {
-  waitForPlaygroundIllustration,
+  scrollSecondScreenTo,
   waitForWelcomeEntrance,
 } from '../landing-journey';
 
 export const onePasswordExample = '1Password small API set (67 declarations)';
+
+export function getExampleButton(page: Page, label: string): Locator {
+  // The entering illustration keeps its controls inert until it settles.
+  return page.getByRole('group', { name: 'Feature illustration' })
+    .getByRole('button', { name: label, exact: true })
+    .and(page.locator(':not([inert] *)'));
+}
 
 export async function startEmbeddedPlayground(
   page: Page,
@@ -16,11 +23,10 @@ export async function startEmbeddedPlayground(
     await document.fonts.ready;
   });
   await waitForWelcomeEntrance(page);
-  await page.getByRole('button', { name: 'Playground', exact: true }).click();
+  await scrollSecondScreenTo(page, 16 / 17);
   await expect(page.getByRole('heading', { name: 'Select example:', exact: true }))
     .toBeInViewport();
-  await waitForPlaygroundIllustration(page);
-  await page.getByRole('button', { name: label, exact: true }).click();
+  await getExampleButton(page, label).click();
 
   const overlay = page.getByRole('dialog', { name: `${label} demo` });
 

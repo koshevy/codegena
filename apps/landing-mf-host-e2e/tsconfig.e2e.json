@@ -6,5 +6,12 @@
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["src/**/*.ts", "ssr/**/*.ts", "quality/**/*.ts", "*.mts"]
+  "include": [
+    "src/**/*.ts",
+    "iphone-safari/**/*.ts",
+    "iphone-safari/**/*.mts",
+    "ssr/**/*.ts",
+    "quality/**/*.ts",
+    "*.mts"
+  ]
 }

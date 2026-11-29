@@ -73,11 +73,11 @@ export function useFeatureScroll(
   ));
 
   const stageTopRadius = useTransform(() => (
-    isNarrow ? 0 : (1 - entranceProgress.get()) * 36
+    isNarrow ? exitProgress.get() * 16 : (1 - entranceProgress.get()) * 36
   ));
 
   const stageBottomRadius = useTransform(() => (
-    stageTopRadius.get() + exitProgress.get() * 36
+    isNarrow ? stageTopRadius.get() : stageTopRadius.get() + exitProgress.get() * 36
   ));
 
   const stageY = useTransform(

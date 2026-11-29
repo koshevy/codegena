@@ -64,7 +64,7 @@ export const TerminalImitatorStyles = styled(Box)(({ theme }) => `
       border-color: ${alpha(theme.palette.info.main, 0.38)};
       border-bottom: 0;
       border-radius: 16px 16px 0 0;
-      height: 25svh;
+      height: calc(25svh + var(--landing-peel-bottom-bleed, 0px));
     }
 
     &[data-drawer='true'] {

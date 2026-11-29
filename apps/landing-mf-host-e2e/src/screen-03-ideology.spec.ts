@@ -3,8 +3,10 @@ import type { Locator } from '@playwright/test';
 import { expect, test } from '../fixtures';
 import {
   freezeSvgAnimation,
+  getInteractiveLandingFeatures,
   observeLandingDiagnostics,
   scrollLandingTo,
+  waitForLandingFeatures,
 } from './landing-journey';
 
 async function expectFooterBrandingGaps(
@@ -32,15 +34,14 @@ async function expectFooterBrandingGaps(
 }
 
 test('03.00 — the playground peels away as ideology contours shrink', async ({
+  isMobile,
   page,
 }) => {
   const expectNoDiagnostics = observeLandingDiagnostics(page);
 
   await page.goto('/?testingMode=true');
 
-  const playground = page.getByRole('region', {
-    name: 'Landing feature sections',
-  });
+  const playground = getInteractiveLandingFeatures(page);
   const ideology = page.getByRole('region', {
     name: 'Complexity management',
   });
@@ -78,7 +79,7 @@ test('03.00 — the playground peels away as ideology contours shrink', async ({
     };
   });
 
-  expect(stageCorners.top).toBe(0);
+  expect(stageCorners.top > 0).toBe(isMobile);
   expect(stageCorners.bottom).toBeGreaterThan(0);
 
   await scrollLandingTo(page, Math.floor(boundary + viewportHeight * 0.9));
@@ -148,6 +149,7 @@ test('03.01 — the ideology explains five ways to manage complexity', async ({
     name: 'Complexity management',
   });
 
+  await waitForLandingFeatures(page);
   await ideology.scrollIntoViewIfNeeded();
   await expect(ideology.getByText('07 / THE IDEOLOGY')).toBeVisible();
   await expect(ideology).toContainText('the most efficient way to save human effort');
@@ -186,6 +188,7 @@ test('03.02 — the footer repeats navigation and contact information', async ({
 
   const footer = page.getByRole('contentinfo', { name: 'Site footer' });
 
+  await waitForLandingFeatures(page);
   await footer.scrollIntoViewIfNeeded();
   await expect(footer).toBeInViewport();
 

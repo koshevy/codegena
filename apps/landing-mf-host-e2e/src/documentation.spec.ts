@@ -5,6 +5,7 @@ import {
   observeLandingDiagnostics,
   scrollLandingTo,
   scrollSecondScreenTo,
+  waitForLandingFeatures,
   waitForPlaygroundIllustration,
 } from './landing-journey';
 
@@ -233,6 +234,7 @@ test('DOCS-03 — landing footer and overlay menu open documentation', async ({
   const footerDocs = page.getByRole('navigation', { name: 'Footer navigation' })
     .getByRole('link', { name: 'Docs', exact: true });
 
+  await waitForLandingFeatures(page);
   await footerDocs.scrollIntoViewIfNeeded();
   await expect(footerDocs).toHaveAttribute('href', '/docs');
   expect(remoteRequests).toEqual([]);
@@ -245,7 +247,9 @@ test('DOCS-03 — landing footer and overlay menu open documentation', async ({
   await expect(page).toHaveURL(/\/docs\/?$/);
   expect(remoteRequests).toEqual(['/documentation-remote/remoteEntry.js']);
 
-  await page.goto('/?testingMode=true');
+  await page.goBack();
+  await waitForLandingFeatures(page);
+  await expect(footerDocs).toBeInViewport();
   await scrollLandingTo(page, 800);
   await page.getByRole('button', { name: 'Open navigation menu' }).click();
 

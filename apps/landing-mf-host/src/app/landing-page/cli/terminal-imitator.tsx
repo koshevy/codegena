@@ -81,7 +81,7 @@ export function TerminalImitator({
   const renderedWindow = (
     <motion.div
       className={terminalImitatorClasses.window}
-      layout
+      layout={isNarrow ? 'position' : true}
       layoutId={isNarrow ? 'landing-playground-terminal' : undefined}
     >
       {renderedHeader}

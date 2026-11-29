@@ -9,5 +9,4 @@ export default defineConfig({
   testDir: './quality',
   timeout: 120_000,
   use: { baseURL: 'https://localhost:8443' },
-  webServer: undefined,
 });

@@ -74,6 +74,7 @@
     },
     {
       "plugin": "@nx/playwright/plugin",
+      "exclude": ["apps/landing-mf-host-e2e/**"],
       "options": {
         "targetName": "e2e",
         "ciTargetName": "e2e-ci"

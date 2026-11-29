@@ -7,7 +7,6 @@ import {
 import type { RefObject } from 'react';
 import { useCallback, useRef, useState } from 'react';
 export interface UnifiedUiDollyTarget {
-  origin: string;
   scale: number;
   specUrl: string;
   x: number;
@@ -19,6 +18,7 @@ interface UnifiedUiDolly {
   handleSelect: (specUrl: string, button: HTMLElement) => void;
   handleZoomUpdate: NonNullable<MotionProps['onUpdate']>;
   labelOpacity: MotionValue<number>;
+  sceneOrigin: MotionValue<string>;
   sceneRef: RefObject<HTMLDivElement | null>;
   target: UnifiedUiDollyTarget | null;
 }
@@ -27,10 +27,11 @@ interface UnifiedUiDolly {
  * Moves the whole preview toward the chosen button before opening its demo.
  */
 export function useUnifiedUiDolly(
-  onOpenExample: (specUrl: string) => void,
+  onOpenExample: (specUrl: string) => Promise<void>,
 ): UnifiedUiDolly {
   const sceneRef = useRef<HTMLDivElement>(null);
   const [target, setTarget] = useState<UnifiedUiDollyTarget | null>(null);
+  const sceneOrigin = useMotionValue('center center');
   const zoomScale = useMotionValue(1);
   const labelOpacity = useTransform(zoomScale, [1, 3], [1, 0]);
 
@@ -49,8 +50,9 @@ export function useUnifiedUiDolly(
     const centerX = button.left + button.width / 2;
     const centerY = button.top + button.height / 2;
 
+    // Keep the selected pivot through the reverse animation.
+    sceneOrigin.set(`${centerX - bounds.left}px ${centerY - bounds.top}px`);
     setTarget({
-      origin: `${centerX - bounds.left}px ${centerY - bounds.top}px`,
       scale: Math.max(
         window.innerWidth / button.width,
         window.innerHeight / button.height,
@@ -59,12 +61,17 @@ export function useUnifiedUiDolly(
       x: window.innerWidth / 2 - centerX,
       y: window.innerHeight / 2 - centerY,
     });
-  }, []);
+  }, [sceneOrigin]);
 
   const handleAnimationComplete = useCallback((): void => {
-    if (target) {
-      onOpenExample(target.specUrl);
+    if (!target) {
+      return;
     }
+
+    void onOpenExample(target.specUrl).finally(() => {
+      // A cancelled navigation keeps the landing scene mounted.
+      setTarget((current) => current === target ? null : current);
+    });
   }, [
     onOpenExample,
     target,
@@ -86,6 +93,7 @@ export function useUnifiedUiDolly(
     handleSelect,
     handleZoomUpdate,
     labelOpacity,
+    sceneOrigin,
     sceneRef,
     target,
   };

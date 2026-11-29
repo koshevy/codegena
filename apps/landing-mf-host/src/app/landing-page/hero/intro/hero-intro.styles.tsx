@@ -2,9 +2,15 @@ import { fontFamilies } from '@codegena/ui-theme';
 import Box from '@mui/material/Box';
 import { styled } from '@mui/material/styles';
 
+import {
+  introTransitionEnd,
+  introTransitionStart,
+} from './text';
+
 export const heroIntroClasses = {
   accessible: 'HeroIntro__accessible',
   copy: 'HeroIntro__copy',
+  copyFade: 'HeroIntro__copyFade',
   idea: 'HeroIntro__idea',
   install: 'HeroIntro__install',
   measure: 'HeroIntro__measure',
@@ -15,11 +21,13 @@ export const heroIntroClasses = {
   scramble: 'HeroIntro__scramble',
 } as const;
 
+const introTransitionMidpoint = (introTransitionStart + introTransitionEnd) / 2;
+
 // language=postcss
 export const HeroIntroStyles = styled(Box)(({ theme }) => `
   & {
     display: grid;
-    margin: 3rem auto 0;
+    margin: 2.5rem auto 0;
     max-width: 42rem;
     position: relative;
     width: 100%;
@@ -45,15 +53,11 @@ export const HeroIntroStyles = styled(Box)(({ theme }) => `
     font-size: inherit;
     line-height: inherit;
     margin: 0;
-    max-height: 3lh;
-    overflow: hidden;
   }
 
   .${heroIntroClasses.measure} {
     grid-area: 1 / 1;
     margin: 0;
-    max-height: 3lh;
-    overflow: hidden;
     visibility: hidden;
   }
 
@@ -107,6 +111,48 @@ export const HeroIntroStyles = styled(Box)(({ theme }) => `
     padding: 0.5rem 0.75rem;
   }
 
+  @media (width > 700px) and (pointer: fine) {
+    & {
+      max-width: 56rem;
+    }
+
+    .${heroIntroClasses.copy},
+    .${heroIntroClasses.measure} {
+      font-family: ${fontFamilies.mono};
+    }
+  }
+
+  @supports (-webkit-touch-callout: none) and (animation-timeline: scroll()) {
+    @media (hover: none) and (pointer: coarse) {
+      .${heroIntroClasses.copyFade} {
+        display: grid;
+      }
+
+      .${heroIntroClasses.copyFade} > span {
+        animation: heroIntroFade linear both;
+        animation-range: ${introTransitionStart}px ${introTransitionEnd}px;
+        animation-timeline: scroll(root block);
+        grid-area: 1 / 1;
+      }
+
+      .${heroIntroClasses.copyFade} > .${heroIntroClasses.opening} {
+        animation-direction: reverse;
+      }
+    }
+
+    @media (hover: none) and (pointer: coarse) and (prefers-reduced-motion: reduce) {
+      .${heroIntroClasses.copyFade} > span {
+        animation-range: ${introTransitionMidpoint}px ${introTransitionMidpoint + 1}px;
+        animation-timing-function: steps(1, end);
+      }
+    }
+  }
+
+  @keyframes heroIntroFade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
   @media (max-width: 700px) {
     & {
       margin-top: 2rem;
@@ -121,11 +167,6 @@ export const HeroIntroStyles = styled(Box)(({ theme }) => `
 
     .${heroIntroClasses.measure} {
       width: 100%;
-    }
-
-    .${heroIntroClasses.copy} p,
-    .${heroIntroClasses.measure} {
-      max-height: none;
     }
   }
 

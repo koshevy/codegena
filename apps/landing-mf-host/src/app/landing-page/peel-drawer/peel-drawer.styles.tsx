@@ -1,6 +1,8 @@
 import Drawer from '@mui/material/Drawer';
 import { alpha, styled } from '@mui/material/styles';
 
+import { safariToolbarBleed } from '../feature-story';
+
 export const peelDrawerClasses = {
   content: 'PeelDrawer__content',
 } as const;
@@ -23,6 +25,29 @@ export const PeelDrawerStyles = styled(Drawer)(({ theme }) => `
     box-shadow: none;
     height: 66.6667dvh;
     overflow: hidden;
+  }
+
+  @supports (-webkit-touch-callout: none) and (animation-timeline: view()) {
+    @media (width <= 700px) and (hover: none) and (pointer: coarse) {
+      /* Keep the modal in document space so Safari paints under its address bar. */
+      &.MuiModal-root {
+        --peel-toolbar-inset: ${safariToolbarBleed};
+
+        bottom: auto;
+        height: calc(100dvh + ${safariToolbarBleed});
+        position: absolute;
+        top: var(--landing-peel-document-top);
+      }
+
+      & .MuiBackdrop-root,
+      & .MuiDrawer-paper {
+        position: absolute;
+      }
+
+      & .MuiDrawer-paper {
+        height: calc(66.6667dvh + ${safariToolbarBleed});
+      }
+    }
   }
 
   & .${peelDrawerClasses.content} {

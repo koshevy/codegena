@@ -1,9 +1,24 @@
+import type { Page } from '@playwright/test';
+
 import { expect, test } from '../fixtures';
+import { getExampleButton } from './embedded-playground';
 import { scrollLandingTo, scrollSecondScreenTo } from './landing-journey';
+
+/** Exercises the browser-only startup with the original shell served by Landing SSR. */
+async function useClientShell(page: Page): Promise<void> {
+  await page.route((url) => url.pathname === '/', async (route) => {
+    const shell = new URL('/index.html', route.request().url());
+    const response = await route.fetch({ url: shell.href });
+
+    await route.fulfill({ response });
+  }, { times: 1 });
+}
 
 test('01.16 — reveal the welcome view before the feature bundle finishes', async ({
   page,
 }) => {
+  await useClientShell(page);
+
   const download = Promise.withResolvers<void>();
   const resume = Promise.withResolvers<void>();
   const resumeFeatures = Promise.withResolvers<void>();
@@ -29,7 +44,7 @@ test('01.16 — reveal the welcome view before the feature bundle finishes', asy
   });
   const welcome = page.getByRole('region', { name: 'Welcome' });
   const features = page.getByRole('region', { name: 'Landing feature sections' });
-  const playground = welcome.getByRole('button', { name: 'Playground' });
+  const playground = welcome.getByRole('link', { name: 'Playground' });
 
   try {
     await download.promise;
@@ -41,7 +56,10 @@ test('01.16 — reveal the welcome view before the feature bundle finishes', asy
     await expect(contentLoader).toBeInViewport();
     await expect(slowConnection).toBeHidden();
     await expect(features).toHaveCount(0);
-    await expect(playground).toBeDisabled();
+    await expect(playground).toHaveAttribute(
+      'href',
+      /%2Fspecifications%2Fone-password\.json/,
+    );
     await expect(slowConnection).toBeVisible();
     await expect(slowConnection).toBeInViewport();
     await expect(slowConnection).toHaveCSS('background-color', 'rgb(229, 168, 50)');
@@ -53,7 +71,6 @@ test('01.16 — reveal the welcome view before the feature bundle finishes', asy
     await expect(page.getByRole('contentinfo')).toBeAttached();
     await expect(contentLoader).toBeHidden();
     await expect(slowConnection).toBeHidden();
-    await expect(playground).toBeEnabled();
   }
   finally {
     resume.resolve();
@@ -79,7 +96,7 @@ test('01.21 — Unified UI stays usable if Nebula cannot load', async ({
   const sectionResponse = await sectionNebula;
 
   expect(sectionResponse.status()).toBe(503);
-  await page.getByRole('button', { name: 'Simplest pet store', exact: true }).click();
+  await getExampleButton(page, 'Simplest pet store').click();
 
   const playground = page.getByRole('dialog', { name: 'Simplest pet store demo' });
 
@@ -94,6 +111,7 @@ test.describe('HTML startup', () => {
   test('01.20 — preload assets and show a themed message during a slow startup', async ({
     page,
   }) => {
+    await useClientShell(page);
     await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
 
     const fontDownload = page.waitForResponse('**/golos-text-latin-400-normal.woff2');
@@ -156,6 +174,7 @@ test('01.24 — exposes the web app manifest and its installation icons', async 
       { sizes: '512x512', src: '/assets/pwa/icon-512.png', type: 'image/png' },
     ],
     name: 'Codegena',
+    orientation: 'portrait',
     scope: '/',
   });
   expect(manifest).toHaveProperty('start_url', '/');
@@ -171,6 +190,8 @@ test('01.24 — exposes the web app manifest and its installation icons', async 
 });
 
 test('01.17 — restore the Ideology link after its section loads', async ({ page }) => {
+  await useClientShell(page);
+
   const resume = Promise.withResolvers<void>();
 
   await page.route('**/landing-features*.js', async (route) => {
@@ -228,6 +249,8 @@ test('01.18 — restore a saved position after the feature bundle loads', async 
 test('01.19 — render the welcome view within the 1 MB startup budget', {
   tag: '@production',
 }, async ({ page }) => {
+  await useClientShell(page);
+
   const session = await page.context().newCDPSession(page);
   const deliveries: { bytes: number; timestamp: number }[] = [];
 

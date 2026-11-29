@@ -234,8 +234,38 @@ test('02.01 — touch scroll reads code before expanding its drawer', {
   await expect(drawer).toBeHidden();
   expect(await page.evaluate(() => window.scrollY)).toBe(pageScrollTop);
 
+  const expansionFrames = await editor.evaluateHandle((element) => {
+    const line = element.querySelector<HTMLElement>('[data-line]');
+    const heights: number[] = [];
+
+    document.addEventListener('click', () => {
+      function sampleFrame(): void {
+        if (!line) {
+          return;
+        }
+
+        heights.push(Math.abs(line.getBoundingClientRect().height - line.offsetHeight));
+
+        if (heights.length < 12) {
+          requestAnimationFrame(sampleFrame);
+        }
+      }
+
+      requestAnimationFrame(sampleFrame);
+    }, { capture: true, once: true });
+
+    return heights;
+  });
+
   await page.getByRole('button', { name: `Expand code example ${fileName}` }).click();
   await expect(drawer).toBeVisible();
+  await expect.poll(() => expansionFrames.evaluate((heights) => heights.length)).toBe(12);
+
+  const expansionHeights = await expansionFrames.jsonValue();
+
+  await expansionFrames.dispose();
+  expect(Math.max(...expansionHeights), 'Expanded text keeps its height during the slide')
+    .toBeLessThanOrEqual(1);
 
   const expandedEditor = drawer.getByRole('region', {
     name: `Generated code editor for ${fileName}`,

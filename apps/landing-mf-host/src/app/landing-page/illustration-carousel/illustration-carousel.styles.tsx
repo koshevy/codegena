@@ -53,6 +53,16 @@ export const IllustrationCarouselStyles = styled(Box)`
       display: none;
     }
 
+    @supports (-webkit-touch-callout: none) and (animation-timeline: view()) {
+      @media (hover: none) and (pointer: coarse) {
+        /* Reserve caption space so the code preview stays behind Safari’s toolbar. */
+        &[data-variant='code'] .${illustrationCarouselClasses.descriptions}
+        > [aria-hidden='true'] {
+          display: block;
+        }
+      }
+    }
+
     &[data-variant='foldering'] {
       height: 100%;
     }

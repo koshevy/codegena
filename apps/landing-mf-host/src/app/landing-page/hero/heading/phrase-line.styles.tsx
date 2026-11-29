@@ -12,7 +12,7 @@ export const phraseLineClasses = {
 export const PhraseLineStyles = styled(Box)`
   & {
     display: block;
-    height: 0.98em;
+    height: 1lh;
     pointer-events: none;
     position: relative;
     white-space: nowrap;

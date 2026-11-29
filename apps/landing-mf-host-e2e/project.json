@@ -10,7 +10,6 @@
     "docker-compose-build": {
       "executor": "@codegena/infr-docker-compose:build",
       "cache": false,
-      "dependsOn": ["landing-mf-host:rspack:build"],
       "options": {
         "rootEnvFilePath": "apps/landing-mf-host-ssr/.env.local",
         "services": ["playwright"]
@@ -27,31 +26,39 @@
     "docker-compose-up": {
       "executor": "@codegena/infr-docker-compose:up",
       "cache": false,
-      "dependsOn": ["docker-compose-build"],
+      "dependsOn": ["docker-compose-build", "landing-mf-host-ssr:docker-compose-build"],
       "options": {
         "rootEnvFilePath": "apps/landing-mf-host-ssr/.env.local",
-        "services": ["playwright"],
+        "services": ["playwright", "ssr"],
         "exitCodeFrom": "playwright"
       }
     },
-    "e2e-ssr": {
-      "executor": "nx:run-commands",
+    "e2e-iphone-safari": {
+      "executor": "@codegena/infr-docker-compose:up",
       "cache": false,
-      "dependsOn": ["landing-mf-host-ssr:docker-compose-build"],
+      "dependsOn": ["docker-compose-build", "landing-mf-host-ssr:docker-compose-build"],
       "parallelism": false,
       "options": {
-        "command": "playwright test --config=playwright.ssr.config.mts",
-        "cwd": "apps/landing-mf-host-e2e"
+        "rootEnvFilePath": "apps/landing-mf-host-ssr/.env.local",
+        "services": ["iphone-safari", "ssr-safari"],
+        "exitCodeFrom": "iphone-safari"
+      }
+    },
+    "e2e-ssr": {
+      "executor": "@codegena/infr-docker-compose:up",
+      "cache": false,
+      "dependsOn": ["docker-compose-build", "landing-mf-host-ssr:docker-compose-build"],
+      "parallelism": false,
+      "options": {
+        "rootEnvFilePath": "apps/landing-mf-host-ssr/.env.local",
+        "services": ["ssr-checks", "caddy", "ssr"],
+        "exitCodeFrom": "ssr-checks"
       }
     },
     "e2e-quality": {
       "executor": "@codegena/infr-docker-compose:up",
       "cache": false,
-      "dependsOn": [
-        "docker-compose-build",
-        "docker-compose-build-chrome",
-        "landing-mf-host-ssr:docker-compose-build"
-      ],
+      "dependsOn": ["docker-compose-build", "docker-compose-build-chrome", "landing-mf-host-ssr:docker-compose-build"],
       "parallelism": false,
       "options": {
         "rootEnvFilePath": "apps/landing-mf-host-ssr/.env.local",
@@ -67,19 +74,11 @@
       }
     },
     "e2e": {
+      "executor": "nx:run-commands",
       "cache": false,
       "dependsOn": [],
       "options": {
         "command": "npm exec -- nx run landing-mf-host-e2e:docker-compose-up"
-      },
-      "configurations": {
-        "native": { "command": "playwright test" },
-        "development": {
-          "command": "playwright test src/screen-02-item-06-playground.spec.ts src/embedded-playground src/documentation.spec.ts src/documentation-links.spec.ts src/documentation-menu.spec.ts",
-          "env": {
-            "LANDING_E2E_SERVER": "development"
-          }
-        }
       }
     }
   }

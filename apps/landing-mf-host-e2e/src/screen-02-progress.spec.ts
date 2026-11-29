@@ -1,5 +1,6 @@
 import { expect, test } from '../fixtures';
 import {
+  getInteractiveLandingFeatures,
   observeLandingDiagnostics,
   scrollSecondScreenTo,
   waitForPlaygroundIllustration,
@@ -13,9 +14,7 @@ test('02.00 — the progress blob travels down and restarts for each feature', a
 
   await page.goto('/?testingMode=true');
 
-  const playground = page.getByRole('region', {
-    name: 'Landing feature sections',
-  });
+  const playground = getInteractiveLandingFeatures(page);
   const progress = playground.getByRole('progressbar', {
     name: 'Current feature scroll progress',
   });
@@ -73,9 +72,7 @@ test('02.00 — the blob fills the screen at the start of section 06', async ({
     name: 'Current feature scroll progress',
   });
 
-  const playground = page.getByRole('region', {
-    name: 'Landing feature sections',
-  });
+  const playground = getInteractiveLandingFeatures(page);
   const storyTravel = await playground.evaluate((element) => (
     element.getBoundingClientRect().height - window.innerHeight
   ));
@@ -111,7 +108,7 @@ test('02.00 — the blob fills the screen at the start of section 06', async ({
   await scrollSecondScreenTo(page, 15 / 17 + (
     completedGrowthOffset + 2
   ) / storyTravel);
-  await expect(page.getByText('06 / UNIFIED UI')).toBeVisible();
+  await expect(playground.getByText('06 / UNIFIED UI')).toBeVisible();
   await expect(page.getByRole('heading', {
     name: 'Try the playground right here',
   })).toBeVisible();
@@ -202,7 +199,6 @@ for (const label of [
 
     await page.goto('/?testingMode=true');
     await waitForWelcomeEntrance(page);
-    await page.getByRole('button', { name: 'Playground', exact: true }).click();
 
     const illustration = page.getByRole('group', {
       includeHidden: true,
@@ -213,8 +209,8 @@ for (const label of [
       exact: true,
     });
 
-    await expect(exampleHeading).toBeInViewport();
     await scrollSecondScreenTo(page, 16 / 17);
+    await expect(exampleHeading).toBeInViewport();
     await waitForPlaygroundIllustration(page);
     await expect(exampleHeading).toHaveCSS('opacity', '1');
 
@@ -234,6 +230,7 @@ for (const label of [
       await route.continue();
     }, { times: 1 });
 
+    const landingUrl = page.url();
     const overlay = page.getByRole('dialog', { name: `${label} demo` });
 
     try {
@@ -249,16 +246,17 @@ for (const label of [
       await expect.poll(async () => overlay.evaluate((element) => (
         element.getBoundingClientRect().width
       ))).toBeGreaterThanOrEqual(await page.evaluate(() => window.innerWidth));
+
+      await overlay.getByRole('button', { name: 'Cancel conversion' }).click();
+      await expect(overlay).toHaveCount(0);
+      await expect(page).toHaveURL(landingUrl);
+      await expect(page.getByText('06 / UNIFIED UI')).toBeVisible();
+      await expect.poll(getButtonScale).toBeLessThan(1.1);
     }
     finally {
       resume.resolve();
     }
 
-    await overlay.getByRole('button', { name: 'Open navigation menu' }).click();
-    await page.getByRole('link', { name: 'Return to landing', exact: true }).click();
-    await expect(overlay).toHaveCount(0);
-    await expect(page.getByText('06 / UNIFIED UI')).toBeVisible();
-    await expect.poll(getButtonScale).toBeLessThan(1.1);
     expectNoDiagnostics();
   });
 }
@@ -271,7 +269,7 @@ test('02.06 — a full-width glitch line follows the Unified UI scroll path', as
   await page.goto('/?testingMode=true');
 
   const glitchLine = page.getByTestId('unified-ui-glitch-line');
-  const features = page.getByRole('region', { name: 'Landing feature sections' });
+  const features = getInteractiveLandingFeatures(page);
   const storyTravel = await features.evaluate((element) => (
     element.getBoundingClientRect().height - window.innerHeight
   ));
@@ -281,7 +279,7 @@ test('02.06 — a full-width glitch line follows the Unified UI scroll path', as
   await expect(glitchLine).toHaveCount(0);
 
   await scrollSecondScreenTo(page, 15 / 17 + 10 / storyTravel);
-  await expect(page.getByText('06 / UNIFIED UI')).toBeVisible();
+  await expect(features.getByText('06 / UNIFIED UI')).toBeVisible();
   await expect.poll(async () => glitchLine.evaluate((element) => (
     Number(getComputedStyle(element).opacity)
   ))).toBe(0);

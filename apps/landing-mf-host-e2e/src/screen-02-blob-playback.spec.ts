@@ -37,7 +37,9 @@ async function sampleBlobAnimation(blob: Locator): Promise<BlobAnimationSample> 
   });
 }
 
-test('02.06 — the full-screen blob freezes and resumes on backward scrolling', async ({
+test('02.06 — the full-screen blob freezes and resumes on backward scrolling', {
+  tag: '@desktop-effects',
+}, async ({
   page,
 }) => {
   const expectNoDiagnostics = observeLandingDiagnostics(page);
@@ -80,4 +82,27 @@ test('02.06 — the full-screen blob freezes and resumes on backward scrolling',
   expect(resumed.initialTime).toBeGreaterThanOrEqual(frozen.finalTime);
   expect(resumed.finalTime).toBeGreaterThan(resumed.initialTime);
   expectNoDiagnostics();
+});
+
+test('02.00 — the mobile landscape blob uses a static gradient', {
+  tag: '@mobile-effects',
+}, async ({ page }) => {
+  await page.setViewportSize({ width: 852, height: 393 });
+  await page.goto('/?testingMode=true');
+  await scrollSecondScreenTo(page, 2 / 17);
+
+  const blob = page.getByRole('progressbar', { name: 'Current feature scroll progress' });
+  const { animationName, backgroundImage, filter } = await blob.evaluate((element) => {
+    const style = getComputedStyle(element, '::before');
+
+    return {
+      animationName: style.animationName,
+      backgroundImage: style.backgroundImage,
+      filter: style.filter,
+    };
+  });
+
+  expect(animationName).toBe('none');
+  expect(backgroundImage).toContain('radial-gradient(');
+  expect(filter).toBe('none');
 });

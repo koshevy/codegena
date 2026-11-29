@@ -3,6 +3,8 @@ import { useTheme } from '@mui/material/styles';
 import type { RefObject } from 'react';
 import { useContext, useEffect, useRef } from 'react';
 
+import { useShouldLimitEffects } from '../shader';
+
 function scheduleHaloLoad(loadHalo: () => void): () => void {
   if (typeof window.requestIdleCallback === 'function') {
     const idleCallback = window.requestIdleCallback(loadHalo);
@@ -23,6 +25,7 @@ export function useHalo(canLoadHalo: boolean): RefObject<HTMLDivElement | null> 
 
   const haloRef = useRef<HTMLDivElement>(null);
   const theme = useTheme();
+  const shouldLimitEffects = useShouldLimitEffects();
 
   useEffect(() => {
     const element = haloRef.current;
@@ -31,7 +34,9 @@ export function useHalo(canLoadHalo: boolean): RefObject<HTMLDivElement | null> 
       '(prefers-reduced-motion: reduce)',
     ).matches;
 
-    if (!canLoadHalo || !element || prefersReducedMotion || isTestingMode) {
+    const shouldSkipHalo = shouldLimitEffects || prefersReducedMotion || isTestingMode;
+
+    if (!canLoadHalo || !element || shouldSkipHalo) {
       return;
     }
 
@@ -86,6 +91,7 @@ export function useHalo(canLoadHalo: boolean): RefObject<HTMLDivElement | null> 
     isTestingMode,
     theme.palette.background.default,
     theme.palette.secondary.main,
+    shouldLimitEffects,
   ]);
 
   return haloRef;

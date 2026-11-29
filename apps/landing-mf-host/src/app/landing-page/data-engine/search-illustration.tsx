@@ -2,6 +2,7 @@ import type { GraphSearchSource } from '@codegena/graph-search-core';
 import { SearchDrawer, SearchSuggestionsSourceProvider } from '@codegena/graph-search-ui';
 import { GradientButton } from '@codegena/ui-unified/buttons';
 import SearchIcon from '@mui/icons-material/Search';
+import useMediaQuery from '@mui/material/useMediaQuery';
 import type { MotionValue } from 'motion/react';
 import type { ReactElement } from 'react';
 
@@ -31,6 +32,7 @@ export function SearchIllustration({
     isOpen,
   } = useSearch();
 
+  const hasMousePointer = useMediaQuery('(hover: hover) and (pointer: fine)');
   const renderedSearchIcon = <SearchIcon aria-hidden />;
 
   return (
@@ -51,7 +53,7 @@ export function SearchIllustration({
         >
           Try searching GitHub’s API
         </GradientButton>
-        <ClickCue />
+        <ClickCue isAnimated={hasMousePointer} />
       </div>
       <SearchSuggestionsSourceProvider source={searchSource}>
         <SearchDrawer

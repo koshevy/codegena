@@ -34,6 +34,15 @@ export const SlideWindowStyles = styled(Box)(({ theme }) => `
     height: var(--landing-code-editor-height, min(54vh, 34rem));
   }
 
+  @supports (height: round(down, 100%, 1px)) {
+    @media (width > 700px) and (pointer: fine) {
+      /* Keep the macOS editor's fractional clipping edge on a whole pixel. */
+      &[data-variant='code'][data-mac='true'] .${slideWindowClasses.viewport} {
+        --landing-code-scrollport-height: round(down, 100%, 1px);
+      }
+    }
+  }
+
   .${slideWindowClasses.window} {
     background: ${theme.palette.background.paper};
     border: 1px solid ${theme.palette.divider};
@@ -51,14 +60,12 @@ export const SlideWindowStyles = styled(Box)(({ theme }) => `
     flex: 1;
     min-height: 0;
     overflow: clip;
-  }
-
-  &[data-variant='foldering']
-  .${slideWindowClasses.window}[data-kind='folder-tree']
-  .${slideWindowClasses.viewport} {
-    background: ${theme.palette.background.paper};
     position: relative;
     z-index: 1;
+  }
+
+  .${slideWindowClasses.slide}[data-kind='folder-tree'] {
+    background: ${theme.palette.background.paper};
   }
 
   .${slideWindowClasses.header} {
@@ -66,6 +73,26 @@ export const SlideWindowStyles = styled(Box)(({ theme }) => `
     position: relative;
     z-index: 1;
   }
+  @supports (-webkit-touch-callout: none) and (animation-timeline: view()) {
+    @media (width <= 700px) and (hover: none) and (pointer: coarse) {
+      &[data-variant='code']:not([data-drawer='true']) {
+        /* Keep code behind Safari’s toolbar across both viewport sizes. */
+        --landing-code-editor-height: calc(30svh + 100lvh - 100svh);
+      }
+
+      &[data-drawer='true'] .${slideWindowClasses.viewport} {
+        flex: 1;
+        height: auto;
+        min-height: 0;
+      }
+
+      /* Let the final line scroll above the toolbar while the editor paints behind it. */
+      &[data-drawer='true'] .${slideWindowClasses.viewport} pre[role='region'] > code {
+        padding-bottom: var(--peel-toolbar-inset, 0px);
+      }
+    }
+  }
+
   @media (max-width: 700px) {
     & { --landing-code-editor-height: 30svh; display: flex; flex-direction: column; }
 
@@ -77,6 +104,18 @@ export const SlideWindowStyles = styled(Box)(({ theme }) => `
 
     &[data-variant='code'] .${slideWindowClasses.viewport} {
       --code-editor-overlay-scrollbar-divider: none;
+    }
+
+    &:not([data-drawer='true']) .${slideWindowClasses.window}[data-kind='code'] {
+      background: transparent;
+
+      .${slideWindowClasses.header} {
+        background: ${alpha(theme.palette.background.paper, 0.86)};
+      }
+
+      .${slideWindowClasses.viewport} {
+        --code-editor-background: ${alpha(theme.palette.background.paper, 0.86)};
+      }
     }
 
     &[data-variant='foldering'] .${slideWindowClasses.window} {

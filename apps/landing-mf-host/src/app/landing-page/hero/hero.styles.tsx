@@ -1,6 +1,8 @@
 import Box from '@mui/material/Box';
 import { alpha, styled } from '@mui/material/styles';
 
+import { safariToolbarBleed } from '../feature-story';
+
 export const heroClasses = {
   bottomLine: 'Hero__bottomLine',
   content: 'Hero__content',
@@ -12,17 +14,21 @@ export const heroClasses = {
 // language=postcss
 export const HeroStyles = styled(Box)(({ theme }) => `
   & {
+    --hero-illumination: radial-gradient(
+      ellipse at 70% 42%,
+      ${alpha(theme.palette.secondary.main, 0.12)},
+      ${theme.palette.background.default} 58%
+    );
+
     height: calc(100svh + 970px);
     position: relative;
   }
 
   .${heroClasses.stage} {
+    --hero-inline-padding: clamp(1.25rem, 4vw, 4.5rem);
+
     align-items: center;
-    background: radial-gradient(
-      ellipse at 70% 42%,
-      ${alpha(theme.palette.secondary.main, 0.12)},
-      ${theme.palette.background.default} 58%
-    );
+    background: var(--hero-illumination);
     display: flex;
     flex-direction: column;
     gap: 1.3rem;
@@ -30,7 +36,7 @@ export const HeroStyles = styled(Box)(({ theme }) => `
     justify-content: center;
     min-height: max(760px, 100svh);
     overflow: visible;
-    padding: 7rem clamp(1.25rem, 4vw, 4.5rem) 6rem;
+    padding: 7rem var(--hero-inline-padding) 6rem;
     position: sticky;
     top: 0;
   }
@@ -51,14 +57,14 @@ export const HeroStyles = styled(Box)(({ theme }) => `
     z-index: -2;
   }
 
-  .${heroClasses.pattern} {
+  .${heroClasses.pattern},
+  &::before {
     background: linear-gradient(
       135deg,
       ${theme.palette.info.light},
       ${theme.palette.primary.light},
       ${theme.palette.secondary.light}
     );
-    inset: 0 0 -100svh;
     mask-image: url('/assets/hero-contours.svg');
     mask-position: center;
     mask-repeat: no-repeat;
@@ -66,6 +72,10 @@ export const HeroStyles = styled(Box)(({ theme }) => `
     opacity: ${theme.palette.mode === 'light' ? 0.3 : 0.14};
     pointer-events: none;
     position: absolute;
+  }
+
+  .${heroClasses.pattern} {
+    inset: 0 0 -100svh;
     transform-origin: 50% 25%;
     z-index: -1;
   }
@@ -136,12 +146,55 @@ export const HeroStyles = styled(Box)(({ theme }) => `
     .${heroClasses.stage} {
       padding-top: 5rem;
     }
+
+    .${heroClasses.content} {
+      width: 100%;
+    }
   }
 
   @media (max-width: 520px) and (max-height: 700px) {
     .${heroClasses.stage} {
       padding-bottom: 2rem;
       padding-top: 3rem;
+    }
+  }
+
+  @supports (-webkit-touch-callout: none) {
+    @media (max-width: 520px) {
+      .${heroClasses.stage} {
+        /* Keep the copy in place as Safari expands and collapses its toolbar. */
+        min-height: 100svh;
+        padding-bottom: 0;
+      }
+    }
+  }
+
+  @media (width <= 700px) {
+    @supports (-webkit-touch-callout: none) and (animation-timeline: view()) {
+      @media (hover: none) and (pointer: coarse) {
+        & {
+          background: var(--hero-illumination) top / 100% 100lvh no-repeat;
+        }
+
+        /* Paint the contours in document space, including under the toolbar. */
+        &::before {
+          content: '';
+          inset: 0;
+        }
+
+        .${heroClasses.stage} {
+          /* Extend the sticky box behind the toolbar and keep its content at 100svh. */
+          background: transparent;
+          border-bottom: calc(100lvh - 100svh + ${safariToolbarBleed}) solid transparent;
+          margin-bottom: calc(0px - ${safariToolbarBleed});
+          min-height: calc(100lvh + ${safariToolbarBleed});
+        }
+
+        .${heroClasses.pattern},
+        .${heroClasses.stage}::after {
+          display: none;
+        }
+      }
     }
   }
 `);

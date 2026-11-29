@@ -1,6 +1,12 @@
 import Typography from '@mui/material/Typography';
 import FocusTrap from '@mui/material/Unstable_TrapFocus';
-import { type ReactElement, type RefObject, Suspense, useId } from 'react';
+import {
+  type CSSProperties,
+  type ReactElement,
+  type RefObject,
+  Suspense,
+  useId,
+} from 'react';
 
 import { Actions } from './actions';
 import { LazyOverlay } from './lazy-overlay';
@@ -30,6 +36,7 @@ export function Menu({ cookieNoticeRef, pageContentRef }: MenuProps): ReactEleme
     hasOpened,
     isOpen,
     lastLinkRef,
+    pageScrollTop,
     toggleMenu,
     toggleRef,
   } = useOpen(pageContentRef, cookieNoticeRef);
@@ -40,6 +47,9 @@ export function Menu({ cookieNoticeRef, pageContentRef }: MenuProps): ReactEleme
   } = useHeaderVisibility();
 
   const isDetached = isHeaderOutOfView && !isOpen;
+  const focusLayerStyle: CSSProperties & { '--menu-page-top': string } = {
+    '--menu-page-top': `${pageScrollTop}px`,
+  };
 
   const renderedDesktopNavigation = <Links />;
 
@@ -90,7 +100,7 @@ export function Menu({ cookieNoticeRef, pageContentRef }: MenuProps): ReactEleme
         disableRestoreFocus
         open={isOpen}
       >
-        <MenuFocusLayerStyles>
+        <MenuFocusLayerStyles style={focusLayerStyle}>
           {renderedDrawerToggle}
           {renderedDrawerNavigation}
         </MenuFocusLayerStyles>

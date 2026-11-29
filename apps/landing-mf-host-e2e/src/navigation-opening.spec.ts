@@ -5,6 +5,7 @@ import { openEmbeddedPlayground } from './embedded-playground/journey';
 import {
   observeLandingDiagnostics,
   scrollSecondScreenTo,
+  waitForLandingFeatures,
   waitForWelcomeEntrance,
 } from './landing-journey';
 
@@ -101,14 +102,14 @@ async function expectMenuOpening(
   )), 'background stays in the same position throughout the slide').toBeUndefined();
 }
 
-test('01.22 — opening the menu during How it works holds the hero still', async ({
+test('01.22 — opening the menu during How to install holds the hero still', async ({
   page,
 }) => {
   const expectNoDiagnostics = observeLandingDiagnostics(page);
 
   await page.goto('/?testingMode=true');
   await waitForWelcomeEntrance(page);
-  await page.getByRole('button', { name: 'How it works', exact: true }).click();
+  await page.getByRole('button', { name: 'How to install', exact: true }).click();
 
   await expectMenuOpening(
     page.getByRole('heading', { level: 1 }),
@@ -157,6 +158,7 @@ test('03.04 — opening the menu keeps Ideology and the footer in place', async 
   const ideology = page.getByRole('heading', { name: 'Complexity management' });
   const footer = page.getByRole('contentinfo', { name: 'Site footer' });
 
+  await waitForLandingFeatures(page);
   await ideology.scrollIntoViewIfNeeded();
   await expectMenuOpening(ideology, openMenu);
   await page.getByRole('button', { name: 'Close navigation menu' }).click();

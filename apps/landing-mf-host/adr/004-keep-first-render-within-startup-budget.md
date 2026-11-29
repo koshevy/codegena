@@ -23,7 +23,8 @@ decision-makers: Codegena project maintainers
 - **Background work.** Start the lower section shell, prompt, custom scrollbar,
   and worker caching after the first view has had a frame to paint. Keep the
   CSS glow visible while the optional WebGL halo waits for the shell and an
-  idle browser callback. Ask the worker to warm the navigation overlay first.
+  idle browser callback on desktop. Touch-only layouts use the
+  CSS glow. Ask the worker to warm the navigation overlay first.
   Once the shell is ready, request the search preview and Playground entry
   through the `landingCompletelyLoaded` turn. The application layout
   owns that turn across navigation. Startup reads the groups from
@@ -33,7 +34,10 @@ decision-makers: Codegena project maintainers
   its carousel and keep inactive slides inert. Reserve space for the tallest
   caption so changing examples leaves the editor in place. The mobile drawer
   keeps the same editor instance. Load the blob renderer near the viewport
-  and load Glitch and Nebula as their chapters approach.
+  and load Glitch and Nebula as their chapters approach. The blob animates
+  on touch devices in normal browsing. In testing mode, touch layouts use
+  a static gradient for consistent screenshots and keep the scroll-driven
+  position.
 - **Warmup manifest.** The production build passes
   [its group configuration](../bundle-warmup/bundle-warmup-config.json) to
   `@codegena/pwa/rspack`, which maps groups to emitted JavaScript and CSS.

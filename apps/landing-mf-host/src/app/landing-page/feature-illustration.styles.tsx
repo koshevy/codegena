@@ -30,6 +30,7 @@ export const FeatureIllustrationStyles = styled(motion.div)(({
     filter: blur(30px);
     height: 125%;
     left: -10%;
+    pointer-events: none;
     position: absolute;
     top: -10%;
     width: 125%;
@@ -44,9 +45,23 @@ export const FeatureIllustrationStyles = styled(motion.div)(({
     z-index: 1;
   }
 
+  @supports (-webkit-touch-callout: none) and (animation-timeline: view()) {
+    @media (width <= 700px) and (hover: none) and (pointer: coarse) {
+      &:is([data-illustration='code'], [data-illustration='terminal'],
+        [data-illustration='foldering']) {
+        overflow: visible;
+      }
+
+      &:is([data-illustration='terminal'], [data-illustration='foldering']) {
+        /* Extend the preview without moving its top as the toolbar collapses. */
+        --landing-peel-bottom-bleed: max(4rem, env(safe-area-inset-bottom));
+      }
+    }
+  }
+
   @media (max-width: 700px) {
     & {
-      bottom: 0;
+      bottom: calc(0px - var(--landing-peel-bottom-bleed, 0px));
       height: 32svh;
       overflow: clip;
       padding-inline: 1rem;
@@ -64,7 +79,7 @@ export const FeatureIllustrationStyles = styled(motion.div)(({
     }
 
     &[data-illustration='foldering'] {
-      height: 42svh;
+      height: calc(42svh + var(--landing-peel-bottom-bleed, 0px));
     }
 
     &[data-illustration='search'] {

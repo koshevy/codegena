@@ -51,6 +51,7 @@ export function HeroIntro({
 
   const {
     accessibleText,
+    canFadeCopy,
     segments,
   } = useScrambledCopy(
     scrollY,
@@ -88,6 +89,20 @@ export function HeroIntro({
     </span>
   ));
 
+  const renderedFadingCopy = (
+    <span
+      aria-hidden
+      className={heroIntroClasses.copyFade}
+    >
+      <span className={heroIntroClasses.opening}>{openingText}</span>
+      <span className={heroIntroClasses.idea}>{ideaText}</span>
+    </span>
+  );
+
+  const renderedCopyVisuals = canFadeCopy
+    ? renderedFadingCopy
+    : <span aria-hidden>{renderedCopySegments}</span>;
+
   const renderedCopy = (
     <MotionDiv
       className={heroIntroClasses.copy}
@@ -97,7 +112,7 @@ export function HeroIntro({
         <span className={heroIntroClasses.accessible}>
           {accessibleText}
         </span>
-        <span aria-hidden>{renderedCopySegments}</span>
+        {renderedCopyVisuals}
       </p>
     </MotionDiv>
   );

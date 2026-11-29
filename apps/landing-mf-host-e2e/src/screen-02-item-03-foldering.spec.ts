@@ -1,6 +1,7 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 import { expect, test } from '../fixtures';
+import { observeFolderingTransition } from '../foldering-transition';
 import {
   observeLandingDiagnostics,
   scrollSecondScreenTo,
@@ -96,6 +97,30 @@ test('02.03 — scroll opens folders, switches examples, and reverses each step'
   expectNoDiagnostics();
 });
 
+test('02.03 — the tree and code meet without a gap when switching slides', async ({
+  page,
+}) => {
+  await openFolderingStory(page);
+
+  const carousel = page.getByRole('region', {
+    name: 'OnePassword generated file hierarchy',
+  });
+
+  for (const [index, fileName] of [
+    [1, 'items/update-subset-attributes/index.ts'],
+    [0, 'oas3-onepassword-connect.json'],
+  ] as const) {
+    const slide = carousel.getByRole('button', {
+      name: `Show foldering example ${index + 1}: ${fileName}`,
+    });
+
+    await page.evaluate(observeFolderingTransition, index);
+    await slide.click();
+    await expect(carousel.locator('.SlideWindow__viewport'))
+      .toHaveAttribute('data-slide-transition', 'continuous');
+  }
+});
+
 test('02.03 — a manually collapsed folder reopens at the next scroll step', {
   tag: '@desktop-foldering',
 }, async ({ page }) => {
@@ -152,12 +177,11 @@ test('02.03 — mobile folder drawer lets you expand the generated tree', {
   expectNoDiagnostics();
 });
 
-test('02.03 — OnePassword files reveal shared types in domain folders', async ({
-  isMobile,
-  page,
-}) => {
-  const expectNoDiagnostics = observeLandingDiagnostics(page);
-
+async function openExpandedFolderingPreview(page: Page): Promise<{
+  illustration: Locator;
+  tree: Locator;
+  generatedFile: Locator;
+}> {
   await openFolderingStory(page);
 
   const playground = page.getByRole('region', {
@@ -193,51 +217,68 @@ test('02.03 — OnePassword files reveal shared types in domain folders', async 
   })).toBeVisible();
   await tree.getByRole('button', { name: 'Expand ./items/_common' }).click();
 
-  const collapseSharedItems = tree.getByRole('button', {
-    name: 'Collapse ./items/_common',
-  });
   const generatedFile = tree.getByRole('treeitem', {
     name: /generator-recipe\.ts/,
   });
 
-  if (isMobile) {
-    await generatedFile.scrollIntoViewIfNeeded();
-  }
+  return { illustration, tree, generatedFile };
+}
 
-  await returnToFolderingStart(page);
-
-  if (!isMobile) {
-    // Desktop fits the expanded rows from the first folder to the generated file.
-    await tree.evaluate(async (element, shouldRepaint) => {
-      element.parentElement?.scrollTo({ behavior: 'instant', top: 0 });
-
-      if (!shouldRepaint) {
-        return;
-      }
-
-      if (!(element instanceof HTMLElement)) {
-        throw new TypeError('Expected an HTML file tree.');
-      }
-
-      // Repaint stale text in Linux Chromium after the carousel settles.
-      const contentVisibility = element.style.contentVisibility;
-
-      element.style.contentVisibility = 'hidden';
-      await new Promise<void>((resolve) => {
-        requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
-      });
-      element.style.contentVisibility = contentVisibility;
-    }, process.platform === 'linux');
-    await expect(collapseSharedItems).toBeInViewport({ ratio: 1 });
-    await collapseSharedItems.hover();
-  }
-
+async function expectFolderingPreview(
+  illustration: Locator,
+  generatedFile: Locator,
+): Promise<void> {
   await expect(generatedFile).toBeInViewport();
   await expect(illustration.getByRole('group', {
     includeHidden: true,
     name: /^Example 2\/2:/,
   })).not.toBeInViewport();
+}
 
+test('02.03 — OnePassword files reveal shared types in domain folders on desktop', {
+  tag: '@desktop-foldering',
+}, async ({ page }) => {
+  const expectNoDiagnostics = observeLandingDiagnostics(page);
+  const { illustration, tree, generatedFile } = await openExpandedFolderingPreview(page);
+  const collapseSharedItems = tree.getByRole('button', {
+    name: 'Collapse ./items/_common',
+  });
+
+  await returnToFolderingStart(page);
+
+  // Desktop fits the expanded rows from the first folder to the generated file.
+  await tree.evaluate(async (element) => {
+    element.parentElement?.scrollTo({ behavior: 'instant', top: 0 });
+
+    if (!(element instanceof HTMLElement)) {
+      throw new TypeError('Expected an HTML file tree.');
+    }
+
+    // Repaint stale text in Linux Chromium after the carousel settles.
+    const contentVisibility = element.style.contentVisibility;
+
+    element.style.contentVisibility = 'hidden';
+    await new Promise<void>((resolve) => {
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+    });
+    element.style.contentVisibility = contentVisibility;
+  });
+  await expect(collapseSharedItems).toBeInViewport({ ratio: 1 });
+  await collapseSharedItems.hover();
+  await expectFolderingPreview(illustration, generatedFile);
+  await expect(page).toHaveScreenshot('02-03-onepassword-foldering.png');
+  expectNoDiagnostics();
+});
+
+test('02.03 — OnePassword files reveal shared types in domain folders on mobile', {
+  tag: '@mobile-foldering',
+}, async ({ page }) => {
+  const expectNoDiagnostics = observeLandingDiagnostics(page);
+  const { illustration, generatedFile } = await openExpandedFolderingPreview(page);
+
+  await generatedFile.scrollIntoViewIfNeeded();
+  await returnToFolderingStart(page);
+  await expectFolderingPreview(illustration, generatedFile);
   await expect(page).toHaveScreenshot('02-03-onepassword-foldering.png');
   expectNoDiagnostics();
 });

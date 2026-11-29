@@ -1,6 +1,7 @@
 import { CodegenaContact, CodegenaWordmark } from '@codegena/ui-unified/branding';
 import Box from '@mui/material/Box';
 import Link from '@mui/material/Link';
+import useMediaQuery from '@mui/material/useMediaQuery';
 import type { ReactElement, Ref } from 'react';
 
 import { policyItems } from './menu-items';
@@ -19,6 +20,7 @@ export function OverlayFooter({
   lastLinkRef,
   onClose,
 }: OverlayFooterProps): ReactElement {
+  const isPhone = useMediaQuery('(width <= 700px) and (pointer: coarse)');
   const renderedPolicyLinks = policyItems.map(({ href, label }) => (
     <Link
       component={HostLink}
@@ -31,7 +33,13 @@ export function OverlayFooter({
   ));
 
   return (
-    <OverlayFooterStyles>
+    <OverlayFooterStyles data-phone={isPhone || undefined}>
+      <nav
+        aria-label="Policies"
+        className={overlayFooterClasses.policies}
+      >
+        {renderedPolicyLinks}
+      </nav>
       <CodegenaWordmark className={overlayFooterClasses.brand} />
       <Box
         aria-label="Navigation contact"
@@ -39,13 +47,10 @@ export function OverlayFooter({
         component="footer"
         role="group"
       >
-        <nav
-          aria-label="Policies"
-          className={overlayFooterClasses.policies}
-        >
-          {renderedPolicyLinks}
-        </nav>
-        <CodegenaContact emailRef={lastLinkRef} />
+        <CodegenaContact
+          isSocialOnly={isPhone}
+          lastLinkRef={lastLinkRef}
+        />
       </Box>
     </OverlayFooterStyles>
   );

@@ -7,6 +7,9 @@ import {
 import type { RefObject } from 'react';
 import { useCallback, useLayoutEffect, useRef } from 'react';
 
+// Keep the two closing lines below the floating menu button on narrow screens.
+const narrowClosingTop = 56;
+
 interface PhraseEndingProps {
   contentRef: RefObject<HTMLDivElement | null>;
   headingRef: RefObject<HTMLHeadingElement | null>;
@@ -129,7 +132,7 @@ export function usePhraseEnding({
         - stage.getBoundingClientRect().top
         + heading.offsetTop;
 
-      finalY.set(32 - headingTop);
+      finalY.set(narrowClosingTop - headingTop);
     }
 
     sequenceWidth.set(sequence.offsetWidth);

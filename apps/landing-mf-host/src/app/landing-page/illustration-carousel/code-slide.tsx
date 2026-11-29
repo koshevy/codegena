@@ -4,17 +4,16 @@ import type { ReactElement } from 'react';
 import type { IllustrationCodeSlide } from './illustration-slide';
 
 interface CodeSlideProps {
-  height: string;
   slide: IllustrationCodeSlide;
 }
 
-export function CodeSlide({ height, slide }: CodeSlideProps): ReactElement {
+export function CodeSlide({ slide }: CodeSlideProps): ReactElement {
   const ariaLabel = `Generated code editor for ${slide.fileName}`;
 
   return (
     <GeneratedCodeEditor
       ariaLabel={ariaLabel}
-      height={height}
+      height="var(--landing-code-scrollport-height, 100%)"
       value={slide.source}
     />
   );

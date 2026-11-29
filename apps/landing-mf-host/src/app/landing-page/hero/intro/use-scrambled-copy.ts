@@ -7,16 +7,20 @@ import {
 } from './scramble-text';
 import {
   ideaText,
+  introTransitionEnd,
+  introTransitionStart,
   openingText,
 } from './text';
+import { useHydrationSnapshot } from '../../../hydration';
+import { useShouldLimitEffects } from '../../shader';
 
 interface ScrambledCopy {
   accessibleText: string;
+  canFadeCopy: boolean;
   segments: TextSegment[];
 }
 
-const start = 100;
-const duration = 220;
+const duration = introTransitionEnd - introTransitionStart;
 
 /**
  * Keeps the center-out text change aligned with reversible hero scrolling.
@@ -25,17 +29,29 @@ export function useScrambledCopy(
   scrollY: MotionValue<number>,
   shouldReduceMotion: boolean | null,
 ): ScrambledCopy {
+  const shouldLimitEffects = useShouldLimitEffects();
+  const hasScrollFade = useHydrationSnapshot(
+    () => (
+      CSS.supports('(-webkit-touch-callout: none) and (animation-timeline: scroll())')
+    ),
+    () => false,
+  );
+  const canFadeCopy = shouldLimitEffects && hasScrollFade;
+  const shouldStepCopy = shouldReduceMotion || canFadeCopy;
   const [progress, setProgress] = useState(() => (
-    Math.min(1, Math.max(0, (scrollY.get() - start) / duration))
+    Math.min(1, Math.max(0, (scrollY.get() - introTransitionStart) / duration))
   ));
 
   const handleScrollChange = useCallback((value: number): void => {
-    setProgress(Math.min(1, Math.max(0, (value - start) / duration)));
-  }, []);
+    const scrollProgress = (value - introTransitionStart) / duration;
+    const nextProgress = Math.min(1, Math.max(0, scrollProgress));
+
+    setProgress(shouldStepCopy ? Number(nextProgress >= 0.5) : nextProgress);
+  }, [shouldStepCopy]);
 
   useMotionValueEvent(scrollY, 'change', handleScrollChange);
 
-  const resolvedProgress = shouldReduceMotion
+  const resolvedProgress = shouldStepCopy
     ? Number(progress >= 0.5)
     : progress;
 
@@ -51,5 +67,5 @@ export function useScrambledCopy(
     )
   ), [resolvedProgress]);
 
-  return { accessibleText, segments };
+  return { accessibleText, canFadeCopy, segments };
 }

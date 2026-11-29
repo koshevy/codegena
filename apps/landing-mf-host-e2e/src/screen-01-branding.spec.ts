@@ -5,6 +5,7 @@ import {
   freezeSvgAnimation,
   observeLandingDiagnostics,
   scrollLandingTo,
+  waitForLandingFeatures,
 } from './landing-journey';
 
 function getGradientAngle(element: Element): number {
@@ -75,10 +76,8 @@ test('01.12 — the welcome scroll hint responds to width and motion preferences
     includeHidden: true,
     name: 'Feature section scroll progress',
   });
-  const footerCount = page.getByRole('status', {
-    includeHidden: true,
-    name: 'Landing section 8 of 8',
-  });
+  const footerCount = page.getByRole('contentinfo', { name: 'Site footer' })
+    .getByRole('status', { includeHidden: true, name: 'Landing section 8 of 8' });
   // The decorative document scrollbar has no accessible interaction role.
   const scrollbar = page.locator('.os-scrollbar-vertical.os-theme-codegena-window');
   const height = await page.evaluate(() => window.innerHeight);
@@ -175,6 +174,7 @@ test('01.14 — shared wordmark colors flow and honor reduced motion', async ({
   const footer = page.getByRole('contentinfo', { name: 'Site footer' });
   const wordmark = footer.getByRole('img', { name: 'Codegena wordmark' });
 
+  await waitForLandingFeatures(page);
   await wordmark.scrollIntoViewIfNeeded();
   await page.evaluate(() => document.fonts.ready);
   await freezeSvgAnimation(wordmark);

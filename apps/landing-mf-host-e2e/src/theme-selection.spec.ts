@@ -6,10 +6,12 @@ import {
   observeLandingDiagnostics,
   scrollLandingTo,
   scrollSecondScreenTo,
+  waitForLandingFeatures,
   waitForWelcomeEntrance,
 } from './landing-journey';
 
 async function chooseTheme(page: Page, theme: string): Promise<void> {
+  await waitForLandingFeatures(page);
   await page.getByRole('button', { name: /^Theme:/ }).click();
   await page.getByRole('menuitemradio', { name: theme, exact: true }).click();
   await expect(page.getByRole('button', { name: `Theme: ${theme}` })).toBeVisible();
@@ -32,6 +34,7 @@ test('01.08 — theme controls share a saved choice across both menus', async ({
   await expect(page.locator('body')).not.toHaveCSS('background-color', darkBackground);
   await page.reload();
   await waitForWelcomeEntrance(page);
+  await waitForLandingFeatures(page);
   await freezeSvgAnimation(page.getByRole('img', { name: 'Codegena logo' }));
   await expect(page.getByRole('button', { name: 'Theme: Light' })).toBeVisible();
   await expect.soft(page).toHaveScreenshot('01-theme-light.png');
@@ -118,6 +121,7 @@ test('01.09 — System follows the device while explicit themes stay selected', 
 
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/?testingMode=true');
+  await waitForLandingFeatures(page);
 
   const themeButton = page.getByRole('button', { name: 'Theme: Dark' });
 
@@ -153,6 +157,7 @@ test('01.11 — opening the theme menu keeps the page width stable', async ({ pa
 
   await page.goto('/?testingMode=true');
   await waitForWelcomeEntrance(page);
+  await waitForLandingFeatures(page);
 
   await page.evaluate(() => document.fonts.ready);
 

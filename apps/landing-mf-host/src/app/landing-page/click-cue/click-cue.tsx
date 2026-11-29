@@ -6,6 +6,7 @@ import { type ReactElement, useContext } from 'react';
 import { ClickCueStyles } from './click-cue.styles';
 
 interface ClickCueProps {
+  isAnimated?: boolean;
   tone?: 'light' | 'dark';
 }
 
@@ -26,11 +27,12 @@ const clickTransition = {
  * Points to a click target without becoming another focus target.
  */
 export function ClickCue({
+  isAnimated = true,
   tone = 'light',
 }: ClickCueProps): ReactElement {
   const { isTestingMode } = useContext(DevModeEnvContext);
   const shouldReduceMotion = useReducedMotion();
-  const shouldAnimate = !shouldReduceMotion && !isTestingMode;
+  const shouldAnimate = isAnimated && !shouldReduceMotion && !isTestingMode;
 
   return (
     <ClickCueStyles

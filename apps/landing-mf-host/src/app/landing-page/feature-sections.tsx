@@ -1,4 +1,5 @@
 import type { GraphSearchSource } from '@codegena/graph-search-core';
+import { DevModeEnvContext } from '@codegena/util-dev-mode';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import { motion } from 'motion/react';
 import {
@@ -9,6 +10,7 @@ import {
   type RefObject,
   Suspense,
   useCallback,
+  useContext,
   useRef,
 } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -28,6 +30,7 @@ import {
   useFeatureScroll,
   useProgressBlobOffset,
 } from './section-progress';
+import { useShouldLimitEffects } from './shader';
 import {
   useUnifiedUiDolly,
 } from './unified-ui';
@@ -57,6 +60,12 @@ export function FeatureSections({
   sectionRef,
 }: FeatureSectionsProps): ReactElement {
   const isNarrow = useMediaQuery('(max-width: 700px)');
+  const shouldLimitEffects = useShouldLimitEffects();
+  const { isTestingMode } = useContext(DevModeEnvContext);
+  const hasStaticBlob = shouldLimitEffects && isTestingMode;
+  const shouldUseNativeEntrance = isNarrow
+    && shouldLimitEffects
+    && CSS.supports('(-webkit-touch-callout: none) and (animation-timeline: view())');
   const navigate = useNavigate();
   const { search } = useLocation();
   const stageRef = useRef<HTMLDivElement>(null);
@@ -80,8 +89,8 @@ export function FeatureSections({
   const hasFlatStage = shouldReduceMotion;
   const blobOffset = useProgressBlobOffset(stageRef, blobProgress, isClosingSequence);
 
-  const handleOpenExample = useCallback((specUrl: string): void => {
-    void navigate(`${getPlaygroundPath(specUrl)}${search}`);
+  const handleOpenExample = useCallback(async (specUrl: string): Promise<void> => {
+    await navigate(`${getPlaygroundPath(specUrl)}${search}`);
   }, [
     navigate,
     search,
@@ -92,6 +101,7 @@ export function FeatureSections({
     handleSelect,
     handleZoomUpdate,
     labelOpacity,
+    sceneOrigin,
     sceneRef,
     target,
   } = useUnifiedUiDolly(handleOpenExample);
@@ -115,6 +125,7 @@ export function FeatureSections({
     >
       <motion.div
         className={featureSectionsClasses.stage}
+        data-unified-ui-covered={activeStep === 5 && isBlobCoveringScreen}
         ref={stageRef}
         style={{
           borderBottomLeftRadius: hasFlatStage ? 0 : stageBottomRadius,
@@ -122,10 +133,12 @@ export function FeatureSections({
           borderTopLeftRadius: hasFlatStage ? 0 : stageTopRadius,
           borderTopRightRadius: hasFlatStage ? 0 : stageTopRadius,
           scale: hasFlatStage ? 1 : stageScale,
-          y: stageY,
+          // Let scrolling reveal the stage after the hero prompt settles.
+          y: shouldUseNativeEntrance ? 0 : stageY,
         }}
       >
         <ProgressBlob
+          hasStaticAppearance={hasStaticBlob}
           isPaused={isBlobCoveringScreen}
           scale={blobScale}
           sectionProgress={sectionProgress}
@@ -147,6 +160,7 @@ export function FeatureSections({
         </motion.div>
         <FeatureIllustration
           activeStep={activeStep}
+          dollyOrigin={sceneOrigin}
           dollyTarget={target}
           folderingProgress={folderingProgress}
           labelOpacity={labelOpacity}

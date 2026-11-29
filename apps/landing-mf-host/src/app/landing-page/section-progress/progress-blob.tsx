@@ -13,6 +13,7 @@ import { useProgressBlobShader } from './use-progress-blob-shader';
 import { useProgressPercent } from './use-progress-percent';
 
 interface ProgressBlobProps {
+  hasStaticAppearance: boolean;
   isPaused: boolean;
   scale: MotionValue<number> | number;
   sectionProgress: MotionValue<number>;
@@ -24,6 +25,7 @@ interface ProgressBlobProps {
  * Tracks the active feature's scroll path down the centre of the stage.
  */
 export function ProgressBlob({
+  hasStaticAppearance,
   isPaused,
   scale,
   sectionProgress,
@@ -39,7 +41,7 @@ export function ProgressBlob({
     handleShaderReady,
     handleShaderUnavailable,
     isShaderReady,
-  } = useShader();
+  } = useShader(!hasStaticAppearance);
 
   const canLoadShader = canRenderShader && hasApproachedViewport;
 
@@ -69,7 +71,10 @@ export function ProgressBlob({
       aria-valuemax={100}
       aria-valuemin={0}
       aria-valuenow={progressPercent}
-      className={clsx({ [progressBlobClasses.paused]: isPaused })}
+      className={clsx({
+        [progressBlobClasses.hasStaticAppearance]: hasStaticAppearance,
+        [progressBlobClasses.paused]: isPaused,
+      })}
       data-has-shader={hasReadyShader ? 'true' : 'false'}
       role="progressbar"
       style={{

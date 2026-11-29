@@ -54,6 +54,19 @@ export const UnderConstructionStyles = styled(Drawer)(({ theme }) => `
     outline-color: ${theme.palette.warning.contrastText};
   }
 
+  @supports (-webkit-touch-callout: none) {
+    @media (hover: none) and (pointer: coarse) {
+      &.MuiModal-root {
+        /* Keep the scrim out of Safari's bottom edge sampling area. */
+        inset-block-end: 0.5rem;
+      }
+
+      & .MuiBackdrop-root {
+        position: absolute;
+      }
+    }
+  }
+
   @media (forced-colors: active) {
     & .MuiAlert-action :is(.Mui-focusVisible, :focus-visible) {
       outline-color: Highlight;

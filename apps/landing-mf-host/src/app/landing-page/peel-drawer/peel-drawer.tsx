@@ -12,6 +12,10 @@ interface PeelDrawerProps {
   open: boolean;
 }
 
+function anchorToDocument(element: HTMLDivElement | null): void {
+  element?.style.setProperty('--landing-peel-document-top', `${window.scrollY}px`);
+}
+
 /**
  * Shows a mobile illustration above the page in its expanded state.
  */
@@ -34,6 +38,7 @@ export function PeelDrawer({
         'aria-label': ariaLabel,
         'role': 'dialog',
       }}
+      ref={anchorToDocument}
       slotProps={{
         backdrop: {
           onTouchMove: onClose,

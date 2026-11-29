@@ -63,6 +63,13 @@ test('02.04 — GitHub graph search finds a generated declaration', async ({
     name: 'Click to try out the search',
   })).toBeVisible();
   await expect(page).toHaveScreenshot('02-04-data-engine.png');
+
+  const initialSuggestions = page.waitForResponse((response) => (
+    response.url().endsWith('/api/graph-search')
+    && response.fromServiceWorker()
+    && response.status() === 200
+  ));
+
   await demoButton.click();
 
   const drawer = page.getByRole('dialog', {
@@ -84,6 +91,7 @@ test('02.04 — GitHub graph search finds a generated declaration', async ({
     'placeholder',
     'Try something like "PublicEvent"',
   );
+  await initialSuggestions;
   await expect(drawer.getByRole('option').first()).toBeVisible();
   await expect(searchInput).toBeFocused();
 

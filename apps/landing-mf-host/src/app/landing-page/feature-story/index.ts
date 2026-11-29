@@ -1,3 +1,4 @@
+export { safariToolbarBleed } from './safari-toolbar-bleed';
 export type { FeatureTraits } from './feature-traits';
 export {
   cliEnd,

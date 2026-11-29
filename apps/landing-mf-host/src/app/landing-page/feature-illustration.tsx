@@ -50,6 +50,7 @@ const UnifiedUiNebula = lazy(async () => {
 
 interface FeatureIllustrationProps {
   activeStep: number;
+  dollyOrigin: MotionValue<string>;
   dollyTarget: UnifiedUiDollyTarget | null;
   folderingProgress: MotionValue<number>;
   labelOpacity: MotionValue<number>;
@@ -67,6 +68,7 @@ interface FeatureIllustrationProps {
  */
 export function FeatureIllustration({
   activeStep,
+  dollyOrigin,
   dollyTarget,
   folderingProgress,
   labelOpacity,
@@ -175,7 +177,7 @@ export function FeatureIllustration({
         onAnimationComplete={onDollyComplete}
         onUpdate={onDollyUpdate}
         ref={sceneRef}
-        style={{ transformOrigin: dollyTarget?.origin ?? 'center center' }}
+        style={{ transformOrigin: dollyOrigin }}
         transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
       >
         {renderedContent}

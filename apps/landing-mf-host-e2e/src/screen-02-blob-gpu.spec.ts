@@ -27,7 +27,9 @@ interface LayoutShift extends PerformanceEntry {
   value: number;
 }
 
-test('02.00 — Chrome reports no layout shifts for the moving blob', async ({ page }) => {
+test('02.00 — Chrome reports no layout shifts for the moving blob', async ({
+  page,
+}) => {
   await page.goto('/');
   await scrollSecondScreenTo(page, 1 / 17);
 
@@ -129,5 +131,29 @@ test('02.06 — the live GPU blob pauses and resumes without losing its renderer
   await expect(blob).toHaveAttribute('data-has-shader', 'true');
   await expect.poll(() => getGpuFrameCount(blob)).toBeGreaterThan(frozenFrames);
   expect(hasRequestedShaderRegistry).toBe(false);
+  expectNoDiagnostics();
+});
+
+test('02.00 — mobile scroll renders the blob without starting the halo', {
+  tag: '@mobile-effects',
+}, async ({ page }) => {
+  const expectNoDiagnostics = observeLandingDiagnostics(page);
+
+  await page.goto('/');
+
+  const blob = page.getByRole('progressbar', { name: 'Current feature scroll progress' });
+
+  await scrollSecondScreenTo(page, 1 / 17);
+  await expect(blob).toHaveAttribute('data-has-shader', 'true');
+  await expect(blob.locator('canvas')).toHaveCount(1);
+
+  await scrollSecondScreenTo(page, 15.5 / 17);
+  await expect(page.getByText('06 / UNIFIED UI')).toBeVisible();
+
+  await scrollSecondScreenTo(page, 3 / 17);
+  await expect(blob).toHaveAttribute('aria-valuenow', '75');
+  await expect(blob).toHaveAttribute('data-has-shader', 'true');
+  await expect(blob.locator('canvas')).toHaveCount(1);
+  await expect(page.locator('.Hero__halo canvas')).toHaveCount(0);
   expectNoDiagnostics();
 });

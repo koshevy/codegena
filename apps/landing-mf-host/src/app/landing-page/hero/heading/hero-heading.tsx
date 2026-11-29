@@ -67,9 +67,8 @@ export function HeroHeading({
         className={heroHeadingClasses.original}
         style={{ visibility: isOpeningVisible ? 'visible' : 'hidden' }}
       >
-        {firstLine}
-        <br />
-        {secondLine}
+        <span>{firstLine}</span>
+        <span>{secondLine}</span>
       </span>
       {renderedPhraseLines}
     </HeroHeadingStyles>

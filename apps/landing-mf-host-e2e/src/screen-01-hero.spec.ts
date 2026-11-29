@@ -3,6 +3,7 @@ import { type Locator, type Page } from '@playwright/test';
 import { expect, test } from '../fixtures';
 import {
   freezeSvgAnimation,
+  getInteractiveLandingFeatures,
   observeLandingDiagnostics,
   scrollLandingTo,
   waitForGeneratedCodeIllustration,
@@ -79,12 +80,12 @@ async function expectSecondScreenPeelClearance(
   }).evaluate((section) => (
     section.firstElementChild?.getBoundingClientRect().top ?? Infinity
   ));
-  const buttonBounds = await page.getByRole('button', {
+  const welcome = page.getByRole('region', { name: 'Welcome' });
+  const buttonBounds = await welcome.getByRole('link', {
     name: 'Playground',
+    exact: true,
   }).boundingBox();
-  const footerBounds = await page.getByRole('region', {
-    name: 'Welcome',
-  }).getByText('SCROLL TO DISCOVER').boundingBox();
+  const footerBounds = await welcome.getByText('SCROLL TO DISCOVER').boundingBox();
   const viewportHeight = await page.evaluate(() => window.innerHeight);
 
   if (!buttonBounds) {
@@ -128,17 +129,22 @@ test('01.01 — welcome screen opens with the brand and primary actions', async 
   await expect(page.getByRole('img', {
     name: 'Codegena logo',
   })).toBeVisible();
+
+  const playground = page.getByRole('region', { name: 'Welcome' })
+    .getByRole('link', { name: 'Playground', exact: true });
+
+  await expect(playground).toBeVisible();
+  await expect(playground).toBeEnabled();
   await expect(page.getByRole('button', {
-    name: 'Playground',
-  })).toBeVisible();
-  await expect(page.getByRole('button', {
-    name: 'How it works',
+    name: 'How to install',
   })).toBeVisible();
   await expect(page.getByRole('status', {
     includeHidden: true,
     name: 'Landing section 1 of 8',
   })).toBeVisible({ visible: !isMobile });
 
+  await expect(page.getByRole('progressbar', { name: 'Loading landing content' }))
+    .toBeHidden();
   await expect(page).toHaveScreenshot('01-01-welcome.png');
   expectNoDiagnostics();
 });
@@ -207,6 +213,27 @@ test('01.02 — scrolling transforms the welcome into the next screen', async ({
     name: finalHeading,
   })).toBeVisible();
   await expect(closingLine).toHaveCSS('color', titleColor);
+
+  const lineSpacing = await title.evaluate((element) => {
+    const { fontSize, lineHeight } = getComputedStyle(element);
+    const lineHeightPixels = Number(lineHeight.replace('px', ''));
+    const fontSizePixels = Number(fontSize.replace('px', ''));
+    const [first, second] = element.querySelectorAll('.PhraseLine__closing');
+
+    if (!first || !second) return null;
+
+    return {
+      lineHeightRatio: lineHeightPixels / fontSizePixels,
+      rowDistance: Math.round(
+        second.getBoundingClientRect().top - first.getBoundingClientRect().top,
+      ),
+      computedLineHeight: Math.round(lineHeightPixels),
+    };
+  });
+
+  expect(lineSpacing?.lineHeightRatio).toBeCloseTo(1.2);
+  expect(lineSpacing?.rowDistance)
+    .toBeGreaterThanOrEqual(lineSpacing?.computedLineHeight ?? 0);
   await expect.soft(page).toHaveScreenshot('01-07-final-headline.png');
   expectNoDiagnostics();
 
@@ -222,6 +249,50 @@ test('01.02 — scrolling transforms the welcome into the next screen', async ({
   expectNoDiagnostics();
 });
 
+test('01.02 — the desktop hero headline stays visible as the prompt enters', {
+  tag: '@desktop-effects',
+}, async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 960 });
+  await page.goto('/?testingMode=true');
+  await waitForWelcomeEntrance(page);
+
+  const title = page.getByRole('heading', { level: 1 });
+  const phrases = title.locator('.PhraseGroup__phrase, .PhraseLine__closing');
+
+  for (const scrollTop of [550, 650, 750]) {
+    await scrollLandingTo(page, scrollTop);
+    await expect.poll(() => phrases.evaluateAll((elements) => (
+      elements.some((element) => {
+        const { left, right, top, bottom, width } = element.getBoundingClientRect();
+        const visibleWidth = Math.min(right, window.innerWidth) - Math.max(left, 0);
+        const isOnScreen = width > 0 && visibleWidth >= width / 2
+          && top >= 0 && bottom <= window.innerHeight;
+
+        return isOnScreen && element.checkVisibility({
+          opacityProperty: true,
+          visibilityProperty: true,
+        });
+      })
+    )), { message: `Headline text is on screen at scroll position ${scrollTop}` })
+      .toBe(true);
+  }
+
+  const firstLine = title.getByText('You don\'t need expensive models.', { exact: true });
+  const secondLine = title.getByText('You need deterministic tools.', { exact: true });
+
+  await scrollLandingTo(page, 820);
+  await expect(firstLine).toBeInViewport({ ratio: 1 });
+
+  for (const scrollTop of [870, 930, 870]) {
+    await scrollLandingTo(page, scrollTop);
+    await expect(title).toHaveAccessibleName(finalHeading);
+    await expect(firstLine).toBeInViewport({ ratio: 1 });
+    await expect(secondLine).toBeInViewport({ ratio: 1 });
+    await expect(firstLine).toHaveCSS('opacity', '1');
+    await expect(secondLine).toHaveCSS('opacity', '1');
+  }
+});
+
 test('01.05 — hero actions lead to the prompt, feature story, and playground', async ({
   isMobile,
   page,
@@ -231,12 +302,12 @@ test('01.05 — hero actions lead to the prompt, feature story, and playground',
   await page.goto('/?testingMode=true');
   await waitForWelcomeEntrance(page);
 
-  const howItWorks = page.getByRole('button', { name: 'How it works' });
-  const initialActionWidth = await howItWorks.evaluate((element) => (
+  const howToInstall = page.getByRole('button', { name: 'How to install' });
+  const initialActionWidth = await howToInstall.evaluate((element) => (
     element.getBoundingClientRect().width
   ));
 
-  await howItWorks.click();
+  await howToInstall.click();
   await expect(page.getByRole('heading', {
     name: 'Prompt for your AI assistant',
   })).toBeVisible();
@@ -263,16 +334,18 @@ test('01.05 — hero actions lead to the prompt, feature story, and playground',
     name: 'Most detailed JSON Schema support',
   })).toBeVisible();
 
-  await page.reload();
+  await page.goto('/?testingMode=true');
   await waitForWelcomeEntrance(page);
-  await page.getByRole('button', { name: 'Playground' }).click();
-  await expect(page.getByRole('heading', {
-    name: 'Try the playground right here',
+
+  const encodedSpec = encodeURIComponent('/specifications/one-password.json');
+  const onePassword = new URL(`/playground/${encodedSpec}?testingMode=true`, page.url());
+
+  await page.getByRole('region', { name: 'Welcome' })
+    .getByRole('link', { name: 'Playground', exact: true }).click();
+  await expect(page).toHaveURL(onePassword.href);
+  await expect(page.getByRole('dialog', {
+    name: '1Password small API set (67 declarations) demo',
   })).toBeVisible();
-  await expect(page.getByRole('status', {
-    includeHidden: true,
-    name: 'Landing section 7 of 8',
-  })).toBeVisible({ visible: !isMobile });
   expectNoDiagnostics();
 });
 
@@ -359,9 +432,8 @@ test('01.06 — navigation presents the same links at wide and narrow widths', a
   const socialLinks = overlayContact.getByRole('navigation', {
     name: 'Social links',
   });
-  const policies = overlayContact.getByRole('navigation', {
-    name: 'Policies',
-  });
+  const policies = page.getByRole('region', { name: 'Navigation overlay' })
+    .getByRole('navigation', { name: 'Policies' });
 
   for (const name of ['Security', 'Personal data privacy']) {
     await expect(policies.getByRole('link', { name })).toBeVisible();
@@ -372,26 +444,18 @@ test('01.06 — navigation presents the same links at wide and narrow widths', a
   }
 
   await expect(overlayContact.getByText('Alexander Koshevoy · 2018–2026'))
-    .toBeVisible();
+    .toBeVisible({ visible: !isMobile });
 
   const emailLink = overlayContact.getByRole('link', {
     name: 'koshevy@gmail.com',
   });
 
-  await expect(emailLink).toBeVisible();
+  await expect(emailLink).toBeVisible({ visible: !isMobile });
 
-  await expect.poll(async () => {
-    const socialRight = await socialLinks.evaluate(
-      (element) => element.getBoundingClientRect().right,
-    );
-    const emailRight = await emailLink.evaluate(
-      (element) => element.getBoundingClientRect().right,
-    );
+  const linkAtMenuEnd = overlayContact.getByRole('link').last();
 
-    return Math.abs(socialRight - emailRight);
-  }).toBeLessThan(2);
   await page.keyboard.press('Shift+Tab');
-  await expect(emailLink).toBeFocused();
+  await expect(linkAtMenuEnd).toBeFocused();
 
   await page.keyboard.press('Tab');
   await expect(page.getByRole('button', { name: 'Close navigation menu' })).toBeFocused();
@@ -468,9 +532,7 @@ test('01.04 — the hero backdrop continues beside the entering playground', asy
   await page.goto('/?testingMode=true');
   await waitForWelcomeEntrance(page);
 
-  const playground = page.getByRole('region', {
-    name: 'Landing feature sections',
-  });
+  const playground = getInteractiveLandingFeatures(page);
   const overlapScrollPoint = await playground.evaluate((element) => (
     window.scrollY + element.getBoundingClientRect().top - window.innerHeight / 2
   ));

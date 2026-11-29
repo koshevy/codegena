@@ -51,14 +51,18 @@ export const WeUseCookiesStyles = styled(Drawer)(({ theme }) => `
 
   @media (width <= 520px) {
     & .MuiDrawer-paper {
-      bottom: calc(0.55rem + env(safe-area-inset-bottom, 0px));
       padding: 0.85rem 0.9rem;
       right: 0.55rem;
       width: calc(100% - 1.1rem);
     }
 
-    & .${cookieNoticeClasses.actions} .MuiButton-contained {
-      flex: 1 0 auto;
+    & .${cookieNoticeClasses.actions} {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    & .${cookieNoticeClasses.actions} > :first-child {
+      grid-column: 1 / -1;
     }
   }
 `);

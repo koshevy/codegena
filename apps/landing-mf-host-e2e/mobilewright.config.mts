@@ -1,0 +1,32 @@
+import { MobilecliDriver } from '@mobilewright/driver-mobilecli';
+import { defineConfig } from 'mobilewright';
+import { join } from 'node:path';
+
+const reports = process.env['SAFARI_REPORT_DIR'];
+const mobilecliUrl = process.env['MOBILECLI_URL'];
+
+if (!reports || !mobilecliUrl) {
+  throw new Error('Run iPhone Safari through the project’s Docker target.');
+}
+
+export default defineConfig({
+  testDir: './iphone-safari',
+  driver: new MobilecliDriver({
+    mobilecliPath: join(import.meta.dirname, 'iphone-safari/remote-mobilecli.mts'),
+    url: mobilecliUrl,
+    autoStart: false,
+  }),
+  outputDir: `${reports}/test-output`,
+  reporter: [
+    ['list'],
+    ['html', { open: 'never', outputFolder: `${reports}/mobilewright-report` }],
+  ],
+  platform: 'ios',
+  deviceType: 'simulator',
+  deviceName: /^iPhone 17$/,
+  bundleId: 'com.apple.mobilesafari',
+  projects: [{ name: 'iphone-safari' }],
+  workers: 1,
+  retries: 0,
+  timeout: 90_000,
+});
