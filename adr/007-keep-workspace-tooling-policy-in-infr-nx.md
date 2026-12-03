@@ -72,7 +72,7 @@ Consumer library tsconfigs use `nx.sync.ignoredDependencies` for this tooling-on
 
 - **🧭 Shared rule:** A workspace-wide convention **MUST** change the central config; a project-specific exception **SHOULD** use a narrow local override.
 - **📦 Published config:** Codegena NX Plugin **MUST** declare the ESLint packages its published flat config loads, including plugins loaded indirectly by Nx's presets. Its build **MUST** copy nested rule sets and exceptions referenced by that config.
-- **🔧 Reproducible install:** Contributors **MUST** use the npm version declared in the root package manifest. A normal `npm ci` **MUST** reproduce the compatibility repairs without globally disabling peer checks.
+- **🔧 Reproducible install:** Lockfile updates **MUST** use the npm version pinned in the root package manifest. CI may install the committed lockfile with the npm bundled with its pinned Node release. A normal `npm ci` **MUST** reproduce the compatibility repairs without globally disabling peer checks.
 - **🎨 CSS templates:** Styles written in MUI/Emotion template strings **SHOULD** use theme values for colors. Stylelint checks the embedded CSS; the shared ESLint rule warns when `styled` uses an object instead of a string template.
 - **🔌 Local build choice:** A consumer can add externals or assets. [Playground UI](../packages/playground-ui/rollup.config.cjs) does so; [OAS3 Visitor TypeScript](../packages/oas3-visitor-typescript/rollup.config.cjs) wraps its CLI build. OAS3 Core retains knowledge of its built entrypoints.
 - **⚙️ Bootstrap:** The package can use its own source-level helpers before its distribution bundle exists. Those helpers **MUST** remain loadable during configuration evaluation.

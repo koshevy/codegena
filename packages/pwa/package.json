@@ -1,6 +1,10 @@
 {
   "name": "@codegena/pwa",
   "version": "3.0.0",
+  "engines": {
+    "node": ">=22",
+    "npm": ">=11"
+  },
   "main": "./index.esm.js",
   "module": "./index.esm.js",
   "nx": {

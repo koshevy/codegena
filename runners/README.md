@@ -1,6 +1,6 @@
 # Codegena runners
 
-Both runner images come from the [same Dockerfile](pull-request/Dockerfile).
+Both runner images use Node 26.14.0 and its bundled npm from the [shared Dockerfile](pull-request/Dockerfile).
 The GitHub image adds the official Actions runner to the local act image.
 
 ## 🧪 Test workflows with act

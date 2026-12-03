@@ -10,7 +10,8 @@
     "!**/*.tsbuildinfo"
   ],
   "engines": {
-    "node": ">= 24"
+    "node": ">=22",
+    "npm": ">=11"
   },
   "nx": {
     "tags": [

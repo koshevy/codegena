@@ -14,30 +14,24 @@ defaults:
   run:
     shell: bash
 jobs:
-  nx-release:
+  alpha-release:
+    name: Alpha release
     if: github.ref == 'refs/heads/master' || github.ref == 'refs/heads/codegena-4.x'
     runs-on: ubuntu-24.04
-    outputs:
-      changed: ${{ steps.prepare.outputs.changed }}
-      deploy-uat: ${{ steps.deployment.outputs.enabled }}
     steps:
-      - &checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        name: Checkout
         with:
           fetch-depth: 0
           persist-credentials: false
-      - &setup-node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        name: Setup node
         if: ${{ !env.ACT }}
         with:
-          node-version: 24.22.3
+          node-version: 26.14.0
           package-manager-cache: false
-      - &install-npm
-        name: Install the workspace npm version
-        if: ${{ !env.ACT }}
-        run: npm install --global npm@12.2.3 --ignore-scripts --no-audit --no-fund
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --ignore-scripts
       - name: Prepare alpha releases
         id: prepare
         env:
@@ -51,105 +45,37 @@ jobs:
           npm exec -- nx release --preid "alpha.${GITHUB_RUN_NUMBER}" --skip-publish
           if [[ "$(git rev-parse HEAD)" != "$base" ]]; then
             tag=$(git describe --exact-match --tags --match 'v*-alpha.*' HEAD)
-            git bundle create "$RUNNER_TEMP/alpha-release.bundle" HEAD "refs/tags/$tag" "^$base"
-            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
           fi
-      - name: Upload release commit and tags
-        if: steps.prepare.outputs.changed == 'true'
-        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
-        with:
-          name: alpha-release
-          path: ${{ runner.temp }}/alpha-release.bundle
-          if-no-files-found: error
-          retention-days: 14
-          overwrite: true
-      - name: Select UAT deployment
-        id: deployment
-        run: echo "enabled=${{ !env.ACT || env.UAT_DEPLOY == 'true' }}" >> "$GITHUB_OUTPUT"
-
-  build:
-    name: Build apps and libraries
-    needs: nx-release
-    runs-on: ubuntu-24.04
-    steps:
-      - *checkout
-      - *setup-node
-      - *install-npm
-      - &install-dependencies
-        name: Install dependencies
-        run: npm ci
-      - &download-release
-        name: Download release commit and tags
-        if: needs.nx-release.outputs.changed == 'true'
-        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5.0.0
-        with:
-          name: alpha-release
-          path: ${{ runner.temp }}
-      - &checkout-release
-        name: Check out release commit
-        if: needs.nx-release.outputs.changed == 'true'
-        run: |
-          git fetch "$RUNNER_TEMP/alpha-release.bundle" HEAD 'refs/tags/*:refs/tags/*'
-          git checkout --detach FETCH_HEAD
       - name: Build apps and libraries
         run: npm exec -- nx run-many --target=build,build-alias --parallel=1
-      - name: Archive build output
-        run: |
-          tar --exclude=dist/out-tsc -cf "$RUNNER_TEMP/alpha-build-output.tar" \
-            dist packages/infr-docker-compose/dist
-      - name: Upload build output
-        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
-        with:
-          name: alpha-build-output
-          path: ${{ runner.temp }}/alpha-build-output.tar
-          if-no-files-found: error
-          retention-days: 14
-          overwrite: true
-
-  publish:
-    name: Publish
-    needs: [nx-release, build]
-    runs-on: ubuntu-24.04
-    steps:
-      - *checkout
-      - *setup-node
-      - *install-npm
-      - *download-release
-      - *checkout-release
-      - &download-build
-        name: Download build output
-        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5.0.0
-        with:
-          name: alpha-build-output
-          path: ${{ runner.temp }}
-      - &extract-build
-        name: Restore build output
-        run: tar -xf "$RUNNER_TEMP/alpha-build-output.tar"
-      - name: Release Artifacts
+      - name: Upload release artifacts
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
         with:
           name: alpha-builds
-          path: dist/
+          path: |
+            dist/
+            !dist/out-tsc/**
           if-no-files-found: error
           retention-days: 14
           overwrite: true
-      - name: Configure npm registry
-        if: needs.nx-release.outputs.changed == 'true'
+      - name: Configure the npm staging registry
+        if: steps.prepare.outputs.version != ''
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           registry-url: ${{ secrets.NPM_REGISTRY }}
           package-manager-cache: false
       - name: Publish
-        if: needs.nx-release.outputs.changed == 'true'
+        if: steps.prepare.outputs.version != ''
         env:
+          RELEASE_VERSION: ${{ steps.prepare.outputs.version }}
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           NPM_REGISTRY: ${{ secrets.NPM_REGISTRY }}
         run: |
           : "${NPM_REGISTRY:?Set the NPM_REGISTRY secret}" "${NODE_AUTH_TOKEN:?Set the NPM_TOKEN secret}"
-          tag=$(git describe --exact-match --tags --match 'v*-alpha.*' HEAD)
           staged=$(npm stage list --json --registry "$NPM_REGISTRY")
           git diff --name-only HEAD^ HEAD -- ':(glob)packages/*/package.json' | while IFS= read -r manifest; do
-            jq -r --arg version "${tag#v}" '
+            jq -r --arg version "$RELEASE_VERSION" '
               select(.version == $version and .private != true)
               | .name, .nx.targets["build-alias"].options.aliases[]?
             ' "$manifest"
@@ -158,34 +84,20 @@ jobs:
             if [[ "$name" == '@codegena/audit-ci' ]]; then
               directory=packages/audit-ci
             fi
-            jq -e --arg name "$name" --arg version "${tag#v}" '.name == $name and .version == $version' "$directory/package.json" >/dev/null
-            previous=$(jq -r --arg name "$name" --arg version "${tag#v}" '.[] | select(.packageName == $name and .version == $version and .tag == "alpha") | .shasum' <<< "$staged")
+            jq -e --arg name "$name" --arg version "$RELEASE_VERSION" '.name == $name and .version == $version' "$directory/package.json" >/dev/null
+            previous=$(jq -r --arg name "$name" --arg version "$RELEASE_VERSION" '.[] | select(.packageName == $name and .version == $version and .tag == "alpha") | .shasum' <<< "$staged")
             if [[ -n "$previous" ]]; then
-              checksum=$(npm pack "./$directory" --dry-run --json --ignore-scripts | jq -er --arg name "$name" '.[$name].shasum')
+              checksum=$(npm pack "./$directory" --dry-run --json --ignore-scripts | jq -er '.[].shasum')
               if [[ "$previous" != "$checksum" ]]; then
-                echo "Staged tarball differs for $name@${tag#v}" >&2
+                echo "Staged tarball differs for $name@$RELEASE_VERSION" >&2
                 exit 1
               fi
               continue
             fi
             npm stage publish "./$directory" --registry "$NPM_REGISTRY" --tag alpha --access public --ignore-scripts
           done
-
-  deploy-uat:
-    name: Deploy UAT
-    needs: [nx-release, publish]
-    if: needs.nx-release.outputs.deploy-uat == 'true'
-    runs-on: ubuntu-24.04
-    steps:
-      - *checkout
-      - *setup-node
-      - *install-npm
-      - *install-dependencies
-      - *download-release
-      - *checkout-release
-      - *download-build
-      - *extract-build
       - name: Resolve UAT registry
+        if: &deploy-uat ${{ !env.ACT || env.UAT_DEPLOY == 'true' }}
         id: registry
         env: &uat-compose-environment
           CADDY_IP_ADDRESS: ${{ secrets.UAT_IP_ADDRESS }}
@@ -206,17 +118,38 @@ jobs:
           fi
           printf 'host=%s\n' "$registry" >> "$GITHUB_OUTPUT"
       - name: Log in to the UAT registry
+        if: *deploy-uat
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ${{ steps.registry.outputs.host }}
           username: ${{ secrets.UAT_REGISTRY_USERNAME }}
           password: ${{ secrets.UAT_REGISTRY_TOKEN }}
+      - name: Clean UAT registry
+        if: *deploy-uat
+        timeout-minutes: 45
+        env:
+          CLEAR_REGISTRY_SNIPPET_LANDING: ${{ secrets.CLEAR_REGISTRY_SNIPPET_LANDING }}
+          UAT_REGISTRY_TOKEN: ${{ secrets.UAT_REGISTRY_TOKEN }}
+          UAT_SSR_IMAGE: ${{ secrets.UAT_SSR_IMAGE }}
+          UAT_CADDY_IMAGE: ${{ secrets.UAT_CADDY_IMAGE }}
+          UAT_SSH_HOST: ${{ secrets.UAT_SSH_HOST || env.UAT_SSH_HOST }}
+          UAT_SSH_PRIVATE_KEY: ${{ secrets.UAT_SSH_PRIVATE_KEY }}
+          UAT_SSH_KNOWN_HOSTS: ${{ secrets.UAT_SSH_KNOWN_HOSTS }}
+        run: |
+          : "${CLEAR_REGISTRY_SNIPPET_LANDING:?Set CLEAR_REGISTRY_SNIPPET_LANDING}"
+          if ! env -u CLEAR_REGISTRY_SNIPPET_LANDING bash -euo pipefail -s \
+            <<< "$CLEAR_REGISTRY_SNIPPET_LANDING" >/dev/null 2>&1; then
+            echo "::error::UAT registry cleanup failed"
+            exit 1
+          fi
       - name: Publish UAT images
+        if: *deploy-uat
         env: *uat-compose-environment
         run: |
           umask 077
           npm exec -- nx run landing-mf-host-ssr:docker-compose-push:uat --excludeTaskDependencies
       - name: Deploy UAT
+        if: *deploy-uat
         env:
           DEPLOY_SNIPPET_LANDING: ${{ secrets.DEPLOY_SNIPPET_LANDING }}
           UAT_SSH_HOST: ${{ secrets.UAT_SSH_HOST || env.UAT_SSH_HOST }}
@@ -230,6 +163,7 @@ jobs:
             3< <(printf '%s' "$DEPLOY_SNIPPET_LANDING") \
             < <(printf '%s' "$DEPLOY_SNIPPET_LANDING")
       - name: Verify public UAT HTTPS
+        if: *deploy-uat
         env:
           UAT_HOSTNAME: ${{ secrets.UAT_HOSTNAME }}
         run: |

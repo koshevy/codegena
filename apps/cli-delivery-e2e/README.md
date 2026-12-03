@@ -1,5 +1,6 @@
 # Package publication E2E
 
+The Linux and Windows consumers run the published CLI on Node 22 with npm 11.
 Run the suite with Docker Compose and access to npmjs.
 
 ```sh

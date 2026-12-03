@@ -1,6 +1,10 @@
 {
   "name": "@codegena/util-dev-mode",
   "version": "3.0.0",
+  "engines": {
+    "node": ">=22",
+    "npm": ">=11"
+  },
   "nx": {
     "tags": [
       "ui:publishable"

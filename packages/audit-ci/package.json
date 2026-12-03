@@ -23,7 +23,8 @@
     "vulnerabilities-ignore-schema.json"
   ],
   "engines": {
-    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+    "node": ">=22",
+    "npm": ">=11"
   },
   "nx": {
     "sourceRoot": "packages/audit-ci/src",

@@ -1,9 +1,6 @@
-ARG NODE_VERSION=24.22.3
-ARG NPM_VERSION=12.2.3
+ARG NODE_VERSION=26.14.0
 ARG CODEQL_VERSION=2.27.5
 FROM node:${NODE_VERSION}-slim AS node-toolchain
-ARG NPM_VERSION
-RUN npm install --global "npm@${NPM_VERSION}" --no-audit --no-fund
 FROM ubuntu:26.04 AS pull-request-act
 ARG CODEQL_VERSION
 ARG TARGETARCH
@@ -23,6 +20,7 @@ RUN apt-get update \
     git \
     gnupg \
     jq \
+    libatomic1 \
     lsb-release \
     openjdk-11-jdk-headless \
     openssh-client \

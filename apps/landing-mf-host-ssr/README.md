@@ -24,12 +24,12 @@ and browser assets before Compose packages them into the Bun image.
 ## Deploy to UAT
 
 Pushes to `master` and `codegena-4.x` run the
-[alpha workflow](../../.github/workflows/release-alpha.yml). When Nx prepares a
-release, its commit and shared tag pass between jobs in a local Git bundle.
-The alpha version includes the workflow run number. A retry reuses tarballs still in the
-staging queue after checking their contents. Both branches build the apps and
-libraries, stage the packages in npm, deploy UAT, and verify the public
-HTTPS build manifest against the release artifact.
+[alpha workflow](../../.github/workflows/release-alpha.yml). One job prepares the release, builds the apps and
+libraries, and uploads the build artifacts. When Nx creates a release commit,
+the job stages the versioned packages and their aliases from the same checkout.
+The alpha version includes the workflow run number. A retry checks the contents
+of any tarballs already in the staging queue. Both branches then deploy UAT
+and compare its public HTTPS build manifest with the local build.
 The workflow updates the two private UAT image tags and pulls them over SSH
 as `codegena-deploy`. The VM runs rootless Docker Compose and keeps its Caddy
 certificates across deployments. The executor resolves the references in the
@@ -49,6 +49,7 @@ Add these GitHub Actions secrets before running the workflow.
 | `UAT_REGISTRY_USERNAME` | Username with push access to the registry for both images |
 | `UAT_REGISTRY_TOKEN` | Token with push access to that registry |
 | `UAT_REGISTRY_PULL_CONFIG` | Docker `config.json` with read-only access |
+| `CLEAR_REGISTRY_SNIPPET_LANDING` | Private Bash hook for UAT registry cleanup on the release runner |
 | `DEPLOY_SNIPPET_LANDING` | Full Bash deployment script, including its line breaks |
 | `UAT_SSH_HOST` | SSH hostname or IP address for the deployment VM |
 | `UAT_SSH_PRIVATE_KEY` | Dedicated Ed25519 private key for `codegena-deploy` |
@@ -63,6 +64,10 @@ through the VM console before replacing the known-hosts secret.
 The workflow reads the deployment script from `DEPLOY_SNIPPET_LANDING`.
 Use the private copy at `~/.config/codegena/deploy-snippet-landing.sh` to
 set that GitHub secret.
+
+Immediately before each UAT image push, the release job runs
+`CLEAR_REGISTRY_SNIPPET_LANDING` to verify the running images and reclaim
+unused storage. If cleanup fails, the job stops before pushing either image.
 
 For an intentional UAT deployment through act, keep the matching secrets in
 `~/.config/codegena/.env.uat.secrets` and follow the

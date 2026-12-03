@@ -1,6 +1,10 @@
 {
   "name": "@codegena/notification-ui-core",
   "version": "3.0.0",
+  "engines": {
+    "node": ">=22",
+    "npm": ">=11"
+  },
   "type": "module",
   "main": "./index.esm.js",
   "module": "./index.esm.js",

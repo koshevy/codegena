@@ -1,6 +1,10 @@
 {
   "name": "@codegena/graph-search-core",
   "version": "3.0.0",
+  "engines": {
+    "node": ">=22",
+    "npm": ">=11"
+  },
   "type": "module",
   "main": "./dist/index.esm.js",
   "module": "./dist/index.esm.js",

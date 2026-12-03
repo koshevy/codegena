@@ -1,6 +1,10 @@
 {
   "name": "@codegena/infr-nx",
   "version": "3.0.0",
+  "engines": {
+    "node": ">=22",
+    "npm": ">=11"
+  },
   "type": "module",
   "executors": "./executors/executors.json",
   "main": "./dist/index.esm.js",

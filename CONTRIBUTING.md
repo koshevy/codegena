@@ -17,9 +17,10 @@ and workspace workflow. Project-specific guidance is available in
 
 ## Work locally
 
-Use the Node.js and npm versions declared in [package.json](package.json).
-The lockfile requires npm 12 because it records narrow peer-dependency repairs
-for ESLint 10 plugins. Install locked dependencies with `npm ci`, then inspect
+Use the npm version pinned in [package.json](package.json) when updating dependencies.
+npm 12 preserves the ESLint 10 peer dependency repairs in the lockfile. CI uses
+Node 26.14.0 and its bundled npm to install the existing lockfile.
+Install locked dependencies with `npm ci --ignore-scripts`, then inspect
 the project's resolved Nx targets before running the checks relevant to your
 change:
 

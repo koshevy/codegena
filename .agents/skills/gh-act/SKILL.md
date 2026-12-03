@@ -108,13 +108,13 @@ run_act push -W .github/workflows/release-alpha.yml \
   --artifact-server-addr "$(ipconfig getifaddr en0)"
 ```
 
-The release workflow requires an artifact server to transfer files between jobs.
+The alpha release job uses the local artifact server to save the final build for inspection.
 Use a directory outside the build output and an address the runner containers can reach.
 
 For an intentional UAT deployment, keep the matching GitHub Actions secrets
-in `~/.config/codegena/.env.uat.secrets`, including the full script as
-`DEPLOY_SNIPPET_LANDING`. Use `--secret-file` so the script is passed as
-a multiline secret. Keep the directory at mode `0700` and the file at `0600`.
+in `~/.config/codegena/.env.uat.secrets`, including the full private scripts as
+`DEPLOY_SNIPPET_LANDING` and `CLEAR_REGISTRY_SNIPPET_LANDING`. Use
+`--secret-file` to pass both multiline secrets. Keep the directory at mode `0700` and the file at `0600`.
 Pass the file only to the alpha release workflow.
 
 ```bash

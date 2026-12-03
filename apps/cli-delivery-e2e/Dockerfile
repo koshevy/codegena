@@ -71,9 +71,10 @@ CMD for package in /opt/packages/*; do \
 
 # TypeScript 6 is JavaScript and can be installed on the build platform.
 FROM --platform=$BUILDPLATFORM ${NODE_IMAGE} AS windows-compiler
+ARG NPM_VERSION
 ARG TYPESCRIPT_6_VERSION
 RUN npm install --prefix /opt --ignore-scripts --no-audit --no-fund \
-  "typescript@${TYPESCRIPT_6_VERSION:?}"
+  "typescript@${TYPESCRIPT_6_VERSION:?}" "npm@${NPM_VERSION:?}"
 FROM ubuntu:22.04 AS workspace-windows
 ARG WIN_NODE_VERSION
 ARG WINE_NODE_DIST_DIR
@@ -101,7 +102,9 @@ RUN node_archive="node-v${WIN_NODE_VERSION}-win-x64.zip" \
   && grep -F "  $node_archive" SHASUMS256.txt | sha256sum -c - \
   && unzip -q "$node_archive" \
   && mv "${node_archive%.zip}" "$WINE_NODE_DIST_DIR" \
-  && rm "$node_archive" SHASUMS256.txt
+  && rm "$node_archive" SHASUMS256.txt \
+  && rm -rf "$WINE_NODE_DIST_DIR/node_modules/npm"
+COPY --from=windows-compiler /opt/node_modules/npm ${WINE_NODE_DIST_DIR}/node_modules/npm
 WORKDIR /opt/e2e
 COPY dist/apps/playground-mf-remote/specifications/one-password.json ./
 COPY apps/cli-delivery-e2e/docker-files/consumers/05-root-named/one-password/valid.ts.template ./valid.ts

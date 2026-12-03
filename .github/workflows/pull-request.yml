@@ -139,7 +139,7 @@ jobs:
         name: Install dependencies
         id: install-dependencies
         if: ${{ !cancelled() && steps.source.outcome == 'success' }}
-        run: npm ci
+        run: npm ci --ignore-scripts
       - name: Audit NPM packages
         if: ${{ !cancelled() && steps.install-dependencies.outcome == 'success' }}
         run: npm exec -- @codegena/audit-ci
@@ -148,7 +148,7 @@ jobs:
         if: ${{ !cancelled() && steps.source.outcome == 'success' }}
         run: |
           mkdir -p "$AUDIT_REPORTS_DIRECTORY"
-          npm exec --yes --package=@cyclonedx/cyclonedx-npm@7.0.1 -- cyclonedx-npm \
+          npm exec --yes --ignore-scripts --package=@cyclonedx/cyclonedx-npm@7.0.1 -- cyclonedx-npm \
             --output-format JSON \
             --output-file "$AUDIT_REPORTS_DIRECTORY/bom.cdx.json" \
             --package-lock-only \
@@ -299,6 +299,11 @@ jobs:
         if: ${{ !cancelled() && env.ACT }}
         with:
           persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: steps.source.outcome == 'success'
+        with:
+          node-version: 26.14.0
+          package-manager-cache: false
       - *install-dependencies
       - name: Run iPhone Safari E2E
         if: ${{ !cancelled() && steps.install-dependencies.outcome == 'success' }}
