@@ -186,7 +186,8 @@ jobs:
         with: *security-artifacts
   nx-targets:
     needs: [checkout, security-issues]
-    if: ${{ !cancelled() && needs.checkout.result == 'success' && needs.security-issues.result == 'success' }}
+    # Keep the running job eligible for teardown when GitHub cancels its work.
+    if: ${{ always() && needs.checkout.result == 'success' && needs.security-issues.result == 'success' }}
     runs-on: self-hosted
     outputs:
       pages-artifact-name: >-
@@ -201,15 +202,18 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         id: source
+        if: ${{ !cancelled() }}
         with:
           fetch-depth: 0
           persist-credentials: false
       - *install-dependencies
       - name: Install Chromium for E2E
+        if: ${{ !cancelled() && steps.install-dependencies.outcome == 'success' }}
         # Both runner images include Chromium's system dependencies.
         run: npm exec -- playwright install chromium
       - name: Run affected targets
         id: affected-targets
+        if: ${{ !cancelled() && success() }}
         env:
           NX_BASE: ${{ needs.checkout.outputs.base }}
           NX_HEAD: ${{ needs.checkout.outputs.head }}
@@ -224,10 +228,16 @@ jobs:
           playwright_container="$(docker compose ps --all --quiet playwright)"
           [[ -n "$playwright_container" ]] || exit 0
 
-          trap 'docker compose down' EXIT
           reports=dist/.playwright/apps/landing-mf-host-e2e
           mkdir -p "$GITHUB_WORKSPACE/$reports"
           docker compose cp "playwright:/workspace/$reports/." "$GITHUB_WORKSPACE/$reports/"
+      - &clean-landing-tests
+        name: Remove the landing test stack
+        if: ${{ always() && steps.source.outcome == 'success' }}
+        working-directory: apps/landing-mf-host-e2e
+        env:
+          COMPOSE_ENV_FILES: ../landing-mf-host-ssr/.env.local
+        run: docker compose --profile '*' down --remove-orphans --volumes
       - name: E2E Artifacts
         if: ${{ !cancelled() && !env.ACT }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -278,20 +288,22 @@ jobs:
     name: iPhone Safari E2E
     needs: [checkout, security-issues]
     if: >-
-      ${{ !cancelled() && vars.IPHONE_SAFARI == 'true'
+      ${{ always() && vars.IPHONE_SAFARI == 'true'
           && needs.checkout.result == 'success' && needs.security-issues.result == 'success' }}
     runs-on: macos-latest
+    env:
+      COMPOSE_PROJECT_NAME: codegena-pr-${{ github.run_id }}-${{ github.run_attempt }}-safari
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: env.ACT
+        id: source
+        if: ${{ !cancelled() && env.ACT }}
         with:
           persist-credentials: false
-      - name: Install dependencies
-        if: env.ACT
-        run: npm ci
+      - *install-dependencies
       - name: Run iPhone Safari E2E
-        if: env.ACT
+        if: ${{ !cancelled() && steps.install-dependencies.outcome == 'success' }}
         run: npm exec -- nx run landing-mf-host-e2e:e2e-iphone-safari
+      - *clean-landing-tests
       - name: iPhone Safari E2E Artifacts (act)
         if: ${{ !cancelled() && env.ACT && env.ACTIONS_RESULTS_URL != '' }}
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0

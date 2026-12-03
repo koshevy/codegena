@@ -1,10 +1,9 @@
 name: Alpha Release for Codegena Monorepo
 on:
   push:
-    # Allow a UAT rehearsal before this workflow reaches master.
     branches:
       - master
-#      - codegena-4.x
+      - codegena-4.x
   workflow_dispatch:
 concurrency:
   group: release-alpha-uat
@@ -50,6 +49,7 @@ jobs:
           GIT_COMMITTER_EMAIL: release@codegena.invalid
         run: |
           base=$(git rev-parse HEAD)
+          npm exec -- nx run @codegena/source:apply-dependency-patches
           npm exec -- nx release --preid alpha --skip-publish
           if [[ "$(git rev-parse HEAD)" != "$base" ]]; then
             mapfile -t tags < <(git tag --points-at HEAD --list '@codegena/*@*-alpha.*')
@@ -215,3 +215,10 @@ jobs:
           env -u DEPLOY_SNIPPET_LANDING bash -c 'source /dev/stdin' /dev/fd/3 dist/docker-compose \
             3< <(printf '%s' "$DEPLOY_SNIPPET_LANDING") \
             < <(printf '%s' "$DEPLOY_SNIPPET_LANDING")
+      - name: Verify public UAT HTTPS
+        env:
+          UAT_HOSTNAME: ${{ secrets.UAT_HOSTNAME }}
+        run: |
+          curl --fail --silent --show-error --compressed --retry 3 \
+            "https://${UAT_HOSTNAME}/bundle-warmup.json" --output "$RUNNER_TEMP/uat-bundle-warmup.json"
+          cmp dist/apps/landing-mf-host/bundle-warmup.json "$RUNNER_TEMP/uat-bundle-warmup.json"
