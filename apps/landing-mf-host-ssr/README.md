@@ -23,13 +23,13 @@ and browser assets before Compose packages them into the Bun image.
 
 ## Deploy to UAT
 
-Pushes to `master` and `codegena-4.x` run the
-[alpha workflow](../../.github/workflows/release-alpha.yml). One job prepares the release, builds the apps and
+The [alpha workflow](../../.github/workflows/release-alpha.yml) runs on pushes to
+`master` and can also be started manually for `master`. One job prepares the release, builds the apps and
 libraries, and uploads the build artifacts. When Nx creates a release commit,
 the job stages the versioned packages and their aliases from the same checkout.
 The alpha version includes the workflow run number. A retry checks the contents
-of any tarballs already in the staging queue. Both branches then deploy UAT
-and compare its public HTTPS build manifest with the local build.
+of any tarballs already in the staging queue. The job then deploys to UAT
+and compares its public HTTPS build manifest with the local build.
 The workflow updates the two private UAT image tags and pulls them over SSH
 as `codegena-deploy`. The VM runs rootless Docker Compose and keeps its Caddy
 certificates across deployments. The executor resolves the references in the

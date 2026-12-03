@@ -310,6 +310,14 @@ Run `npm exec -- nx sync:check` to verify project-reference synchronization.
     dist/.playwright/apps/landing-mf-host-e2e/
   ```
 
+- After copying the reports, release the test network. Use the same
+  `COMPOSE_PROJECT_NAME` that you used to start the stack.
+
+  ```sh
+  docker compose --env-file apps/landing-mf-host-ssr/.env.local -f apps/landing-mf-host-e2e/docker-compose.yml \
+    --profile '*' down
+  ```
+
 - Run the shared landing journeys in desktop Chrome and mobile Chromium.
   Use the iPhone Safari suite as the reference for iOS-specific behavior.
 - Device-specific gestures **MUST** run only where a person can perform them;

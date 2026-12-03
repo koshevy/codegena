@@ -3,11 +3,7 @@ on:
   push:
     branches:
       - master
-      - codegena-4.x
   workflow_dispatch:
-concurrency:
-  group: release-alpha-uat
-  cancel-in-progress: false
 permissions:
   contents: read
 defaults:
@@ -16,7 +12,10 @@ defaults:
 jobs:
   alpha-release:
     name: Alpha release
-    if: github.ref == 'refs/heads/master' || github.ref == 'refs/heads/codegena-4.x'
+    if: github.ref == 'refs/heads/master'
+    concurrency:
+      group: release-alpha-uat
+      cancel-in-progress: false
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
