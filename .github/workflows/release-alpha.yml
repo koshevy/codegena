@@ -37,10 +37,8 @@ jobs:
         if: ${{ !env.ACT }}
         run: npm install --global npm@12.2.3 --ignore-scripts --no-audit --no-fund
       - name: Install dependencies
-        if: github.ref == 'refs/heads/master'
         run: npm ci
       - name: Prepare alpha releases
-        if: github.ref == 'refs/heads/master'
         id: prepare
         env:
           GIT_AUTHOR_NAME: Codegena Release
@@ -50,10 +48,10 @@ jobs:
         run: |
           base=$(git rev-parse HEAD)
           npm exec -- nx run @codegena/source:apply-dependency-patches
-          npm exec -- nx release --preid alpha --skip-publish
+          npm exec -- nx release --preid "alpha.${GITHUB_RUN_NUMBER}" --skip-publish
           if [[ "$(git rev-parse HEAD)" != "$base" ]]; then
-            mapfile -t tags < <(git tag --points-at HEAD --list '@codegena/*@*-alpha.*')
-            git bundle create "$RUNNER_TEMP/alpha-release.bundle" HEAD "${tags[@]}" "^$base"
+            tag=$(git describe --exact-match --tags --match 'v*-alpha.*' HEAD)
+            git bundle create "$RUNNER_TEMP/alpha-release.bundle" HEAD "refs/tags/$tag" "^$base"
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
       - name: Upload release commit and tags
@@ -94,7 +92,7 @@ jobs:
           git fetch "$RUNNER_TEMP/alpha-release.bundle" HEAD 'refs/tags/*:refs/tags/*'
           git checkout --detach FETCH_HEAD
       - name: Build apps and libraries
-        run: npm exec -- nx run-many --target=build --parallel=1
+        run: npm exec -- nx run-many --target=build,build-alias --parallel=1
       - name: Archive build output
         run: |
           tar --exclude=dist/out-tsc -cf "$RUNNER_TEMP/alpha-build-output.tar" \
@@ -148,11 +146,27 @@ jobs:
           NPM_REGISTRY: ${{ secrets.NPM_REGISTRY }}
         run: |
           : "${NPM_REGISTRY:?Set the NPM_REGISTRY secret}" "${NODE_AUTH_TOKEN:?Set the NPM_TOKEN secret}"
-          git tag --points-at HEAD --list '@codegena/*@*-alpha.*' | while IFS= read -r tag; do
-            name="${tag%@*}"
-            directory="dist/${name#@codegena/}"
+          tag=$(git describe --exact-match --tags --match 'v*-alpha.*' HEAD)
+          staged=$(npm stage list --json --registry "$NPM_REGISTRY")
+          git diff --name-only HEAD^ HEAD -- ':(glob)packages/*/package.json' | while IFS= read -r manifest; do
+            jq -r --arg version "${tag#v}" '
+              select(.version == $version and .private != true)
+              | .name, .nx.targets["build-alias"].options.aliases[]?
+            ' "$manifest"
+          done | while IFS= read -r name; do
+            directory="dist/${name##*/}"
             if [[ "$name" == '@codegena/audit-ci' ]]; then
               directory=packages/audit-ci
+            fi
+            jq -e --arg name "$name" --arg version "${tag#v}" '.name == $name and .version == $version' "$directory/package.json" >/dev/null
+            previous=$(jq -r --arg name "$name" --arg version "${tag#v}" '.[] | select(.packageName == $name and .version == $version and .tag == "alpha") | .shasum' <<< "$staged")
+            if [[ -n "$previous" ]]; then
+              checksum=$(npm pack "./$directory" --dry-run --json --ignore-scripts | jq -er --arg name "$name" '.[$name].shasum')
+              if [[ "$previous" != "$checksum" ]]; then
+                echo "Staged tarball differs for $name@${tag#v}" >&2
+                exit 1
+              fi
+              continue
             fi
             npm stage publish "./$directory" --registry "$NPM_REGISTRY" --tag alpha --access public --ignore-scripts
           done

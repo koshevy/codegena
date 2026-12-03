@@ -1,6 +1,6 @@
 {
   "name": "@codegena/oas3-visitor-typescript",
-  "version": "0.0.1",
+  "version": "3.0.0",
   "type": "module",
   "main": "../../dist/oas3-visitor-typescript/index.cjs",
   "module": "../../dist/oas3-visitor-typescript/index.esm.js",
@@ -25,6 +25,14 @@
         "outputs": [
           "{workspaceRoot}/dist/oas3-visitor-typescript"
         ]
+      },
+      "build-alias": {
+        "executor": "@codegena/infr-nx:build-alias",
+        "outputs": ["{workspaceRoot}/dist/oapi3ts", "{workspaceRoot}/dist/oapi3codegen"],
+        "options": {
+          "buildDirectory": "dist/oas3-visitor-typescript",
+          "aliases": ["@codegena/oapi3ts", "oapi3codegen"]
+        }
       },
       "test": {
         "dependsOn": [

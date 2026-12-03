@@ -8,6 +8,7 @@ const { join } = require('node:path');
 
 module.exports = createRollupConfig({
   additionalAssetDirs: [
+    './executors',
     './eslint-config',
     './eslint-config/exceptions-to-the-rules',
     './eslint-config/large-rules',

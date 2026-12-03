@@ -23,10 +23,13 @@ and browser assets before Compose packages them into the Bun image.
 
 ## Deploy to UAT
 
-The [alpha workflow](../../.github/workflows/release-alpha.yml) runs on pushes
-to `master` and, for the UAT rehearsal, to `codegena-4.x`. Both branches build
-and deploy UAT. Only `master` stages npm packages. After deployment, the workflow
-checks the public HTTPS build manifest against the release artifact.
+Pushes to `master` and `codegena-4.x` run the
+[alpha workflow](../../.github/workflows/release-alpha.yml). When Nx prepares a
+release, its commit and shared tag pass between jobs in a local Git bundle.
+The alpha version includes the workflow run number. A retry reuses tarballs still in the
+staging queue after checking their contents. Both branches build the apps and
+libraries, stage the packages in npm, deploy UAT, and verify the public
+HTTPS build manifest against the release artifact.
 The workflow updates the two private UAT image tags and pulls them over SSH
 as `codegena-deploy`. The VM runs rootless Docker Compose and keeps its Caddy
 certificates across deployments. The executor resolves the references in the
@@ -38,7 +41,7 @@ Add these GitHub Actions secrets before running the workflow.
 | Secret | Value |
 | --- | --- |
 | `NPM_REGISTRY` | npm registry URL for staged alpha packages |
-| `NPM_TOKEN` | Token permitted to stage those packages |
+| `NPM_TOKEN` | Token permitted to list staged packages and stage new versions |
 | `UAT_HOSTNAME` | Public UAT hostname |
 | `UAT_IP_ADDRESS` | Public UAT IP address |
 | `UAT_SSR_IMAGE` | Fully qualified SSR image reference with the UAT tag |

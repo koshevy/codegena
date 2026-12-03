@@ -5,7 +5,7 @@
   "type": "module",
   "devDependencies": {
     "@codegena/infr-docker-compose": "^0.0.1",
-    "@codegena/infr-nx": "^0.0.1",
+    "@codegena/infr-nx": "^3.0.0",
     "@nx/jest": "23.3.2",
     "@types/fs-extra": "^11.0.4",
     "@types/jest": "~30.0.0",

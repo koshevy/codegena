@@ -16,7 +16,7 @@
     "typescript": "6.0.3"
   },
   "peerDependencies": {
-    "@codegena/pwa": "0.x",
+    "@codegena/pwa": "3.x",
     "hono": "4.x"
   }
 }

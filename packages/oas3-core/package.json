@@ -1,6 +1,6 @@
 {
   "name": "@codegena/oas3-core",
-  "version": "0.0.1",
+  "version": "3.0.0",
   "type": "module",
   "main": "./dist/index.esm.js",
   "module": "./dist/index.esm.js",

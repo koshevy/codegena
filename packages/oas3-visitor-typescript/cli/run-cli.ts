@@ -1,5 +1,8 @@
+import { basename } from 'node:path';
+
 import { convertCommand } from './commands';
 import { createGreeting } from '../greeting';
+import { name as packageName } from '../package.json';
 
 const programDescription = [
   'Generate TypeScript from JSON Schema and OpenAPI 3 with an AST-powered engine.',
@@ -13,7 +16,7 @@ export async function runCli(args = process.argv.slice(2)): Promise<void> {
   process.stdout.write(`${createGreeting()}\n`);
 
   await y
-    .scriptName('oas3-visitor-typescript')
+    .scriptName(basename(packageName))
     .wrap(Math.max(90, y.terminalWidth()))
     .usage('$0 <command> [options]')
     .epilogue(programDescription)

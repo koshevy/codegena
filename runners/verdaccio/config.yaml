@@ -9,10 +9,11 @@ auth:
     max_users: 1
 
 packages:
-  '@codegena/*':
+  '@codegena/*': &staged_package
     access: $authenticated
     stage: act-stager
     publish: release-maintainer
+  'oapi3codegen': *staged_package
 
 web:
   enable: true

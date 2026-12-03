@@ -6,10 +6,13 @@
   "tags": ["application:backend"],
   "implicitDependencies": ["@codegena/oas3-visitor-typescript"],
   "targets": {
+    "test": {
+      "dependsOn": ["^build-alias"]
+    },
     "e2e": {
       "executor": "nx:run-commands",
       "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
-      "dependsOn": ["^build"],
+      "dependsOn": ["^build-alias"],
       "options": {
         "cwd": "apps/oas3-visitor-typescript-e2e",
         "command": "jest --config jest.config.cts --runInBand"

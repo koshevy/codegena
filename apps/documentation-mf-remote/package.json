@@ -32,7 +32,7 @@
   "peerDependencies": {
     "@codegena/ui-theme": "*",
     "@codegena/ui-unified": "*",
-    "@codegena/util-dev-mode": "0.x",
+    "@codegena/util-dev-mode": "3.x",
     "@emotion/react": "11.x",
     "@emotion/styled": "11.x",
     "@mui/material": "5.x",

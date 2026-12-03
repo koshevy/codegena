@@ -1,6 +1,6 @@
 {
   "name": "@codegena/audit-ci",
-  "version": "0.0.1",
+  "version": "3.0.0",
   "description": "Zero-dependency npm audit CLI with expiring CWE and GHSA exceptions.",
   "type": "module",
   "main": "./src/index.mjs",

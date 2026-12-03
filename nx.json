@@ -132,6 +132,9 @@
     }
   ],
   "targetDefaults": {
+    "@codegena/infr-nx:build-alias": {
+      "dependsOn": ["build"]
+    },
     "test": {
       "dependsOn": ["^build"]
     },
@@ -183,7 +186,13 @@
       "tag:ui:publishable",
       "@codegena/infr-nx"
     ],
-    "projectsRelationship": "independent",
+    "projectsRelationship": "fixed",
+    "releaseTag": {
+      "strictPreid": false
+    },
+    "changelog": {
+      "automaticFromRef": true
+    },
     "git": {
       "push": false
     },

@@ -1,6 +1,6 @@
 {
   "name": "@codegena/notification-ui-notistack",
-  "version": "0.0.1",
+  "version": "3.0.0",
   "type": "module",
   "main": "./index.esm.js",
   "module": "./index.esm.js",
@@ -31,7 +31,7 @@
   },
   "dependencies": {
     "@codegena/notification-ui-core": "*",
-    "@codegena/ui-unified": "^0.0.1"
+    "@codegena/ui-unified": "^3.0.0"
   },
   "devDependencies": {
     "@codegena/infr-nx": "*",

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema",
+  "version": 2,
+  "title": "Build npm package aliases",
+  "type": "object",
+  "properties": {
+    "buildDirectory": {
+      "type": "string",
+      "description": "Workspace-relative directory containing the built package.json."
+    },
+    "aliases": {
+      "type": "array",
+      "description": "Package names to write beside the build, using their unscoped directory names.",
+      "items": {
+        "type": "string",
+        "pattern": "^(?:@[a-z0-9][a-z0-9._-]*/)?[a-z0-9][a-z0-9._-]*$"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    }
+  },
+  "required": ["buildDirectory", "aliases"],
+  "additionalProperties": false
+}
