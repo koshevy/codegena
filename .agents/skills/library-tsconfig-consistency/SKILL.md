@@ -22,7 +22,7 @@ and Storybook responsibilities; do not copy another library's config wholesale.
   TypeScript and JavaScript workspace tooling with library and spec configs.
   Its tooling role does not require React or Storybook options.
 
-The project's [Nx tag](../../../CODE_STYLE.md#rule-16)
+The project's [Nx tag](../../../CODE_STYLE.md#rule-17)
 helps identify its role; actual source files and targets determine which
 TypeScript projects it needs.
 

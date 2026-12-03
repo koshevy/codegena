@@ -288,8 +288,9 @@ generated-file-details/
 
 ### 2. Keep barrel files reexport-only
 
-- **📤 Public surface** — An `index` barrel **MUST** contain only direct reexports
-  from adjacent files or a child directory’s public entrypoint.
+- **📤 Public surface** — An `index` barrel **MUST** contain only reexports.
+  Keep each TypeScript package and subpath entrypoint at its established `index.ts`.
+  Package barrels may reexport their features through those features’ public entrypoints.
 - **📁 Implementation** — Give each component or operation a descriptive file.
   Keep private helpers with the implementation they serve.
 
