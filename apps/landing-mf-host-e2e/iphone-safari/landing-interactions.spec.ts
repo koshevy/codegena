@@ -1,6 +1,7 @@
 import { expect, test } from '@mobilewright/test';
 import type { Page } from 'mobilewright';
 
+import { attachSafariScreenshot } from './attach-safari-screenshot';
 import {
   dismissLandingNotices,
   openFreshSafariLanding,
@@ -11,7 +12,7 @@ test('iPhone Safari stays aligned after closing the navigation menu', async ({
   device,
   request,
   screen,
-}) => {
+}, testInfo) => {
   const { page } = await openFreshSafariLanding(device, request);
 
   await dismissLandingNotices(page, screen);
@@ -36,6 +37,7 @@ test('iPhone Safari stays aligned after closing the navigation menu', async ({
 
   await page.getByRole('heading', { name: /^Code generation on steroids/ })
     .waitFor({ state: 'visible' });
+  await attachSafariScreenshot(testInfo, screen, 'Hero after sideways swipes');
 });
 
 async function expectPaddedHeaderToggle(
@@ -81,7 +83,7 @@ test('iPhone Safari opens JSON Schema and CLI peels with one header tap each', a
   device,
   request,
   screen,
-}) => {
+}, testInfo) => {
   const { page } = await openFreshSafariLanding(device, request);
 
   await dismissLandingNotices(page, screen);
@@ -123,6 +125,7 @@ test('iPhone Safari opens JSON Schema and CLI peels with one header tap each', a
     const drawer = page.getByRole('dialog', { name: dialog });
 
     await expect.poll(() => drawer.isVisible(), { timeout: 4000 }).toBe(true);
+    await attachSafariScreenshot(testInfo, screen, kicker);
     await screen.getByRole('button', { name: collapse }).tap();
     await drawer.waitFor({ state: 'hidden' });
     await toggle.waitFor({ state: 'visible' });

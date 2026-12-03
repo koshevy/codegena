@@ -1,5 +1,6 @@
 import { expect, test } from '@mobilewright/test';
 
+import { attachSafariScreenshot } from './attach-safari-screenshot';
 import { openReturningSafariLanding } from './landing-safari';
 
 const chapters = ['01 / JSON SCHEMA', '02 / CLI', '03 / FOLDERING'];
@@ -7,7 +8,8 @@ const chapters = ['01 / JSON SCHEMA', '02 / CLI', '03 / FOLDERING'];
 test('iPhone Safari strengthens the prompt and shortens the first chapters', async ({
   device,
   request,
-}) => {
+  screen,
+}, testInfo) => {
   const page = await openReturningSafariLanding(device, request);
 
   await page.evaluate(() => window.scrollTo({ top: 650, behavior: 'instant' }));
@@ -18,6 +20,7 @@ test('iPhone Safari strengthens the prompt and shortens the first chapters', asy
 
     return prompt ? Number(getComputedStyle(prompt).opacity) : 0;
   })).toBeCloseTo(0.66, 2);
+  await attachSafariScreenshot(testInfo, screen, 'Partially faded hero prompt');
 
   const { smallViewportHeight, storyTop } = await page.evaluate(() => {
     const story = document.querySelector('[aria-label="Landing feature sections"]');

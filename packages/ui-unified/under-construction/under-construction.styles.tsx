@@ -56,6 +56,11 @@ export const UnderConstructionStyles = styled(Drawer)(({ theme }) => `
 
   @supports (-webkit-touch-callout: none) {
     @media (hover: none) and (pointer: coarse) {
+      html:has(&.MuiModal-root) {
+        overflow: hidden;
+        overscroll-behavior: none;
+      }
+
       &.MuiModal-root {
         /* Paint the scrim in document space behind Safari's toolbar. */
         bottom: auto;

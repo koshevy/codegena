@@ -16,6 +16,7 @@
 !apps/landing-mf-host-e2e/src/**
 !apps/landing-mf-host-e2e/iphone-safari/
 !apps/landing-mf-host-e2e/iphone-safari/**
+apps/landing-mf-host-e2e/iphone-safari/screenshots/
 !apps/landing-mf-host-e2e/ssr/
 !apps/landing-mf-host-e2e/ssr/**
 !apps/landing-mf-host-e2e/quality/

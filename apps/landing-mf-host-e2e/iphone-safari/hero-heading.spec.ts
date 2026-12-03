@@ -1,5 +1,6 @@
 import { expect, test } from '@mobilewright/test';
 
+import { attachSafariScreenshot } from './attach-safari-screenshot';
 import {
   attachSafariTab,
   openReturningSafariLanding,
@@ -11,7 +12,7 @@ const finalHeading = 'You don\'t need expensive models. You need deterministic t
 test.use({ video: 'on' });
 
 test('iPhone Safari eases the install command into place as the hero scrolls',
-  async ({ device, request }) => {
+  async ({ device, request, screen }, testInfo) => {
     const page = await openReturningSafariLanding(device, request);
 
     await page.getByRole('button', { name: 'How to install' })
@@ -56,6 +57,7 @@ test('iPhone Safari eases the install command into place as the hero scrolls',
     expect(settling - end).toBeGreaterThan(0);
     expect(settling - end).toBeLessThan(middleStep / 2);
     expect(reversing).toBeCloseTo(settling);
+    await attachSafariScreenshot(testInfo, screen, 'Install command settling into place');
   });
 
 test('iPhone Safari shows the closing hero headline as the next section enters', async ({

@@ -1,6 +1,7 @@
 import { expect, test } from '@mobilewright/test';
 import type { Page, Screen } from 'mobilewright';
 
+import { attachSafariScreenshot } from './attach-safari-screenshot';
 import {
   openReturningSafariLanding,
   scrollToFeatureProgress,
@@ -147,7 +148,11 @@ test('iPhone Safari switches between the three Playground panels', async ({
 
   expect(tooltipOpened).toBe(false);
 
-  await screen.getByRole('button', { name: /^Dismiss notification$/ }).tap();
+  const dismiss = screen.getByRole('button', { name: /^Dismiss notification$/ });
+
+  await dismiss.waitFor({ state: 'visible' });
+  await attachSafariScreenshot(testInfo, screen, 'Schema copy notification');
+  await dismiss.tap();
   await tapControl(page, screen, typeScript);
   await expect.poll(() => typeScript.getAttribute('aria-pressed')).toBe('true');
   await expect.poll(() => schema.getAttribute('aria-pressed')).toBe('false');
@@ -208,6 +213,7 @@ test('iPhone Safari switches between the three Playground panels', async ({
   await expect.poll(() => schema.getAttribute('aria-pressed')).toBe('true');
   await source.waitFor({ state: 'visible' });
   await details.waitFor({ state: 'hidden' });
+  await attachSafariScreenshot(testInfo, screen, 'Schema after revealing ErrorResponse');
 });
 
 test('iPhone Safari keeps the Playground loading controls above its toolbar', async ({

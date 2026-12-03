@@ -1,6 +1,7 @@
 import { expect, test } from '@mobilewright/test';
 import type { Page, Screen } from 'mobilewright';
 
+import { attachSafariScreenshot } from './attach-safari-screenshot';
 import { openReturningSafariLanding, tapSafariPoint } from './landing-safari';
 import { tapHeroPlayground } from './safari-native-surface';
 
@@ -257,6 +258,7 @@ test('Safari keeps the Playground frame anchored as the document scrolls', async
     expect(surfaceTop).toBeCloseTo(0, 0);
     expect(toolbarTop).toBeCloseTo(0, 0);
   }
+  await attachSafariScreenshot(info, screen, 'Anchored Playground after scrolling');
 });
 
 test('Safari opens Playground navigation from the right edge without shifting', async ({

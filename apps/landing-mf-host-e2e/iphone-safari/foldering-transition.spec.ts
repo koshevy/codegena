@@ -1,5 +1,6 @@
 import { expect, test } from '@mobilewright/test';
 
+import { attachSafariScreenshot } from './attach-safari-screenshot';
 import {
   attachSafariTab,
   openSafariLanding,
@@ -10,7 +11,8 @@ import { observeFolderingTransition } from '../foldering-transition';
 test('iPhone Safari keeps the foldering slides joined during both transitions', async ({
   device,
   request,
-}) => {
+  screen,
+}, testInfo) => {
   const { landingUrl, page: startPage } = await openSafariLanding(device, request);
 
   await startPage.evaluate(() => {
@@ -43,5 +45,6 @@ test('iPhone Safari keeps the foldering slides joined during both transitions', 
         '[aria-label="OnePassword generated file hierarchy"] .SlideWindow__viewport',
       )?.dataset['slideTransition']
     ))).toBe('continuous');
+    await attachSafariScreenshot(testInfo, screen, fileName);
   }
 });

@@ -39,6 +39,9 @@ services:
       - type: bind
         source: *safari-report-dir
         target: *safari-report-dir
+      - type: bind
+        source: ./iphone-safari/screenshots
+        target: /workspace/apps/landing-mf-host-e2e/iphone-safari/screenshots
     command: ["../../node_modules/.bin/mobilewright", "test", "--config=mobilewright.config.mts"]
   ssr-checks:
     <<: *browser-runner

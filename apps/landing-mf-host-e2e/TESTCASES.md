@@ -380,6 +380,12 @@ waiting for a cancelable page listener.
 that the command moves more gently at the start and end of its entrance and
 returns to the same position when the scroll reverses.
 
+**First-visit disclaimer scroll lock** opens a fresh landing, swipes twice to
+scroll down, then swipes back. Every frame keeps the hero and banner anchored
+and the backdrop covers the visible bottom edge. A native screenshot checks
+that the backdrop continues behind the address bar. After **Got it**, swiping above the cookie
+notice scrolls the landing immediately.
+
 **iOS Safari first view** opens the landing page in a fresh Safari session. It
 checks that the construction backdrop extends behind the browser toolbar,
 that the landing fills the viewport, and that the cookies card clears the
@@ -495,6 +501,11 @@ To include Safari in a local PR check, load `run_act` from the
 ```sh
 run_act pull_request -P macos-latest=-self-hosted --var IPHONE_SAFARI=true
 ```
+
+Each successful iPhone journey saves its named, full-device PNGs in
+[`iphone-safari/screenshots/`](./iphone-safari/screenshots/), grouped by spec and
+test, then numbered in capture order. These are review screenshots from the
+latest run of each journey. Failed runs keep their evidence in the HTML report.
 
 The Safari job launches the test containers after the security check. The
 HTML report, screenshots, and video are under

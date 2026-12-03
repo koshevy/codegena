@@ -1,6 +1,7 @@
 import { expect, test } from '@mobilewright/test';
 import type { Page, Screen } from 'mobilewright';
 
+import { attachSafariScreenshot } from './attach-safari-screenshot';
 import {
   dismissLandingNotices,
   openFreshSafariLanding,
@@ -57,7 +58,7 @@ test('iPhone Safari tracks menu swipes and settles each direction', async ({
   device,
   request,
   screen,
-}) => {
+}, testInfo) => {
   const { page } = await openFreshSafariLanding(device, request);
   const drawer = page.getByRole('navigation', { name: 'Navigation drawer' });
   const { width } = await device.screenSize();
@@ -77,6 +78,7 @@ test('iPhone Safari tracks menu swipes and settles each direction', async ({
   await expectDrawerTrackedTouch(page);
   await drawer.getByRole('link', { name: 'Docs', exact: true })
     .waitFor({ state: 'visible' });
+  await attachSafariScreenshot(testInfo, screen, 'Drawer after a full opening swipe');
 
   await screen.swipe('right', { distance: 115, duration: 650, startX: 32, startY });
   await expectDrawerTrackedTouch(page);
@@ -162,10 +164,7 @@ test('iPhone Safari leaves the close button in place beside the menu', async ({
 
     await tapThemeChoice(page, screen, button);
     await expect.poll(() => button.getAttribute('aria-pressed')).toBe('true');
-  }
 
-  await testInfo.attach('iPhone Safari navigation overlay', {
-    body: await screen.screenshot(),
-    contentType: 'image/png',
-  });
+    await attachSafariScreenshot(testInfo, screen, `Navigation overlay in ${name} mode`);
+  }
 });

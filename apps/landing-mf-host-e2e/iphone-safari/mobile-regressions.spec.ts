@@ -2,6 +2,7 @@ import { expect, test } from '@mobilewright/test';
 import type { Page, Screen } from 'mobilewright';
 import assert from 'node:assert/strict';
 
+import { attachSafariScreenshot } from './attach-safari-screenshot';
 import {
   nativeSafariPoint,
   openReturningSafariLanding,
@@ -447,14 +448,21 @@ test('Pet store conversion from Unified UI fills behind both Safari bars', async
 });
 
 test('iPhone Safari defaults to System appearance for a fresh visit', async ({
-  device, request,
-}) => {
+  device, request, screen,
+}, testInfo) => {
   const page = await openReturningSafariLanding(device, request);
 
   await page.evaluate(() => localStorage.removeItem('codegena:landing:theme'));
   await page.reload();
   await expect.poll(() => page.getByRole('button', { name: 'Theme: System' }).count())
     .toBe(1);
+  await screen.getByRole('button', { name: 'Open navigation menu' }).tap();
+
+  const theme = page.getByRole('group', { name: 'Theme', exact: true });
+  const system = theme.getByRole('button', { name: 'System', exact: true });
+
+  await expect.poll(() => system.getAttribute('aria-pressed')).toBe('true');
+  await attachSafariScreenshot(testInfo, screen, 'System appearance on a fresh visit');
 });
 
 test('the Safari JSON editor scrolls sideways without a floating scrollbar', async ({

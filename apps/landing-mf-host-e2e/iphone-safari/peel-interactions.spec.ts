@@ -1,6 +1,7 @@
 import { expect, test } from '@mobilewright/test';
 import type { Page, Screen } from 'mobilewright';
 
+import { attachSafariScreenshot } from './attach-safari-screenshot';
 import {
   openReturningSafariLanding,
   scrollToFeatureProgress,
@@ -291,7 +292,7 @@ test('iPhone Safari keeps edge swipes in expanded code and restores menu swipes'
   device,
   request,
   screen,
-}) => {
+}, testInfo) => {
   const page = await openReturningSafariLanding(device, request);
   const file = 'activity/api-request.ts';
   const { width } = await device.screenSize();
@@ -325,6 +326,7 @@ test('iPhone Safari keeps edge swipes in expanded code and restores menu swipes'
 
     return code?.scrollLeft ?? 0;
   })).toBeGreaterThan(0);
+  await attachSafariScreenshot(testInfo, screen, 'Expanded code after the edge swipe');
   await collapse.tap();
   await drawer.waitFor({ state: 'hidden' });
   await screen.swipe('left', { ...swipe, startY: 365 });
@@ -335,7 +337,7 @@ test('iPhone Safari opens all JSON Schema examples with body taps', async ({
   device,
   request,
   screen,
-}) => {
+}, testInfo) => {
   const page = await openReturningSafariLanding(device, request);
 
   await scrollToFeatureProgress(page, 0.035);
@@ -365,6 +367,7 @@ test('iPhone Safari opens all JSON Schema examples with body taps', async ({
       .waitFor({ state: 'visible' });
     await checkPeelFrames(page, 'opening');
     await checkCodeStartsUnderHeader(page);
+    await attachSafariScreenshot(testInfo, screen, file);
 
     await recordPeelFrames(page, 'closing');
     await collapse.tap();
@@ -379,7 +382,7 @@ test('iPhone Safari opens terminal and foldering previews with body taps', async
   device,
   request,
   screen,
-}) => {
+}, testInfo) => {
   const page = await openReturningSafariLanding(device, request);
 
   await scrollToFeatureProgress(page, 0.46);
@@ -412,6 +415,7 @@ test('iPhone Safari opens terminal and foldering previews with body taps', async
   await screen.getByRole('button', { name: /^Expand \.\/items$/ }).tap();
   await folder.getByRole('button', { name: 'Collapse ./items', exact: true })
     .waitFor({ state: 'visible' });
+  await attachSafariScreenshot(testInfo, screen, 'Expanded items folder');
   await recordPeelFrames(page, 'closing');
   await screen.getByRole('button', { name: `Collapse foldering example ${folderName}` })
     .tap();
@@ -432,6 +436,7 @@ test('iPhone Safari opens terminal and foldering previews with body taps', async
     .waitFor({ state: 'visible' });
   await checkPeelFrames(page, 'opening');
   await checkCodeStartsUnderHeader(page);
+  await attachSafariScreenshot(testInfo, screen, file);
   await recordPeelFrames(page, 'closing');
   await screen.getByRole('button', { name: `Collapse foldering example ${file}` }).tap();
   await checkPeelFrames(page, 'closing');

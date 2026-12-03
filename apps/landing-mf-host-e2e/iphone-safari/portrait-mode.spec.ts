@@ -1,5 +1,6 @@
 import { expect, test } from '@mobilewright/test';
 
+import { attachSafariScreenshot } from './attach-safari-screenshot';
 import {
   dismissLandingNotices,
   openFreshSafariLanding,
@@ -12,7 +13,7 @@ test('iPhone Safari fills the landscape screen with the portrait notice', async 
   device,
   request,
   screen,
-}) => {
+}, testInfo) => {
   const { page } = await openFreshSafariLanding(device, request);
   const notice = page.getByRole('heading', { name: portraitNoticeTitle, exact: true });
   const constructionNotice = page.getByRole('alertdialog', {
@@ -36,6 +37,7 @@ test('iPhone Safari fills the landscape screen with the portrait notice', async 
       width: screenWidth,
     });
     await expect.poll(() => constructionNotice.isVisible()).toBe(false);
+    await attachSafariScreenshot(testInfo, screen, 'Landscape prompt on a first visit');
   }
   finally {
     await device.setOrientation('portrait');

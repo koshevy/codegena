@@ -1,6 +1,7 @@
 import { expect, test } from '@mobilewright/test';
 import type { Page } from 'mobilewright';
 
+import { attachSafariScreenshot } from './attach-safari-screenshot';
 import {
   attachSafariTab,
   openReturningSafariLanding,
@@ -285,7 +286,7 @@ test('iPhone Safari fills behind the toolbar and keeps Playground controls reach
   });
 
 test('iPhone Safari keeps 1Password graph declarations and edges visible',
-  async ({ device, request, screen }) => {
+  async ({ device, request, screen }, testInfo) => {
     const page = await openReturningSafariLanding(device, request);
 
     await scrollToFeatureProgress(page, 16 / 17);
@@ -339,13 +340,14 @@ test('iPhone Safari keeps 1Password graph declarations and edges visible',
     await graph.locator('.react-flow__edge[data-id="_common->_common/error-response.ts"]')
       .waitFor({ state: 'visible' });
     expect(await graph.getAttribute('data-interrupted')).toBeNull();
+    await attachSafariScreenshot(testInfo, screen, 'Graph after ErrorResponse search');
   });
 
 test('iPhone Safari bypasses a stale cached Playground entry', async ({
   device,
   request,
   screen,
-}) => {
+}, testInfo) => {
   const page = await openReturningSafariLanding(device, request);
 
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller))
@@ -383,6 +385,7 @@ test('iPhone Safari bypasses a stale cached Playground entry', async ({
     const playground = page.getByRole('main', { name: 'Specification playground' });
 
     await playground.waitFor({ state: 'visible', timeout: 30_000 });
+    await attachSafariScreenshot(testInfo, screen, 'Recovered Playground');
   }
   finally {
     await page.evaluate(async ({ entry, key }) => {

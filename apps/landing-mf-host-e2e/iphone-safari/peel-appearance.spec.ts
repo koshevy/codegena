@@ -1,5 +1,6 @@
 import { expect, test } from '@mobilewright/test';
 
+import { attachSafariScreenshot } from './attach-safari-screenshot';
 import { openReturningSafariLanding, scrollToFeatureProgress } from './landing-safari';
 
 test('iPhone Safari keeps one code surface including the gutter', async ({
@@ -89,7 +90,7 @@ test('iPhone Safari keeps the code inset and title color when opening a peel', a
   device,
   request,
   screen,
-}) => {
+}, testInfo) => {
   const page = await openReturningSafariLanding(device, request);
   const file = 'inline-object-composition-patterns.ts';
   const expand = screen.getByRole('button', { name: `Expand code example ${file}` });
@@ -125,6 +126,8 @@ test('iPhone Safari keeps the code inset and title color when opening a peel', a
 
   const preview = await readAppearance();
 
+  await attachSafariScreenshot(testInfo, screen, 'Code preview before opening');
+
   await expand.tap();
 
   const dialog = page.getByRole('dialog', { name: `code example: ${file}` });
@@ -136,13 +139,14 @@ test('iPhone Safari keeps the code inset and title color when opening a peel', a
   expect(drawer.headerColor).toBe(preview.headerColor);
   expect(drawer.inlinePadding).toBe(preview.inlinePadding);
   expect(drawer.topPadding).toBeCloseTo(preview.topPadding, 0);
+  await attachSafariScreenshot(testInfo, screen, 'Expanded code with its header');
 });
 
 test('iPhone Safari keeps the same tinted header for each peel', async ({
   device,
   request,
   screen,
-}) => {
+}, testInfo) => {
   const page = await openReturningSafariLanding(device, request);
   const tree = 'oas3-onepassword-connect.json';
   const file = 'items/update-subset-attributes/index.ts';
@@ -197,6 +201,7 @@ test('iPhone Safari keeps the same tinted header for each peel', async ({
     await collapse.waitFor({ state: 'visible' });
 
     expect(await readHeader()).toEqual(treeHeader);
+    await attachSafariScreenshot(testInfo, screen, name);
     await collapse.click();
     await drawer.waitFor({ state: 'hidden' });
   }

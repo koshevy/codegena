@@ -1,6 +1,7 @@
 import { expect, test } from '@mobilewright/test';
 import type { Page, Screen } from 'mobilewright';
 
+import { attachSafariScreenshot } from './attach-safari-screenshot';
 import { openReturningSafariLanding } from './landing-safari';
 
 async function swipeHero(page: Page, screen: Screen): Promise<void> {
@@ -26,7 +27,7 @@ async function swipeHero(page: Page, screen: Screen): Promise<void> {
 
 test('Safari scrolls landing natively before and after visiting Playground', async ({
   device, request, screen,
-}) => {
+}, testInfo) => {
   const page = await openReturningSafariLanding(device, request);
   const hero = page.getByRole('region', { name: 'Welcome', exact: true });
 
@@ -41,4 +42,5 @@ test('Safari scrolls landing natively before and after visiting Playground', asy
   await screen.getByRole('link', { name: /^Return to landing$/ }).tap();
   await hero.waitFor({ state: 'visible' });
   await swipeHero(page, screen);
+  await attachSafariScreenshot(testInfo, screen, 'Landing scrolls on return');
 });

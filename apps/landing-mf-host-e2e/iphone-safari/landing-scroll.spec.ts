@@ -1,6 +1,7 @@
 import { expect, test } from '@mobilewright/test';
 import type { Page } from 'mobilewright';
 
+import { attachSafariScreenshot } from './attach-safari-screenshot';
 import {
   attachSafariTab,
   openSafariLanding,
@@ -374,6 +375,7 @@ test('iPhone Safari keeps the full landing scroll clear of its toolbar', async (
 
     return radius > 0 && stage.getBoundingClientRect().width < window.innerWidth;
   }), { message: 'Unified UI narrows and rounds as it scrolls away' }).toBe(true);
+  await attachSafariScreenshot(testInfo, screen, 'Unified UI leaving the viewport');
 
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   await page.getByRole('heading', { name: /^Code generation on steroids/ })

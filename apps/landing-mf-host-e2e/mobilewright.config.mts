@@ -19,6 +19,7 @@ export default defineConfig({
   outputDir: `${reports}/test-output`,
   reporter: [
     ['list'],
+    [join(import.meta.dirname, 'iphone-safari/screenshot-reporter.mts')],
     ['html', { open: 'never', outputFolder: `${reports}/mobilewright-report` }],
   ],
   platform: 'ios',
