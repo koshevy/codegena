@@ -1,5 +1,5 @@
-export type { GraphNodeContextActions } from '@codegena/graph-core';
 export type {
+  GraphNodeContextActions,
   GraphNodeContextMenuHandler,
   GraphPaneContextMenuHandler,
 } from './graph-context-menu';

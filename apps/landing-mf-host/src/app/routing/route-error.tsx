@@ -1,30 +1,63 @@
 import { setPreloadingStateOff } from '@codegena/ui-theme';
-import Alert from '@mui/material/Alert';
-import AlertTitle from '@mui/material/AlertTitle';
-import Link from '@mui/material/Link';
-import { type ReactElement, useLayoutEffect } from 'react';
-import { useRouteError } from 'react-router-dom';
+import Button from '@mui/material/Button';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
+import { RefreshCw } from 'lucide-react';
+import { type ReactElement, useId, useLayoutEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 
-import { HostLink } from '../navigation';
+import { RouteErrorStyles } from './route-error.styles';
+
+function reloadPage(): void {
+  window.location.reload();
+}
 
 export function RouteError(): ReactElement {
-  const error = useRouteError();
-  const message = error instanceof Error
-    ? error.message
-    : 'The page could not be loaded.';
+  const headingId = useId();
+  const { pathname, search } = useLocation();
+  const isPlayground = pathname.startsWith('/playground/');
+  const title = isPlayground ? 'Couldn’t open Playground' : 'Couldn’t open this page';
 
   useLayoutEffect(setPreloadingStateOff, []);
 
   return (
-    <Alert severity="error">
-      <AlertTitle>Unable to open this page</AlertTitle>
-      {message}
-      <Link
-        component={HostLink}
-        href="/"
-      >
-        Return to landing
-      </Link>
-    </Alert>
+    <RouteErrorStyles aria-labelledby={headingId}>
+      <div>
+        <Typography
+          component="h1"
+          id={headingId}
+          variant="h4"
+        >
+          {title}
+        </Typography>
+        <Typography color="text.secondary">
+          The page couldn’t load. Reload to try again, or return to the landing page.
+        </Typography>
+        <Stack
+          className="RouteError__actions"
+          direction="row"
+          gap={1}
+        >
+          <Button
+            onClick={reloadPage}
+            startIcon={(
+              <RefreshCw
+                aria-hidden
+                size={16}
+              />
+            )}
+            variant="contained"
+          >
+            Reload page
+          </Button>
+          <Button
+            href={`/${search}`}
+            variant="outlined"
+          >
+            Return to landing
+          </Button>
+        </Stack>
+      </div>
+    </RouteErrorStyles>
   );
 }

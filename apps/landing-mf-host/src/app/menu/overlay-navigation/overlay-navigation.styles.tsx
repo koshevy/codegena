@@ -73,5 +73,23 @@ export const OverlayNavigationStyles = styled(Box, {
       grid-row: auto;
     }
     .${overlayNavigationClasses.right} { display: contents; }
+
+    &[data-compact] {
+      align-content: start;
+      flex: none;
+      padding-bottom: 1.5rem;
+      row-gap: 2rem;
+    }
+
+    &[data-compact] .${overlayNavigationClasses.primary} {
+      padding: 0;
+    }
+
+    &[data-compact] .${overlayNavigationClasses.primary} > :first-child {
+      /* The close button sits at top 12 px, 8 px above the paper padding. */
+      margin-top: -0.5rem;
+      max-width: calc(100% - 3.25rem);
+      min-height: 44px;
+    }
   }
 `);

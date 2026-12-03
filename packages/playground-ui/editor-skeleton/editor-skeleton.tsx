@@ -2,8 +2,8 @@ import Skeleton from '@mui/material/Skeleton';
 import type { ReactElement } from 'react';
 
 import {
-  PlaygroundSourceSchemaSkeletonStyles,
-} from './playground-source-schema-skeleton.styles';
+  EditorSkeletonStyles,
+} from './editor-skeleton.styles';
 
 const lines = [
   { line: 1, width: '42%' },
@@ -20,19 +20,23 @@ const lines = [
   { line: 12, width: '75%' },
 ] as const;
 
-export function PlaygroundSourceSchemaSkeleton(): ReactElement {
+interface EditorSkeletonProps {
+  label: string;
+}
+
+export function EditorSkeleton({ label }: EditorSkeletonProps): ReactElement {
   return (
-    <PlaygroundSourceSchemaSkeletonStyles
-      aria-label="Source editor is loading"
+    <EditorSkeletonStyles
+      aria-label={label}
       role="status"
     >
       {lines.map(({ line, width }) => (
         <div
           aria-hidden
-          className="PlaygroundSourceSchemaSkeleton__line"
+          className="EditorSkeleton__line"
           key={line}
         >
-          <span className="PlaygroundSourceSchemaSkeleton__lineNumber">
+          <span className="EditorSkeleton__lineNumber">
             {line}
           </span>
           <Skeleton
@@ -42,6 +46,6 @@ export function PlaygroundSourceSchemaSkeleton(): ReactElement {
           />
         </div>
       ))}
-    </PlaygroundSourceSchemaSkeletonStyles>
+    </EditorSkeletonStyles>
   );
 }

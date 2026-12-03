@@ -23,7 +23,7 @@ export const PeelDrawerStyles = styled(Drawer)(({ theme }) => `
     border: 0;
     border-radius: 16px 16px 0 0;
     box-shadow: none;
-    height: 66.6667dvh;
+    height: min(66.6667dvh, var(--landing-peel-fit-height, 66.6667dvh));
     overflow: hidden;
   }
 

@@ -6,7 +6,10 @@ import type { ReactElement } from 'react';
 import type { CodegenaLogoProps } from './codegena-logo.props';
 import { codegenaLogoClasses, CodegenaLogoStyles } from './codegena-logo.styles';
 
-export function CodegenaLogo({ subtitle }: CodegenaLogoProps): ReactElement {
+export function CodegenaLogo({
+  iconOnly = false,
+  subtitle,
+}: CodegenaLogoProps): ReactElement {
   const renderedSubtitle = subtitle && (
     <Typography
       color="text.secondary"
@@ -16,8 +19,24 @@ export function CodegenaLogo({ subtitle }: CodegenaLogoProps): ReactElement {
     </Typography>
   );
 
+  const renderedText = !iconOnly && (
+    <Box className={codegenaLogoClasses.text}>
+      <Typography
+        fontWeight={800}
+        letterSpacing={1.1}
+        variant="subtitle1"
+      >
+        CODEGENA
+      </Typography>
+      {renderedSubtitle}
+    </Box>
+  );
+
   return (
-    <CodegenaLogoStyles>
+    <CodegenaLogoStyles
+      aria-label={iconOnly ? 'Codegena' : undefined}
+      role={iconOnly ? 'img' : undefined}
+    >
       <Box className={codegenaLogoClasses.mark}>
         <Braces
           aria-hidden
@@ -25,16 +44,7 @@ export function CodegenaLogo({ subtitle }: CodegenaLogoProps): ReactElement {
           size="2.3rem"
         />
       </Box>
-      <Box className={codegenaLogoClasses.text}>
-        <Typography
-          fontWeight={800}
-          letterSpacing={1.1}
-          variant="subtitle1"
-        >
-          CODEGENA
-        </Typography>
-        {renderedSubtitle}
-      </Box>
+      {renderedText}
     </CodegenaLogoStyles>
   );
 }

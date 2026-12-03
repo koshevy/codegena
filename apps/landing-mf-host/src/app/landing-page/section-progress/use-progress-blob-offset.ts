@@ -4,23 +4,22 @@ import {
   useMotionValue,
   useTransform,
 } from 'motion/react';
-import { type RefObject, useLayoutEffect } from 'react';
+import { type RefCallback, useCallback } from 'react';
 
 import { blobSixthStart } from './blob-growth';
 
+interface ProgressBlobPosition {
+  stageRef: RefCallback<HTMLDivElement>;
+  verticalOffset: MotionValue<number> | MotionValue<string>;
+}
+
 export function useProgressBlobOffset(
-  stageRef: RefObject<HTMLDivElement | null>,
   progress: MotionValue<number>,
   isClosingSequence: boolean,
-): MotionValue<number> | MotionValue<string> {
+): ProgressBlobPosition {
   const stageHeight = useMotionValue(0);
-
-  useLayoutEffect(() => {
-    const stage = stageRef.current;
-
-    if (!stage) {
-      return;
-    }
+  const stageRef = useCallback<RefCallback<HTMLDivElement>>((stage) => {
+    if (!stage) return;
 
     const measureStage = (): void => stageHeight.set(stage.clientHeight);
     const observer = new ResizeObserver(measureStage);
@@ -29,7 +28,7 @@ export function useProgressBlobOffset(
     observer.observe(stage);
 
     return () => observer.disconnect();
-  }, [stageHeight, stageRef]);
+  }, [stageHeight]);
 
   // Travel follows the stage height, and the centering offset follows the blob's box.
   const stageTravel = useTransform(() => stageHeight.get() * progress.get());
@@ -43,5 +42,5 @@ export function useProgressBlobOffset(
   );
   const closingY = useTransform(() => stageHeight.get() * closingPosition.get());
 
-  return isClosingSequence ? closingY : sectionY;
+  return { stageRef, verticalOffset: isClosingSequence ? closingY : sectionY };
 }

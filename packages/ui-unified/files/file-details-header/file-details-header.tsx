@@ -35,12 +35,15 @@ export function FileDetailsHeader({
     </>
   );
 
+  const isExpandable = ariaExpanded !== undefined;
+
   const renderedSelectableLabel = onSelect && (
     <ButtonBase
       aria-label={ariaLabel ?? `Select ${name}`}
       aria-expanded={ariaExpanded}
-      aria-pressed={ariaExpanded === undefined ? isSelected : undefined}
+      aria-pressed={isExpandable ? undefined : isSelected}
       className={fileDetailsHeaderClasses.select}
+      disableRipple={isExpandable}
       onClick={onSelect}
     >
       {renderedLabel}

@@ -15,3 +15,11 @@ export const LazyOverlay = lazy(async () => {
 
   return { default: Overlay };
 });
+
+export const LazySwipeOverlay = lazy(async () => {
+  const { SwipeOverlay } = await import(
+    /* webpackChunkName: "navigation-swipe" */ './swipe-overlay'
+  );
+
+  return { default: SwipeOverlay };
+});

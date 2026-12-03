@@ -49,6 +49,8 @@ export const MenuStyles = styled(Box)(({ theme }) => `
 // language=postcss
 export const MenuFocusLayerStyles = styled(Box)(({ theme }) => `
   & {
+    --menu-swipe-duration: 240ms;
+
     inset: 0;
     pointer-events: none;
     position: fixed;
@@ -60,10 +62,16 @@ export const MenuFocusLayerStyles = styled(Box)(({ theme }) => `
       /* The drawer and toggle position themselves. Keep the focus layer off the edges. */
       & { position: static; }
 
-      /* Paint in document space so Safari does not clip the drawer at its toolbar. */
-      .MuiDrawer-paper {
+      /* Keep the slide in document space without widening Safari's scroll area. */
+      .MuiDrawer-docked {
+        inset-inline: 0;
+        overflow: clip;
         position: absolute;
         top: var(--menu-page-top);
+      }
+
+      .MuiDrawer-paper {
+        position: relative;
       }
     }
   }

@@ -28,10 +28,23 @@ decision-makers: Codegena project maintainers
   federation chunks under `/playground-remote/`, specifications under
   `/specifications/`, and conversion worker assets at the host origin. This
   preserves the [PWA same-origin contract](../../../packages/pwa/adr/001-separate-http-routing-from-module-execution.md).
+  The host marks the stable federation entry for revalidation. The worker
+  requests that entry from the network so it cannot serve a cached list of
+  chunks removed by a deployment.
 - **☰ Navigation:** The remote receives `onSandwichButtonClick`. Its topbar
   opens the landing's shared overlay menu, with Return to landing first and
-  an Examples column instead of Theme. The selected example is disabled.
+  Examples in the desktop secondary column. On phones, Return to landing is
+  the only primary link and the menu includes Examples and compact theme
+  choices. The selected example is disabled. The host enables
+  `hideHeaderGithubIcon` because the menu already links to GitHub.
   The ordinary remote's example bar is omitted when embedded.
+- **📐 iPhone Safari:** The host extends the converted Playground surface behind
+  Safari's toolbar and supplies `--playground-bottom-inset`. The central panel
+  fills the surface. The file list puts the inset inside its scrollable area,
+  and the graph uses it for the bottom controls. The toolbar starts at the top
+  of the viewport, and Safari paints the wordmark artwork behind the status
+  bar. Playground handles vertical gestures inside its panels and keeps them
+  from moving the document once the artwork is in place.
 - **🎨 Appearance:** Landing passes its mode and change callback through the
   remote App's `appearance` prop. The remote wraps loading and ready routes
   in one [Playground appearance provider](../../../packages/playground-ui/adr/008-share-appearance-and-host-navigation.md).

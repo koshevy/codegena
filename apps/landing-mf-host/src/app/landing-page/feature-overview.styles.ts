@@ -1,12 +1,16 @@
 import { alpha, darken, styled } from '@mui/material/styles';
 
 import { featureSectionsClasses, FeatureSectionsStyles } from './feature-sections.styles';
+import { mobileFeatureChapterStarts, mobileFeatureStoryHeight } from './feature-story';
 
 export const featureOverviewClasses = {
   body: 'FeatureOverview__body',
   files: 'FeatureOverview__files',
   panel: 'FeatureOverview__panel',
 } as const;
+
+const mobileChapterHeight = (mobileFeatureStoryHeight - 1)
+  / (mobileFeatureChapterStarts.length - 1);
 
 // language=postcss
 export const FeatureOverviewStyles = styled(FeatureSectionsStyles)(({ theme }) => `
@@ -68,6 +72,14 @@ export const FeatureOverviewStyles = styled(FeatureSectionsStyles)(({ theme }) =
   }
 
   @media (max-width: 700px) {
+    & > div {
+      --feature-overview-chapter-height: ${mobileChapterHeight * 100}svh;
+    }
+
+    & > div:last-child {
+      --feature-overview-chapter-height: ${(mobileChapterHeight + 1) * 100}svh;
+    }
+
     .${featureOverviewClasses.panel}[data-code='true'] > .${featureOverviewClasses.body} {
       --landing-code-editor-height: 30svh;
     }

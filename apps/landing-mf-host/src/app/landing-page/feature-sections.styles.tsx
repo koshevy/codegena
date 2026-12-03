@@ -3,18 +3,28 @@ import { alpha, darken, emphasize, styled } from '@mui/material/styles';
 
 import {
   featureStoryHeight,
+  mobileFeatureStoryHeight,
   safariToolbarBleed,
 } from './feature-story';
 
 export const featureSectionsClasses = {
+  blobBackdrop: 'FeatureSections__blobBackdrop',
   bottomLine: 'FeatureSections__bottomLine',
+  safariPin: 'FeatureSections__safariPin',
   stage: 'FeatureSections__stage',
 } as const;
 
 // language=postcss
 export const FeatureSectionsStyles = styled(Box)(({ theme }) => {
+  const mobileStoryShortening = (featureStoryHeight - mobileFeatureStoryHeight) * 100;
   const unifiedUiTextColor = darken(theme.palette.secondary.onLight, 0.3);
   const unifiedUiBackgroundColor = emphasize(unifiedUiTextColor, 0.9);
+  const unifiedUiGradient = `linear-gradient(
+    135deg,
+    ${theme.palette.info.onLight},
+    ${theme.palette.primary.onLight},
+    ${theme.palette.secondary.onLight}
+  )`;
 
   return `
   & {
@@ -36,6 +46,14 @@ export const FeatureSectionsStyles = styled(Box)(({ theme }) => {
     position: sticky;
     top: 0;
     transform-origin: top center;
+  }
+
+  .${featureSectionsClasses.blobBackdrop} {
+    background: ${unifiedUiGradient};
+    border-radius: inherit;
+    inset: 0 0 calc(0px - var(--feature-stage-bottom-bleed, 0px));
+    pointer-events: none;
+    position: absolute;
   }
 
   .${featureSectionsClasses.bottomLine} {
@@ -69,25 +87,46 @@ export const FeatureSectionsStyles = styled(Box)(({ theme }) => {
       .${featureSectionsClasses.stage} {
         /* Extend the sticky box behind Safari's toolbar without moving its content. */
         background-clip: padding-box;
-        border-bottom: ${safariToolbarBleed} solid transparent;
-        height: calc(100lvh + ${safariToolbarBleed});
-        margin-bottom: calc(0px - ${safariToolbarBleed});
+        --feature-stage-bottom-bleed: ${safariToolbarBleed};
+        border-bottom: var(--feature-stage-bottom-bleed) solid transparent;
+        height: calc(100lvh + var(--feature-stage-bottom-bleed));
+        margin-bottom: calc(0px - var(--feature-stage-bottom-bleed));
+      }
+
+      .${featureSectionsClasses.stage}:has(> [data-illustration='unified']) {
+        clip-path: border-box;
+        overflow: visible;
       }
 
       @media (width <= 700px) {
-        .${featureSectionsClasses.stage}:has(> :is([data-illustration='code'],
-          [data-illustration='terminal'], [data-illustration='foldering'])) {
-          overflow: visible;
+        /* Keep the native status-bar source full width as its contents narrow. */
+        .${featureSectionsClasses.safariPin} {
+          --feature-stage-top-bleed: 0px;
+
+          height: calc(100lvh + ${safariToolbarBleed} + var(--feature-stage-top-bleed));
+          position: sticky;
+          top: calc(0px - var(--feature-stage-top-bleed));
         }
 
-        .${featureSectionsClasses.stage}:has(> [data-illustration='unified']) {
-          clip-path: border-box;
-          overflow: visible;
+        .${featureSectionsClasses.safariPin}:has(> [data-unified-ui-covered='true']) {
+          --feature-stage-top-bleed: max(4rem, env(safe-area-inset-top));
+        }
 
-          /* Composite the expanding blob independently of the Safari clip. */
-          & > [role='progressbar'] {
-            will-change: transform;
-          }
+        .${featureSectionsClasses.safariPin} > .${featureSectionsClasses.stage} {
+          border-top: var(--feature-stage-top-bleed) solid transparent;
+          height: 100%;
+          margin-bottom: 0;
+          margin-inline: auto;
+          position: relative;
+          top: auto;
+          transform: none !important;
+          width: calc(100% * var(--feature-stage-scale, 1));
+        }
+
+        .${featureSectionsClasses.stage}:has(> :is([data-illustration='code'],
+          [data-illustration='terminal'], [data-illustration='foldering'],
+          [data-illustration='search'], [data-illustration='ide'])) {
+          overflow: visible;
         }
       }
     }
@@ -95,6 +134,11 @@ export const FeatureSectionsStyles = styled(Box)(({ theme }) => {
 
   @media (max-width: 700px) {
     & {
+      height: ${mobileFeatureStoryHeight * 100}svh;
+      /* Keep the original pixel alignment of the sections below the story. */
+      height: calc(
+        ${featureStoryHeight * 100}svh - round(${mobileStoryShortening}svh, 1px)
+      );
       margin-top: calc(-100px - max(0px, 54rem - 100svh));
     }
 
@@ -106,14 +150,11 @@ export const FeatureSectionsStyles = styled(Box)(({ theme }) => {
       min-height: 0;
       padding: 1.5rem 1.25rem 1rem;
     }
+  }
 
+  @media (width <= 700px), (hover: none) and (pointer: coarse) {
     .${featureSectionsClasses.stage}[data-unified-ui-covered='true'] {
-      background: linear-gradient(
-        135deg,
-        ${theme.palette.info.onLight},
-        ${theme.palette.primary.onLight},
-        ${theme.palette.secondary.onLight}
-      ) border-box;
+      background: ${unifiedUiGradient} border-box;
     }
   }
   `;

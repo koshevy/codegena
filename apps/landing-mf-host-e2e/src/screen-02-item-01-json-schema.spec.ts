@@ -6,6 +6,7 @@ import {
   observeLandingDiagnostics,
   scrollLandingTo,
   scrollSecondScreenTo,
+  scrollToFirstJsonExample,
   swipeTouch,
   waitForGeneratedCodeIllustration,
   waitForLandingScrollbar,
@@ -81,7 +82,7 @@ test('02.01 — JSON Schema story presents every generated-code example', async 
   });
 
   await page.goto('/?testingMode=true');
-  await scrollLandingTo(page, 1900);
+  await scrollToFirstJsonExample(page);
   await waitForGeneratedCodeIllustration(page);
 
   const playground = page.getByRole('region', {
@@ -216,7 +217,7 @@ test('02.01 — touch scroll reads code before expanding its drawer', {
   const { fileName } = examples[0];
 
   await page.goto('/?testingMode=true');
-  await scrollLandingTo(page, 1900);
+  await scrollSecondScreenTo(page, 0.035);
   await waitForGeneratedCodeIllustration(page);
 
   const editor = page.getByRole('region', {
@@ -276,4 +277,113 @@ test('02.01 — touch scroll reads code before expanding its drawer', {
   await expect.poll(() => expandedEditor.evaluate((element) => element.scrollTop))
     .toBeGreaterThan(expandedScrollTop);
   expectNoDiagnostics();
+});
+
+test('02.01 — the mobile peel presses toward its bottom edge', {
+  tag: '@mobile-peel',
+}, async ({ page }) => {
+  const file = examples[0].fileName;
+
+  await page.goto('/?testingMode=true');
+  await scrollSecondScreenTo(page, 0.035);
+
+  const opened = page.getByRole('dialog', { name: `code example: ${file}` });
+  const preview = page.locator('[data-peel-surface]');
+  const editor = page.getByRole('region', { name: `Generated code editor for ${file}` });
+
+  await expect(editor).toBeVisible();
+
+  const header = page.getByRole('button', { name: `Expand code example ${file}` });
+
+  const readPressPoint = (): Promise<{ x: number; y: number } | null> => (
+    header.evaluate((element) => {
+      const { left, top, width, height } = element.getBoundingClientRect();
+      const x = left + width / 2;
+      const y = top + height / 2;
+
+      return element.contains(document.elementFromPoint(x, y)) ? { x, y } : null;
+    })
+  );
+
+  await expect.poll(readPressPoint).not.toBeNull();
+
+  const point = await readPressPoint();
+
+  expect(point).not.toBeNull();
+
+  const originalBottom = await preview.evaluate((element) => (
+    element.getBoundingClientRect().bottom
+  ));
+
+  await page.mouse.move(point?.x ?? 0, point?.y ?? 0);
+  await page.mouse.down();
+  await expect(preview).toHaveCSS('scale', '0.98');
+
+  const pressedBottom = await preview.evaluate((element) => (
+    element.getBoundingClientRect().bottom
+  ));
+
+  expect(pressedBottom).toBeCloseTo(originalBottom, 0);
+  await expect(opened).toBeHidden();
+
+  await page.mouse.up();
+
+  await expect(opened).toBeVisible();
+  await expect(opened.locator('[data-peel-surface]')).toHaveCSS('scale', 'none');
+});
+
+test('02.01 — mobile Chromium fits short code drawers to the last line', {
+  tag: '@mobile-peel',
+}, async ({ page }, testInfo) => {
+  const fileName = examples[3].fileName;
+  const editorLabel = `Generated code editor for ${fileName}`;
+
+  await page.addInitScript(() => localStorage.setItem('codegena:landing:theme', 'light'));
+  await page.goto('/?testingMode=true');
+  await scrollSecondScreenTo(page, 0.035);
+  await page.getByRole('button', { name: `Show code example 4: ${fileName}` }).tap();
+
+  const preview = page.getByRole('region', { name: editorLabel });
+
+  await expect(preview).toBeVisible();
+  await expect.poll(() => preview.evaluate((element) => {
+    const panel = element.closest('[data-peel-surface]');
+    const header = panel?.querySelector('.SlideWindow__header');
+    const firstLine = element.querySelector('[data-line="1"]');
+
+    if (!header || !firstLine) throw new Error('The code preview is incomplete.');
+
+    return Math.abs(
+      firstLine.getBoundingClientRect().top - header.getBoundingClientRect().bottom,
+    );
+  })).toBeLessThan(1);
+  await page.screenshot({ path: testInfo.outputPath('light-peel-preview.png') });
+
+  const previewBackground = await preview.evaluate((element) => (
+    getComputedStyle(element.parentElement ?? element).backgroundColor
+  ));
+
+  await page.getByRole('button', { name: `Expand code example ${fileName}` }).tap();
+
+  const drawer = page.getByRole('dialog', { name: `code example: ${fileName}` });
+  const editor = drawer.getByRole('region', { name: editorLabel });
+
+  await expect(editor).toBeVisible();
+  await expect.poll(() => editor.evaluate((element) => {
+    const paper = element.closest('[role="dialog"]');
+    const lastLine = element.querySelector('[data-line]:last-child');
+
+    if (!paper || !lastLine) throw new Error('The open code drawer is incomplete.');
+
+    return Math.max(
+      Math.abs(window.innerHeight - paper.getBoundingClientRect().bottom),
+      Math.abs(
+        element.getBoundingClientRect().bottom - lastLine.getBoundingClientRect().bottom,
+      ),
+    );
+  })).toBeLessThan(1);
+  await page.screenshot({ path: testInfo.outputPath('light-peel-drawer.png') });
+  expect(await editor.evaluate((element) => (
+    getComputedStyle(element.parentElement ?? element).backgroundColor
+  ))).toBe(previewBackground);
 });

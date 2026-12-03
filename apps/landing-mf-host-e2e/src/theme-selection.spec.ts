@@ -44,7 +44,11 @@ test('01.08 — theme controls share a saved choice across both menus', async ({
 
   const themeChoices = page.getByRole('group', { name: 'Theme', exact: true });
 
-  await expect(themeChoices).toBeVisible({ visible: !isMobile });
+  await expect(themeChoices).toBeVisible();
+  await expect(themeChoices.getByRole('button', { name: 'Light', exact: true }))
+    .toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('heading', { name: 'Theme', exact: true }))
+    .toBeVisible({ visible: !isMobile });
   await freezeSvgAnimation(page.getByRole('region', { name: 'Navigation overlay' })
     .getByRole('img', { name: 'Codegena wordmark' }));
   await expect.soft(page).toHaveScreenshot('01-theme-overlay-light.png');

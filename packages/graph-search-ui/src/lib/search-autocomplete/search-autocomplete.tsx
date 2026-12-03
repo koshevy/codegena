@@ -52,6 +52,7 @@ function getOptionLabel(item: SearchAutocompleteItem | string): string {
 }
 
 export function SearchAutocomplete({
+  autoFocus = true,
   inputRef,
   onAutocompleteSelect,
   placeholder = 'Search files, directories…',
@@ -91,6 +92,7 @@ export function SearchAutocomplete({
     handleOpen,
     renderInput,
   } = useSearchAutocompleteHandlers({
+    autoFocus,
     hasCurrentResults,
     inputRef,
     onAutocompleteSelect,

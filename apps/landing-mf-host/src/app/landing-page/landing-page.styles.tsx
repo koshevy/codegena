@@ -10,6 +10,13 @@ export const LandingPageStyles = styled(Box)(({ theme }) => `
     overflow: clip;
   }
 
+  @supports (-webkit-touch-callout: none) {
+    @media (hover: none) and (pointer: coarse) {
+      /* Paint above the viewport while clipping horizontal overflow. */
+      & { overflow-y: visible; }
+    }
+  }
+
   * {
     box-sizing: border-box;
   }

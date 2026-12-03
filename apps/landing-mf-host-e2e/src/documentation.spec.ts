@@ -268,6 +268,7 @@ test('DOCS-03 — landing footer and overlay menu open documentation', async ({
 });
 
 test('DOCS-04 — the embedded Playground menu opens the independent docs route', async ({
+  isMobile,
   page,
 }) => {
   const expectNoDiagnostics = observeLandingDiagnostics(page);
@@ -275,7 +276,15 @@ test('DOCS-04 — the embedded Playground menu opens the independent docs route'
 
   await playground.getByRole('button', { name: 'Open navigation menu' }).click();
 
-  const docs = page.getByRole('navigation', { name: 'Navigation drawer' })
+  const navigation = page.getByRole('navigation', { name: 'Navigation drawer' });
+
+  if (isMobile) {
+    await navigation.getByRole('link', { name: 'Return to landing' }).click();
+    await expect(playground).toHaveCount(0);
+    await page.getByRole('button', { name: 'Open navigation menu', exact: true }).click();
+  }
+
+  const docs = navigation
     .getByRole('link', { name: 'Docs', exact: true });
 
   await expect(docs).toHaveAttribute('href', '/docs');

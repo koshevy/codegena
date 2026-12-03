@@ -103,6 +103,12 @@ export const InfographicsStyles = styled(Box)(({ theme }) => `
     z-index: 2;
   }
 
+  @supports (-webkit-touch-callout: none) {
+    @media (hover: none) and (pointer: coarse) {
+      & { overflow: clip; }
+    }
+  }
+
   @media (max-width: 800px) {
     .${infographicsClasses.headingRow} {
       grid-template-columns: 1fr;

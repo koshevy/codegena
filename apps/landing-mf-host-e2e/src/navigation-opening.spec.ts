@@ -169,7 +169,8 @@ test('03.04 — opening the menu keeps Ideology and the footer in place', async 
   expectNoDiagnostics();
 });
 
-test('02.06 — opening the embedded Playground menu keeps the editor in place', async ({
+test('02.06 — opening the embedded Playground menu keeps its content in place', async ({
+  isMobile,
   page,
 }) => {
   const expectNoDiagnostics = observeLandingDiagnostics(page);
@@ -179,8 +180,12 @@ test('02.06 — opening the embedded Playground menu keeps the editor in place',
     has: page.getByRole('textbox', { name: 'Source schema code editor', exact: true }),
   });
 
+  const background = isMobile
+    ? playground.getByRole('group', { name: 'Generated output view', exact: true })
+    : sourceEditor;
+
   await expectMenuOpening(
-    sourceEditor,
+    background,
     playground.getByRole('button', { name: 'Open navigation menu' }),
   );
 

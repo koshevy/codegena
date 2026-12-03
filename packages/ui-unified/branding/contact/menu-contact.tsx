@@ -1,4 +1,3 @@
-import { GitHubInvertocatIcon } from '@codegena/ui-unified/icons';
 import LinkedInIcon from '@mui/icons-material/LinkedIn';
 import XIcon from '@mui/icons-material/X';
 import Box from '@mui/material/Box';
@@ -11,6 +10,7 @@ import {
   menuContactClasses,
   MenuContactStyles,
 } from './menu-contact.styles';
+import { GitHubInvertocatIcon } from '../../icons/github-invertocat-icon';
 
 interface MenuContactProps {
   className?: string;

@@ -1,39 +1,49 @@
 import Box from '@mui/material/Box';
-import { alpha, styled } from '@mui/material/styles';
+import { styled } from '@mui/material/styles';
+
+import { PeelPreview, peelPreviewClasses } from '../peel-drawer';
 
 export const terminalImitatorClasses = {
   caption: 'TerminalImitator__caption',
   content: 'TerminalImitator__content',
   header: 'TerminalImitator__header',
-  scrollHost: 'TerminalImitator__scrollHost',
+  mobile: 'TerminalImitator--mobile',
+  viewport: 'TerminalImitator__scrollHost',
   window: 'TerminalImitator__window',
 } as const;
 
 // language=postcss
-export const TerminalImitatorStyles = styled(Box)(({ theme }) => `
+export const TerminalImitatorStyles = styled(Box)`
   & {
     min-width: 0;
   }
 
-  .${terminalImitatorClasses.window} {
-    background: ${theme.palette.background.paper};
-    border: 1px solid ${theme.palette.divider};
-    border-radius: ${theme.shape.borderRadius}px;
-    color: ${theme.palette.text.primary};
+  .${terminalImitatorClasses.caption} {
+    margin: 1.5rem 0 0;
+  }
+
+  &.${terminalImitatorClasses.mobile} {
     display: flex;
-    flex-direction: column;
+    flex-direction: column-reverse;
+
+    .${terminalImitatorClasses.caption} {
+      margin: 0 0 1rem;
+    }
+  }
+`;
+
+// language=postcss
+export const TerminalPreviewStyles = styled(PeelPreview)(({ theme }) => `
+  .${terminalImitatorClasses.window} {
+    color: ${theme.palette.text.primary};
     height: min(55svh, 32rem);
-    overflow: hidden;
   }
 
   .${terminalImitatorClasses.header} {
-    backdrop-filter: blur(4px);
     border-bottom: 1px solid ${theme.palette.divider};
-    position: relative;
-    z-index: 1;
   }
 
-  .${terminalImitatorClasses.scrollHost} {
+  .${terminalImitatorClasses.viewport} {
     flex: 1;
     height: auto;
   }
@@ -46,53 +56,16 @@ export const TerminalImitatorStyles = styled(Box)(({ theme }) => `
     line-height: 1.2;
     min-height: 0;
     overscroll-behavior: contain;
-    overflow-x: auto;
-    overflow-y: auto;
+    overflow: auto;
   }
 
-  .${terminalImitatorClasses.caption} {
-    margin: 1.5rem 0 0;
-  }
-
-  @media (max-width: 700px) {
-    & {
-      display: flex;
-      flex-direction: column-reverse;
-    }
-
+  &.${peelPreviewClasses.mobile} {
     .${terminalImitatorClasses.window} {
-      border-color: ${alpha(theme.palette.info.main, 0.38)};
-      border-bottom: 0;
-      border-radius: 16px 16px 0 0;
       height: calc(25svh + var(--landing-peel-bottom-bleed, 0px));
-    }
-
-    &[data-drawer='true'] {
-      height: 100%;
-    }
-
-    &[data-drawer='true'] .${terminalImitatorClasses.window} {
-      background: ${alpha(theme.palette.background.paper, 0.78)};
-      border: 0;
-      height: 100%;
-    }
-
-    &[data-drawer='true'] .${terminalImitatorClasses.header} {
-      background: ${alpha(theme.palette.background.paper, 0.5)};
-      border: 1px solid ${alpha(theme.palette.info.main, 0.38)};
-      border-radius: 16px 16px 0 0;
-    }
-
-    &[data-drawer='true'] .${terminalImitatorClasses.content} {
-      background: transparent;
     }
 
     .${terminalImitatorClasses.content} {
       font-size: 0.65rem;
-    }
-
-    .${terminalImitatorClasses.caption} {
-      margin: 0 0 1rem;
     }
   }
 `);

@@ -32,7 +32,7 @@ interface PlaygroundGeneratedFileDetailsProps {
   ) => void;
   onSelectDirectory: (directoryId: string) => void;
   onSelectFile: (fileId: string, isShiftSelection: boolean) => void;
-  onHide: () => void;
+  onHide?: () => void;
   onScopeChange: (scope: GeneratedFileDetailsScope) => void;
   scope: GeneratedFileDetailsScope;
   selectedGeneratedLine?: number;

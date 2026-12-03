@@ -10,14 +10,16 @@ function hasServerCoverage(): boolean {
 export function useIsBlobCoveringScreen(
   isClosingSequence: boolean,
   scale: MotionValue<number>,
+  fullScale = blobFullScale,
 ): boolean {
   const subscribe = useCallback((onChange: () => void) => (
     scale.on('change', onChange)
   ), [scale]);
 
   const getSnapshot = useCallback(() => (
-    isClosingSequence && scale.get() >= blobFullScale
+    isClosingSequence && scale.get() >= fullScale
   ), [
+    fullScale,
     isClosingSequence,
     scale,
   ]);

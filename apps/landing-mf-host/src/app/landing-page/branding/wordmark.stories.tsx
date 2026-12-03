@@ -1,6 +1,5 @@
+import { CodegenaWordmark as Wordmark } from '@codegena/ui-unified/branding';
 import type { Meta, StoryObj } from '@storybook/react';
-
-import { Wordmark } from './index';
 
 const meta: Meta<typeof Wordmark> = {
   args: { isAnimated: true },

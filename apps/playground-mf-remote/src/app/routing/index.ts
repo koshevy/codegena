@@ -1,2 +1,5 @@
 export { createAppRouter } from './create-app-router';
-export { createSpecificationLoader } from './create-specification-loader';
+export {
+  createSpecificationLoader,
+  type ConvertedSpecification,
+} from './create-specification-loader';

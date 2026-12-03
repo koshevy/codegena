@@ -1,1 +1,1 @@
-export { createGreeting } from '../cli/create-greeting';
+export { createGreeting } from './create-greeting';

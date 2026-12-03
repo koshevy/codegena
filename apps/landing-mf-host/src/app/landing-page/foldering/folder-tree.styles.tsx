@@ -9,6 +9,8 @@ export const FolderTreeStyles = styled(Box)`
   }
 
   & [role='tree'] {
-    padding-bottom: var(--peel-toolbar-inset, 0px);
+    // The themed scroll viewport resets padding,
+    // so leave clearance in the tree.
+    padding-bottom: calc(var(--peel-toolbar-inset) + 0.4rem);
   }
 `;

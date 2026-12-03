@@ -1,5 +1,4 @@
-import { OverlayScrollbars } from 'overlayscrollbars';
-import 'overlayscrollbars/overlayscrollbars.css';
+import { initializeOverlayScrollbars } from '@codegena/ui-unified/scrolling';
 import { type RefObject, useLayoutEffect } from 'react';
 
 export function useNotificationGroupScroll(
@@ -15,7 +14,7 @@ export function useNotificationGroupScroll(
       return;
     }
 
-    const instance = OverlayScrollbars({
+    const instance = initializeOverlayScrollbars({
       elements: { viewport },
       target: host,
     }, {

@@ -2,6 +2,8 @@ import { alpha, styled } from '@mui/material/styles';
 import { motion } from 'motion/react';
 
 export const progressBlobClasses = {
+  animateGradient: 'ProgressBlob__animateGradient',
+  gradient: 'ProgressBlob__gradient',
   hasStaticAppearance: 'ProgressBlob__static',
   paused: 'ProgressBlob__paused',
   shader: 'ProgressBlob__shader',
@@ -41,9 +43,30 @@ export const ProgressBlobStyles = styled(motion.div)(({
     position: absolute;
   }
 
+  &.${progressBlobClasses.gradient}::before {
+    animation: none;
+    filter: blur(9px);
+  }
+
+  &.${progressBlobClasses.animateGradient}::before {
+    animation: progressBlobSway 2.8s ease-in-out;
+  }
+
+  &.${progressBlobClasses.gradient}.${progressBlobClasses.paused} {
+    /* The stage paints the full background and the progress value stays accessible. */
+    height: 1px;
+    overflow: hidden;
+    /* Motion sets the scroll transform inline. */
+    transform: none !important;
+    width: 1px;
+
+    &::before {
+      display: none;
+    }
+  }
+
   &.${progressBlobClasses.hasStaticAppearance}::before {
     animation: none;
-    filter: none;
   }
 
   &[data-has-shader='true']::before {
@@ -72,8 +95,18 @@ export const ProgressBlobStyles = styled(motion.div)(({
     }
   }
 
+  @keyframes progressBlobSway {
+    35% {
+      transform: rotate(-12deg) scale(0.95, 1.05);
+    }
+    70% {
+      transform: rotate(8deg) scale(1.06, 0.94);
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     &::before,
+    &.${progressBlobClasses.animateGradient}::before,
     .${progressBlobClasses.shader} {
       animation: none;
     }

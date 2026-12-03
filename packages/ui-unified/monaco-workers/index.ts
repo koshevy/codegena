@@ -1,3 +1,1 @@
-import { initializeMonaco } from '@codegena/ui-unified/monaco-bootstrap';
-
-initializeMonaco();
+export * from './register-monaco-workers';

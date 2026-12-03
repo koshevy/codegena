@@ -107,6 +107,7 @@ export function LandingPage({
       {renderedPreloader}
       <Menu
         cookieNoticeRef={cookieNoticeRef}
+        hasPainted={hasPainted}
         pageContentRef={pageContentRef}
       />
       <div

@@ -13,4 +13,18 @@ export const GeneratedFilesListStyles = styled(Box)(() => `
     height: 100%;
     overflow: auto;
   }
+
+  @media (hover: none) and (pointer: coarse) {
+    & {
+      box-sizing: border-box;
+      padding-bottom: 0.4rem;
+    }
+  }
+
+  &::after {
+    /* Keep the inset in the scroll content. OverlayScrollbars sets viewport padding. */
+    content: '';
+    display: block;
+    height: var(--playground-bottom-inset, 0);
+  }
 `);

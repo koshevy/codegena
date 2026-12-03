@@ -1,4 +1,4 @@
-import { GitHubInvertocatIcon } from '@codegena/ui-unified/icons';
+import { GitHubInvertocatIcon } from '@codegena/ui-unified/github-invertocat-icon';
 import {
   BookOpen,
   HockeyStick,

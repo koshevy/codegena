@@ -1,6 +1,6 @@
-import { OverlayScrollbars } from 'overlayscrollbars';
-import 'overlayscrollbars/overlayscrollbars.css';
 import { type RefObject, useLayoutEffect } from 'react';
+
+import { initializeOverlayScrollbars } from '../initialize-overlay-scrollbars';
 
 interface ThemedScrollAreaOptions {
   autoHide?: 'move' | 'never';
@@ -23,7 +23,7 @@ export function useThemedScrollArea(
       return;
     }
 
-    const instance = OverlayScrollbars({
+    const instance = initializeOverlayScrollbars({
       elements: { viewport },
       target: host,
     }, {

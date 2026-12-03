@@ -36,6 +36,7 @@
         "cache": false,
         "options": {
           "commands": [
+            "patch-package --patch-dir packages/infr-nx/patches --error-on-fail",
             "patch-package --patch-dir apps/landing-mf-host/patches --error-on-fail",
             "patch-package --patch-dir apps/documentation-mf-remote/patches --error-on-fail",
             "patch-package --patch-dir packages/oas3-visitor-typescript/patches --error-on-fail"

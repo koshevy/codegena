@@ -10,4 +10,12 @@ export const GraphSearchStyles = styled(Box)(() => `
     transform: translateX(-50%);
     z-index: 4;
   }
+
+  &[data-compact='true'] {
+    justify-self: center;
+    left: auto;
+    position: relative;
+    top: auto;
+    transform: none;
+  }
 `);

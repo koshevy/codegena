@@ -53,6 +53,7 @@ export const VirtualFiles = forwardRef<VirtualFilesHandle, VirtualFilesProps>(
 
     const {
       handleVirtualizerChange,
+      measureFileRow,
       scrollMargin,
       sharedOptions,
     } = useVirtualOptions({
@@ -72,6 +73,7 @@ export const VirtualFiles = forwardRef<VirtualFilesHandle, VirtualFilesProps>(
       ...sharedOptions,
       enabled: scrollMode === 'element',
       getScrollElement,
+      measureElement: measureFileRow,
       onChange: handleVirtualizerChange,
     });
 

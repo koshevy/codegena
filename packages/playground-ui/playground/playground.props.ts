@@ -11,12 +11,17 @@ export interface PlaygroundProps {
    */
   defaultThemeMode?: ThemeMode;
   graph: GraphPayload;
+  hideHeaderGithubIcon?: boolean;
+  /**
+   * Hides the header theme options when the host supplies its own control.
+   */
+  hideHeaderThemeOptionsButton?: boolean;
   /**
    * Mounts a notification transport inside the active Playground theme.
    */
   notificationProvider?: ComponentType<{ children: ReactNode }>;
   /**
-   * Shows the host's navigation button after GitHub when supplied.
+   * Shows the host's navigation button when supplied.
    */
   onSandwichButtonClick?: () => void;
   persistenceKey?: string | null;

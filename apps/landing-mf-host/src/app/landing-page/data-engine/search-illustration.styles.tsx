@@ -36,6 +36,12 @@ export const SearchIllustrationStyles = styled(Box)`
     }
   }
 
+  @media (width <= 700px) and (hover: none) and (pointer: coarse) {
+    & .MuiButton-root:not(.Mui-disabled):active {
+      transform: none;
+    }
+  }
+
   @media (max-width: 700px) and (max-height: 600px) {
     & {
       translate: 0 22svh;

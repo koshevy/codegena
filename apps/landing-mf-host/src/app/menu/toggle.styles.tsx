@@ -21,7 +21,8 @@ export const ToggleStyles = styled(IconButton)(({ theme }) => `
     z-index: ${theme.zIndex.drawer + 1};
   }
 
-  &.${toggleClasses.detached} {
+  &.${toggleClasses.detached},
+  &::before {
     backdrop-filter: blur(16px) saturate(140%);
     background: linear-gradient(
       145deg,
@@ -32,6 +33,9 @@ export const ToggleStyles = styled(IconButton)(({ theme }) => `
     border-radius: ${theme.shape.borderRadius}px;
     box-shadow: inset 0 1px ${alpha(theme.palette.common.white, 0.1)},
       0 8px 24px ${alpha(theme.palette.common.black, 0.24)};
+  }
+
+  &.${toggleClasses.detached} {
     display: inline-flex;
     transition: border-color 180ms ease, box-shadow 180ms ease,
       color 180ms ease;
@@ -108,6 +112,28 @@ export const ToggleStyles = styled(IconButton)(({ theme }) => `
 
   @media (max-width: 700px) {
     & { right: 1rem; }
+  }
+
+  @media (max-width: 700px) and (pointer: coarse) {
+    &::before {
+      content: '';
+      inset: 0;
+      pointer-events: none;
+      position: absolute;
+      /* Keep the frost visible until an uncommitted swipe has slid back out. */
+      transition: visibility 0s var(--menu-swipe-duration);
+      visibility: hidden;
+      z-index: -1;
+    }
+
+    &:not(.${toggleClasses.detached}):has(+ [data-dragging]:not([data-open]))::before {
+      transition-delay: 0s;
+      visibility: visible;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      &::before { transition: none; }
+    }
   }
 
   @media (max-width: 1000px) {

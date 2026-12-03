@@ -274,7 +274,29 @@ test('02.03 — OnePassword files reveal shared types in domain folders on mobil
   tag: '@mobile-foldering',
 }, async ({ page }) => {
   const expectNoDiagnostics = observeLandingDiagnostics(page);
-  const { illustration, generatedFile } = await openExpandedFolderingPreview(page);
+
+  await openFolderingStory(page);
+
+  const illustration = page.getByRole('region', {
+    name: 'OnePassword generated file hierarchy',
+  });
+  const fileName = 'oas3-onepassword-connect.json';
+
+  await illustration.getByRole('button', { name: `Expand foldering example ${fileName}` })
+    .tap();
+
+  const drawer = page.getByRole('dialog', { name: `foldering example: ${fileName}` });
+  const tree = drawer.getByRole('tree', { name: 'Generated files' });
+
+  await tree.getByRole('button', { name: 'Expand ./items', exact: true }).tap();
+  await tree.getByRole('button', { name: 'Expand ./items/_common' }).tap();
+  await drawer.getByRole('button', { name: `Collapse foldering example ${fileName}` })
+    .tap();
+  await expect(drawer).toBeHidden();
+
+  const generatedFile = illustration.getByRole('treeitem', {
+    name: /generator-recipe\.ts/,
+  });
 
   await generatedFile.scrollIntoViewIfNeeded();
   await returnToFolderingStart(page);

@@ -1,5 +1,10 @@
 import type { GraphSearchSource } from '@codegena/graph-search-core';
-import { motion, type MotionProps, type MotionValue } from 'motion/react';
+import {
+  motion,
+  type MotionProps,
+  type MotionValue,
+  useInView,
+} from 'motion/react';
 import {
   createElement,
   Fragment,
@@ -9,6 +14,7 @@ import {
   type Ref,
   Suspense,
   useCallback,
+  useRef,
   useState,
 } from 'react';
 
@@ -25,6 +31,7 @@ import {
 import { CodeCarousel } from './json-schema';
 import { useOrbitAngle } from './orbit';
 import { getBlobFullScaleSectionProgress } from './section-progress';
+import { useShouldLimitEffects } from './shader';
 import {
   loadNebula,
   UnifiedUiIllustration,
@@ -81,6 +88,9 @@ export function FeatureIllustration({
   terminalProgressPercent,
 }: FeatureIllustrationProps): ReactElement {
   const orbitAngle = useOrbitAngle();
+  const illustrationRef = useRef<HTMLDivElement>(null);
+  const isIllustrationNearby = useInView(illustrationRef, { margin: '400px 0px' });
+  const shouldLimitEffects = useShouldLimitEffects();
   const nebulaRevealProgress = getBlobFullScaleSectionProgress();
   // Focusing a control inside the moving, clipped scene can scroll the page.
   const [hasEntered, setHasEntered] = useState(false);
@@ -143,7 +153,11 @@ export function FeatureIllustration({
       renderedContent = <IdeIllustration orbitAngle={orbitAngle} />;
   }
 
-  const renderedNebula = (activeStep === 4 || activeStep === 5) && (
+  // Release the full-screen shader after scrolling past the feature story on a phone.
+  const canShowNebula = (!shouldLimitEffects || isIllustrationNearby)
+    && (activeStep === 4 || activeStep === 5);
+
+  const renderedNebula = canShowNebula && (
     <Suspense fallback={null}>
       <UnifiedUiNebula
         isVisible={activeStep === 5}
@@ -160,6 +174,7 @@ export function FeatureIllustration({
       data-illustration={illustrationKind}
       initial={{ scale: 0.9, x: 100 }}
       onAnimationComplete={handleEntranceComplete}
+      ref={illustrationRef}
       role="group"
       transition={{ duration: 1.15, ease: [0.22, 1, 0.36, 1] }}
       viewport={{ amount: 0.15, once: true }}
@@ -178,7 +193,7 @@ export function FeatureIllustration({
         onUpdate={onDollyUpdate}
         ref={sceneRef}
         style={{ transformOrigin: dollyOrigin }}
-        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
       >
         {renderedContent}
       </motion.div>

@@ -14,6 +14,7 @@ export function PlaygroundGeneratedOutput({
   detailsScope,
   generatedView,
   graph,
+  hasSidePanels,
   implicitSelectedNodeIds,
   onGeneratedViewChange,
   onDeclarationGlyphClick,
@@ -154,6 +155,7 @@ export function PlaygroundGeneratedOutput({
         fileCount={nodeCounts.fileCount}
         hasCollapsedFiles={hasCollapsedFiles}
         hasExpandedFiles={hasExpandedFiles}
+        hasSidePanels={hasSidePanels}
         hasSelection={hasSelection}
         generatedView={generatedView}
         onClearSelection={clearSelection}
@@ -183,6 +185,7 @@ export function PlaygroundGeneratedOutput({
           graph={graph}
           hasCollapsedFiles={hasCollapsedFiles}
           hasExpandedFiles={hasExpandedFiles}
+          hasSidePanels={hasSidePanels}
           implicitSelectedNodeIds={implicitSelectedNodeIds}
           onCollapseAll={collapseAllFiles}
           onCollapseAllDirectories={collapseAllDirectories}

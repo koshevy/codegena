@@ -13,6 +13,7 @@ import {
   useRef,
 } from 'react';
 
+import { searchSuggestionsItemInset } from './search-suggestions-item.styles';
 import {
   SearchSuggestionsTruncationContext,
 } from './search-suggestions-truncation-context';
@@ -59,6 +60,12 @@ const SearchSuggestionsPaper = styled(Paper)(({ theme }) => `
     line-height: 2.25rem;
     padding: ${theme.spacing(0, 1)};
     text-transform: uppercase;
+  }
+
+  @media (width <= 700px) {
+    & .MuiAutocomplete-groupLabel {
+      padding-inline-start: ${searchSuggestionsItemInset};
+    }
   }
 
   & .MuiAutocomplete-listbox .MuiAutocomplete-option {

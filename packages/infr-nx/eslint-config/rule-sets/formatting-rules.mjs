@@ -20,7 +20,7 @@ export const formatingRules = {
     '@stylistic/jsx-one-expression-per-line': 'off',
     '@stylistic/no-floating-decimal': 'error',
     // Keep declaration groups apart from surrounding work. Adjacent
-    // declarations may still form one related step, as CODE_STYLE rule 23 allows.
+    // declarations may still form one related step, as CODE_STYLE rule 25 allows.
     '@stylistic/padding-line-between-statements': [
       'error',
       { blankLine: 'always', prev: ['const', 'let', 'var'], next: '*' },

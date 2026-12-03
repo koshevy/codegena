@@ -7,3 +7,5 @@ export interface PlaygroundAppearance {
   mode: ThemeMode;
   onModeChange: (mode: ThemeMode) => void;
 }
+
+export const playgroundToolbarMinHeight = 64;

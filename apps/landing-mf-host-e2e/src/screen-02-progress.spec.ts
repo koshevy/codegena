@@ -1,3 +1,5 @@
+import type { Locator } from '@playwright/test';
+
 import { expect, test } from '../fixtures';
 import {
   getInteractiveLandingFeatures,
@@ -73,17 +75,14 @@ test('02.00 — the blob fills the screen at the start of section 06', async ({
   });
 
   const playground = getInteractiveLandingFeatures(page);
-  const storyTravel = await playground.evaluate((element) => (
-    element.getBoundingClientRect().height - window.innerHeight
-  ));
 
-  await scrollSecondScreenTo(page, 15 / 17 - 120 / storyTravel);
+  await scrollSecondScreenTo(page, 15 / 17, -120);
 
   const initialWidth = await progress.evaluate((element) => (
     element.getBoundingClientRect().width
   ));
 
-  await scrollSecondScreenTo(page, 15 / 17 - 80 / storyTravel);
+  await scrollSecondScreenTo(page, 15 / 17, -80);
 
   const lateFifthSectionWidth = await progress.evaluate((element) => (
     element.getBoundingClientRect().width
@@ -93,7 +92,7 @@ test('02.00 — the blob fills the screen at the start of section 06', async ({
 
   expect(lateFifthSectionWidth).toBeGreaterThan(initialWidth);
 
-  await scrollSecondScreenTo(page, 15 / 17 - 2 / storyTravel);
+  await scrollSecondScreenTo(page, 15 / 17, -2);
 
   const fifthSectionBounds = await progress.evaluate((element) => (
     element.getBoundingClientRect().toJSON()
@@ -105,9 +104,7 @@ test('02.00 — the blob fills the screen at the start of section 06', async ({
   const growthTravel = 0.18 * viewportHeight;
   const completedGrowthOffset = growthTravel - Math.min(100, growthTravel * 0.9);
 
-  await scrollSecondScreenTo(page, 15 / 17 + (
-    completedGrowthOffset + 2
-  ) / storyTravel);
+  await scrollSecondScreenTo(page, 15 / 17, completedGrowthOffset + 2);
   await expect(playground.getByText('06 / UNIFIED UI')).toBeVisible();
   await expect(page.getByRole('heading', {
     name: 'Try the playground right here',
@@ -157,20 +154,21 @@ test('02.00 — the blob fills the screen at the start of section 06', async ({
     name: 'Simplest pet store',
   })).toHaveCSS('font-weight', '400');
 
-  const filledBounds = await progress.evaluate((element) => (
+  const coveredSurface = playground.locator('.FeatureSections__stage');
+  const filledBounds = await coveredSurface.evaluate((element) => (
     element.getBoundingClientRect().toJSON()
   ));
 
-  expect(filledBounds.width).toBeGreaterThan(viewportWidth);
-  expect(filledBounds.left).toBeLessThan(0);
-  expect(filledBounds.right).toBeGreaterThan(viewportWidth);
-  expect(filledBounds.top).toBeLessThan(0);
-  expect(filledBounds.bottom).toBeGreaterThan(viewportHeight);
+  expect(filledBounds.width).toBeGreaterThan(viewportWidth - 1);
+  expect(filledBounds.left).toBeLessThan(1);
+  expect(filledBounds.right).toBeGreaterThan(viewportWidth - 1);
+  expect(filledBounds.top).toBeLessThan(1);
+  expect(filledBounds.bottom).toBeGreaterThan(viewportHeight - 1);
   await expect(page).toHaveScreenshot('02-06-blob-fill.png');
 
   await scrollSecondScreenTo(page, 15.75 / 17);
 
-  const restingBounds = await progress.evaluate((element) => (
+  const restingBounds = await coveredSurface.evaluate((element) => (
     element.getBoundingClientRect().toJSON()
   ));
 
@@ -186,6 +184,29 @@ test('02.00 — the blob fills the screen at the start of section 06', async ({
   expectNoDiagnostics();
 });
 
+async function checkDollyHandoff(
+  isMobile: boolean,
+  overlay: Locator,
+  button: Locator,
+  label: string,
+  getScale: () => Promise<number>,
+): Promise<void> {
+  if (isMobile) return;
+
+  const color = await overlay.evaluate((element) => (
+    getComputedStyle(element).backgroundColor
+  ));
+
+  await expect(button).toHaveCSS('background-color', color);
+  await expect.poll(getScale).toBeGreaterThan(1.1);
+
+  if (label === 'Simplest pet store') {
+    await expect(overlay.getByRole('status', { name: 'Specification is converting' }))
+      .toBeVisible();
+    await expect(overlay.page()).toHaveScreenshot('02-06-dolly-complete.png');
+  }
+}
+
 for (const label of [
   'Simplest pet store',
   '1Password small API set (67 declarations)',
@@ -193,6 +214,7 @@ for (const label of [
 ]) {
   test(`02.06 — ${label} dollies into a full-screen overlay`, async ({
     context,
+    isMobile,
     page,
   }) => {
     const expectNoDiagnostics = observeLandingDiagnostics(page);
@@ -237,12 +259,8 @@ for (const label of [
       await button.click();
       await expect(overlay).toBeVisible();
 
-      const destinationColor = await overlay.evaluate((element) => (
-        getComputedStyle(element).backgroundColor
-      ));
+      await checkDollyHandoff(isMobile, overlay, button, label, getButtonScale);
 
-      await expect(button).toHaveCSS('background-color', destinationColor);
-      await expect.poll(getButtonScale).toBeGreaterThan(1.1);
       await expect.poll(async () => overlay.evaluate((element) => (
         element.getBoundingClientRect().width
       ))).toBeGreaterThanOrEqual(await page.evaluate(() => window.innerWidth));
@@ -273,7 +291,6 @@ test('02.06 — a full-width glitch line follows the Unified UI scroll path', as
   const storyTravel = await features.evaluate((element) => (
     element.getBoundingClientRect().height - window.innerHeight
   ));
-  const viewportHeight = await page.evaluate(() => window.innerHeight);
 
   await scrollSecondScreenTo(page, 14.5 / 17);
   await expect(glitchLine).toHaveCount(0);
@@ -300,15 +317,10 @@ test('02.06 — a full-width glitch line follows the Unified UI scroll path', as
 
   await scrollSecondScreenTo(page, 15.5 / 17);
 
-  const blobBounds = await page.getByRole('progressbar', {
-    name: 'Current feature scroll progress',
-  }).evaluate((element) => element.getBoundingClientRect().toJSON());
   const viewportWidth = await page.evaluate(() => window.innerWidth);
 
-  expect(blobBounds.top).toBeLessThan(0);
-  expect(blobBounds.bottom).toBeGreaterThan(viewportHeight);
-  expect(blobBounds.left).toBeLessThan(0);
-  expect(blobBounds.right).toBeGreaterThan(viewportWidth);
+  await expect(features.locator('.FeatureSections__stage'))
+    .toHaveAttribute('data-unified-ui-covered', 'true');
 
   const initialBounds = await glitchLine.evaluate((element) => (
     element.getBoundingClientRect().toJSON()

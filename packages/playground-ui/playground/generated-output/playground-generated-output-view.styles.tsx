@@ -20,6 +20,10 @@ export const PlaygroundGeneratedOutputViewStyles = styled(Box)`
     position: absolute;
   }
 
+  & .react-flow__panel.bottom {
+    bottom: var(--playground-bottom-inset, 0);
+  }
+
   & .${playgroundGeneratedOutputViewClasses.view}[data-inactive='true'] {
     opacity: 0;
     pointer-events: none;

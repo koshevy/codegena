@@ -11,3 +11,5 @@ export type GraphPaneContextMenuHandler = (
   event: MouseEvent | globalThis.MouseEvent,
   clearSelection: () => void,
 ) => void;
+
+export type { GraphNodeContextActions };

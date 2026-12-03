@@ -5,6 +5,7 @@ import { createScrollbarColors, scrollbarSize } from '../../scrolling/scrollbar-
 import { codeEditorMetrics, getCodeEditorColors } from '../appearance';
 
 export const highlightCodeEditorClasses = {
+  glyph: 'HighlightCodeEditor__glyph',
   indentGuides: 'HighlightCodeEditor__indentGuides',
   input: 'HighlightCodeEditor__input',
   lineText: 'HighlightCodeEditor__lineText',
@@ -73,31 +74,40 @@ export const HighlightCodeEditorStyles = styled('div')(({ theme }) => {
       margin: 0;
       max-height: inherit;
       overflow: auto;
-      padding-block: var(--editor-padding, ${codeEditorMetrics.paddingBlock}px);
+      padding-block-start: var(
+        --code-editor-padding-block-start,
+        var(--editor-padding, ${codeEditorMetrics.paddingBlock}px)
+      );
+      padding-block-end: var(
+        --code-editor-padding-block-end,
+        var(--editor-padding, ${codeEditorMetrics.paddingBlock}px)
+      );
       padding-inline: var(--editor-padding, 0px);
       white-space: pre;
       width: 100%;
     }
 
-    .${highlightCodeEditorClasses.viewport}::-webkit-scrollbar,
-    .${highlightCodeEditorClasses.input}::-webkit-scrollbar {
-      height: ${scrollbarSize.horizontal}px;
-      width: ${scrollbarSize.vertical}px;
-    }
+    @media (hover: hover) and (pointer: fine) {
+      .${highlightCodeEditorClasses.viewport}::-webkit-scrollbar,
+      .${highlightCodeEditorClasses.input}::-webkit-scrollbar {
+        height: ${scrollbarSize.horizontal}px;
+        width: ${scrollbarSize.vertical}px;
+      }
 
-    &:hover .${highlightCodeEditorClasses.viewport}::-webkit-scrollbar-thumb,
-    &:hover .${highlightCodeEditorClasses.input}::-webkit-scrollbar-thumb {
-      background: ${scrollbarColors.normal};
-    }
+      &:hover .${highlightCodeEditorClasses.viewport}::-webkit-scrollbar-thumb,
+      &:hover .${highlightCodeEditorClasses.input}::-webkit-scrollbar-thumb {
+        background: ${scrollbarColors.normal};
+      }
 
-    &:hover .${highlightCodeEditorClasses.viewport}::-webkit-scrollbar-thumb:hover,
-    &:hover .${highlightCodeEditorClasses.input}::-webkit-scrollbar-thumb:hover {
-      background: ${scrollbarColors.hover};
-    }
+      &:hover .${highlightCodeEditorClasses.viewport}::-webkit-scrollbar-thumb:hover,
+      &:hover .${highlightCodeEditorClasses.input}::-webkit-scrollbar-thumb:hover {
+        background: ${scrollbarColors.hover};
+      }
 
-    &:hover .${highlightCodeEditorClasses.viewport}::-webkit-scrollbar-thumb:active,
-    &:hover .${highlightCodeEditorClasses.input}::-webkit-scrollbar-thumb:active {
-      background: ${scrollbarColors.active};
+      &:hover .${highlightCodeEditorClasses.viewport}::-webkit-scrollbar-thumb:active,
+      &:hover .${highlightCodeEditorClasses.input}::-webkit-scrollbar-thumb:active {
+        background: ${scrollbarColors.active};
+      }
     }
 
     .${highlightCodeEditorClasses.viewport} > code {
@@ -118,6 +128,18 @@ export const HighlightCodeEditorStyles = styled('div')(({ theme }) => {
       position: relative;
     }
 
+    .${highlightCodeEditorClasses.glyph} {
+      align-items: center;
+      display: flex;
+      height: 100%;
+      inset-block-start: 0;
+      inset-inline-start: 0;
+      justify-content: center;
+      position: absolute;
+      width: var(--editor-glyph-width);
+      z-index: 2;
+    }
+
     .${highlightCodeEditorClasses.indentGuides} {
       background: repeating-linear-gradient(
         90deg,
@@ -136,7 +158,7 @@ export const HighlightCodeEditorStyles = styled('div')(({ theme }) => {
     }
 
     [data-line]::before {
-      background: var(--editor-paper);
+      background: ${palette.background.paper};
       box-sizing: content-box;
       color: ${palette.text.disabled};
       content: attr(data-line) / "";
@@ -147,6 +169,25 @@ export const HighlightCodeEditorStyles = styled('div')(({ theme }) => {
       text-align: right;
       user-select: none;
       width: var(--editor-line-number-width);
+      z-index: 1;
+    }
+
+    @media (hover: none) and (pointer: coarse) {
+      [data-line]:has(> .${highlightCodeEditorClasses.glyph}) {
+        display: flex;
+
+        &::before {
+          inset-inline-start: var(--editor-glyph-width);
+          padding-inline-start: 0;
+        }
+
+        > .${highlightCodeEditorClasses.glyph} {
+          background: ${palette.background.paper};
+          flex: none;
+          order: -1;
+          position: sticky;
+        }
+      }
     }
 
     &[data-line-numbers='false'] [data-line]::before {

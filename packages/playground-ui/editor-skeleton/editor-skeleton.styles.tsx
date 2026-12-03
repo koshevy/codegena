@@ -2,7 +2,7 @@ import Box from '@mui/material/Box';
 import { styled } from '@mui/material/styles';
 
 // language=postcss
-export const PlaygroundSourceSchemaSkeletonStyles = styled(Box)(({ theme }) => `
+export const EditorSkeletonStyles = styled(Box)(({ theme }) => `
   & {
     background: ${theme.palette.background.paper};
     display: flex;
@@ -15,7 +15,7 @@ export const PlaygroundSourceSchemaSkeletonStyles = styled(Box)(({ theme }) => `
     z-index: 1;
   }
 
-  & .PlaygroundSourceSchemaSkeleton__line {
+  & .EditorSkeleton__line {
     align-items: center;
     display: grid;
     gap: ${theme.spacing(1.25)};
@@ -23,7 +23,7 @@ export const PlaygroundSourceSchemaSkeletonStyles = styled(Box)(({ theme }) => `
     min-height: 1.25rem;
   }
 
-  & .PlaygroundSourceSchemaSkeleton__lineNumber {
+  & .EditorSkeleton__lineNumber {
     color: ${theme.palette.text.disabled};
     font-family: 'JetBrains Mono', monospace;
     font-size: ${theme.typography.caption.fontSize};

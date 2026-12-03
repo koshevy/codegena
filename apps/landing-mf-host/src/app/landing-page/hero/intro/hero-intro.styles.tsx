@@ -2,11 +2,6 @@ import { fontFamilies } from '@codegena/ui-theme';
 import Box from '@mui/material/Box';
 import { styled } from '@mui/material/styles';
 
-import {
-  introTransitionEnd,
-  introTransitionStart,
-} from './text';
-
 export const heroIntroClasses = {
   accessible: 'HeroIntro__accessible',
   copy: 'HeroIntro__copy',
@@ -14,14 +9,10 @@ export const heroIntroClasses = {
   idea: 'HeroIntro__idea',
   install: 'HeroIntro__install',
   measure: 'HeroIntro__measure',
-  opening: 'HeroIntro__opening',
   prompt: 'HeroIntro__prompt',
   replacement: 'HeroIntro__replacement',
   root: 'Hero__intro',
-  scramble: 'HeroIntro__scramble',
 } as const;
-
-const introTransitionMidpoint = (introTransitionStart + introTransitionEnd) / 2;
 
 // language=postcss
 export const HeroIntroStyles = styled(Box)(({ theme }) => `
@@ -74,9 +65,12 @@ export const HeroIntroStyles = styled(Box)(({ theme }) => `
     color: ${theme.palette.secondary.dark};
   }
 
-  .${heroIntroClasses.scramble} {
-    color: ${theme.palette.text.secondary};
-    opacity: 0.3;
+  .${heroIntroClasses.copyFade} {
+    display: grid;
+  }
+
+  .${heroIntroClasses.copyFade} > span {
+    grid-area: 1 / 1;
   }
 
   .${heroIntroClasses.replacement} {
@@ -115,42 +109,6 @@ export const HeroIntroStyles = styled(Box)(({ theme }) => `
     & {
       max-width: 56rem;
     }
-
-    .${heroIntroClasses.copy},
-    .${heroIntroClasses.measure} {
-      font-family: ${fontFamilies.mono};
-    }
-  }
-
-  @supports (-webkit-touch-callout: none) and (animation-timeline: scroll()) {
-    @media (hover: none) and (pointer: coarse) {
-      .${heroIntroClasses.copyFade} {
-        display: grid;
-      }
-
-      .${heroIntroClasses.copyFade} > span {
-        animation: heroIntroFade linear both;
-        animation-range: ${introTransitionStart}px ${introTransitionEnd}px;
-        animation-timeline: scroll(root block);
-        grid-area: 1 / 1;
-      }
-
-      .${heroIntroClasses.copyFade} > .${heroIntroClasses.opening} {
-        animation-direction: reverse;
-      }
-    }
-
-    @media (hover: none) and (pointer: coarse) and (prefers-reduced-motion: reduce) {
-      .${heroIntroClasses.copyFade} > span {
-        animation-range: ${introTransitionMidpoint}px ${introTransitionMidpoint + 1}px;
-        animation-timing-function: steps(1, end);
-      }
-    }
-  }
-
-  @keyframes heroIntroFade {
-    from { opacity: 0; }
-    to { opacity: 1; }
   }
 
   @media (max-width: 700px) {

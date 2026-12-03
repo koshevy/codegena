@@ -19,6 +19,7 @@ export interface PlaygroundGeneratedOutputViewProps {
   graph: GraphPayload;
   hasCollapsedFiles: boolean;
   hasExpandedFiles: boolean;
+  hasSidePanels: boolean;
   implicitSelectedNodeIds: string[];
   onCollapseAll: () => void;
   onCollapseAllDirectories: () => void;

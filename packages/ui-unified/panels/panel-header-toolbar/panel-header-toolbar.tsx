@@ -1,8 +1,16 @@
-import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import Tooltip from '@mui/material/Tooltip';
-import { type MouseEvent, type ReactElement, type ReactNode, useCallback } from 'react';
+import {
+  type MouseEvent,
+  type ReactElement,
+  type ReactNode,
+  type Ref,
+  useCallback,
+} from 'react';
 
-import { PanelHeaderToolbarItemStyles } from './panel-header-toolbar.styles';
+import {
+  PanelHeaderToolbarItemStyles,
+  PanelHeaderToolbarStyles,
+} from './panel-header-toolbar.styles';
 
 export interface PanelHeaderToolbarOption<TValue extends string> {
   ariaLabel?: string;
@@ -15,6 +23,7 @@ export interface PanelHeaderToolbarProps<TValue extends string> {
   ariaLabel: string;
   onChange: (value: TValue) => void;
   options: readonly PanelHeaderToolbarOption<TValue>[];
+  ref?: Ref<HTMLDivElement>;
   value: TValue;
 }
 
@@ -22,6 +31,7 @@ export function PanelHeaderToolbar<TValue extends string>({
   ariaLabel,
   onChange,
   options,
+  ref,
   value,
 }: PanelHeaderToolbarProps<TValue>): ReactElement {
   const handleChange = useCallback((
@@ -36,10 +46,11 @@ export function PanelHeaderToolbar<TValue extends string>({
   }, [onChange]);
 
   return (
-    <ToggleButtonGroup
+    <PanelHeaderToolbarStyles
       aria-label={ariaLabel}
       exclusive
       onChange={handleChange}
+      ref={ref}
       size="small"
       value={value}
     >
@@ -62,6 +73,6 @@ export function PanelHeaderToolbar<TValue extends string>({
           </Tooltip>
         );
       })}
-    </ToggleButtonGroup>
+    </PanelHeaderToolbarStyles>
   );
 }

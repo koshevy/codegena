@@ -155,6 +155,13 @@ export function createServiceWorkerFileCache(
       return fetch(request);
     }
 
+    // A stable federation entry can reference chunks removed by a deployment.
+    const { pathname } = new URL(request.url);
+
+    if (request.destination === 'script' && pathname.endsWith('/remoteEntry.js')) {
+      return fetch(request, { cache: 'no-cache' });
+    }
+
     const cache = await tryCacheOperation(caches.open(cacheName));
 
     if (!cache) {

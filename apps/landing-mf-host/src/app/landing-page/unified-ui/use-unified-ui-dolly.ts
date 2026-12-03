@@ -6,7 +6,11 @@ import {
 } from 'motion/react';
 import type { RefObject } from 'react';
 import { useCallback, useRef, useState } from 'react';
+
+import type { MobileDollyStart } from './mobile-dolly';
+
 export interface UnifiedUiDollyTarget {
+  mobileCover?: MobileDollyStart;
   scale: number;
   specUrl: string;
   x: number;
@@ -28,6 +32,7 @@ interface UnifiedUiDolly {
  */
 export function useUnifiedUiDolly(
   onOpenExample: (specUrl: string) => Promise<void>,
+  isNarrow: boolean,
 ): UnifiedUiDolly {
   const sceneRef = useRef<HTMLDivElement>(null);
   const [target, setTarget] = useState<UnifiedUiDollyTarget | null>(null);
@@ -53,6 +58,9 @@ export function useUnifiedUiDolly(
     // Keep the selected pivot through the reverse animation.
     sceneOrigin.set(`${centerX - bounds.left}px ${centerY - bounds.top}px`);
     setTarget({
+      mobileCover: isNarrow
+        ? { bounds: button, color: getComputedStyle(element).backgroundColor }
+        : undefined,
       scale: Math.max(
         window.innerWidth / button.width,
         window.innerHeight / button.height,
@@ -61,7 +69,7 @@ export function useUnifiedUiDolly(
       x: window.innerWidth / 2 - centerX,
       y: window.innerHeight / 2 - centerY,
     });
-  }, [sceneOrigin]);
+  }, [isNarrow, sceneOrigin]);
 
   const handleAnimationComplete = useCallback((): void => {
     if (!target) {

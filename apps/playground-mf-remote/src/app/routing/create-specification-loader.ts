@@ -42,3 +42,5 @@ export function createSpecificationLoader(
     return convertedSpecificationSchema.parse(value);
   };
 }
+
+export type { ConvertedSpecification };

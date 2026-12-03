@@ -7,6 +7,10 @@ import { UnderConstructionStyles } from './under-construction.styles';
 import { useConstructionAcknowledgment } from './use-construction-acknowledgment';
 import { GradientButton } from '../buttons';
 
+function anchorNoticeToDocument(element: HTMLDivElement | null): void {
+  element?.style.setProperty('--construction-notice-top', `${window.scrollY}px`);
+}
+
 /**
  * Presents a modal warning until the visitor acknowledges it in this tab.
  */
@@ -54,6 +58,7 @@ export function UnderConstruction({
         'aria-modal': true,
         'role': 'alertdialog',
       }}
+      ref={anchorNoticeToDocument}
       variant="temporary"
     >
       <Alert

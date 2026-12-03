@@ -2,27 +2,32 @@ import { expect, test } from '@mobilewright/test';
 
 import {
   attachSafariTab,
-  openSafariLanding,
+  openFreshSafariLanding,
   scrollToFeatureProgress,
 } from './landing-safari';
 
 test.use({ video: 'on' });
 
 test('iOS Safari first view', async ({ device, request, screen }, testInfo) => {
-  const { landingUrl, page: startPage } = await openSafariLanding(device, request);
-
-  // The simulator keeps Safari tabs between runs. Clear only the site's test decisions.
-  await startPage.evaluate(() => {
-    localStorage.removeItem('codegena:cookie-consent');
-    sessionStorage.removeItem('codegena:under-construction');
-  });
-  await startPage.reload();
-
-  const noticePage = await attachSafariTab(device, landingUrl);
+  const { landingUrl, page: noticePage } = await openFreshSafariLanding(device, request);
   const notice = noticePage.getByRole('alertdialog', { name: 'Site under construction' });
   const acknowledgment = screen.getByRole('button', { name: /^got it$/i });
 
   await expect.poll(() => notice.isVisible()).toBe(true);
+  await expect.poll(() => noticePage.evaluate(() => {
+    const scrim = document.querySelector(
+      '.MuiModal-root:has([aria-label="Site under construction"]) .MuiBackdrop-root',
+    );
+    const viewport = window.visualViewport;
+
+    if (!scrim || !viewport) return false;
+
+    const visibleBottom = viewport.offsetTop + viewport.height;
+    const hit = document.elementFromPoint(viewport.width / 2, visibleBottom - 1);
+
+    return scrim.getBoundingClientRect().bottom >= visibleBottom + 32 && hit === scrim;
+  }), { message: 'The construction backdrop extends behind the Safari toolbar' })
+    .toBe(true);
   await testInfo.attach('Site under construction', {
     body: await screen.screenshot(),
     contentType: 'image/png',
@@ -161,6 +166,14 @@ test('iOS Safari first view', async ({ device, request, screen }, testInfo) => {
     body: await screen.screenshot(),
     contentType: 'image/png',
   });
+
+  await page.evaluate(() => window.scrollTo({ top: 210, behavior: 'instant' }));
+  await expect.poll(() => page.evaluate(() => {
+    const lines = document.querySelectorAll('.HeroIntro__copyFade > span');
+
+    return [...lines].map((line) => Number(getComputedStyle(line).opacity));
+  }), { message: 'Both complete paragraphs cross-fade at the midpoint' })
+    .toEqual([0.5, 0.5]);
 
   const introHeights = await page.evaluate(async () => {
     const copy = document.querySelector<HTMLElement>('.HeroIntro__copy p');
@@ -423,9 +436,11 @@ test('iOS Safari first view', async ({ device, request, screen }, testInfo) => {
   await expect.poll(() => reversePage.evaluate(() => {
     const stage = document.querySelector('.FeatureSections__stage');
 
-    return Math.abs(stage?.getBoundingClientRect().top ?? Infinity);
+    if (!stage) return Infinity;
+
+    return Math.abs(stage.getBoundingClientRect().top + stage.clientTop);
   }), {
-    message: 'The feature stage stays pinned as the toolbar returns',
+    message: 'The feature stage content stays pinned as the toolbar returns',
   }).toBeLessThanOrEqual(1);
 
   await testInfo.attach('Playground with expanded Safari toolbar', {

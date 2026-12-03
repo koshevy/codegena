@@ -12,6 +12,7 @@ export function OverlayNavigation({
   action,
   choices,
   id,
+  isCompact,
   items,
   onClose,
 }: OverlayNavigationProps): ReactElement {
@@ -22,7 +23,7 @@ export function OverlayNavigation({
   ), [items]);
 
   const actionItems = useMemo(() => [
-    action,
+    ...(action ? [action] : []),
     ...items.filter(({ label }) => label === 'Playground'),
   ], [
     action,
@@ -52,7 +53,7 @@ export function OverlayNavigation({
 
   const renderedMobileActions = isNarrow ? renderedActionLinks : null;
 
-  const renderedDesktopActions = !isNarrow && (
+  const renderedDesktopActions = !isNarrow && actionItems.length > 0 && (
     <div className={overlayNavigationClasses.actions}>
       {renderedActionLinks}
     </div>
@@ -63,6 +64,7 @@ export function OverlayNavigation({
       actionItemCount={actionItems.length}
       aria-label="Navigation drawer"
       component="nav"
+      data-compact={isCompact || undefined}
       id={id}
       primaryItemCount={primaryItems.length}
     >

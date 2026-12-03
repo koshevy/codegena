@@ -21,7 +21,14 @@ export function getDefaultThemePreference(): ThemeMode {
 export function readThemePreference(): ThemeMode {
   const storedMode = readStoredPreference();
 
-  return themeModes.find((mode) => mode === storedMode) ?? getDefaultThemePreference();
+  const savedMode = themeModes.find((mode) => mode === storedMode);
+
+  if (savedMode) return savedMode;
+
+  const usesTouchSafari = globalThis.CSS?.supports('-webkit-touch-callout', 'none')
+    && window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+
+  return usesTouchSafari ? 'system' : getDefaultThemePreference();
 }
 
 export function writeThemePreference(mode: ThemeMode): void {

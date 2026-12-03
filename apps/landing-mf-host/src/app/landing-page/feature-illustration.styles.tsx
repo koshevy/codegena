@@ -56,15 +56,23 @@ export const FeatureIllustrationStyles = styled(motion.div)(({
         /* Extend the preview without moving its top as the toolbar collapses. */
         --landing-peel-bottom-bleed: max(4rem, env(safe-area-inset-bottom));
       }
+
+      &:is([data-illustration='search'], [data-illustration='ide']) {
+        --landing-orbit-bottom-bleed: var(--feature-stage-bottom-bleed);
+      }
     }
   }
 
   @media (max-width: 700px) {
     & {
+      --landing-illustration-inline-padding: 1rem;
+      --landing-peel-preview-shadow: 0 -0.25rem 1.5rem -0.25rem
+        ${alpha(theme.palette.common.black, theme.palette.mode === 'dark' ? 0.18 : 0.08)};
+
       bottom: calc(0px - var(--landing-peel-bottom-bleed, 0px));
       height: 32svh;
       overflow: clip;
-      padding-inline: 1rem;
+      padding-inline: var(--landing-illustration-inline-padding);
       right: 0;
       top: auto;
       width: 100%;
@@ -82,12 +90,9 @@ export const FeatureIllustrationStyles = styled(motion.div)(({
       height: calc(42svh + var(--landing-peel-bottom-bleed, 0px));
     }
 
-    &[data-illustration='search'] {
-      height: 58svh;
-    }
-
-    &[data-illustration='ide'] {
-      height: 58svh;
+    &:is([data-illustration='search'], [data-illustration='ide']) {
+      bottom: calc(0px - var(--landing-orbit-bottom-bleed, 0px));
+      height: calc(58svh + var(--landing-orbit-bottom-bleed, 0px));
     }
 
     &[data-illustration='unified'] {
@@ -95,10 +100,12 @@ export const FeatureIllustrationStyles = styled(motion.div)(({
       height: auto;
     }
 
-    &[data-illustration='foldering'] > div,
-    &[data-illustration='search'] > div,
-    &[data-illustration='ide'] > div {
+    &[data-illustration='foldering'] > div {
       height: 100%;
+    }
+
+    &:is([data-illustration='search'], [data-illustration='ide']) > div {
+      height: calc(100% - var(--landing-orbit-bottom-bleed, 0px));
     }
   }
 `);

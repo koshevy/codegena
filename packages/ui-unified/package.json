@@ -68,6 +68,10 @@
       "types": "./buttons.d.ts",
       "default": "./buttons.esm.js"
     },
+    "./github-invertocat-icon": {
+      "types": "./github-invertocat-icon.d.ts",
+      "default": "./github-invertocat-icon.esm.js"
+    },
     "./icons": {
       "types": "./icons.d.ts",
       "default": "./icons.esm.js"

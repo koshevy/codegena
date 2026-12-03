@@ -57,8 +57,11 @@ export const UnderConstructionStyles = styled(Drawer)(({ theme }) => `
   @supports (-webkit-touch-callout: none) {
     @media (hover: none) and (pointer: coarse) {
       &.MuiModal-root {
-        /* Keep the scrim out of Safari's bottom edge sampling area. */
-        inset-block-end: 0.5rem;
+        /* Paint the scrim in document space behind Safari's toolbar. */
+        bottom: auto;
+        height: calc(100lvh + max(4rem, env(safe-area-inset-bottom)));
+        position: absolute;
+        top: var(--construction-notice-top, 0);
       }
 
       & .MuiBackdrop-root {

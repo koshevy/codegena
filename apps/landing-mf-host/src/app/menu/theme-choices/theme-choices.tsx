@@ -15,12 +15,18 @@ const choices = [
 ] as const;
 
 interface ThemeChoicesProps {
-  onSelect: () => void;
+  isCompact: boolean;
+  onSelect?: () => void;
 }
 
-export function ThemeChoices({ onSelect }: ThemeChoicesProps): ReactElement {
+export function ThemeChoices({
+  isCompact,
+  onSelect,
+}: ThemeChoicesProps): ReactElement {
+  const renderedHeading = !isCompact && <Typography component="h2">Theme</Typography>;
   const renderedChoices = choices.map(({ label, mode }) => (
     <ThemeChoice
+      isCompact={isCompact}
       key={mode}
       label={label}
       mode={mode}
@@ -29,8 +35,8 @@ export function ThemeChoices({ onSelect }: ThemeChoicesProps): ReactElement {
   ));
 
   return (
-    <ThemeChoicesStyles>
-      <Typography component="h2">Theme</Typography>
+    <ThemeChoicesStyles data-compact={isCompact || undefined}>
+      {renderedHeading}
       <Box
         aria-label="Theme"
         className={themeChoicesClasses.group}

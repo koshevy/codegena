@@ -13,6 +13,7 @@ import type { SearchAutocompleteItem } from '../search-suggestions';
 import { renderSearchAutocompleteInput } from './render-search-autocomplete-input';
 
 interface SearchAutocompleteHandlersProps {
+  autoFocus: boolean;
   hasCurrentResults: boolean;
   inputRef?: Ref<HTMLInputElement>;
   onAutocompleteSelect: (item: SearchAutocompleteItem) => void;
@@ -22,6 +23,7 @@ interface SearchAutocompleteHandlersProps {
 }
 
 export function useSearchAutocompleteHandlers({
+  autoFocus,
   hasCurrentResults,
   inputRef,
   onAutocompleteSelect,
@@ -90,12 +92,14 @@ export function useSearchAutocompleteHandlers({
     params: AutocompleteRenderInputParams,
   ): ReactElement => (
     renderSearchAutocompleteInput({
+      autoFocus,
       inputRef,
       onBlur: handleClose,
       params,
       placeholder,
     })
   ), [
+    autoFocus,
     handleClose,
     inputRef,
     placeholder,

@@ -14,7 +14,7 @@ test('02.06 — example URLs support Back, Forward, and reload', async ({ page }
 
   const petstore = page.getByRole('dialog', { name: 'Simplest pet store demo' });
 
-  await expect(petstore.getByRole('button', { name: 'Appearance preferences' }))
+  await expect(petstore.getByRole('group', { name: 'Playground toolbar' }))
     .toBeVisible({ timeout: 90_000 });
   await expect(page).toHaveURL(/pet-store\.json\?testingMode=true$/);
   await page.goBack();
@@ -23,12 +23,12 @@ test('02.06 — example URLs support Back, Forward, and reload', async ({ page }
     exact: true,
   })).toBeVisible({ timeout: 90_000 });
   await page.goForward();
-  await expect(petstore.getByRole('button', { name: 'Appearance preferences' }))
+  await expect(petstore.getByRole('group', { name: 'Playground toolbar' }))
     .toBeVisible({ timeout: 90_000 });
   expect(await page.evaluate(() => performance.timeOrigin)).toBe(sessionStart);
 
   await page.reload();
-  await expect(petstore.getByRole('button', { name: 'Appearance preferences' }))
+  await expect(petstore.getByRole('group', { name: 'Playground toolbar' }))
     .toBeVisible({ timeout: 90_000 });
   expectNoDiagnostics();
 });

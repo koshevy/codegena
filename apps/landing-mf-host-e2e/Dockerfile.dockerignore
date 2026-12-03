@@ -8,6 +8,7 @@
 !apps/landing-mf-host-e2e/package.json
 !apps/landing-mf-host-e2e/fixtures.ts
 !apps/landing-mf-host-e2e/foldering-transition.ts
+!apps/landing-mf-host-e2e/mobile-feature-progress.ts
 !apps/landing-mf-host-e2e/playwright*.mts
 !apps/landing-mf-host-e2e/mobilewright.config.mts
 !apps/landing-mf-host-e2e/tsconfig*.json

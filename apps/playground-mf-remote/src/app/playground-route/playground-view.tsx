@@ -10,6 +10,8 @@ import type { ConvertedSpecification } from '../../services/specification';
 
 export interface PlaygroundViewProps {
   appearance: PlaygroundAppearance;
+  hideHeaderGithubIcon?: boolean;
+  hideHeaderThemeOptionsButton?: boolean;
   onSandwichButtonClick: () => void;
   specification: ConvertedSpecification;
 }
@@ -19,6 +21,8 @@ export interface PlaygroundViewProps {
  */
 export function PlaygroundView({
   appearance,
+  hideHeaderGithubIcon,
+  hideHeaderThemeOptionsButton,
   onSandwichButtonClick,
   specification,
 }: PlaygroundViewProps): ReactElement {
@@ -26,9 +30,13 @@ export function PlaygroundView({
     <PlaygroundAppearanceProvider {...appearance}>
       <CssBaseline />
       <SpecificationPlayground
+        hideHeaderGithubIcon={hideHeaderGithubIcon}
+        hideHeaderThemeOptionsButton={hideHeaderThemeOptionsButton}
         onSandwichButtonClick={onSandwichButtonClick}
         specification={specification}
       />
     </PlaygroundAppearanceProvider>
   );
 }
+
+export { initializeMonaco } from '@codegena/ui-unified/monaco-bootstrap';

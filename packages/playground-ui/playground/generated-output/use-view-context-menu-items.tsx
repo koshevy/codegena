@@ -33,6 +33,7 @@ interface ViewContextMenuItemsProps {
   directoryCount: number;
   hasCollapsedFiles: boolean;
   hasExpandedFiles: boolean;
+  hasSidePanels: boolean;
   onClearSelection: () => void;
   onCollapseAll: () => void;
   onCollapseAllDirectories: () => void;
@@ -55,6 +56,7 @@ export function useViewContextMenuItems({
   directoryCount,
   hasCollapsedFiles,
   hasExpandedFiles,
+  hasSidePanels,
   onClearSelection,
   onCollapseAll,
   onCollapseAllDirectories,
@@ -95,6 +97,7 @@ export function useViewContextMenuItems({
         detailsOpen,
         detailsScope,
         graph,
+        hasSidePanels,
         nodeId: contextMenu.nodeId,
         onRevealInSpecification,
         onShowInDetails,
@@ -132,6 +135,7 @@ export function useViewContextMenuItems({
     directoryCount,
     generatedView,
     graph,
+    hasSidePanels,
     onCollapseAllDirectories,
     onExpandAllDirectories,
     onRevealInSpecification,

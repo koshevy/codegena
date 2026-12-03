@@ -6,6 +6,7 @@ import {
   getInteractiveLandingFeatures,
   observeLandingDiagnostics,
   scrollLandingTo,
+  scrollToFirstJsonExample,
   waitForGeneratedCodeIllustration,
   waitForWelcomeEntrance,
 } from './landing-journey';
@@ -237,7 +238,7 @@ test('01.02 — scrolling transforms the welcome into the next screen', async ({
   await expect.soft(page).toHaveScreenshot('01-07-final-headline.png');
   expectNoDiagnostics();
 
-  await scrollLandingTo(page, 1900);
+  await scrollToFirstJsonExample(page);
   await waitForGeneratedCodeIllustration(page);
   await expect(page.getByRole('region', {
     name: 'Landing feature sections',
@@ -293,7 +294,7 @@ test('01.02 — the desktop hero headline stays visible as the prompt enters', {
   }
 });
 
-test('01.05 — hero actions lead to the prompt, feature story, and playground', async ({
+test('01.05 — How to install and See more lead to the prompt and feature story', async ({
   isMobile,
   page,
 }) => {
@@ -332,7 +333,13 @@ test('01.05 — hero actions lead to the prompt, feature story, and playground',
   await page.getByRole('button', { name: 'See more' }).click();
   await expect(page.getByRole('heading', {
     name: 'Most detailed JSON Schema support',
-  })).toBeVisible();
+  })).toBeInViewport();
+
+  expectNoDiagnostics();
+});
+
+test('01.05 — the hero Playground link opens the 1Password example', async ({ page }) => {
+  const expectNoDiagnostics = observeLandingDiagnostics(page);
 
   await page.goto('/?testingMode=true');
   await waitForWelcomeEntrance(page);
@@ -380,6 +387,9 @@ test('01.06 — navigation presents the same links at wide and narrow widths', a
   page,
 }) => {
   const expectNoDiagnostics = observeLandingDiagnostics(page);
+  const expectedLabels = navigationLabels.filter((name) => (
+    !isMobile || name !== 'GitHub'
+  ));
 
   await page.goto('/?testingMode=true');
 
@@ -396,7 +406,7 @@ test('01.06 — navigation presents the same links at wide and narrow widths', a
 
   const navigation = await revealLandingNavigation(page);
 
-  for (const name of navigationLabels) {
+  for (const name of expectedLabels) {
     await expect(navigation.getByRole('link', { name })).toBeVisible();
   }
 
@@ -417,12 +427,12 @@ test('01.06 — navigation presents the same links at wide and narrow widths', a
 
   await drawerToggle.click();
   await expect(drawerNavigation).toBeVisible();
-  await expect(drawerNavigation.getByRole('link')).toHaveText(navigationLabels);
+  await expect(drawerNavigation.getByRole('link')).toHaveText(expectedLabels);
   await expectMenuActionPlacement(drawerNavigation, isMobile);
   await expect(page.getByRole('region', { name: 'Navigation overlay' })
     .getByRole('img', { name: 'Codegena wordmark' })).toBeVisible();
 
-  for (const name of navigationLabels) {
+  for (const name of expectedLabels) {
     await expect(drawerNavigation.getByRole('link', { name })).toBeVisible();
   }
 

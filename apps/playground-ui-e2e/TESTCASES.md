@@ -265,6 +265,7 @@ These cases adapt the 1Password navigation journey to the generated-files list. 
 | OAS3-LIST-02 | Selecting the root namespace declaration, Activity operation file, root file, and `ApiRequest` declaration in the central list reveals the corresponding generated file and line in the right panel and source line in the left panel. | ✅ Implemented | 🔴 P0 |
 | OAS3-LIST-03 | Expanding Items and its common directory, then selecting that directory, reveals its direct child files in details while keeping the selected directory visible in the central list. | ✅ Implemented | 🟡 P1 |
 | OAS3-LIST-04 | Starting in Show all, the root declaration's warning icon switches details to Show selected, reveals the warning, and hides the floating warnings shortcut while that warning is visible. | ✅ Implemented | 🔴 P0 |
+| OAS3-LIST-05 | On mobile, tap the `index.ts` warning. Reveal it in Generated file details and retain the file selection on return to Navigate. | ✅ Implemented | 🔴 P0 |
 
 ## Implementation order
 

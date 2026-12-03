@@ -2,6 +2,7 @@ import type { GraphPayloadSourceLocation } from '@codegena/graph-core';
 import { ShowHideButton } from '@codegena/ui-unified/feedback';
 import Box from '@mui/material/Box';
 import Collapse from '@mui/material/Collapse';
+import useMediaQuery from '@mui/material/useMediaQuery';
 import { type ReactElement, useCallback, useState } from 'react';
 
 import { useWarningDetailedAriaLabel } from './use-warning-detailed-aria-label';
@@ -27,6 +28,7 @@ export function WarningDetailedLocation({
 }: WarningDetailedLocationProps): ReactElement {
   const [expanded, setExpanded] = useState(false);
   const ariaLabel = useWarningDetailedAriaLabel(location);
+  const usesTouchPointer = useMediaQuery('(hover: none) and (pointer: coarse)');
 
   const handleToggle = useCallback((): void => {
     setExpanded((current) => !current);
@@ -39,6 +41,28 @@ export function WarningDetailedLocation({
     onNavigateToSource,
   ]);
 
+  const renderedCode = (
+    <Box
+      aria-label={ariaLabel}
+      className={warningDetailedLocationClasses.code}
+      component="button"
+      onClick={handleNavigate}
+      type="button"
+    >
+      {sourceLines.map((line) => (
+        <WarningDetailedCodeLine
+          key={line.lineNumber}
+          line={line}
+          lineNumberWidth={lineNumberWidth}
+        />
+      ))}
+    </Box>
+  );
+
+  const renderedSource = usesTouchPointer
+    ? expanded && renderedCode
+    : <Collapse in={expanded}>{renderedCode}</Collapse>;
+
   return (
     <WarningDetailedLocationStyles>
       <ShowHideButton
@@ -47,23 +71,7 @@ export function WarningDetailedLocation({
         onToggle={handleToggle}
         showLabel="Show source"
       />
-      <Collapse in={expanded}>
-        <Box
-          aria-label={ariaLabel}
-          className={warningDetailedLocationClasses.code}
-          component="button"
-          onClick={handleNavigate}
-          type="button"
-        >
-          {sourceLines.map((line) => (
-            <WarningDetailedCodeLine
-              key={line.lineNumber}
-              line={line}
-              lineNumberWidth={lineNumberWidth}
-            />
-          ))}
-        </Box>
-      </Collapse>
+      {renderedSource}
     </WarningDetailedLocationStyles>
   );
 }

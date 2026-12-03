@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 
-import { createGreeting } from './create-greeting';
+import { createGreeting } from '../greeting';
 
 const execFileAsync = promisify(execFile);
 const schemaFilePath = join(__dirname, '../src/__fixtures__/comprehensive.jsonc');

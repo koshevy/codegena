@@ -2,12 +2,13 @@ import {
   SearchSuggestionsSourceProvider,
   type SearchSuggestionsSource,
 } from '@codegena/graph-search-ui';
-import type { Theme } from '@mui/material/styles';
+import { type Theme, useTheme } from '@mui/material/styles';
 import ThemeProvider from '@mui/material/styles/ThemeProvider';
-import type { ComponentType, ReactNode } from 'react';
+import { type ComponentType, type ReactNode, useMemo } from 'react';
 
 interface PlaygroundProvidersProps {
   children: ReactNode;
+  disableTooltips: boolean;
   notificationProvider?: ComponentType<{ children: ReactNode }>;
   searchGetVersion: () => number;
   searchSource?: SearchSuggestionsSource;
@@ -17,12 +18,37 @@ interface PlaygroundProvidersProps {
 
 export function PlaygroundProviders({
   children,
+  disableTooltips,
   notificationProvider: NotificationProvider,
   searchGetVersion,
   searchSource,
   searchSubscribe,
   theme,
 }: PlaygroundProvidersProps): ReactNode {
+  const inheritedTheme = useTheme();
+  const resolvedTheme = useMemo(() => {
+    if (!disableTooltips) return theme;
+
+    const activeTheme = theme ?? inheritedTheme;
+    const tooltip = activeTheme.components?.MuiTooltip;
+
+    return {
+      ...activeTheme,
+      components: {
+        ...activeTheme.components,
+        MuiTooltip: {
+          ...tooltip,
+          defaultProps: {
+            ...tooltip?.defaultProps,
+            disableFocusListener: true,
+            disableHoverListener: true,
+            disableTouchListener: true,
+          },
+        },
+      },
+    };
+  }, [disableTooltips, inheritedTheme, theme]);
+
   const renderedSearchProvider = searchSource && (
     <SearchSuggestionsSourceProvider
       getVersion={searchGetVersion}
@@ -39,9 +65,13 @@ export function PlaygroundProviders({
     ? <NotificationProvider>{renderedContentWithSearch}</NotificationProvider>
     : renderedContentWithSearch;
 
-  if (!theme) {
+  if (!resolvedTheme) {
     return renderedContentWithNotifications;
   }
 
-  return <ThemeProvider theme={theme}>{renderedContentWithNotifications}</ThemeProvider>;
+  return (
+    <ThemeProvider theme={resolvedTheme}>
+      {renderedContentWithNotifications}
+    </ThemeProvider>
+  );
 }

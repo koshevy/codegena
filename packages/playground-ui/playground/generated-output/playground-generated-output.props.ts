@@ -7,6 +7,7 @@ export interface PlaygroundGeneratedOutputProps {
   detailsScope: 'all' | 'selected';
   generatedView: GeneratedView;
   graph: GraphPayload;
+  hasSidePanels: boolean;
   implicitSelectedNodeIds: string[];
   onGeneratedViewChange: (view: GeneratedView) => void;
   onDeclarationGlyphClick: (nodeId: string, wasExplicitlySelected: boolean) => void;

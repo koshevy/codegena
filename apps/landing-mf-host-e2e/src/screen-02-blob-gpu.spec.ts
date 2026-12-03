@@ -28,6 +28,7 @@ interface LayoutShift extends PerformanceEntry {
 }
 
 test('02.00 — Chrome reports no layout shifts for the moving blob', async ({
+  isMobile,
   page,
 }) => {
   await page.goto('/');
@@ -35,7 +36,7 @@ test('02.00 — Chrome reports no layout shifts for the moving blob', async ({
 
   const blob = page.getByRole('progressbar', { name: 'Current feature scroll progress' });
 
-  await expect(blob).toHaveAttribute('data-has-shader', 'true');
+  await expect(blob).toHaveAttribute('data-has-shader', isMobile ? 'false' : 'true');
 
   const initialY = await blob.evaluate((element) => element.getBoundingClientRect().y);
 
@@ -74,7 +75,9 @@ test('02.00 — Chrome reports no layout shifts for the moving blob', async ({
   expect(blobShiftScores).toEqual([]);
 });
 
-test('02.06 — the live GPU blob pauses and resumes without losing its renderer', async ({
+test('02.06 — the live GPU blob pauses and resumes without losing its renderer', {
+  tag: '@desktop-effects',
+}, async ({
   page,
 }) => {
   const expectNoDiagnostics = observeLandingDiagnostics(page);
@@ -119,6 +122,15 @@ test('02.06 — the live GPU blob pauses and resumes without losing its renderer
   await expect(page.getByText('06 / UNIFIED UI')).toBeVisible();
   await expect(blob).toHaveAttribute('data-has-shader', 'true');
 
+  const coversViewport = await blob.evaluate((element) => {
+    const { bottom, left, right, top } = element.getBoundingClientRect();
+
+    return left < 0 && top < 0
+      && right > window.innerWidth && bottom > window.innerHeight;
+  });
+
+  expect(coversViewport).toBe(true);
+
   const frozenFrames = await getGpuFrameCount(blob);
 
   await scrollSecondScreenTo(page, 16 / 17);
@@ -134,26 +146,45 @@ test('02.06 — the live GPU blob pauses and resumes without losing its renderer
   expectNoDiagnostics();
 });
 
-test('02.00 — mobile scroll renders the blob without starting the halo', {
+test('02.00 — mobile scroll uses the CSS gradient even with WebGPU available', {
   tag: '@mobile-effects',
 }, async ({ page }) => {
   const expectNoDiagnostics = observeLandingDiagnostics(page);
+  let hasRequestedBlobShader = false;
+
+  page.on('request', (request) => {
+    const { pathname } = new URL(request.url());
+
+    if (pathname.startsWith('/landing-progress-blob')) {
+      hasRequestedBlobShader = true;
+    }
+  });
 
   await page.goto('/');
 
   const blob = page.getByRole('progressbar', { name: 'Current feature scroll progress' });
+  const stage = page.locator('.FeatureSections__stage');
 
   await scrollSecondScreenTo(page, 1 / 17);
-  await expect(blob).toHaveAttribute('data-has-shader', 'true');
-  await expect(blob.locator('canvas')).toHaveCount(1);
+  await expect(blob.locator('canvas')).toHaveCount(0);
+  await expect(blob).toHaveCSS('width', '144px');
+
+  const edgeFilter = await blob.evaluate((element) => (
+    getComputedStyle(element, '::before').filter
+  ));
+
+  expect(edgeFilter).toMatch(/^blur\([1-9]/);
 
   await scrollSecondScreenTo(page, 15.5 / 17);
   await expect(page.getByText('06 / UNIFIED UI')).toBeVisible();
+  await expect(stage).toHaveCSS('background-image', /^linear-gradient/);
+  await expect(blob).toHaveCSS('transform', 'none');
 
   await scrollSecondScreenTo(page, 3 / 17);
   await expect(blob).toHaveAttribute('aria-valuenow', '75');
-  await expect(blob).toHaveAttribute('data-has-shader', 'true');
-  await expect(blob.locator('canvas')).toHaveCount(1);
+  await expect(blob).toHaveCSS('width', '144px');
+  await expect(blob.locator('canvas')).toHaveCount(0);
   await expect(page.locator('.Hero__halo canvas')).toHaveCount(0);
+  expect(hasRequestedBlobShader).toBe(false);
   expectNoDiagnostics();
 });

@@ -7,6 +7,7 @@ import type { GraphSearchProps } from './graph-search.props';
 import { GraphSearchStyles } from './graph-search.styles';
 
 export function GraphSearch({
+  compact = false,
   onAutocompleteSelect,
 }: GraphSearchProps): ReactElement {
   const [open, setOpen] = useState(false);
@@ -20,8 +21,11 @@ export function GraphSearch({
   }, [onAutocompleteSelect]);
 
   return (
-    <GraphSearchStyles>
-      <SearchDrawerPeelTab onClick={handleOpen} />
+    <GraphSearchStyles data-compact={compact || undefined}>
+      <SearchDrawerPeelTab
+        compact={compact}
+        onClick={handleOpen}
+      />
       <SearchDrawer
         onAutocompleteSelect={handleSelect}
         onClose={handleClose}

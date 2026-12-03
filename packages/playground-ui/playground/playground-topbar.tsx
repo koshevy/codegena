@@ -1,3 +1,4 @@
+import { GraphSearch, type GraphSearchProps } from '@codegena/graph-search-ui';
 import { PlaygroundPreferencesButton } from '@codegena/playground-ui/preferences';
 import { CodegenaLogo } from '@codegena/ui-unified/branding';
 import { GitHubInvertocatIcon } from '@codegena/ui-unified/icons';
@@ -8,19 +9,33 @@ import { Menu } from 'lucide-react';
 import { type ReactElement, useMemo } from 'react';
 
 import {
+  type PlaygroundMobilePanel,
+  PlaygroundMobilePanelSwitcher,
+} from './playground-mobile-panel-switcher';
+import {
   playgroundTopbarClasses,
   PlaygroundTopbarStyles,
 } from './playground-topbar.styles';
 
 interface PlaygroundTopbarProps {
   colorMode: ThemeMode;
+  hideHeaderGithubIcon: boolean;
+  hideHeaderThemeOptionsButton: boolean;
+  mobilePanel?: PlaygroundMobilePanel;
   onChangeColorMode: (mode: ThemeMode) => void;
+  onMobilePanelChange: (panel: PlaygroundMobilePanel) => void;
+  onSearchSelect: GraphSearchProps['onAutocompleteSelect'];
   onSandwichButtonClick?: () => void;
 }
 
 export function PlaygroundTopbar({
   colorMode,
+  hideHeaderGithubIcon,
+  hideHeaderThemeOptionsButton,
+  mobilePanel,
   onChangeColorMode,
+  onMobilePanelChange,
+  onSearchSelect,
   onSandwichButtonClick,
 }: PlaygroundTopbarProps): ReactElement {
   const renderedSandwich = useMemo(() => {
@@ -37,28 +52,56 @@ export function PlaygroundTopbar({
     );
   }, [onSandwichButtonClick]);
 
+  const renderedThemeOptions = !hideHeaderThemeOptionsButton && (
+    <PlaygroundPreferencesButton
+      mode={colorMode}
+      onChangeMode={onChangeColorMode}
+    />
+  );
+
+  const renderedGithub = !hideHeaderGithubIcon && (
+    <HeaderIconButton
+      href="https://github.com/koshevy/codegena"
+      icon={<GitHubInvertocatIcon />}
+      label="View project on GitHub"
+      target="_blank"
+    />
+  );
+
+  const isCompact = mobilePanel !== undefined;
+  const renderedPanelSwitcher = !!mobilePanel && (
+    <PlaygroundMobilePanelSwitcher
+      onChange={onMobilePanelChange}
+      value={mobilePanel}
+    />
+  );
+  const renderedLogo = !isCompact && <CodegenaLogo subtitle="Schema playground" />;
+  const renderedSearch = (
+    <GraphSearch
+      compact={isCompact}
+      onAutocompleteSelect={onSearchSelect}
+    />
+  );
+  const renderedDesktopSearch = !isCompact && renderedSearch;
+  const renderedMobileSearch = isCompact && renderedSearch;
+
   return (
-    <PlaygroundTopbarStyles
-      aria-label="Playground toolbar"
-      component="header"
-      role="group"
-    >
-      <CodegenaLogo subtitle="Schema playground" />
-      <Box
-        className={playgroundTopbarClasses.actions}
+    <>
+      {renderedDesktopSearch}
+      <PlaygroundTopbarStyles
+        aria-label="Playground toolbar"
+        component="header"
+        data-compact={isCompact || undefined}
+        role="group"
       >
-        <PlaygroundPreferencesButton
-          mode={colorMode}
-          onChangeMode={onChangeColorMode}
-        />
-        <HeaderIconButton
-          href="https://github.com/koshevy/codegena"
-          icon={<GitHubInvertocatIcon />}
-          label="View project on GitHub"
-          target="_blank"
-        />
-        {renderedSandwich}
-      </Box>
-    </PlaygroundTopbarStyles>
+        {renderedPanelSwitcher || renderedLogo}
+        {renderedMobileSearch}
+        <Box className={playgroundTopbarClasses.actions}>
+          {renderedThemeOptions}
+          {renderedGithub}
+          {renderedSandwich}
+        </Box>
+      </PlaygroundTopbarStyles>
+    </>
   );
 }

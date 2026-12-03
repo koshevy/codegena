@@ -28,6 +28,7 @@ export interface PlaygroundGeneratedOutputHeaderProps {
   hasCollapsedFiles: boolean;
   hasExpandedFiles: boolean;
   hasSelection: boolean;
+  hasSidePanels: boolean;
   onClearSelection: () => void;
   onCollapseAll: () => void;
   onCollapseAllDirectories: () => void;
@@ -52,6 +53,7 @@ export function PlaygroundGeneratedOutputHeader({
   hasCollapsedFiles,
   hasExpandedFiles,
   hasSelection,
+  hasSidePanels,
   onClearSelection,
   onCollapseAll,
   onCollapseAllDirectories,
@@ -85,7 +87,7 @@ export function PlaygroundGeneratedOutputHeader({
   const hasToShowSortToolbar = generatedView === 'list';
   const hasToShowDirectoryCount = generatedView === 'graph'
     || sortMode === 'filename';
-  const hasToShowSourceToggle = !sourceOpen;
+  const hasToShowSourceToggle = hasSidePanels && !sourceOpen;
   const hasVisibleEdgeLegend = generatedView === 'graph'
     && visibleEdgeRelations.length > 0;
   const renderedEdgeLegend = hasVisibleEdgeLegend && (
@@ -134,7 +136,7 @@ export function PlaygroundGeneratedOutputHeader({
           />
           <PanelToggle
             isOpen={detailsOpen}
-            isVisible
+            isVisible={hasSidePanels}
             onToggle={onToggleDetails}
             position="right"
             title="details"

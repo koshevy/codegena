@@ -5,7 +5,13 @@ import {
 import { GeneratedFilesList } from '@codegena/playground-ui/generated-files-list';
 import { ContextMenu } from '@codegena/ui-unified/menus';
 import Box from '@mui/material/Box';
-import { type MouseEvent, type ReactElement, memo, useCallback, useState } from 'react';
+import {
+  type MouseEvent,
+  type ReactElement,
+  memo,
+  useCallback,
+  useState,
+} from 'react';
 
 import type {
   PlaygroundGeneratedOutputViewProps,
@@ -32,6 +38,7 @@ export const PlaygroundGeneratedOutputView = memo(function GeneratedOutputView({
   graph,
   hasCollapsedFiles,
   hasExpandedFiles,
+  hasSidePanels,
   implicitSelectedNodeIds,
   onSelectChange,
   onVisibleEdgeRelationsChange,
@@ -50,7 +57,6 @@ export const PlaygroundGeneratedOutputView = memo(function GeneratedOutputView({
   sourceOpen,
 }: PlaygroundGeneratedOutputViewProps): ReactElement {
   const [contextMenu, setContextMenu] = useState<GeneratedOutputMenuContext>();
-
   const clearGeneratedSelection = useCallback((): void => {
     onSelectChange([]);
   }, [onSelectChange]);
@@ -66,6 +72,7 @@ export const PlaygroundGeneratedOutputView = memo(function GeneratedOutputView({
     directoryCount,
     hasCollapsedFiles,
     hasExpandedFiles,
+    hasSidePanels,
     onClearSelection: clearGeneratedSelection,
     onCollapseAll,
     onCollapseAllDirectories,
@@ -143,7 +150,7 @@ export const PlaygroundGeneratedOutputView = memo(function GeneratedOutputView({
           height="100%"
           implicitSelectedNodeIds={implicitSelectedNodeIds}
           isActive={isGraphActive}
-          onDeclarationGlyphClick={onDeclarationGlyphClick}
+          onDeclarationGlyphClick={hasSidePanels ? onDeclarationGlyphClick : undefined}
           onSelectChange={onSelectChange}
           onExpandedDirectoryIdsChange={onExpandedDirectoryIdsChange}
           onVisibleEdgeRelationsChange={onVisibleEdgeRelationsChange}

@@ -30,7 +30,8 @@
     }
   },
   "dependencies": {
-    "@codegena/notification-ui-core": "*"
+    "@codegena/notification-ui-core": "*",
+    "@codegena/ui-unified": "^0.0.1"
   },
   "devDependencies": {
     "@codegena/infr-nx": "*",

@@ -9,6 +9,7 @@ import { SearchDrawerPeelTabStyles } from './search-drawer-peel-tab.styles';
 import { useSearchDrawerPeelTabHotkey } from './use-search-drawer-peel-tab-hotkey';
 
 export function SearchDrawerPeelTab({
+  compact = false,
   onClick,
 }: SearchDrawerPeelTabProps): ReactElement {
   const theme = useTheme();
@@ -19,9 +20,17 @@ export function SearchDrawerPeelTab({
 
   useSearchDrawerPeelTabHotkey(onClick);
 
+  const renderedTitle = compact ? <span>{title}</span> : title;
+  const renderedShortcut = !compact && (
+    <Tooltip title="Press Shift twice on keyboard to start search">
+      <code>⇧⇧</code>
+    </Tooltip>
+  );
+
   return (
     <SearchDrawerPeelTabStyles
       aria-label="Search in files and directories"
+      data-compact={compact || undefined}
       onClick={onClick}
       startIcon={(
         <Search
@@ -31,10 +40,8 @@ export function SearchDrawerPeelTab({
       )}
       type="button"
     >
-      {title}
-      <Tooltip title="Press Shift twice on keyboard to start search">
-        <code>⇧⇧</code>
-      </Tooltip>
+      {renderedTitle}
+      {renderedShortcut}
     </SearchDrawerPeelTabStyles>
   );
 }

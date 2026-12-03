@@ -1,4 +1,6 @@
 import type { Theme } from '@mui/material/styles';
+// Register full Monaco contributions before either editor mounts.
+import 'monaco-editor/esm/vs/editor/edcore.main.js';
 import * as monaco from 'monaco-editor/esm/vs/editor/editor.main.js';
 
 import { createMonacoTheme } from './create-monaco-theme';

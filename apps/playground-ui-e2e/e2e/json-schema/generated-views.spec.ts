@@ -64,13 +64,8 @@ test('keeps the file list near zero-level.ts after a source reveal', async ({ pa
   await page.getByRole('button', { name: 'Show all' }).click();
   await page.getByRole('button', { name: 'List', exact: true }).click();
 
-  const sourceScroll = page.locator(
-    '.monaco-editor .monaco-scrollable-element.editor-scrollable',
-  ).first();
-
-  await sourceScroll.evaluate((element) => {
-    element.scrollTop = element.scrollHeight;
-  });
+  await page.getByRole('textbox', { name: 'Source schema code editor' })
+    .press('Control+End');
 
   await page.locator(
     'button[aria-label="Reveal generated declarations for line 967"]',
@@ -79,9 +74,11 @@ test('keeps the file list near zero-level.ts after a source reveal', async ({ pa
   const fileList = page.locator('.GeneratedFilesList__root');
   const lastFile = fileList.getByRole('treeitem', { name: /zero-level\.ts/ });
 
-  await fileList.evaluate((element) => {
-    element.scrollTop = element.scrollHeight;
-  });
+  await expect(fileList.locator('[aria-checked="true"][data-node-id*="::"]'))
+    .toHaveAttribute('data-node-id', 'array-min-max-with-refs.ts::ArrayMinMaxWithRefs');
+  await fileList.hover();
+  await page.mouse.wheel(0, await fileList.evaluate((element) => element.scrollHeight));
+  await expect(lastFile).toBeInViewport();
 
   const scrollTopBeforeSelection = await fileList.evaluate(
     (element) => element.scrollTop,
@@ -286,13 +283,8 @@ test('reveals the same declaration again after scrolling away', async ({ page })
   await page.getByRole('button', { name: 'Show all' }).click();
   await page.getByRole('button', { name: 'List', exact: true }).click();
 
-  const sourceScroll = page.locator(
-    '.monaco-editor .monaco-scrollable-element.editor-scrollable',
-  ).first();
-
-  await sourceScroll.evaluate((element) => {
-    element.scrollTop = element.scrollHeight;
-  });
+  await page.getByRole('textbox', { name: 'Source schema code editor' })
+    .press('Control+End');
 
   const revealButton = page.locator(
     'button[aria-label="Reveal generated declarations for line 967"]',
@@ -302,19 +294,19 @@ test('reveals the same declaration again after scrolling away', async ({ page })
 
   const fileList = page.locator('.GeneratedFilesList__root');
   const selectedDeclaration = fileList.locator(
-    '[data-node-id*="::"][aria-checked="true"]',
+    '[aria-checked="true"][data-node-id*="::"]',
   );
+  const expectedId = 'array-min-max-with-refs.ts::ArrayMinMaxWithRefs';
 
-  await expect(selectedDeclaration).toHaveCount(1);
-
-  await fileList.evaluate((element) => {
-    element.scrollTop = element.scrollHeight;
-  });
-
+  await expect(selectedDeclaration).toHaveAttribute('data-node-id', expectedId);
+  await expect(selectedDeclaration).toBeInViewport();
+  await fileList.hover();
+  await page.mouse.wheel(0, await fileList.evaluate((element) => element.scrollHeight));
   await expect(selectedDeclaration).not.toBeInViewport();
 
   await revealButton.click();
 
+  await expect(selectedDeclaration).toHaveAttribute('data-node-id', expectedId);
   await expect(selectedDeclaration).toBeInViewport();
 });
 

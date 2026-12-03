@@ -7,6 +7,9 @@ const getUnifiedExternalPackages = require(
 const { join } = require('node:path');
 
 module.exports = createRollupConfig({
+  entryPoints: {
+    'github-invertocat-icon': 'icons/github-invertocat-icon/index.ts',
+  },
   additionalAssetDirs: [],
   externalPackages: [
     ...getUnifiedExternalPackages(join(__dirname, '../../')),

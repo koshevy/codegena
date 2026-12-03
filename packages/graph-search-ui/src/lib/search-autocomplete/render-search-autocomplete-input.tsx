@@ -5,6 +5,7 @@ import { Search } from 'lucide-react';
 import type { ReactElement, Ref } from 'react';
 
 interface RenderSearchAutocompleteInputProps {
+  autoFocus: boolean;
   inputRef?: Ref<HTMLInputElement>;
   onBlur: () => void;
   params: AutocompleteRenderInputParams;
@@ -12,6 +13,7 @@ interface RenderSearchAutocompleteInputProps {
 }
 
 export function renderSearchAutocompleteInput({
+  autoFocus,
   inputRef,
   onBlur,
   params,
@@ -22,7 +24,7 @@ export function renderSearchAutocompleteInput({
   return (
     <TextField
       {...textFieldProps}
-      autoFocus
+      autoFocus={autoFocus}
       fullWidth
       inputRef={inputRef}
       onBlur={onBlur}

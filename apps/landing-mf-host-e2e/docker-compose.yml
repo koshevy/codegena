@@ -27,6 +27,7 @@ services:
     <<: *browser-runner
     profiles: [iphone-safari]
     environment:
+      BASE_URL: http://127.0.0.1:${LANDING_SSR_PORT:?}
       MOBILECLI_RPC_URL: http://host.docker.internal:12000/rpc
       MOBILECLI_URL: ws://host.docker.internal:12000/ws
       SAFARI_REPORT_DIR: &safari-report-dir ${PWD:?}/dist/.playwright/apps/landing-mf-host-e2e/iphone-safari
@@ -113,7 +114,7 @@ services:
       service: ssr
     profiles: [iphone-safari]
     ports:
-      - "127.0.0.1:8104:${LANDING_SSR_PORT:?}"
+      - "127.0.0.1:${LANDING_SSR_PORT:?}:${LANDING_SSR_PORT:?}"
 
 volumes:
   caddy-data:

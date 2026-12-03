@@ -1,5 +1,5 @@
 import Paper from '@mui/material/Paper';
-import { styled } from '@mui/material/styles';
+import { alpha, styled } from '@mui/material/styles';
 
 export const codegenaGraphViewClasses = {
   root: 'CodegenaGraphView__root',
@@ -46,6 +46,20 @@ export const CodegenaGraphViewStyles = styled(Paper)(({ theme }) => `
     background-color: ${theme.palette.background.paper};
     border-bottom-color: ${theme.palette.divider};
     fill: ${theme.palette.text.secondary};
+  }
+
+  @media (hover: none) and (pointer: coarse) {
+    .${codegenaGraphViewClasses.canvas} .react-flow__attribution.bottom {
+      background: transparent;
+      bottom: max(0.5rem, env(safe-area-inset-bottom));
+      left: 50%;
+      right: auto;
+      translate: -50% 0;
+    }
+
+    .${codegenaGraphViewClasses.canvas} .react-flow__attribution a {
+      color: ${alpha(theme.palette.info.dark, 0.65)};
+    }
   }
 
   .${codegenaGraphViewClasses.canvas} .react-flow__node:focus-visible {

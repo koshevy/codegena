@@ -1,9 +1,12 @@
 import Box from '@mui/material/Box';
-import { alpha, styled } from '@mui/material/styles';
+import { styled } from '@mui/material/styles';
+
+import { getPlaygroundNavigationBackground } from '../appearance';
 
 export const playgroundClasses = {
   root: 'Playground__root',
   body: 'Playground__body',
+  mobileBody: 'Playground__mobileBody',
   source: 'Playground__source',
   sourceHidden: 'Playground__sourceHidden',
   generated: 'Playground__generated',
@@ -50,30 +53,50 @@ export const PlaygroundStyles = styled(Box)(({ theme }) => `
 
   & .${playgroundClasses.generated} {
     position: relative;
-    background:
-      radial-gradient(
-        ellipse 60% 45% at 16% 16%,
-        ${alpha(theme.palette.primary.main, 0.11)},
-        transparent 100%
-      ),
-      radial-gradient(
-        ellipse 58% 52% at 88% 82%,
-        ${alpha(theme.palette.secondary.main, 0.09)},
-        transparent 100%
-      ),
-      linear-gradient(
-        145deg,
-        ${theme.palette.background.paper},
-        ${theme.palette.background.default} 55%,
-        ${theme.palette.background.paper}
-      );
+    background: ${getPlaygroundNavigationBackground(theme)};
   }
 
-  & .${playgroundClasses.source}:not(.${playgroundClasses.sourceHidden}) {
+  @media (width <= 700px) {
+    & {
+      height: 100dvh;
+      min-height: 0;
+    }
+
+    & > .${playgroundClasses.mobileBody} {
+      display: grid;
+      flex: 1;
+      grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+      min-height: 0;
+    }
+
+    & > .${playgroundClasses.mobileBody} > * {
+      grid-area: 1 / 1;
+    }
+
+    & > .${playgroundClasses.mobileBody} > [inert] {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    & > .${playgroundClasses.mobileBody} > :is(
+      .${playgroundClasses.source}, .${playgroundClasses.details}
+    ) > [role='group'] {
+      gap: 0.5rem;
+      padding-inline: 0.75rem;
+    }
+
+    & > .${playgroundClasses.mobileBody} .PanelHeader__actions {
+      gap: 0.5rem;
+    }
+  }
+
+  & .${playgroundClasses.body}
+    .${playgroundClasses.source}:not(.${playgroundClasses.sourceHidden}) {
     border-right: 1px solid ${theme.palette.divider};
   }
 
-  & .${playgroundClasses.details}:not(.${playgroundClasses.detailsHidden}) {
+  & .${playgroundClasses.body}
+    .${playgroundClasses.details}:not(.${playgroundClasses.detailsHidden}) {
     border-left: 1px solid ${theme.palette.divider};
   }
 

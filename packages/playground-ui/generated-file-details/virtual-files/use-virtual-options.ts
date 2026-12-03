@@ -1,6 +1,8 @@
+import useMediaQuery from '@mui/material/useMediaQuery';
 import type { Virtualizer, VirtualizerOptions } from '@tanstack/react-virtual';
 import { useCallback, useEffect, useMemo, useRef, type RefObject } from 'react';
 
+import { useNativeFileDimensions } from './use-native-file-dimensions';
 import { useVirtualFileMargin } from './use-virtual-file-margin';
 import type { VirtualFilesProps } from './virtual-files.props';
 import type { VirtualFilesScrollSnapshot } from './virtual-files.types';
@@ -49,6 +51,7 @@ interface VirtualOptionsResult {
     instance: Virtualizer<TScrollElement, HTMLDivElement>,
     isScrolling: boolean,
   ) => void;
+  measureFileRow?: VirtualizerOptions<HTMLDivElement, HTMLDivElement>['measureElement'];
   scrollMargin: number;
   sharedOptions: SharedVirtualOptions;
 }
@@ -65,6 +68,7 @@ export function useVirtualOptions({
   scrollElement,
   scrollMode,
 }: UseVirtualOptionsProps): VirtualOptionsResult {
+  const hasTouchPointer = useMediaQuery('(hover: none) and (pointer: coarse)');
   const latestSnapshotRef = useRef<VirtualFilesScrollSnapshot | undefined>(undefined);
 
   const { scrollMargin, viewportRect } = useVirtualFileMargin(
@@ -73,6 +77,13 @@ export function useVirtualOptions({
     scrollMode,
     files.length + directories.length,
   );
+
+  const measuresNativeFiles = hasTouchPointer && scrollMode === 'element';
+  const { dimensions: nativeFileDimensions, measureRow } = useNativeFileDimensions({
+    enabled: measuresNativeFiles,
+    isOnlyFile: files.length === 1,
+    viewportRect,
+  });
 
   const scrollPaddingStart = useMemo(() => {
     if (!scrollElement) {
@@ -101,26 +112,66 @@ export function useVirtualOptions({
   const warningHeaderIndex = files.length + directories.length;
   const warningRowCount = logs.length > 0 ? logs.length + 1 : 0;
 
-  const getItemKey = useCallback((index: number): string => {
-    if (index < directories.length) {
-      return `directory:${directories[index].id}`;
-    }
+  const rowLayout = useMemo(() => ({
+    // Pair sizes with the keys so new estimates keep previously measured rows.
+    getItemKey: (index: number): string => {
+      if (index < directories.length) {
+        return `directory:${directories[index].id}`;
+      }
 
-    if (index < warningHeaderIndex) {
-      return `file:${files[index - directories.length].id}`;
-    }
+      if (index < warningHeaderIndex) {
+        return `file:${files[index - directories.length].id}`;
+      }
 
-    if (index === warningHeaderIndex) {
-      return 'warnings-header';
-    }
+      if (index === warningHeaderIndex) {
+        return 'warnings-header';
+      }
 
-    return `warning:${getWarningKey(
-      logs[index - warningHeaderIndex - 1],
-    )}`;
-  }, [
+      return `warning:${getWarningKey(
+        logs[index - warningHeaderIndex - 1],
+      )}`;
+    },
+    estimateSize: (index: number) => {
+      if (index < directories.length) {
+        return estimatedDirectoryHeight;
+      }
+
+      if (index === warningHeaderIndex && logs.length > 0) {
+        return estimatedWarningHeaderHeight;
+      }
+
+      if (index > warningHeaderIndex) {
+        return estimatedWarningHeight;
+      }
+
+      const estimatedEditorHeight = editorHeights.get(
+        files[index - directories.length].id,
+      ) ?? estimatedFileHeight;
+
+      if (nativeFileDimensions) {
+        const fullHeight = estimatedEditorHeight + nativeFileDimensions.frameHeight;
+
+        return Math.round(Math.min(fullHeight, nativeFileDimensions.maxHeight));
+      }
+
+      const estimatedViewportHeight = typeof window === 'undefined'
+        ? 800
+        : window.innerHeight;
+
+      return Math.min(
+        estimatedEditorHeight,
+        scrollMode === 'window'
+          ? estimatedViewportHeight
+          : estimatedViewportHeight * (files.length === 1 ? 1 : 0.6),
+      );
+    },
+  }), [
     directories,
+    editorHeights,
     files,
     logs,
+    nativeFileDimensions,
+    scrollMode,
     warningHeaderIndex,
   ]);
 
@@ -169,41 +220,13 @@ export function useVirtualOptions({
     ));
 
   const sharedOptions: SharedVirtualOptions = {
+    ...rowLayout,
     // Keyed anchoring requires 'end'. Following appended items is controlled
     // separately by followOnAppend.
     anchorTo: 'end',
     count: warningHeaderIndex + warningRowCount,
-    estimateSize: (index: number) => {
-      if (index < directories.length) {
-        return estimatedDirectoryHeight;
-      }
-
-      if (index === warningHeaderIndex && logs.length > 0) {
-        return estimatedWarningHeaderHeight;
-      }
-
-      if (index > warningHeaderIndex) {
-        return estimatedWarningHeight;
-      }
-
-      const estimatedViewportHeight = typeof window === 'undefined'
-        ? 800
-        : window.innerHeight;
-
-      const estimatedEditorHeight = editorHeights.get(
-        files[index - directories.length].id,
-      ) ?? estimatedFileHeight;
-
-      return Math.min(
-        estimatedEditorHeight,
-        scrollMode === 'window'
-          ? estimatedViewportHeight
-          : estimatedViewportHeight * (files.length === 1 ? 1 : 0.6),
-      );
-    },
     followOnAppend: scrollAnchor === 'end',
     gap: 10,
-    getItemKey,
     initialRect: viewportRect,
     initialMeasurementsCache: hasMatchingSnapshot
       ? initialScrollSnapshot.measurements.filter(({ index }) => (
@@ -220,6 +243,7 @@ export function useVirtualOptions({
 
   return {
     handleVirtualizerChange,
+    measureFileRow: measuresNativeFiles ? measureRow : undefined,
     scrollMargin,
     sharedOptions,
   };

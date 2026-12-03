@@ -40,6 +40,10 @@ export interface ApplicationLayoutProps extends BundleWarmupGroups<
   underConstructionDisclamerText?: string;
 }
 
+function placePendingSurface(element: HTMLElement | null): void {
+  element?.style.setProperty('--pending-page-top', `${window.scrollY}px`);
+}
+
 const PlaygroundConvertingPlaceholder = lazy(async () => {
   const { PlaygroundConvertingPlaceholder: Placeholder } = await import(
     './playground-route-placeholder'
@@ -133,6 +137,9 @@ export function ApplicationLayout({
   const renderedLoading = isLoading && (
     <NavigationPending
       aria-label={label}
+      data-playground-pending={isPlayground || undefined}
+      data-playground-surface={isPlayground || undefined}
+      ref={isPlayground ? placePendingSurface : undefined}
       role={isPlayground ? 'dialog' : undefined}
     >
       <Suspense fallback={null}>{renderedPendingPage}</Suspense>

@@ -1,5 +1,4 @@
-import { OverlayScrollbars } from 'overlayscrollbars';
-import 'overlayscrollbars/overlayscrollbars.css';
+import { initializeOverlayScrollbars } from '@codegena/ui-unified/scrolling';
 import { useLayoutEffect } from 'react';
 
 /**
@@ -8,7 +7,7 @@ import { useLayoutEffect } from 'react';
  */
 export function useWindowScrollbar(): void {
   useLayoutEffect(() => {
-    const scrollbar = OverlayScrollbars({
+    const scrollbar = initializeOverlayScrollbars({
       target: document.body,
       elements: { viewport: document.body },
       cancel: { body: false },

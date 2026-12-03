@@ -18,6 +18,7 @@ interface ProgressBlobProps {
   scale: MotionValue<number> | number;
   sectionProgress: MotionValue<number>;
   shouldReduceMotion: boolean | null;
+  hasCssGradient: boolean;
   verticalOffset: MotionValue<number> | MotionValue<string>;
 }
 
@@ -30,10 +31,16 @@ export function ProgressBlob({
   scale,
   sectionProgress,
   shouldReduceMotion,
+  hasCssGradient,
   verticalOffset,
 }: ProgressBlobProps): ReactElement {
+  const blobRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const hasApproachedViewport = useInView(canvasRef, { margin: '160px', once: true });
+  const appearanceRef = hasCssGradient ? blobRef : canvasRef;
+  const hasApproachedViewport = useInView(appearanceRef, {
+    margin: hasCssGradient ? '0px' : '160px',
+    once: true,
+  });
   const progressPercent = useProgressPercent(sectionProgress);
 
   const {
@@ -41,7 +48,7 @@ export function ProgressBlob({
     handleShaderReady,
     handleShaderUnavailable,
     isShaderReady,
-  } = useShader(!hasStaticAppearance);
+  } = useShader(!hasStaticAppearance && !hasCssGradient);
 
   const canLoadShader = canRenderShader && hasApproachedViewport;
 
@@ -55,6 +62,7 @@ export function ProgressBlob({
   });
 
   const hasReadyShader = canRenderShader && isShaderReady;
+  const shouldAnimateGradient = hasCssGradient && hasApproachedViewport;
 
   const renderedShader = canRenderShader && (
     <canvas
@@ -72,10 +80,13 @@ export function ProgressBlob({
       aria-valuemin={0}
       aria-valuenow={progressPercent}
       className={clsx({
+        [progressBlobClasses.animateGradient]: shouldAnimateGradient,
+        [progressBlobClasses.gradient]: hasCssGradient,
         [progressBlobClasses.hasStaticAppearance]: hasStaticAppearance,
         [progressBlobClasses.paused]: isPaused,
       })}
       data-has-shader={hasReadyShader ? 'true' : 'false'}
+      ref={blobRef}
       role="progressbar"
       style={{
         scale,

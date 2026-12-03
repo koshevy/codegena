@@ -23,4 +23,11 @@ export const ExampleChoicesStyles = styled(Box)`
 
     & h2 { font-size: clamp(1.5rem, 6.5vw, 2.25rem); }
   }
+
+  @media (max-width: 700px) {
+    & h2 {
+      font-size: 1.25rem;
+      margin-bottom: 1rem;
+    }
+  }
 `;

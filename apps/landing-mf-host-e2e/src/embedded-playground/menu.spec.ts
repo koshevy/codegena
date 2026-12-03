@@ -11,9 +11,21 @@ test('02.06 — embedded navigation selects examples and returns to the shared t
       .toHaveCount(0);
     await expect(overlay.getByRole('navigation', { name: 'Example specifications' }))
       .toHaveCount(0);
-    await overlay.getByRole('button', { name: 'Appearance preferences' }).click();
-    await page.getByRole('menuitemradio', { name: 'Light', exact: true }).click();
-    await overlay.getByRole('button', { name: 'Open navigation menu' }).click();
+
+    const headerTheme = overlay.getByRole('button', { name: 'Appearance preferences' });
+
+    if (isMobile) {
+      await expect(headerTheme).toHaveCount(0);
+    }
+    else {
+      await headerTheme.click();
+      await page.getByRole('menuitemradio', { name: 'Light', exact: true }).click();
+    }
+
+    const opener = overlay.getByRole('button', { name: 'Open navigation menu' });
+    const openerBounds = await opener.boundingBox();
+
+    await opener.click();
 
     const navigation = page.getByRole('navigation', { name: 'Navigation drawer' });
     const examples = page.getByRole('group', { name: 'Examples', exact: true });
@@ -21,15 +33,28 @@ test('02.06 — embedded navigation selects examples and returns to the shared t
     const navigationId = await navigation.getAttribute('id');
 
     await expect(closeMenu).toHaveAttribute('aria-controls', navigationId ?? '');
+    await expect.poll(() => closeMenu.boundingBox()).toEqual(openerBounds);
     await expect(page.getByRole('region', { name: 'Navigation overlay' })
       .getByRole('img', { name: 'Codegena wordmark' })).toBeVisible();
     await expect(page.locator(`[id="${navigationId}"]`)).toHaveCount(1);
 
-    await expect(navigation.getByRole('link')).toHaveText([
-      'Return to landing', 'Docs', 'Roadmap and status', 'Blog', 'GitHub', 'Get started',
-    ]);
+    const navigationLabels = isMobile
+      ? ['Return to landing']
+      : ['Return to landing', 'Docs', 'Roadmap and status', 'Ideology', 'Blog', 'About',
+          'Contacts', 'GitHub', 'Get started'];
+
+    await expect(navigation.getByRole('link')).toHaveText(navigationLabels);
     await expect(page.getByRole('heading', { name: 'Theme', exact: true }))
       .toHaveCount(0);
+
+    const drawerLightTheme = page.getByRole('group', { name: 'Theme', exact: true })
+      .getByRole('button', { name: 'Light', exact: true });
+
+    if (isMobile) {
+      await drawerLightTheme.click();
+      await expect(drawerLightTheme).toHaveAttribute('aria-pressed', 'true');
+    }
+
     await expect(examples).toBeVisible();
     await expect(examples.getByRole('button', { name: onePasswordExample }))
       .toBeDisabled();
@@ -46,17 +71,26 @@ test('02.06 — embedded navigation selects examples and returns to the shared t
 
     const petstore = page.getByRole('dialog', { name: 'Simplest pet store demo' });
 
-    await expect(petstore.getByRole('button', { name: 'Appearance preferences' }))
-      .toBeVisible({ timeout: 90_000 });
-    await petstore.getByRole('button', { name: 'Appearance preferences' }).click();
-    await expect(page.getByRole('menuitemradio', { name: 'Light', exact: true }))
-      .toHaveAttribute('aria-checked', 'true');
+    const petstoreOpener = petstore.getByRole('button', { name: 'Open navigation menu' });
+
+    await expect(petstoreOpener).toBeVisible({ timeout: 90_000 });
+
+    if (!isMobile) {
+      await petstore.getByRole('button', { name: 'Appearance preferences' }).click();
+      await expect(page.getByRole('menuitemradio', { name: 'Light', exact: true }))
+        .toHaveAttribute('aria-checked', 'true');
+      await page.keyboard.press('Escape');
+    }
+
+    await petstoreOpener.click();
+
+    if (isMobile) {
+      await expect(drawerLightTheme).toHaveAttribute('aria-pressed', 'true');
+    }
+
     await page.keyboard.press('Escape');
-    await petstore.getByRole('button', { name: 'Open navigation menu' }).click();
-    await page.keyboard.press('Escape');
-    await expect(petstore.getByRole('button', { name: 'Open navigation menu' }))
-      .toBeFocused();
-    await petstore.getByRole('button', { name: 'Open navigation menu' }).click();
+    await expect(petstoreOpener).toBeFocused();
+    await petstoreOpener.click();
     await navigation.getByRole('link', { name: 'Return to landing' }).click();
     await expect(petstore).toHaveCount(0);
     await page.evaluate(() => window.scrollTo(0, 0));
@@ -70,6 +104,7 @@ test('02.06 — embedded navigation selects examples and returns to the shared t
 }) => {
   test(`02.06 — ${mode} appearance stays consistent during conversion`, async ({
     context,
+    isMobile,
     page,
   }) => {
     const expectNoDiagnostics = observeLandingDiagnostics(page);
@@ -86,6 +121,7 @@ test('02.06 — embedded navigation selects examples and returns to the shared t
     }, { times: 1 });
 
     const opening = openEmbeddedPlayground(page, 'Simplest pet store');
+    let themeColor: string;
 
     try {
       await download.promise;
@@ -93,7 +129,8 @@ test('02.06 — embedded navigation selects examples and returns to the shared t
       const placeholder = page.getByRole('status', {
         name: 'Specification is converting',
       });
-      const themeColor = await page.locator('body').evaluate((body) => (
+
+      themeColor = await page.locator('body').evaluate((body) => (
         getComputedStyle(body).color
       ));
 
@@ -109,23 +146,30 @@ test('02.06 — embedded navigation selects examples and returns to the shared t
       }).evaluate((link) => getComputedStyle(link).color);
 
       await expect(placeholder).toHaveCSS('color', secondaryColor);
-      resume.resolve();
-
-      const overlay = await opening;
-
-      await expect(page.locator('body')).toHaveCSS('color', themeColor);
-      await expect(overlay.getByRole('group', { name: 'Playground toolbar' }))
-        .toHaveCSS('color', themeColor);
-      await overlay.getByRole('button', { name: 'Appearance preferences' }).click();
-      await expect(page.getByRole('menuitemradio', {
-        name: themeLabel,
-        exact: true,
-      })).toHaveAttribute('aria-checked', 'true');
-      expectNoDiagnostics();
     }
     finally {
       resume.resolve();
       await opening;
     }
+
+    const overlay = await opening;
+
+    await expect(page.locator('body')).toHaveCSS('color', themeColor);
+    await expect(overlay.getByRole('group', { name: 'Playground toolbar' }))
+      .toHaveCSS('color', themeColor);
+    if (isMobile) {
+      await overlay.getByRole('button', { name: 'Open navigation menu' }).click();
+      await expect(page.getByRole('group', { name: 'Theme', exact: true })
+        .getByRole('button', { name: themeLabel, exact: true }))
+        .toHaveAttribute('aria-pressed', 'true');
+    }
+    else {
+      await overlay.getByRole('button', { name: 'Appearance preferences' }).click();
+      await expect(page.getByRole('menuitemradio', {
+        name: themeLabel,
+        exact: true,
+      })).toHaveAttribute('aria-checked', 'true');
+    }
+    expectNoDiagnostics();
   });
 });

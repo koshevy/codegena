@@ -16,6 +16,7 @@ these secondary entrypoints:
 | `@codegena/ui-unified/menus` | Context menus, theme-mode choices, and a keyboard-accessible theme menu button |
 | `@codegena/ui-unified/buttons` | Filled and outlined gradient buttons in compact and large sizes |
 | `@codegena/ui-unified/icons` | Declaration, language, folder, warning, and GitHub icons |
+| `@codegena/ui-unified/github-invertocat-icon` | The GitHub mark for standalone navigation links |
 | `@codegena/ui-unified/branding` | Codegena logo, animated wordmark, contact details, site footer, GitHub link, and shared page-header styles |
 | `@codegena/ui-unified/docs` | Themed article callouts, tabs, and inline code |
 | `@codegena/ui-unified/feedback` | Severity cards and labels, plus show/hide controls |

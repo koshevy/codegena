@@ -1,5 +1,5 @@
 import { convertCommand } from './commands';
-import { createGreeting } from './create-greeting';
+import { createGreeting } from '../greeting';
 
 const programDescription = [
   'Generate TypeScript from JSON Schema and OpenAPI 3 with an AST-powered engine.',

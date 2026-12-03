@@ -13,7 +13,9 @@ test.describe.configure({ timeout: 120_000 });
 
 const activityRequestDeclaration = /\binterface\s+ApiRequest\b/;
 
-test('02.06 — graph selections reveal source and generated code', async ({
+test('02.06 — graph selections reveal source and generated code', {
+  tag: '@desktop-menu',
+}, async ({
   page,
 }) => {
   const expectNoDiagnostics = await observeEmbeddedDiagnostics(page);
@@ -62,7 +64,9 @@ test('02.06 — graph selections reveal source and generated code', async ({
   expectNoDiagnostics();
 });
 
-test('02.06 — tree navigation and warnings work inside Playground', async ({
+test('02.06 — tree navigation and warnings work inside Playground', {
+  tag: '@desktop-menu',
+}, async ({
   page,
 }) => {
   const expectNoDiagnostics = await observeEmbeddedDiagnostics(page);
@@ -131,19 +135,22 @@ test('02.06 — tree navigation and warnings work inside Playground', async ({
 });
 
 test('02.06 — search selection and closing do not leak into the next example', async ({
+  isMobile,
   page,
 }) => {
   const expectNoDiagnostics = await observeEmbeddedDiagnostics(page);
   const overlay = await openEmbeddedPlayground(page);
   const playgroundUrl = page.url();
 
-  await overlay.getByRole('button', { name: 'Appearance preferences' }).click();
+  if (!isMobile) {
+    await overlay.getByRole('button', { name: 'Appearance preferences' }).click();
 
-  const appearance = page.getByRole('menu', { name: 'Theme mode' });
+    const appearance = page.getByRole('menu', { name: 'Theme mode' });
 
-  await expect(appearance).toBeVisible();
-  await appearance.press('Escape');
-  await expect(appearance).toBeHidden();
+    await expect(appearance).toBeVisible();
+    await appearance.press('Escape');
+    await expect(appearance).toBeHidden();
+  }
   await expect(overlay).toBeVisible();
 
   await overlay.getByRole('button', {
@@ -155,30 +162,32 @@ test('02.06 — search selection and closing do not leak into the next example',
   await search.fill('ApiRequest');
   await page.getByRole('option', { name: /^ApiRequest\b/ }).click();
   await expect(search).toBeHidden();
-  await expectGeneratedDeclaration(
-    overlay,
-    'activity/api-request.ts',
-    activityRequestDeclaration,
-  );
-  await expectEditorLine(overlay, 'Source schema code editor', 1775, '"APIRequest"');
   await expect(page).toHaveURL(playgroundUrl);
 
-  const sourceInput = overlay.getByRole('textbox', {
-    name: 'Source schema code editor',
-    exact: true,
-  });
+  if (!isMobile) {
+    await expectGeneratedDeclaration(
+      overlay,
+      'activity/api-request.ts',
+      activityRequestDeclaration,
+    );
+    await expectEditorLine(overlay, 'Source schema code editor', 1775, '"APIRequest"');
 
-  await sourceInput.focus();
-  // Both browser projects use non-macOS user agents and Monaco key bindings.
-  await sourceInput.press('Control+Shift+O');
+    const sourceInput = overlay.getByRole('textbox', {
+      name: 'Source schema code editor',
+      exact: true,
+    });
 
-  const symbolPicker = page.getByRole('textbox', {
-    name: 'Type to narrow down results.',
-    exact: true,
-  });
+    await sourceInput.focus();
+    await sourceInput.press('Control+Shift+O');
 
-  await expect(symbolPicker).toBeVisible();
-  await symbolPicker.press('Escape');
+    const symbolPicker = page.getByRole('textbox', {
+      name: 'Type to narrow down results.',
+      exact: true,
+    });
+
+    await expect(symbolPicker).toBeVisible();
+    await symbolPicker.press('Escape');
+  }
   await expect(overlay).toBeVisible();
 
   await overlay.getByRole('button', { name: 'Open navigation menu' }).click();

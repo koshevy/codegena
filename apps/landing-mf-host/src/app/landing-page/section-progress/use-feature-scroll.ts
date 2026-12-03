@@ -7,7 +7,7 @@ import {
 } from 'motion/react';
 import { type RefObject, useState } from 'react';
 
-import { getClosingBlobScale } from './blob-growth';
+import { blobFullScale, getClosingBlobScale, mobileBlobFullScale } from './blob-growth';
 import {
   getActiveStep,
   getBlobProgress,
@@ -17,13 +17,16 @@ import {
 } from './feature-scroll-progress';
 import { useIsBlobCoveringScreen } from './use-is-blob-covering-screen';
 import {
+  featureChapterStarts,
   finalHeadingScrollTop,
+  mobileFeatureChapterStarts,
   peelEntranceScrollTop,
   promptReadyScrollTop,
 } from '../feature-story';
 
 interface FeatureScrollState {
   activeStep: number;
+  blobBackdropOpacity: MotionValue<number>;
   blobProgress: MotionValue<number>;
   blobScale: MotionValue<number> | number;
   folderingProgress: MotionValue<number>;
@@ -44,6 +47,7 @@ interface FeatureScrollState {
 export function useFeatureScroll(
   isNarrow: boolean,
   stageRef: RefObject<HTMLElement | null>,
+  hasCssGradient: boolean,
 ): FeatureScrollState {
   const [activeStep, setActiveStep] = useState(0);
   const [terminalProgressPercent, setTerminalProgressPercent] = useState(0);
@@ -55,7 +59,7 @@ export function useFeatureScroll(
     target: stageRef,
   });
 
-  const { scrollYProgress: storyProgress } = useScroll({
+  const { scrollYProgress: scrollProgress } = useScroll({
     offset: ['start start', 'end end'],
     target: stageRef,
   });
@@ -90,14 +94,26 @@ export function useFeatureScroll(
     [0, -100, 0],
   );
 
+  const mobileStoryProgress = useTransform(
+    scrollProgress,
+    mobileFeatureChapterStarts,
+    featureChapterStarts,
+  );
+  const storyProgress = isNarrow ? mobileStoryProgress : scrollProgress;
   const storyStep = useTransform(storyProgress, getActiveStep);
   const sectionProgress = useTransform(storyProgress, getSectionProgress);
   const blobProgress = useTransform(storyProgress, getBlobProgress);
-  const closingBlobScale = useTransform(blobProgress, getClosingBlobScale);
+  const fullBlobScale = hasCssGradient ? mobileBlobFullScale : blobFullScale;
+  const closingBlobScale = useTransform(
+    blobProgress,
+    (progress) => getClosingBlobScale(progress, fullBlobScale),
+  );
+  const blobBackdropOpacity = useTransform(closingBlobScale, [3, fullBlobScale], [0, 1]);
   const folderingProgress = useTransform(storyProgress, getFolderingProgress);
   const isBlobCoveringScreen = useIsBlobCoveringScreen(
     isClosingSequence,
     closingBlobScale,
+    fullBlobScale,
   );
 
   const terminalProgress = useTransform(
@@ -110,6 +126,7 @@ export function useFeatureScroll(
 
   return {
     activeStep,
+    blobBackdropOpacity,
     blobProgress,
     blobScale: isClosingSequence ? closingBlobScale : 1,
     folderingProgress,

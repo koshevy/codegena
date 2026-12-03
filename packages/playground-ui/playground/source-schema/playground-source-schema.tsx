@@ -12,16 +12,18 @@ import { Braces } from 'lucide-react';
 import { type ReactElement, useCallback, useRef, useState } from 'react';
 
 import { PlaygroundSourceSchemaCopyButton } from './playground-source-schema-copy-button';
-import { PlaygroundSourceSchemaSkeleton } from './playground-source-schema-skeleton';
 import {
   PlaygroundSourceSchemaBodyStyles,
+  playgroundSourceSchemaClasses,
 } from './playground-source-schema.styles';
 import { useContextMenuItems } from './use-context-menu-items';
+import { useSourceSchemaScrollInset } from './use-source-schema-scroll-inset';
+import { EditorSkeleton } from '../../editor-skeleton';
 
 interface PlaygroundSourceSchemaProps {
   graph: GraphPayload;
   navigationTarget?: GraphPayloadSourceLocation;
-  onHide: () => void;
+  onHide?: () => void;
   onRevealNode: (nodeId: string) => void;
   onRevealWarning: (log: GraphPayloadLog) => void;
   sourceSchemaText: string;
@@ -39,16 +41,18 @@ export function PlaygroundSourceSchema({
 }: PlaygroundSourceSchemaProps): ReactElement {
   const contextMenuItems = useContextMenuItems(onHide);
   const copyText = useCopyTextWithNotification();
-  const editorRef = useRef<Parameters<OnMount>[0] | null>(null);
-  const [isEditorMounted, setIsEditorMounted] = useState(false);
+  const [editorMount, setEditorMount] = useState<Parameters<OnMount> | null>(null);
+  const editor = editorMount?.[0];
+  const insetRef = useRef<HTMLDivElement>(null);
 
-  const handleEditorMount = useCallback<OnMount>((editor) => {
-    editorRef.current = editor;
-    setIsEditorMounted(true);
+  useSourceSchemaScrollInset(editorMount, insetRef);
+
+  const handleEditorMount = useCallback<OnMount>((...mounted) => {
+    setEditorMount(mounted);
   }, []);
 
   const handleCopySchema = useCallback((): void => {
-    const text = editorRef.current?.getValue() ?? sourceSchemaText;
+    const text = editor?.getValue() ?? sourceSchemaText;
 
     void copyText({
       failureMessage: 'Could not copy source schema',
@@ -57,12 +61,30 @@ export function PlaygroundSourceSchema({
     });
   }, [
     copyText,
+    editor,
     sourceSchemaText,
   ]);
 
-  const hasToShowSkeleton = visible && !isEditorMounted;
+  const hasToShowSkeleton = visible && !editor;
   const renderedSkeleton = hasToShowSkeleton && (
-    <PlaygroundSourceSchemaSkeleton />
+    <EditorSkeleton label="Source editor is loading" />
+  );
+
+  const renderedScrollInset = !onHide && (
+    <div
+      aria-hidden
+      className={playgroundSourceSchemaClasses.scrollInset}
+      ref={insetRef}
+    />
+  );
+  const renderedPanelToggle = !!onHide && (
+    <PanelToggle
+      isOpen={visible}
+      isVisible
+      onToggle={onHide}
+      position="left"
+      title="source schema"
+    />
   );
 
   return (
@@ -78,13 +100,7 @@ export function PlaygroundSourceSchema({
               JSON
             </Typography>
             <PlaygroundSourceSchemaCopyButton onClick={handleCopySchema} />
-            <PanelToggle
-              isOpen={visible}
-              isVisible
-              onToggle={onHide}
-              position="left"
-              title="source schema"
-            />
+            {renderedPanelToggle}
           </>
         )}
         icon={(
@@ -107,6 +123,7 @@ export function PlaygroundSourceSchema({
             visible={visible}
           />
           {renderedSkeleton}
+          {renderedScrollInset}
         </PlaygroundSourceSchemaBodyStyles>
       </PanelBody>
     </>

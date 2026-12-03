@@ -1,6 +1,8 @@
 import Box from '@mui/material/Box';
 import { alpha, lighten, styled } from '@mui/material/styles';
 
+export const searchSuggestionsItemInset = '0.5rem';
+
 export const searchSuggestionsItemClasses = {
   root: 'SearchSuggestionsItem__root',
   icon: 'SearchSuggestionsItem__icon',
@@ -20,7 +22,7 @@ export const SearchSuggestionsItemStyles = styled(Box)(({ theme }) => `
     gap: ${theme.spacing(0.75, 1)};
     grid-template-columns: 1.375rem minmax(0, 1fr);
     min-width: 0;
-    padding: 0.5rem;
+    padding: ${searchSuggestionsItemInset};
     width: 100%;
   }
 

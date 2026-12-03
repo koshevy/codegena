@@ -60,7 +60,7 @@ export const DemoButtonStyles = styled(Box)(({ theme }) => {
   &[data-zooming='true'] .${demoButtonClasses.button} {
     background: ${theme.palette.background.paper};
     box-shadow: none;
-    transition: background-color 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: background-color 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     transform: scale(1);
   }
 

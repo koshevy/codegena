@@ -23,6 +23,7 @@ interface NodeContextMenuOptions {
   detailsOpen: boolean;
   detailsScope: 'all' | 'selected';
   graph: GraphPayload;
+  hasSidePanels: boolean;
   nodeId: string;
   onRevealInSpecification: (nodeId: string) => void;
   onShowInDetails: (nodeId: string, scope: 'all' | 'selected') => void;
@@ -47,6 +48,7 @@ export function createNodeContextMenuItems({
   detailsOpen,
   detailsScope,
   graph,
+  hasSidePanels,
   nodeId,
   onRevealInSpecification,
   onShowInDetails,
@@ -63,22 +65,6 @@ export function createNodeContextMenuItems({
     'parentId' in candidate && candidate.parentId === nodeId
   ));
 
-  const logs: GraphPayloadLog[] = node.data.kind === 'item'
-    ? node.data.logs
-    : children.flatMap((child) => child.data.kind === 'item' ? child.data.logs : []);
-
-  const warning = getWarningLog(logs);
-  const selectedNodeIdSet = new Set(selectedNodeIds);
-  const selectedNodes = graph.nodes.filter(({ id }) => (
-    selectedNodeIdSet.has(id)
-  ));
-  const targetFileId = getFileId(node);
-
-  const isOnlySelectedFile = targetFileId !== undefined
-    && selectedNodes.length > 0
-    && selectedNodes.every((selectedNode) => (
-      getFileId(selectedNode) === targetFileId
-    ));
   const selectionItem: ContextMenuItem = actions.isSelected
     ? {
         icon: <SquareMinus aria-hidden />,
@@ -108,42 +94,62 @@ export function createNodeContextMenuItems({
     });
   }
 
-  items.push(
-    {
-      disabled: isOnlySelectedFile && detailsOpen && detailsScope === 'selected',
-      icon: <SquareCode aria-hidden />,
-      id: 'reveal-details-selected',
-      label: 'Reveal details (only this)',
-      onSelect: () => onShowInDetails(nodeId, 'selected'),
-    },
-    {
-      icon: <SearchCode aria-hidden />,
-      id: 'reveal-details-all',
-      label: 'Reveal details (between others)',
-      onSelect: () => onShowInDetails(nodeId, 'all'),
-    },
-    {
-      disabled: !warning,
-      icon: <TriangleAlert aria-hidden />,
-      id: 'reveal-warnings',
-      label: 'Reveal warnings',
-      onSelect: () => {
-        if (warning) {
-          actions.revealWarning(warning);
-        }
-      },
-    },
-  );
+  if (hasSidePanels) {
+    const logs: GraphPayloadLog[] = node.data.kind === 'item'
+      ? node.data.logs
+      : children.flatMap((child) => child.data.kind === 'item' ? child.data.logs : []);
 
-  if (!sourceOpen && node.data.kind === 'item') {
-    items.push({
-      icon: <FileSearch aria-hidden />,
-      id: 'reveal-in-specification',
-      label: 'Reveal in specification',
-      onSelect: () => onRevealInSpecification(nodeId),
-    });
+    const warning = getWarningLog(logs);
+    const selectedNodeIdSet = new Set(selectedNodeIds);
+    const selectedNodes = graph.nodes.filter(({ id }) => (
+      selectedNodeIdSet.has(id)
+    ));
+    const targetFileId = getFileId(node);
+
+    const isOnlySelectedFile = targetFileId !== undefined
+      && selectedNodes.length > 0
+      && selectedNodes.every((selectedNode) => (
+        getFileId(selectedNode) === targetFileId
+      ));
+
+    items.push(
+      {
+        disabled: isOnlySelectedFile && detailsOpen && detailsScope === 'selected',
+        icon: <SquareCode aria-hidden />,
+        id: 'reveal-details-selected',
+        label: 'Reveal details (only this)',
+        onSelect: () => onShowInDetails(nodeId, 'selected'),
+      },
+      {
+        icon: <SearchCode aria-hidden />,
+        id: 'reveal-details-all',
+        label: 'Reveal details (between others)',
+        onSelect: () => onShowInDetails(nodeId, 'all'),
+      },
+      {
+        disabled: !warning,
+        icon: <TriangleAlert aria-hidden />,
+        id: 'reveal-warnings',
+        label: 'Reveal warnings',
+        onSelect: () => {
+          if (warning) {
+            actions.revealWarning(warning);
+          }
+        },
+      },
+    );
+
+    if (!sourceOpen && node.data.kind === 'item') {
+      items.push({
+        icon: <FileSearch aria-hidden />,
+        id: 'reveal-in-specification',
+        label: 'Reveal in specification',
+        onSelect: () => onRevealInSpecification(nodeId),
+      });
+    }
   }
-  else if (node.data.kind === 'group') {
+
+  if (node.data.kind === 'group') {
     items.push({
       disabled: children.length <= 1
         || actions.areSelected(children.map(({ id }) => id)),

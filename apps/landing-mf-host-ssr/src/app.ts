@@ -41,7 +41,11 @@ export function createApp({
   app.use('*', serveStatic({
     root: clientRoot,
     onFound: (_path, context) => {
-      context.header('cache-control', 'public, max-age=0');
+      const isFederationEntry = context.req.path.endsWith('/remoteEntry.js');
+
+      const cacheControl = isFederationEntry ? 'no-cache' : 'public, max-age=0';
+
+      context.header('cache-control', cacheControl);
     },
   }));
 

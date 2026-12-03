@@ -1,6 +1,7 @@
 import {
   getBlobFullScaleSectionProgress,
   getClosingBlobScale,
+  mobileBlobFullScale,
 } from './blob-growth';
 
 describe('closing feature blob', () => {
@@ -17,5 +18,7 @@ describe('closing feature blob', () => {
 
     expect(getClosingBlobScale(completion)).toBeCloseTo(32);
     expect(getClosingBlobScale(1)).toBe(32);
+    expect(getClosingBlobScale(completion, mobileBlobFullScale)).toBeCloseTo(10);
+    expect(getClosingBlobScale(1, mobileBlobFullScale)).toBe(10);
   });
 });

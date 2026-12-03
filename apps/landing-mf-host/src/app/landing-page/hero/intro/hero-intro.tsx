@@ -1,6 +1,6 @@
 import Typography from '@mui/material/Typography';
 import type { MotionValue } from 'motion/react';
-import { div as MotionDiv } from 'motion/react-m';
+import { div as MotionDiv, span as MotionSpan } from 'motion/react-m';
 import { lazy, type ReactElement, Suspense } from 'react';
 
 import {
@@ -11,7 +11,6 @@ import {
   ideaText,
   openingText,
 } from './text';
-import { useScrambledCopy } from './use-scrambled-copy';
 import { useTransition } from './use-transition';
 
 const Prompt = lazy(async () => {
@@ -35,12 +34,15 @@ export function HeroIntro({
   shouldReduceMotion,
 }: HeroIntroProps): ReactElement {
   const {
+    accessibleText,
     copyOpacity,
     copyScale,
     copyVisibility,
+    ideaOpacity,
     installOpacity,
     installScale,
     installY,
+    openingOpacity,
     promptOpacity,
     promptScale,
     promptY,
@@ -48,15 +50,6 @@ export function HeroIntro({
     replacementY,
     rootY,
   } = useTransition(scrollY, shouldReduceMotion);
-
-  const {
-    accessibleText,
-    canFadeCopy,
-    segments,
-  } = useScrambledCopy(
-    scrollY,
-    shouldReduceMotion,
-  );
 
   const rootMotionStyle = shouldReduceMotion ? undefined : { y: rootY };
 
@@ -80,28 +73,20 @@ export function HeroIntro({
     ? undefined
     : { opacity: promptOpacity, scale: promptScale, y: promptY };
 
-  const renderedCopySegments = segments.map(({ kind, startIndex, text }) => (
-    <span
-      className={heroIntroClasses[kind]}
-      key={`${kind}-${startIndex}`}
-    >
-      {text}
-    </span>
-  ));
-
-  const renderedFadingCopy = (
+  const renderedCopyFade = (
     <span
       aria-hidden
       className={heroIntroClasses.copyFade}
     >
-      <span className={heroIntroClasses.opening}>{openingText}</span>
-      <span className={heroIntroClasses.idea}>{ideaText}</span>
+      <MotionSpan style={{ opacity: openingOpacity }}>{openingText}</MotionSpan>
+      <MotionSpan
+        className={heroIntroClasses.idea}
+        style={{ opacity: ideaOpacity }}
+      >
+        {ideaText}
+      </MotionSpan>
     </span>
   );
-
-  const renderedCopyVisuals = canFadeCopy
-    ? renderedFadingCopy
-    : <span aria-hidden>{renderedCopySegments}</span>;
 
   const renderedCopy = (
     <MotionDiv
@@ -112,7 +97,7 @@ export function HeroIntro({
         <span className={heroIntroClasses.accessible}>
           {accessibleText}
         </span>
-        {renderedCopyVisuals}
+        {renderedCopyFade}
       </p>
     </MotionDiv>
   );

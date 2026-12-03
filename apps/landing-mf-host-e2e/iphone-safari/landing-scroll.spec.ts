@@ -7,14 +7,28 @@ import {
   scrollToFeatureProgress,
 } from './landing-safari';
 
-const featureStops = [
+interface FeatureStop {
+  illustration?: string;
+  kicker: string;
+  progress: number;
+}
+
+const featureStops: readonly FeatureStop[] = [
   { kicker: '01 / JSON SCHEMA', progress: 0.09 },
   { kicker: '02 / CLI', progress: 0.46 },
   { kicker: '03 / FOLDERING', progress: 0.55 },
-  { kicker: '04 / COMPREHENSIVE DATA ENGINE', progress: 0.71 },
-  { kicker: '05 / IDE PLUGINS', progress: 0.83 },
+  {
+    illustration: '[data-illustration="search"]',
+    kicker: '04 / COMPREHENSIVE DATA ENGINE',
+    progress: 0.71,
+  },
+  {
+    illustration: '[data-illustration="ide"]',
+    kicker: '05 / IDE PLUGINS',
+    progress: 0.83,
+  },
   { kicker: '06 / UNIFIED UI', progress: 0.94 },
-] as const;
+];
 
 const peels = [
   {
@@ -47,8 +61,12 @@ const peels = [
   },
 ] as const;
 
-async function expectSurfaceAtBottom(page: Page, selector: string): Promise<void> {
-  await expect.poll(() => page.evaluate((surfaceSelector) => {
+async function expectSurfaceAtBottom(
+  page: Page,
+  selector: string,
+  behindToolbar = 0,
+): Promise<void> {
+  await expect.poll(() => page.evaluate(({ surfaceSelector, overhang }) => {
     const surface = document.querySelector(surfaceSelector);
     const viewport = window.visualViewport;
 
@@ -59,9 +77,11 @@ async function expectSurfaceAtBottom(page: Page, selector: string): Promise<void
     const bottom = viewport.offsetTop + viewport.height;
     const edge = document.elementFromPoint(window.innerWidth / 2, bottom - 1);
 
-    return surface.getBoundingClientRect().bottom >= bottom - 1
+    return surface.getBoundingClientRect().bottom >= bottom - 1 + overhang
       && surface.contains(edge);
-  }, selector)).toBe(true);
+  }, { surfaceSelector: selector, overhang: behindToolbar }), {
+    message: `The ${selector} surface extends ${behindToolbar}px behind the toolbar`,
+  }).toBe(true);
 }
 
 async function expectPeelContentClearsToolbar(
@@ -84,7 +104,16 @@ async function expectPeelContentClearsToolbar(
 
     return itemBounds.top >= port.getBoundingClientRect().top
       && itemBounds.bottom <= viewportBottom - 4;
-  }, { scrollSelector: peelViewport, itemSelector: lastItem })).toBe(true);
+  }, { scrollSelector: peelViewport, itemSelector: lastItem }), {
+    message: `The last item clears the Safari toolbar in ${peelViewport}`,
+  }).toBe(true);
+}
+
+function readBlobY(page: Page): Promise<number> {
+  return page.evaluate(() => (
+    document.querySelector('[aria-label="Current feature scroll progress"]')
+      ?.getBoundingClientRect().y ?? 0
+  ));
 }
 
 test.use({ video: 'on' });
@@ -104,6 +133,18 @@ test('iPhone Safari keeps the full landing scroll clear of its toolbar', async (
   await startPage.reload();
 
   const page = await attachSafariTab(device, landingUrl);
+  const blob = page.getByRole('progressbar', { name: 'Current feature scroll progress' });
+
+  await blob.waitFor({ state: 'attached' });
+  await page.evaluate(() => {
+    const progress = document.querySelector<HTMLElement>(
+      '[aria-label="Current feature scroll progress"]',
+    );
+
+    progress?.addEventListener('animationend', (event) => {
+      progress.dataset['animationDuration'] = String(event.elapsedTime);
+    }, { once: true });
+  });
 
   await page.getByRole('heading', { name: /^Code generation on steroids/ })
     .waitFor({ state: 'visible' });
@@ -115,32 +156,38 @@ test('iPhone Safari keeps the full landing scroll clear of its toolbar', async (
 
   const expandedHeight = await page.evaluate(() => window.visualViewport?.height ?? 0);
 
-  await page.getByRole('progressbar', { name: 'Current feature scroll progress' })
-    .waitFor({ state: 'attached' });
   await screen.swipe('up', { distance: 150, startX: 12, startY: 275 });
   await expect.poll(() => page.evaluate(() => window.visualViewport?.height ?? 0))
     .toBeGreaterThan(expandedHeight);
 
   const compactHeight = await page.evaluate(() => window.visualViewport?.height ?? 0);
 
-  await scrollToFeatureProgress(page, 0.09);
+  await scrollToFeatureProgress(page, 0.035);
 
-  const readBlobAnimationTime = (): Promise<number> => page.evaluate(() => {
-    const blob = document.querySelector('[aria-label="Current feature scroll progress"]');
-    const time = blob?.getAnimations({ subtree: true })[0]?.currentTime;
+  await expect.poll(async () => {
+    const elapsed = await blob.getAttribute('data-animation-duration');
 
-    return typeof time === 'number' ? time : 0;
-  });
-  const initialBlobTime = await readBlobAnimationTime();
+    return Number(elapsed);
+  }, { message: 'The CSS blob finishes its short animation' }).toBeGreaterThan(0);
 
-  await expect.poll(readBlobAnimationTime, {
-    message: 'The progress blob animates on mobile',
-  }).toBeGreaterThan(initialBlobTime);
+  const duration = await blob.getAttribute('data-animation-duration');
 
-  for (const { kicker, progress } of featureStops) {
+  expect(Number(duration)).toBeLessThan(3);
+  expect(await blob.locator('canvas').count()).toBe(0);
+
+  const initialBlobY = await readBlobY(page);
+
+  await screen.swipe('up', { distance: 85, duration: 600, startX: 30, startY: 415 });
+  await expect.poll(() => readBlobY(page)).toBeGreaterThan(initialBlobY);
+
+  for (const { illustration, kicker, progress } of featureStops) {
     await scrollToFeatureProgress(page, progress);
     await page.getByText(kicker, { exact: true }).waitFor({ state: 'visible' });
-    await expectSurfaceAtBottom(page, '.FeatureSections__stage');
+    await expectSurfaceAtBottom(
+      page,
+      illustration ?? '.FeatureSections__stage',
+      illustration ? 32 : 0,
+    );
     await testInfo.attach(kicker, {
       body: await screen.screenshot(),
       contentType: 'image/png',
@@ -169,10 +216,14 @@ test('iPhone Safari keeps the full landing scroll clear of its toolbar', async (
   await expect.poll(() => page.evaluate(() => window.visualViewport?.height ?? 0))
     .toBeLessThan(compactHeight);
 
-  for (const { kicker, progress } of featureStops.toReversed()) {
+  for (const { illustration, kicker, progress } of featureStops.toReversed()) {
     await scrollToFeatureProgress(page, progress);
     await page.getByText(kicker, { exact: true }).waitFor({ state: 'visible' });
-    await expectSurfaceAtBottom(page, '.FeatureSections__stage');
+    await expectSurfaceAtBottom(
+      page,
+      illustration ?? '.FeatureSections__stage',
+      illustration ? 32 : 0,
+    );
   }
 
   await page.getByRole('button', { name: 'Open navigation menu' }).click();

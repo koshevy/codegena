@@ -1,10 +1,10 @@
+import { CodegenaWordmarkShapes } from '@codegena/ui-unified/branding';
 import type { ReactElement } from 'react';
 import { useId, useMemo } from 'react';
 
 import { GradientMotion } from './gradient-motion';
 import { loopPath } from './logo-paths';
 import { logoClasses, LogoStyles } from './logo.styles';
-import { WordmarkShapes } from '../../branding';
 
 interface LogoProps {
   isAnimated: boolean;
@@ -75,7 +75,7 @@ export function Logo({ isAnimated }: LogoProps): ReactElement {
         />
       </g>
       <g transform="translate(0 730)">
-        <WordmarkShapes isAnimated={isAnimated} />
+        <CodegenaWordmarkShapes isAnimated={isAnimated} />
       </g>
     </LogoStyles>
   );

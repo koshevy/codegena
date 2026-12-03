@@ -172,7 +172,10 @@ export function GeneratedFilesList({
   return (
     <ThemedScrollAreaStyles
       ref={scrollHostRef}
-      sx={{ p: '0.4rem 0.6rem 0.4rem 0.4rem' }}
+      sx={{
+        'p': '0.4rem 0.6rem 0.4rem 0.4rem',
+        '@media (hover: none) and (pointer: coarse)': { pb: 0 },
+      }}
     >
       <GeneratedFilesListStyles
         className={generatedFilesListClasses.root}

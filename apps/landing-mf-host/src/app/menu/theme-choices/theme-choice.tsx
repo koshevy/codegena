@@ -7,14 +7,16 @@ import { ThemeChoiceStyles } from './theme-choice.styles';
 import { useAppearance } from '../../appearance';
 
 interface ThemeChoiceProps {
+  isCompact: boolean;
   label: string;
   mode: ThemeMode;
-  onSelect: () => void;
+  onSelect?: () => void;
 }
 
 const icons = { dark: Moon, light: Sun, system: Monitor } as const;
 
 export function ThemeChoice({
+  isCompact,
   label,
   mode,
   onSelect,
@@ -26,7 +28,7 @@ export function ThemeChoice({
 
   const handleSelect = useCallback((): void => {
     setMode(mode);
-    onSelect();
+    onSelect?.();
   }, [
     mode,
     onSelect,
@@ -34,9 +36,11 @@ export function ThemeChoice({
   ]);
 
   const Icon = icons[mode];
+  const renderedLabel = isCompact ? null : label;
 
   return (
     <ThemeChoiceStyles
+      aria-label={label}
       onClick={handleSelect}
       selected={currentMode === mode}
       value={mode}
@@ -46,7 +50,7 @@ export function ThemeChoice({
         size={20}
         strokeWidth={1.5}
       />
-      {label}
+      {renderedLabel}
     </ThemeChoiceStyles>
   );
 }

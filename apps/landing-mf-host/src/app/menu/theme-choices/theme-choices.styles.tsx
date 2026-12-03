@@ -1,5 +1,5 @@
 import Box from '@mui/material/Box';
-import { styled } from '@mui/material/styles';
+import { alpha, styled } from '@mui/material/styles';
 
 export const themeChoicesClasses = {
   group: 'ThemeChoices__group',
@@ -26,7 +26,22 @@ export const ThemeChoicesStyles = styled(Box)(({ theme }) => `
     gap: 0.5rem;
   }
 
+  &[data-compact] .${themeChoicesClasses.group} {
+    border: 1px solid ${alpha(theme.palette.text.primary, 0.12)};
+    border-radius: ${theme.shape.borderRadius}px;
+    flex-direction: row;
+    gap: 0;
+    width: fit-content;
+  }
+
+  &[data-compact] .MuiToggleButton-root {
+    height: 44px;
+    justify-content: center;
+    min-width: 44px;
+    padding: 0;
+  }
+
   @media (max-width: 900px) {
-    & { display: none; }
+    &:not([data-compact]) { display: none; }
   }
 `);

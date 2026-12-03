@@ -11,12 +11,13 @@ RUN XCADDY_SETCAP=0 xcaddy build \
 
 FROM caddy:${CADDY_VERSION:+${CADDY_VERSION}-}alpine AS caddy
 COPY --from=caddy-builder /usr/bin/caddy /usr/bin/caddy
-COPY apps/landing-mf-host-ssr/Caddyfile /etc/caddy/Caddyfile
+COPY --chmod=0444 apps/landing-mf-host-ssr/Caddyfile /etc/caddy/Caddyfile
 RUN apk upgrade --no-cache \
   && addgroup -g 10001 caddy \
   && adduser -D -H -u 10001 -G caddy caddy \
   && chown -R caddy:caddy /config /data
 USER caddy
+RUN test -r /etc/caddy/Caddyfile
 HEALTHCHECK --interval=2s --timeout=3s --retries=10 \
   CMD wget -q --no-check-certificate --spider "https://localhost:${CADDY_HTTPS_PORT}/manifest.webmanifest"
 

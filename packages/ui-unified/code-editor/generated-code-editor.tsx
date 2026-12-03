@@ -19,7 +19,14 @@ const HighlightGeneratedCodeEditor = lazy(async () => {
 });
 
 export function GeneratedCodeEditor(props: GeneratedCodeEditorProps): ReactElement {
-  const renderedPending = <Box sx={{ height: props.height }} />;
+  const loadingContent = props.mode === 'minimal' ? props.loadingContent : undefined;
+
+  const renderedPending = (
+    <Box sx={{ height: props.height, position: loadingContent ? 'relative' : undefined }}>
+      {loadingContent}
+    </Box>
+  );
+
   const renderedEditor = props.mode === 'minimal'
     ? <HighlightGeneratedCodeEditor {...props} />
     : <MonacoGeneratedCodeEditor {...props} />;

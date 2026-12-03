@@ -7,6 +7,7 @@ import {
 const closingSequenceLength = 1 - closingSequenceStart;
 
 export const blobFullScale = 32;
+export const mobileBlobFullScale = 10;
 
 export const blobSixthStart = (
   (unifiedUiStart - closingSequenceStart) / closingSequenceLength
@@ -37,7 +38,10 @@ export function getBlobFullScaleSectionProgress(): number {
   return (end - 0.5) * 2;
 }
 
-export function getClosingBlobScale(progress: number): number {
+export function getClosingBlobScale(
+  progress: number,
+  fullScale = blobFullScale,
+): number {
   const { end, start } = getGrowthRange();
 
   if (progress < blobSixthStart) {
@@ -52,5 +56,5 @@ export function getClosingBlobScale(progress: number): number {
     (progress - blobSixthStart) / (end - blobSixthStart)
   )));
 
-  return 2 + (blobFullScale - 2) * sixthProgress ** 5;
+  return 2 + (fullScale - 2) * sixthProgress ** 5;
 }

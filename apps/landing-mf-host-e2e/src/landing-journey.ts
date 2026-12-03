@@ -1,6 +1,8 @@
 import { collectBrowserDiagnostics } from '@codegena/util-e2e';
 import { type CDPSession, expect, type Locator, type Page } from '@playwright/test';
 
+import { getMobileFeatureProgress } from '../mobile-feature-progress';
+
 /**
  * Records browser diagnostics from the first page load onward.
  */
@@ -47,18 +49,43 @@ export async function scrollLandingTo(page: Page, top: number): Promise<void> {
   }));
 }
 
+/** Keeps the first JSON Schema view at the same chapter progress on both screens. */
+export async function scrollToFirstJsonExample(page: Page): Promise<void> {
+  const top = await getInteractiveLandingFeatures(page).evaluate((story) => {
+    const originalScrollTop = 1900;
+
+    if (!window.matchMedia('(max-width: 700px)').matches) {
+      return originalScrollTop;
+    }
+
+    const storyTop = window.scrollY + story.getBoundingClientRect().top;
+
+    return storyTop + (originalScrollTop - storyTop) / 2;
+  });
+
+  await scrollLandingTo(page, top);
+}
+
 /** Stops at a chosen point in the second screen's pinned scroll path. */
 export async function scrollSecondScreenTo(
   page: Page,
   progress: number,
+  pixelOffset = 0,
 ): Promise<void> {
   const playground = getInteractiveLandingFeatures(page);
-  const scrollPoint = await playground.evaluate((element, storyProgress) => {
+  const mobileProgress = getMobileFeatureProgress(progress);
+  const scrollPoint = await playground.evaluate((element, checkpoints) => {
     const { height, top } = element.getBoundingClientRect();
     const storyTravel = height - window.innerHeight;
 
-    return Math.ceil(window.scrollY + top + storyTravel * storyProgress);
-  }, progress);
+    const storyProgress = window.matchMedia('(max-width: 700px)').matches
+      ? checkpoints.mobile
+      : checkpoints.desktop;
+
+    return Math.ceil(
+      window.scrollY + top + storyTravel * storyProgress + checkpoints.pixelOffset,
+    );
+  }, { desktop: progress, mobile: mobileProgress, pixelOffset });
 
   await scrollLandingTo(page, scrollPoint);
 }
@@ -109,15 +136,21 @@ export async function waitForPlaygroundIllustration(page: Page): Promise<void> {
   })).toBe(true);
 }
 
-/** Waits for the decorative document scrollbar to finish fading. */
+/** Verifies the document scrollbar visibility at the current viewport width. */
 export async function waitForLandingScrollbar(
   page: Page,
   isVisible: boolean,
 ): Promise<void> {
-  const opacity = isVisible ? '1' : '0';
+  const scrollbar = page.locator('.os-scrollbar-vertical.os-theme-codegena-window');
 
-  await expect(page.locator('.os-scrollbar-vertical.os-theme-codegena-window'))
-    .toHaveCSS('opacity', opacity);
+  const isNarrow = await page.evaluate(() => matchMedia('(max-width: 700px)').matches);
+
+  if (isNarrow) {
+    await expect(scrollbar).toHaveCSS('display', 'none');
+    return;
+  }
+
+  await expect(scrollbar).toHaveCSS('opacity', isVisible ? '1' : '0');
 }
 
 /**

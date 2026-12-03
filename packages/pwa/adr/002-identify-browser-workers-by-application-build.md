@@ -42,7 +42,8 @@ Updating only the page leaves those runtimes out of sync with its code.
   stylesheet, font, and image responses explicitly marked public. Requests
   that bypass caches, partial requests, redirects, and private or
   non-cacheable responses use the network. Registered APIs retain their
-  existing behavior.
+  existing behavior. Stable federation entry scripts revalidate with the
+  server on every load so they reference the current deployment's chunks.
 - **Cache ownership:** The cache name includes the worker scope and build ID.
   Before claiming clients, activation clears only the previous file caches
   belonging to that scope. On a miss, the worker revalidates the file against

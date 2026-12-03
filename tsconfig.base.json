@@ -67,6 +67,9 @@
       "@codegena/ui-unified/menus": ["packages/ui-unified/menus/index.ts"],
       "@codegena/ui-unified/panels": ["packages/ui-unified/panels/index.ts"],
       "@codegena/ui-unified/buttons": ["packages/ui-unified/buttons/index.ts"],
+      "@codegena/ui-unified/github-invertocat-icon": [
+        "packages/ui-unified/icons/github-invertocat-icon/index.ts"
+      ],
       "@codegena/ui-unified/icons": ["packages/ui-unified/icons/index.ts"],
       "@codegena/ui-unified/branding": ["packages/ui-unified/branding/index.ts"],
       "@codegena/ui-unified/docs": ["packages/ui-unified/docs/index.ts"],

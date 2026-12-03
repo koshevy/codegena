@@ -1,5 +1,8 @@
 import {
+  deselectSelectedNode,
   getGraphSelectionState,
+  getSelectedNodeIds,
+  toggleSelectedNode,
   type GraphPayload,
   type GraphSelectionState,
 } from '@codegena/graph-core';
@@ -23,3 +26,10 @@ export function useGraphSelectionState(
     ],
   );
 }
+
+export {
+  deselectSelectedNode,
+  getGraphSelectionState,
+  getSelectedNodeIds,
+  toggleSelectedNode,
+};

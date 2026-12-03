@@ -7,4 +7,4 @@ export {
 export { CodeEditorGlyphPortal } from './code-editor-glyph-portal';
 export { GeneratedCodeEditor } from './generated-code-editor';
 export type { GeneratedCodeEditorProps } from './generated-code-editor.props';
-export type { CodeEditorGlyph } from './full';
+export type { CodeEditorGlyph } from './code-editor-glyph';

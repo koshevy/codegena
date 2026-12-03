@@ -8,9 +8,10 @@ export interface OverlayNavigationItem {
 }
 
 export interface OverlayNavigationProps {
-  action: OverlayNavigationItem;
+  action?: OverlayNavigationItem;
   choices: ReactNode;
   id: string;
+  isCompact: boolean;
   items: readonly OverlayNavigationItem[];
   onClose: () => void;
 }

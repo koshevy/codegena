@@ -13,9 +13,9 @@
 | ✅ Implemented | 🔴 P0 | 01.07 — Enter the second screen and wait for its illustration to finish moving and scaling before capturing the code editor. The readiness check must not accept a nearly finished animation. |
 | ✅ Implemented | 🟡 P1 | 01.03 — Copy the full AI assistant prompt from the hero icon button; its tooltip explains the action on keyboard focus. |
 | ✅ Implemented | 🟡 P1 | 01.04 — As the playground panel enters, the hero contour pattern and glow fill the gaps on both sides while the panel covers them. |
-| ✅ Implemented | 🔴 P0 | 01.05 — Use How to install to reach the complete AI prompt and the feature story. Verify that the hero Playground link opens the 1Password Connect specification directly. Check that the second screen peeks in without covering the hero controls. |
-| ✅ Implemented | 🟡 P1 | 01.06 — Find the shared navigation links in the header and overlay. On desktop, Get started and Playground occupy the right column with the same row spacing as the left; mobile retains one list. Check keyboard focus, the wordmark, and contact alignment. |
-| ✅ Implemented | 🟡 P1 | 01.08 — Choose Light from the header theme menu, reload, and retain that choice. Check the light welcome and overlay images. The overlay theme column is visible only at desktop widths. The Unified UI title uses primary text color until the blob covers the screen, then turns white. Scroll back to restore primary text color. “Select example:” stays near-white. |
+| ✅ Implemented | 🔴 P0 | 01.05 — Use How to install to reach the complete AI prompt and the feature story. On a fresh visit, open the 1Password Connect specification directly from the hero Playground link. Check that the second screen peeks in without covering the hero controls. |
+| ✅ Implemented | 🟡 P1 | 01.06 — Find the shared navigation links in the header and overlay. On desktop, Get started and Playground occupy the right column with the same row spacing as the left; mobile starts beside the fixed close button and keeps GitHub in the social row. Check keyboard focus, the wordmark, and contact alignment. |
+| ✅ Implemented | 🟡 P1 | 01.08 — Choose Light from the header theme menu, reload, and retain that choice. Check the light welcome and overlay images. The desktop overlay shows a labeled theme column, while the phone overlay offers three icon toggles. The Unified UI title uses primary text color until the blob covers the screen, then turns white. Scroll back to restore primary text color. “Select example:” stays near-white. |
 | ✅ Implemented | 🟡 P1 | 01.09 — Open the theme menu with the keyboard and restore focus on Escape. Choose System and follow device color changes; explicit Dark and Light choices remain stable. |
 | ✅ Implemented | 🟡 P1 | 01.10 — On desktop, select Light, System, and Dark from the full-page menu. Each selection closes the menu and returns focus to its button; reopening retains the selected choice. The Theme heading matches the left column's font size. |
 | ✅ Implemented | 🟡 P1 | 01.12 — Keep the scroll invitation only in the welcome screen. On wide pages, its mouse wheel moves down and back; reduced motion stops it. At widths up to 700px, hide progress lines, the footer count, and document scrollbar; widening restores them and the page remains scrollable. |
@@ -37,12 +37,12 @@
 | ✅ Implemented | 🟡 P1 | CONSENT-02 — Open Playground directly and find the same notice. |
 | ✅ Implemented | 🟡 P1 | CONSENT-03 — Accept all or disable analytics in Docs, then navigate to landing, Playground, and another article without seeing the notice again. |
 | ✅ Implemented | 🟡 P1 | 02.00 — Follow the centered progress blob down each feature's scroll path and see it restart at the next feature. |
-| ✅ Implemented | 🟡 P1 | 02.00 — Scroll through a feature with WebGPU enabled and verify Chrome reports no layout shifts for the moving blob. |
+| ✅ Implemented | 🟡 P1 | 02.00 — Scroll through a feature with WebGPU enabled and verify Chrome reports no layout shifts for the moving blob on desktop or mobile. |
 | ✅ Implemented | 🟡 P1 | 02.00 — Watch the blob start growing about 100px before section 05 ends, remain smaller than the screen there, then fill section 06 and stop. |
 | ✅ Implemented | 🟡 P1 | 02.06 — Choose each theme and open Unified UI. Pale description panels and example buttons retain dark accent text in both modes. |
 | ✅ Implemented | 🟡 P1 | 02.06 — On desktop, once the blob fills the screen, hold its rendered frame and pause its shape morph. Further downward scrolling keeps it frozen; scrolling backward resumes the same animation without resetting it. |
 | ✅ Implemented | 🔴 P0 | 02.06 — With live WebGPU rendering enabled, reach Unified UI, see Nebula draw, and check that the blob pauses at full size and resumes on backward scrolling. The full shader registry stays unloaded. |
-| ✅ Implemented | 🟡 P1 | 02.00 — On mobile with live WebGPU, scroll forward and back through the features. The animated blob follows the scroll path while the hero halo stays off. |
+| ✅ Implemented | 🟡 P1 | 02.00 — On mobile with WebGPU available, scroll forward and back. The CSS gradient moves with the scroll, hands off to the Unified UI background, and returns. The blob shader and hero halo stay unloaded. |
 | ✅ Implemented | 🔴 P0 | 02.01 — Visit each JSON Schema code example. Check its file, declaration, description, and image. Verify all examples have highlighted code before selection, only the active example is accessible, and changing captions preserves the editor height and page scroll position. Desktop screenshots also check the lower edge of the code preview. |
 | ✅ Implemented | 🟡 P1 | 02.01 — Scroll forward and back through the longer JSON Schema section; its active code example follows each equal share of the section's path. |
 | ✅ Implemented | 🟡 P1 | 02.01 — Scroll inside a code slide by wheel or touch without moving the landing page. On mobile, pan through the preview, check that code text keeps its height during expansion, and scroll again in the drawer. |
@@ -81,6 +81,110 @@
 | ✅ Implemented | 🔴 P0 | 02.06 — Hold the conversion worker download in both dark and light appearance. The converting placeholder and ready Playground retain the host's theme. |
 | ✅ Implemented | 🟡 P1 | 02.06 — Dolly buttons transition to the overlay's paper background; the glitch retains its dark-theme gradient in light appearance. |
 
+## Playground on iPhone Safari
+
+- **Implemented · P1 — SAFARI-LANDING-SWIPE-TOGGLE:** At the top of landing,
+  pull the menu partway across the icon. The toggle gains its frosted surface
+  while Docs passes underneath it, including as a cancelled swipe retracts.
+  A longer swipe still opens the menu.
+- **Implemented · P1 — SAFARI-PLAYGROUND-CONVERSION-MESSAGES:** Start Playground
+  from the hero and hold conversion. Check the hexagon turns and all 12 captions
+  advance in order every six seconds while the artwork and Cancel stay fixed. The
+  final caption holds until conversion is cancelled. Capture key loading frames.
+- **Implemented · P1 — SAFARI-EMBEDDED-MENU-TRANSITION:** Open Playground's menu
+  and sample each frame. The close button and drawer appear together, the toolbar
+  stays aligned, and the close button finishes over its opener.
+- **Implemented · P1 — SAFARI-LANDING-CONTINUITY:** Swipe from Unified UI into
+  Ideology and back. The native status bar carries the section artwork each time.
+- **Implemented · P1 — SAFARI-LANDING-NAVIGATION:** Scroll 60px and open the menu.
+  Verify that its paper color covers the native status bar and visible menu.
+- **Implemented · P1 — SAFARI-HERO-PENDING:** Open Playground from the top of
+  the hero and after scrolling it. Hold conversion and swipe in both directions.
+  Verify that both native Safari bars carry the loading surface, the landing
+  scroll position stays fixed, and the conversion controls stay in place.
+- **Implemented · P1 — SAFARI-JSON-FOCUS:** Open JSON Schema from the mobile panel
+  switcher and tap the editable code. The viewport stays at its initial scale.
+- **Implemented · P1 — SAFARI-PLAYGROUND-FRAME:** Open Playground from the hero
+  and move the underlying document to both scroll limits. The Playground
+  surface and toolbar stay at the top of the visible viewport.
+- **Implemented · P1 — SAFARI-PLAYGROUND-EDGE-MENU:** Open Navigate in List
+  mode and swipe inward from Safari's right edge. Open and close the overlay
+  while keeping the wordmark and toolbar at their original positions.
+- **Implemented · P1 — SAFARI-PLAYGROUND-KEYBOARD:** Tap near the bottom of the
+  JSON editor, type, and dismiss the native keyboard. The toolbar and wordmark
+  stay anchored at 1× and the editor resizes to fit.
+- **Implemented · P1 — SAFARI-PLAYGROUND-SEARCH-KEYBOARD:** Open Search from List
+  and Graph in the 1Password Playground. Type with Safari’s keyboard and choose
+  the matching TypeScript file. The toolbar stays fixed, the backdrop covers
+  the viewport, and search results fit above the keyboard. Capture the focused
+  field, typed results, and selected file in native Safari.
+- **Implemented · P1 — SAFARI-EXPANDED-FILE-TREE:** Expand folders and files in
+  the first two levels of the 1Password tree. The toolbar stays fixed and the
+  overlay still opens from its menu button.
+- **Implemented · P1 — SAFARI-PLAYGROUND-PAN:** Open Playground from the hero and
+  swipe over the toolbar and file list. Verify that the toolbar and document
+  stay still throughout, then switch panels and open search. Verify the
+  Suggested label lines up with its result icons.
+- **Implemented · P1 — SAFARI-PLAYGROUND-SURFACE:** Open Playground from Unified
+  UI and swipe in both directions. Verify that the wordmark stays behind the
+  Safari status bar and the page reaches behind the address bar. Open the menu,
+  check its uniform background at both edges, close and confirm the wordmark
+  returns. Return to the same landing section and continue scrolling.
+- **Implemented · P1 — SAFARI-PLAYGROUND-CONTENT-BEHIND-CHROME:** Open the
+  1Password Playground from the hero and switch between JSON Schema, TypeScript
+  in All files mode, and Navigate with expanded folders. Check the native
+  Safari captures for text under the address bar and confirm Has warnings stays
+  above it. Check the menu’s even fill and the Graph attribution below the bar.
+- **Implemented · P1 — SAFARI-HERO-PROMPT-BEHIND-CHROME:** Scroll until the hero
+  prompt crosses the status bar. Check the native Safari capture for prompt text
+  above the visible viewport edge.
+- **Implemented · P1 — SAFARI-NESTED-CODE-SCROLL:** Open All files at `index.ts`.
+  Swipe through its code, then past the end to scroll the outer file list.
+- **Implemented · P1 — SAFARI-FILE-LIST-SCROLL:** Scroll the file list in three
+  short steps. Verify that it settles between swipes and retains syntax colors.
+- **Implemented · P1 — SAFARI-GENERATED-WARNINGS:** Tap a warning from the file or
+  declaration in Navigate. Generated file details shows the selected warning.
+- **Implemented · P1 — PEEL-SWIPE:** Pan from the right edge of an expanded
+  code drawer. Keep the drawer open and the navigation hidden. Close the drawer
+  and use the same horizontal gesture to open navigation.
+- **Implemented · P1 — PEEL-COLOR:** Open the same generated file before and after
+  expanding. Match the opaque line-number gutter, editor, and drawer fill.
+- **Implemented · P0 — PLAYGROUND-MOBILE:** Tap the 1Password demo at Unified UI.
+  The button expands across all four corners. Use List with only the middle
+  panel present. The header shows the panel switcher without a GitHub shortcut
+  or double-Shift hint. Open navigation and verify the opaque close button covers
+  its opener. Return to landing is the sole main link. Check the 2rem gaps
+  above and below the theme controls, change the theme, close the drawer, and
+  switch to Petstore.
+- **Implemented · P1 — PLAYGROUND-PANEL-SWITCHER:** Open the 1Password demo.
+  Select a generated file in Navigate, inspect its JSON Schema and TypeScript
+  in their respective panels, and return to the expanded file tree. Reveal
+  the source from a generated declaration. Confirm the mobile source panel
+  has no hide button and a long press shows no tooltip.
+  Check that the source editor and file list reach behind Safari’s toolbar,
+  while the warning button ends above the translucent strip.
+- **Implemented · P1 — PLAYGROUND-LOADING-TOOLBAR:** Hold the conversion request.
+  Check that its placeholder fills behind Safari’s toolbar and Cancel conversion
+  clears it. Release conversion and confirm Playground opens.
+- **Implemented · P1 — PLAYGROUND-SAFARI-TOOLBAR:** Open the 1Password graph on
+  iPhone Safari. The canvas fills behind the toolbar without padding and the
+  zoom controls stay reachable. Switch to the file list and verify the central
+  panel still fills the screen. Swipe through the expanded folders and confirm
+  that the padding inside the list lets the last file clear the toolbar.
+- **Implemented · P2 — PLAYGROUND-GRAPH-ATTRIBUTION:** Open Graph in Safari.
+  The React Flow link is horizontally centered below the address bar, with a
+  transparent background and translucent theme color.
+- **Implemented · P0 — PLAYGROUND-MOBILE-GRAPH:** Open 1Password in Graph
+  view and search for `error-response.ts`. Select the file inside the collapsed
+  `_common` directory. Its declaration and edge appear, and the existing root
+  declaration and edge stay visible during the selection.
+- **Implemented · P0 — PLAYGROUND-RECOVERY:** Leave an obsolete remote entry in
+  the worker cache and open Playground. Request the current entry and convert
+  successfully. Open a missing specification and return from the error page.
+  Chromium also reloads the same example after a bundle returns 404.
+
+The desktop dolly case captures the full-screen handoff while conversion waits.
+
 ## Under construction
 
 - **Implemented · P1 — CONSTRUCTION-01:** Open a fresh landing session, read the
@@ -102,8 +206,9 @@
 - **Implemented · P0 — DOCS-03:** Confirm landing does not fetch remote entries
   until navigation requests one. Open Docs through the footer and landing menu
   on desktop and iPhone 15.
-- **Implemented · P0 — DOCS-04:** Open Docs through the embedded Playground's
-  menu and confirm that documentation replaces the overlay and landing page.
+- **Implemented · P0 — DOCS-04:** Open Docs from the embedded Playground's
+  desktop menu. On phones, return to landing and open Docs from its menu.
+  Confirm that documentation replaces the Playground and landing page.
 
 - **Implemented · P0 — DOCS-05:** Navigate to Core features and let delayed
   progress work finish; the loading bar must remain absent after completion.
@@ -236,10 +341,49 @@ Run `npm exec -- nx sync:check` to verify project-reference synchronization.
 
 ## iPhone Safari
 
+**JSON Schema progress after rotation** scrolls to the first feature section,
+rotates to landscape and back, and swipes again. The progress ball returns to
+its prior position and continues down the section with the next swipe.
+
+**Mobile Safari regression journeys** start with the actual hero and Unified
+UI controls. One tap on **Has warnings** reveals the first warning in the
+TypeScript panel. **Show source** and **Hide source** each resize the warning
+card in one step. In light mode, typing **Eve** keeps the search input and
+results above the native keyboard. The light Playground menu keeps its footer
+above the address bar and returns the wordmark to the status bar when closed.
+The **Simplest pet store** conversion from Unified UI has continuous
+background behind both browser bars.
+
+**TypeScript file card scrolling** opens the 1Password and GitHub examples,
+switches to **Show all**, and swipes up and down with varied distances, speeds,
+and pauses. The visible cards keep their size and position within the list,
+and the total scroll range stays constant as new files enter the viewport.
+
+**GitHub declaration icons on iPhone Safari.** In TypeScript → Show all, scroll to
+the three alert type aliases. Each icon is vertically centered on its own
+`export type` row, including the alias whose definition continues on the next line.
+Swiping across that alias scrolls the code while its icon stays visible and tappable
+in the same gutter position.
+
+A fresh iPhone Safari visit defaults to System appearance. The JSON editor
+still scrolls horizontally by touch without drawing a scrollbar across the code.
+
+**Safari page zoom** uses a native two-finger pinch over the landing hero
+and checks that the page stays at its initial scale throughout the gesture.
+The same gesture in Playground zooms the graph without scaling the page.
+
+**SAFARI-LANDING-NATIVE-SCROLL** — Swipe over the hero before and after a trip
+through Playground. The page moves and Safari starts the gesture without
+waiting for a cancelable page listener.
+
+**iPhone Safari eases the install command into place as the hero scrolls** checks
+that the command moves more gently at the start and end of its entrance and
+returns to the same position when the scroll reverses.
+
 **iOS Safari first view** opens the landing page in a fresh Safari session. It
-checks the construction notice before acknowledgment, full viewport height
-without extra bottom padding, the cookie card’s clearance above the browser
-toolbar, and the two-row cookie controls. Accept all spans
+checks that the construction backdrop extends behind the browser toolbar,
+that the landing fills the viewport, and that the cookies card clears the
+toolbar and lays out its controls in two rows. Accept all spans
 the first row. Disable analytics and the exit link share the second row equally.
 After dismissing the card, the test checks equal horizontal spacing around
 the hero buttons, then verifies that the hero copy keeps a stable height during its transition and the JSON Schema boundary follows page
@@ -253,11 +397,74 @@ In the open code drawer, the final line can scroll into view above the toolbar.
 
 **iPhone Safari keeps the full landing scroll clear of its toolbar** checks the
 hero, six feature chapters, ideology, and footer against Docker SSR. It checks
-the feature edges on the return trip with the toolbar expanded. A swipe over
+that the CSS gradient animates briefly with no canvas and moves on a touch
+swipe. It checks the feature edges on the return trip with the toolbar expanded. A swipe over
 the menu links scrolls the whole panel and reveals its footer with space above
 the toolbar. The test checks that the last line or row is reachable in the
 expanded JSON Schema, CLI, and foldering peels and that the GitHub search
-pointer stays still when scrolling stops.
+pointer stays still when scrolling stops. It checks that the Data Engine and
+IDE Plugins illustrations continue behind the toolbar on both passes.
+
+The native menu regression dismisses both first-visit notices, opens and closes
+the menu, then swipes both ways and checks that the page stays horizontally
+aligned. The swipe journey verifies the drawer follows the finger from the
+right edge, cancels a short slow drag, and completes a long drag or a short
+flick in either direction. The phone overlay check verifies the close button's
+coordinates, the adjacent Docs link, and the selected state of the icon-only
+theme controls. It attaches a native iPhone Safari screenshot. The first-view
+journey checks that both complete intro paragraphs cross-fade at the midpoint.
+
+A separate first-visit journey scrolls to JSON Schema and CLI and
+verifies the header padding is part of the hit target and opens each
+drawer with one native header tap. The journey
+uses a touch swipe at each chapter checkpoint. Separate native taps
+verify that the closed preview shields its contents from pointer focus and has
+no touch highlight. Mobile Chromium verifies the preview scales to 98%
+from its bottom edge on press and opens at full size on release.
+
+The orientation regression rotates the simulator with a portal open. It verifies
+that the rotation screen spans the full landscape width, displays “Turn your
+phone vertically”, and restores the original notice and landing page in portrait. Rotating from the
+Data Engine section restores the scroll position after returning to portrait.
+
+The mobile peel regressions open the JSON Schema example and scroll sideways to
+confirm that the opaque line-number gutter masks the passing code. They switch
+the foldering carousel from its tree to code and compare the preview and
+expanded headers, including the CLI peel. A native header tap checks that
+the title color and the first line’s padding stay the same in both states. Native taps at different positions
+open all four JSON Schema examples, the terminal, and both foldering slides.
+The transition recordings check intermediate backdrop opacity, stable row and
+header size, the closed preview shadow, matching borders and backgrounds,
+and continuous
+coverage from the preview edge to behind the toolbar. Expanded code
+starts immediately beneath its header and has no highlighted line. Mobile
+Chromium also fits a short code drawer to its final line while the panel stays
+flush with the bottom of the viewport.
+
+The mobile story regression checks the stronger hero prompt fade and reaches
+the midpoint of JSON Schema, CLI, and Foldering after equal 180svh scroll
+intervals.
+
+The search regression taps the GitHub search input to open the iOS keyboard.
+It checks the page scale, width, horizontal alignment, and the scrim behind
+Safari’s toolbar with the keyboard open. It then dismisses search and scrolls
+back from the chapter. A second case
+types `Event` with the native keyboard and scrolls a generated-code excerpt
+horizontally. It checks that the line numbers and dividers stay inside the
+translucent gutter while the code stays in its own scrollable column.
+
+The footer regression swipes through the Unified UI reveal and ideology to
+the footer. It checks for stalls during the swipes and confirms that the
+CSS blob stops painting once the Unified UI background takes over.
+Returning to the IDE chapter brings the blob back.
+
+The Playground wordmark case opens JSON Schema from the hero and samples the
+status-bar artwork before focus, after tapping the editor, while typing with
+the full iOS keyboard, and after keyboard dismissal.
+The landing menu check measures a 2rem gap above the theme choices. The two
+search cases check the translucent panel and its join with the search field
+on opening and while typing with the full iOS keyboard. The landing search
+case also checks the magnifier's position during a native press.
 
 Start Docker Desktop and boot the iPhone 17 simulator in Xcode. On the Mac,
 start Mobilecli from the workspace root and leave it running:
@@ -272,7 +479,9 @@ Run the tests from another terminal:
 npm exec -- nx run landing-mf-host-e2e:e2e-iphone-safari
 ```
 
-Nx starts Docker SSR on loopback port 8104. Mobilewright runs in the Linux
+The Nx target configures the Simulator to use the full iOS keyboard and starts
+Docker SSR on loopback port 8104 by default. Set `LANDING_SSR_PORT` to an
+available port when another local session is using 8104. Mobilewright runs in the Linux
 test container and connects to the Mac's Mobilecli server through
 `host.docker.internal:12000`. Safari runs on the iPhone simulator and opens the
 SSR site through the Mac's loopback port. Install Mobilecli's iOS agent on the

@@ -1,12 +1,13 @@
-import Box from '@mui/material/Box';
-import Modal from '@mui/material/Modal';
+import useMediaQuery from '@mui/material/useMediaQuery';
 import { ArrowLeft } from 'lucide-react';
-import { type ReactElement, type ReactNode, Suspense, useId, useMemo } from 'react';
+import { type ReactElement, type ReactNode, useId, useMemo } from 'react';
 
-import { LazyOverlay } from './lazy-overlay';
+import { EmbeddedMenuDialog, EmbeddedMenuModal } from './embedded-menu.styles';
 import { menuItems } from './menu-items';
+import { Overlay } from './overlay';
 import type { OverlayNavigationItem } from './overlay-navigation';
 import { Toggle } from './toggle';
+import { safariPlaygroundPortrait } from '../safari-insets';
 
 interface EmbeddedMenuProps {
   choices: ReactNode;
@@ -15,9 +16,9 @@ interface EmbeddedMenuProps {
   open: boolean;
 }
 
-const embeddedLinks = menuItems.filter(({ label }) => (
-  ['Docs', 'Roadmap and status', 'Blog', 'GitHub'].includes(label)
-));
+const embeddedLinks = menuItems
+  .filter(({ href }) => href !== '/playground')
+  .map((item) => item.href.startsWith('#') ? { ...item, href: `/${item.href}` } : item);
 
 export function EmbeddedMenu({
   choices,
@@ -26,19 +27,27 @@ export function EmbeddedMenu({
   open,
 }: EmbeddedMenuProps): ReactElement {
   const navigationId = useId();
+  const isCompact = useMediaQuery('(max-width: 700px) and (pointer: coarse)');
+  const extendsIntoSafariChrome = useMediaQuery(safariPlaygroundPortrait)
+    && globalThis.CSS?.supports('-webkit-touch-callout', 'none') === true;
 
   const items = useMemo<OverlayNavigationItem[]>(() => [
     { href: '#', icon: ArrowLeft, label: 'Return to landing', onSelect: onReturn },
-    ...embeddedLinks,
-  ], [onReturn]);
+    ...(isCompact ? [] : embeddedLinks),
+  ], [
+    isCompact,
+    onReturn,
+  ]);
 
   return (
-    <Modal
+    <EmbeddedMenuModal
+      data-playground-menu-open
+      disableScrollLock={extendsIntoSafariChrome}
       hideBackdrop
       onClose={onClose}
       open={open}
     >
-      <Box
+      <EmbeddedMenuDialog
         aria-label="Playground navigation"
         aria-modal="true"
         data-lenis-prevent
@@ -50,16 +59,15 @@ export function EmbeddedMenu({
           navigationId={navigationId}
           onClick={onClose}
         />
-        <Suspense fallback={null}>
-          <LazyOverlay
-            choices={choices}
-            items={items}
-            navigationId={navigationId}
-            onClose={onClose}
-            open={open}
-          />
-        </Suspense>
-      </Box>
-    </Modal>
+        <Overlay
+          choices={choices}
+          items={items}
+          navigationId={navigationId}
+          onClose={onClose}
+          open={open}
+          showAction={!isCompact}
+        />
+      </EmbeddedMenuDialog>
+    </EmbeddedMenuModal>
   );
 }

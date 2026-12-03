@@ -14,6 +14,7 @@ import {
   ProgrammingLanguageIcon,
   resolveProgrammingLanguage,
 } from '@codegena/ui-unified/icons';
+import useMediaQuery from '@mui/material/useMediaQuery';
 import clsx from 'clsx';
 import { Copy, Download } from 'lucide-react';
 import {
@@ -31,7 +32,9 @@ import {
 import {
   generatedFileDetailsFileClasses,
   GeneratedFileDetailsFileStyles,
+  generatedFileEditorInsetRem,
 } from './generated-file-details-file.styles';
+import { EditorSkeleton } from '../../editor-skeleton';
 
 const emptyDeclarations: GraphPayloadItemNode[] = [];
 
@@ -65,6 +68,7 @@ export function GeneratedFileDetailsFile({
 }: GeneratedFileDetailsFileProps): ReactElement {
   const programmingLanguage = file.data.programmingLanguage ?? 'TypeScript';
   const copyText = useCopyTextWithNotification();
+  const usesTouchScrolling = useMediaQuery('(hover: none) and (pointer: coarse)');
 
   const glyphs = useMemo<CodeEditorGlyph[]>(() => (
     declarations.flatMap((item): CodeEditorGlyph[] => {
@@ -134,6 +138,27 @@ export function GeneratedFileDetailsFile({
     </>
   );
 
+  const editorProps = {
+    ariaLabel: `Generated code editor for ${file.data.fileName}`,
+    glyphs,
+    height: `calc(${editorHeight}px + ${generatedFileEditorInsetRem}rem)`,
+    selectedLine,
+    syntaxReady: usesTouchScrolling || !isScrolling,
+    value: file.data.text,
+  };
+
+  const renderedNativeEditor = (
+    <GeneratedCodeEditor
+      {...editorProps}
+      loadingContent={<EditorSkeleton label={`Loading ${file.data.fileName}`} />}
+      mode="minimal"
+    />
+  );
+
+  const renderedEditor = usesTouchScrolling
+    ? renderedNativeEditor
+    : <GeneratedCodeEditor {...editorProps} />;
+
   return (
     <GeneratedFileDetailsFileStyles
       className={clsx({
@@ -141,6 +166,7 @@ export function GeneratedFileDetailsFile({
         [generatedFileDetailsFileClasses.singleFile]: isOnlyFile,
         [generatedFileDetailsFileClasses.selected]: isSelected,
       })}
+      data-native-editor={usesTouchScrolling || undefined}
       ref={ref}
     >
       <FileDetailsHeader
@@ -156,14 +182,7 @@ export function GeneratedFileDetailsFile({
         onSelect={onSelectFile ? handleSelectFile : undefined}
         tooltipTitle={file.data.fileName}
       />
-      <GeneratedCodeEditor
-        ariaLabel={`Generated code editor for ${file.data.fileName}`}
-        glyphs={glyphs}
-        height={`calc(${editorHeight}px + 0.8rem)`}
-        selectedLine={selectedLine}
-        syntaxReady={!isScrolling}
-        value={file.data.text}
-      />
+      {renderedEditor}
     </GeneratedFileDetailsFileStyles>
   );
 }

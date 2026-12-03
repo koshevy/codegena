@@ -24,8 +24,9 @@ and browser assets before Compose packages them into the Bun image.
 ## Deploy to UAT
 
 The [alpha workflow](../../.github/workflows/release-alpha.yml) runs on pushes
-to `master` and temporarily accepts `codegena-4.x` for a UAT rehearsal.
-The rehearsal runs UAT deployment and leaves npm staging to `master`.
+to `master` and, for the UAT rehearsal, to `codegena-4.x`. Both branches build
+and deploy UAT. Only `master` stages npm packages. After deployment, the workflow
+checks the public HTTPS build manifest against the release artifact.
 The workflow updates the two private UAT image tags and pulls them over SSH
 as `codegena-deploy`. The VM runs rootless Docker Compose and keeps its Caddy
 certificates across deployments. The executor resolves the references in the

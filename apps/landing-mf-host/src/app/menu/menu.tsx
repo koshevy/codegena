@@ -1,5 +1,6 @@
 import Typography from '@mui/material/Typography';
 import FocusTrap from '@mui/material/Unstable_TrapFocus';
+import useMediaQuery from '@mui/material/useMediaQuery';
 import {
   type CSSProperties,
   type ReactElement,
@@ -9,7 +10,7 @@ import {
 } from 'react';
 
 import { Actions } from './actions';
-import { LazyOverlay } from './lazy-overlay';
+import { LazyOverlay, LazySwipeOverlay } from './lazy-overlay';
 import { Links } from './links';
 import {
   menuClasses,
@@ -22,21 +23,29 @@ import { useOpen } from './use-open';
 
 interface MenuProps {
   cookieNoticeRef?: RefObject<HTMLElement | null>;
+  hasPainted: boolean;
   pageContentRef: RefObject<HTMLElement | null>;
 }
 
 /**
  * Top navigation and a drawer control when the header leaves view.
  */
-export function Menu({ cookieNoticeRef, pageContentRef }: MenuProps): ReactElement {
+export function Menu({
+  cookieNoticeRef,
+  hasPainted,
+  pageContentRef,
+}: MenuProps): ReactElement {
   const navigationId = useId();
+  const isPhoneMenu = useMediaQuery('(max-width: 700px) and (pointer: coarse)');
 
   const {
     closeMenu,
     hasOpened,
     isOpen,
     lastLinkRef,
+    openMenu,
     pageScrollTop,
+    prepareSwipe,
     toggleMenu,
     toggleRef,
   } = useOpen(pageContentRef, cookieNoticeRef);
@@ -75,11 +84,27 @@ export function Menu({ cookieNoticeRef, pageContentRef }: MenuProps): ReactEleme
   const renderedDrawerNavigation = hasOpened && (
     <Suspense fallback={null}>
       <LazyOverlay
+        insideSwipePanel={isPhoneMenu}
         lastLinkRef={lastLinkRef}
         navigationId={navigationId}
         onClose={closeMenu}
         open={isOpen}
       />
+    </Suspense>
+  );
+
+  const canRenderSwipeOverlay = isPhoneMenu && (hasPainted || hasOpened);
+
+  const renderedSwipeOverlay = canRenderSwipeOverlay && (
+    <Suspense fallback={null}>
+      <LazySwipeOverlay
+        onClose={closeMenu}
+        onOpen={openMenu}
+        onStart={prepareSwipe}
+        open={isOpen}
+      >
+        {renderedDrawerNavigation}
+      </LazySwipeOverlay>
     </Suspense>
   );
 
@@ -102,7 +127,7 @@ export function Menu({ cookieNoticeRef, pageContentRef }: MenuProps): ReactEleme
       >
         <MenuFocusLayerStyles style={focusLayerStyle}>
           {renderedDrawerToggle}
-          {renderedDrawerNavigation}
+          {renderedSwipeOverlay || renderedDrawerNavigation}
         </MenuFocusLayerStyles>
       </FocusTrap>
     </>

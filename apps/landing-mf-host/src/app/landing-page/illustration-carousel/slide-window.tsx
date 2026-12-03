@@ -1,25 +1,13 @@
-import { FileDetailsHeader } from '@codegena/ui-unified/files';
-import { motion } from 'motion/react';
-import { type ReactElement, useCallback } from 'react';
-import { createPortal } from 'react-dom';
+import clsx from 'clsx';
+import { type ReactElement, useCallback, useMemo } from 'react';
 
 import { CodeSlide } from './code-slide';
 import type { IllustrationSlide } from './illustration-slide';
-import type {
-  SlideWindowProps,
-} from './slide-window.props';
-import {
-  PeelDrawer,
-  usePeelDrawer,
-} from '../peel-drawer';
-import {
-  slideWindowClasses,
-  SlideWindowStyles,
-  SlidePreviewStyles,
-} from './slide-window.styles';
+import type { SlideWindowProps } from './slide-window.props';
+import { slideWindowClasses, SlideWindowStyles } from './slide-window.styles';
 
 /**
- * Keeps one illustration mounted while its mobile drawer opens and closes.
+ * Supplies the active slide and carousel controls to the shared preview.
  */
 export function SlideWindow({
   bulletNoun,
@@ -30,25 +18,12 @@ export function SlideWindow({
   slides,
   variant,
 }: SlideWindowProps): ReactElement {
-  const {
-    handleClose,
-    handleDrawerContentRef,
-    handleOpen,
-    handleTouchEnd,
-    handleTouchStart,
-    isOpen,
-    portalHost,
-    previewRef,
-  } = usePeelDrawer();
-
-  const isMac = navigator.platform.startsWith('Mac');
   const selectedSlide = slides[selectedIndex] ?? slides[0];
-  const canExpandCode = isNarrow && !isOpen && selectedSlide.kind === 'code';
-  const handleHeaderSelect = isOpen ? handleClose : handleOpen;
-
-  const toggleLabel = isNarrow
-    ? `${isOpen ? 'Collapse' : 'Expand'} ${bulletNoun} ${selectedSlide.fileName}`
-    : undefined;
+  const codeLineCount = useMemo(() => (
+    isNarrow && selectedSlide.kind === 'code'
+      ? selectedSlide.source.split('\n').length
+      : undefined
+  ), [isNarrow, selectedSlide]);
 
   const renderSlide = useCallback((
     slide: IllustrationSlide,
@@ -57,7 +32,10 @@ export function SlideWindow({
     const isSelected = selectedIndex === index;
     const isCode = slide.kind === 'code';
     const renderedCode = isCode && (
-      <CodeSlide slide={slide} />
+      <CodeSlide
+        highlightActiveLine={!isNarrow}
+        slide={slide}
+      />
     );
     const renderedContent = isCode ? renderedCode : slide.renderedContent;
 
@@ -77,78 +55,36 @@ export function SlideWindow({
       </div>
     );
   }, [
+    isNarrow,
     selectedIndex,
     slides.length,
     variant,
   ]);
 
   const renderedSlides = slides.map((slide, index) => renderSlide(slide, index));
-
-  const renderedHeader = (
-    <div
-      className={slideWindowClasses.header}
-      onTouchEnd={canExpandCode ? handleTouchEnd : undefined}
-      onTouchStart={canExpandCode ? handleTouchStart : undefined}
-    >
-      <FileDetailsHeader
-        actions={renderedControls}
-        ariaExpanded={isNarrow ? isOpen : undefined}
-        ariaLabel={toggleLabel}
-        icon={selectedSlide.icon}
-        name={selectedSlide.fileName}
-        onSelect={isNarrow ? handleHeaderSelect : undefined}
-      />
-    </div>
-  );
-
-  const renderedWindow = (
-    <motion.div
-      className={slideWindowClasses.window}
-      data-kind={selectedSlide.kind}
-      layout={isNarrow ? 'position' : true}
-      layoutId={isNarrow ? `landing-playground-${bulletNoun}` : undefined}
-    >
-      {renderedHeader}
-      <div
-        className={slideWindowClasses.viewport}
-        onFocusCapture={canExpandCode ? handleOpen : undefined}
-        ref={carouselRef}
-      >
-        <div className={slideWindowClasses.track}>
-          {renderedSlides}
-        </div>
-      </div>
-    </motion.div>
-  );
-
-  const renderedDrawer = isNarrow && (
-    <PeelDrawer
-      ariaLabel={`${bulletNoun}: ${selectedSlide.fileName}`}
-      contentRef={handleDrawerContentRef}
-      onClose={handleClose}
-      open={isOpen}
-    />
-  );
-
-  const renderedPortal = createPortal(
-    <SlideWindowStyles
-      data-drawer={isOpen ? 'true' : undefined}
-      data-mac={isMac || undefined}
-      data-variant={variant}
-    >
-      {renderedWindow}
-    </SlideWindowStyles>,
-    portalHost,
-  );
+  const className = clsx({
+    [slideWindowClasses.code]: variant === 'code',
+    [slideWindowClasses.foldering]: variant === 'foldering',
+    [slideWindowClasses.mac]: navigator.platform.startsWith('Mac'),
+  });
 
   return (
-    <>
-      <SlidePreviewStyles
-        data-variant={variant}
-        ref={previewRef}
-      />
-      {renderedDrawer}
-      {renderedPortal}
-    </>
+    <SlideWindowStyles
+      actions={renderedControls}
+      classes={slideWindowClasses}
+      className={className}
+      codeLineCount={codeLineCount}
+      dialogLabel={`${bulletNoun}: ${selectedSlide.fileName}`}
+      icon={selectedSlide.icon}
+      isNarrow={isNarrow}
+      name={selectedSlide.fileName}
+      scrollportSelector={'pre[role="region"], .GeneratedFilesList__root'}
+      toggleLabel={`${bulletNoun} ${selectedSlide.fileName}`}
+      viewportRef={carouselRef}
+    >
+      <div className={slideWindowClasses.track}>
+        {renderedSlides}
+      </div>
+    </SlideWindowStyles>
   );
 }

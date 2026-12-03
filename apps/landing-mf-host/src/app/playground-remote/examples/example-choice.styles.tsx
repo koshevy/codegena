@@ -13,6 +13,13 @@ export const ExampleChoiceStyles = styled(Button)(({ theme }) => `
     text-transform: none;
   }
 
+  @media (max-width: 700px) {
+    & {
+      font-size: 1rem;
+      line-height: 1.25;
+    }
+  }
+
   &[aria-pressed='true'] {
     background: ${alpha(theme.palette.primary.main, 0.15)};
     color: ${theme.palette.text.primary};

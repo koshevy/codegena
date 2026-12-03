@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 import type { MonacoGeneratedCodeEditorProps } from './full';
 import type { HighlightGeneratedCodeEditorProps } from './minimal';
 
@@ -6,6 +8,7 @@ interface FullGeneratedCodeEditorProps extends MonacoGeneratedCodeEditorProps {
 }
 
 interface MinimalGeneratedCodeEditorProps extends HighlightGeneratedCodeEditorProps {
+  loadingContent?: ReactNode;
   mode: 'minimal';
 }
 

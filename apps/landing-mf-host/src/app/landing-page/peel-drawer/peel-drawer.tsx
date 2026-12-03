@@ -1,4 +1,5 @@
-import type { ReactElement } from 'react';
+import useMediaQuery from '@mui/material/useMediaQuery';
+import type { ReactElement, RefObject } from 'react';
 
 import {
   peelDrawerClasses,
@@ -8,12 +9,12 @@ import {
 interface PeelDrawerProps {
   ariaLabel: string;
   contentRef: (element: HTMLDivElement | null) => void;
+  documentTop: number | undefined;
+  fitHeight?: number;
   onClose: () => void;
+  onExited: () => void;
   open: boolean;
-}
-
-function anchorToDocument(element: HTMLDivElement | null): void {
-  element?.style.setProperty('--landing-peel-document-top', `${window.scrollY}px`);
+  previewAnchorRef: RefObject<HTMLSpanElement | null>;
 }
 
 /**
@@ -22,30 +23,50 @@ function anchorToDocument(element: HTMLDivElement | null): void {
 export function PeelDrawer({
   ariaLabel,
   contentRef,
+  documentTop,
+  fitHeight,
   onClose,
+  onExited,
   open,
+  previewAnchorRef,
 }: PeelDrawerProps): ReactElement {
+  const shouldReduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
+  const transitionDuration = shouldReduceMotion ? 0 : { enter: 260, exit: 220 };
+
   return (
     <PeelDrawerStyles
       anchor="bottom"
+      data-peel-drawer
       ModalProps={{
+        closeAfterTransition: true,
         disableAutoFocus: true,
         disableRestoreFocus: true,
+        onTransitionExited: onExited,
       }}
       onClose={onClose}
       open={open}
       PaperProps={{
         'aria-label': ariaLabel,
+        'aria-modal': true,
         'role': 'dialog',
       }}
-      ref={anchorToDocument}
+      SlideProps={{
+        // The bottom of this zero-height anchor is the preview's top edge.
+        container: () => previewAnchorRef.current ?? document.documentElement,
+      }}
       slotProps={{
         backdrop: {
           onTouchMove: onClose,
           onWheel: onClose,
         },
       }}
-      transitionDuration={0}
+      sx={{
+        '--landing-peel-document-top': `${documentTop ?? 0}px`,
+        '--landing-peel-fit-height': fitHeight === undefined
+          ? '100dvh'
+          : `${fitHeight}px`,
+      }}
+      transitionDuration={transitionDuration}
     >
       <div
         className={peelDrawerClasses.content}

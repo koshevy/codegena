@@ -1,12 +1,3 @@
-import configs from './configs.mjs';
-import { typecheckedForProject } from './typechecked-for-project.mjs';
-
-export {
-  configs,
-  typecheckedForProject,
-};
-
-export default {
-  configs,
-  typecheckedForProject,
-};
+export { default } from './eslint-config.mjs';
+export { default as configs } from './configs.mjs';
+export { typecheckedForProject } from './typechecked-for-project.mjs';

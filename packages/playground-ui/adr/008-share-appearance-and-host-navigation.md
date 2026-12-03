@@ -24,8 +24,9 @@ without changing the surrounding application.
 - **🧩 Independent use:** Without this provider, Playground **MUST** retain its
   existing saved appearance and `defaultThemeMode` behavior.
 - **☰ Host navigation:** `onSandwichButtonClick` **MAY** expose a host-owned menu.
-  Playground renders the named button after GitHub only when this callback is
-  supplied. The host owns the menu's contents, lifetime, and actions.
+  Playground renders the named button when this callback is supplied. The
+  host owns the menu's contents, lifetime, and actions, and **MAY** omit
+  the GitHub header link with `hideHeaderGithubIcon`.
 - **📦 Lazy loading:** The appearance entrypoint **MUST NOT** load graph views
   or Monaco. Applications can apply the correct theme before loading them.
 

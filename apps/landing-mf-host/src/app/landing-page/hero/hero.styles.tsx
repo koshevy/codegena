@@ -134,7 +134,9 @@ export const HeroStyles = styled(Box)(({ theme }) => `
 
   @media (max-width: 700px) {
     & {
-      height: calc(max(100svh, 54rem) + 970px);
+      --hero-mobile-height: calc(max(100svh, 54rem) + 970px);
+
+      height: var(--hero-mobile-height);
     }
 
     .${heroClasses.bottomLine} {
@@ -173,6 +175,8 @@ export const HeroStyles = styled(Box)(({ theme }) => `
     @supports (-webkit-touch-callout: none) and (animation-timeline: view()) {
       @media (hover: none) and (pointer: coarse) {
         & {
+          --hero-stage-travel: calc(var(--hero-mobile-height) - 100lvh);
+
           background: var(--hero-illumination) top / 100% 100lvh no-repeat;
         }
 
@@ -183,10 +187,14 @@ export const HeroStyles = styled(Box)(({ theme }) => `
         }
 
         .${heroClasses.stage} {
-          /* Extend the sticky box behind the toolbar and keep its content at 100svh. */
+          /* Let the departing prompt paint behind Safari’s status bar. */
+          animation: heroStageRelease step-end both;
+          animation-range: 0px var(--hero-stage-travel);
+          animation-timeline: scroll(root block);
           background: transparent;
           border-bottom: calc(100lvh - 100svh + ${safariToolbarBleed}) solid transparent;
           margin-bottom: calc(0px - ${safariToolbarBleed});
+          inset-inline: 0;
           min-height: calc(100lvh + ${safariToolbarBleed});
         }
 
@@ -195,6 +203,17 @@ export const HeroStyles = styled(Box)(({ theme }) => `
           display: none;
         }
       }
+    }
+  }
+  @keyframes heroStageRelease {
+    from {
+      inset-block: 0 auto;
+      position: sticky;
+    }
+
+    to {
+      inset-block: auto 0;
+      position: absolute;
     }
   }
 `);

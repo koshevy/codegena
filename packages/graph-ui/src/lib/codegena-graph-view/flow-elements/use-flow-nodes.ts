@@ -1,6 +1,6 @@
 import type { GraphPayload } from '@codegena/graph-core';
-import type { Node } from '@xyflow/react';
-import { useEffect, useMemo, useState } from 'react';
+import { applyNodeChanges, type Node, type OnNodesChange } from '@xyflow/react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { createFlowNodes } from './create-flow-nodes';
 import { getVisibleGraphNodes } from './get-visible-graph-nodes';
@@ -15,6 +15,7 @@ export function useFlowNodes(
   isCurrentLayoutReady: boolean;
   isLayoutReady: boolean;
   nodes: Node[];
+  onNodesChange: OnNodesChange;
 } {
   const [layout, setLayout] = useState<{
     error?: unknown;
@@ -29,7 +30,17 @@ export function useFlowNodes(
     void createFlowNodes(graph, expandedDirectoryIds)
       .then((positionedNodes) => {
         if (isCurrent) {
-          setLayout({ expandedDirectoryIds, graph, nodes: positionedNodes });
+          setLayout((current) => {
+            const measurements = new Map(current?.graph === graph
+              ? current.nodes.map(({ id, measured }) => [id, measured])
+              : []);
+            const measuredNodes = positionedNodes.map((node) => ({
+              ...node,
+              measured: measurements.get(node.id),
+            }));
+
+            return { expandedDirectoryIds, graph, nodes: measuredNodes };
+          });
         }
       })
       .catch((error: unknown) => {
@@ -45,6 +56,20 @@ export function useFlowNodes(
     expandedDirectoryIds,
     graph,
   ]);
+
+  // Controlled React Flow nodes must retain measurements during selection
+  // and layout updates so rendered declarations and edge handles stay visible.
+  const onNodesChange = useCallback<OnNodesChange>((changes) => {
+    const dimensions = changes.filter(({ type }) => type === 'dimensions');
+
+    if (dimensions.length === 0) {
+      return;
+    }
+
+    setLayout((current) => current?.graph === graph
+      ? { ...current, nodes: applyNodeChanges(dimensions, current.nodes) }
+      : current);
+  }, [graph]);
 
   if (layout?.graph === graph && layout.error !== undefined) {
     throw layout.error;
@@ -90,5 +115,6 @@ export function useFlowNodes(
     isCurrentLayoutReady,
     isLayoutReady: layoutNodes !== null,
     nodes,
+    onNodesChange,
   };
 }

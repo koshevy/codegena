@@ -7,6 +7,7 @@ import { useContextMenuItems } from './use-context-menu-items';
 interface PlaygroundContextMenuOptions {
   detailsOpen: boolean;
   generatedView: GeneratedView;
+  hasSidePanels: boolean;
   onToggleDetails: () => void;
   onGeneratedViewChange: (view: GeneratedView) => void;
   onToggleSource: () => void;
@@ -16,6 +17,7 @@ interface PlaygroundContextMenuOptions {
 export function usePlaygroundContextMenu({
   detailsOpen,
   generatedView,
+  hasSidePanels,
   onToggleDetails,
   onGeneratedViewChange,
   onToggleSource,
@@ -49,6 +51,7 @@ export function usePlaygroundContextMenu({
   const items = useContextMenuItems({
     detailsOpen,
     generatedView,
+    hasSidePanels,
     onToggleDetails,
     onToggleGeneratedView: toggleGeneratedView,
     onToggleSource,

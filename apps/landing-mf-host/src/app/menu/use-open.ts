@@ -6,7 +6,9 @@ interface OpenState {
   hasOpened: boolean;
   isOpen: boolean;
   lastLinkRef: RefObject<HTMLAnchorElement | null>;
+  openMenu: () => void;
   pageScrollTop: number;
+  prepareSwipe: () => void;
   toggleRef: RefObject<HTMLButtonElement | null>;
   toggleMenu: () => void;
 }
@@ -30,11 +32,22 @@ export function useOpen(
     toggleRef.current?.focus({ preventScroll: true });
   }, []);
 
-  const toggleMenu = useCallback((): void => {
-    toggleRef.current?.focus({ preventScroll: true });
+  const capturePageScroll = useCallback((): void => {
     setPageScrollTop(window.scrollY);
-    setMenuState((current) => current === 'open' ? 'closed' : 'open');
   }, []);
+
+  const openMenu = useCallback((): void => {
+    capturePageScroll();
+    setMenuState('open');
+    toggleRef.current?.focus({ preventScroll: true });
+  }, [capturePageScroll]);
+
+  const prepareSwipe = useCallback((): void => {
+    capturePageScroll();
+    setMenuState((current) => current === 'unopened' ? 'closed' : current);
+  }, [capturePageScroll]);
+
+  const toggleMenu = isOpen ? closeMenu : openMenu;
 
   const handleKeyDown = useCallback((event: KeyboardEvent): void => {
     if (event.key === 'Escape') {
@@ -106,7 +119,9 @@ export function useOpen(
     hasOpened: menuState !== 'unopened',
     isOpen,
     lastLinkRef,
+    openMenu,
     pageScrollTop,
+    prepareSwipe,
     toggleMenu,
     toggleRef,
   };

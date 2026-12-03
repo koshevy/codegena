@@ -1,4 +1,4 @@
-import { createElement, lazy, type ReactElement, Suspense } from 'react';
+import { createElement, type ReactElement } from 'react';
 import {
   createBrowserRouter,
   type LoaderFunctionArgs,
@@ -8,15 +8,10 @@ import {
 import type { ApplicationLayoutProps } from './application-layout';
 import { createApplicationRoute } from './application-route';
 import { createHomeRoute, homeRouteId } from './home-route';
+import { RouteError } from './route-error';
 import type { LoadDocumentationRemote } from '../documentation';
 import { defaultPlaygroundPath } from '../playground-examples';
 import type { LoadPlaygroundRemote } from '../playground-remote';
-
-const RouteError = lazy(async () => {
-  const { RouteError: ErrorView } = await import('./route-error');
-
-  return { default: ErrorView };
-});
 
 function redirectToPlayground({ request }: LoaderFunctionArgs): Response {
   const url = new URL(request.url);
@@ -90,7 +85,7 @@ export function createAppRouter({
 
   return createBrowserRouter([{
     ...route,
-    errorElement: createElement(Suspense, { fallback: null }, createElement(RouteError)),
+    errorElement: createElement(RouteError),
     // The HTML stylesheet owns loading feedback until this layout can mount.
     HydrateFallback: (): null => null,
   }], {

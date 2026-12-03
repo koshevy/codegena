@@ -16,6 +16,10 @@ The source schema, generated graph/tree, and file details all need screen space.
 > **Use three resizable regions. Ordinary selection reveals hidden panels only once; explicit navigation can reveal them again.**
 
 - **📐 Layout:** One `react-resizable-panels` group contains `source`, `generated`, and `details`. The generated region always remains visible and starts in graph mode. Source and details collapse; each open region has a 10% minimum width. Details starts closed without saved preferences.
+  Viewports up to 700 px show one region at a time through the header
+  switcher. Navigate starts selected, and its graph or file list stays
+  mounted across switches. The source schema and generated file details
+  mount when selected. The resizable group remains a desktop control.
 - **🧭 Visibility ownership:** Playground layout and navigation hooks **MUST** own widths and visibility.
   - First generated-item selection reveals source and details once.
   - Later selection **MUST** respect manual closure; a restored layout already counts as a choice.
@@ -31,7 +35,7 @@ The source schema, generated graph/tree, and file details all need screen space.
   - `persistenceKey` isolates instances; `null` disables storage.
   - A collapsed panel reopens at its last nonzero width.
 
-This decision does not choose graph positions, change the generated-file model, or define narrow-screen breakpoints.
+The graph and file list use the same generated-file model at every width.
 
 ## Trade-offs
 

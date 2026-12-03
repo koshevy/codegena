@@ -14,6 +14,7 @@ const { packageJsonExportsPlugin } = require('./package-json-exports-plugin.cjs'
  * Create the unified rollup config for all packages.
  *
  * @param {string[]} additionalAssetDirs Paths like `['src/schemas', 'assets']`
+ * @param {Record<string, string>} entryPoints Public names mapped to source files.
  * @param additionalExports {string[] | undefined}
  * @param externalPackages {string[]}
  * List of external packages that should be excluded from the bundle.
@@ -25,18 +26,23 @@ const { packageJsonExportsPlugin } = require('./package-json-exports-plugin.cjs'
 const createUnifiedRollupConfig = ({
   additionalExports,
   additionalAssetDirs = [],
+  entryPoints = {},
   externalPackages,
   buildLibsFromSource = true,
 }) => {
   const cwd = process.cwd();
-  const inputs = Object.fromEntries(
-    globSync('*/index.{ts,tsx}', { cwd }).map((fullPath) => {
+  const inputs = Object.fromEntries([
+    ...globSync('*/index.{ts,tsx}', { cwd }).map((fullPath) => {
       const subdirectory = fullPath.split(/[/\\]/).at(-2);
       const entrypoint = subdirectory === 'src' ? 'index' : subdirectory;
 
       return [entrypoint, join(cwd, fullPath)];
     }),
-  );
+    ...Object.entries(entryPoints).map(([name, source]) => [
+      name,
+      join(cwd, source),
+    ]),
+  ]);
 
   const assets = createUnifiedAssets(cwd, additionalAssetDirs);
   const { name: projectName } = parse(cwd);

@@ -207,11 +207,7 @@ test('02.02 — mobile terminal peel opens its drawer', {
 
   await scrollCliToProgress(page, 99);
 
-  await terminal.getByRole('region', { name: 'Simulated CLI output' }).click();
-  await expect(drawer).toBeHidden();
-
-  await terminal.getByRole('button', { name: 'Expand CLI terminal' }).click();
-
+  await terminal.getByRole('region', { name: 'Simulated CLI output' }).tap();
   await expect(drawer).toBeVisible();
   await expect(drawer.getByRole('button', { name: 'Collapse CLI terminal' }))
     .toHaveAttribute('aria-expanded', 'true');

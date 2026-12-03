@@ -128,6 +128,7 @@ export function CodegenaGraphView({
     isCurrentLayoutReady,
     isLayoutReady,
     nodes,
+    onNodesChange,
   } = useFlowNodes(
     graph,
     expandedDirectoryIds,
@@ -255,6 +256,7 @@ export function CodegenaGraphView({
       nodeTypes={nodeTypes}
       onNodeClick={handleNodeClick}
       onNodeContextMenu={handleFlowNodeContextMenu}
+      onNodesChange={onNodesChange}
       onInit={handleGraphInitWithStablePosition}
       onPaneClick={handlePaneClick}
       onPaneContextMenu={handlePaneContextMenu}

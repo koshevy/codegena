@@ -28,3 +28,5 @@ export function DocumentationRouter({
 
   return <BrowserRouter basename={basename}>{children}</BrowserRouter>;
 }
+
+export type { DocumentationNavigation };

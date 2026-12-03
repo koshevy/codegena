@@ -3,7 +3,6 @@ import { useTheme } from '@mui/material/styles';
 import * as monaco from 'monaco-editor/esm/vs/editor/editor.main.js';
 import {
   type ReactElement,
-  type ReactNode,
   useEffect,
   useRef,
   useState,
@@ -15,11 +14,7 @@ import { createGeneratedCodeEditorOptions } from './create-generated-code-editor
 import { defineCodegenaMonacoTheme } from './monaco-setup';
 import { useGeneratedCodeSyntaxReady } from './use-generated-code-syntax-ready';
 import { useOverviewCursorVisibility } from './use-overview-cursor-visibility';
-
-export interface CodeEditorGlyph {
-  content: ReactNode;
-  line: number;
-}
+import type { CodeEditorGlyph } from '../code-editor-glyph';
 
 const emptyGlyphs: CodeEditorGlyph[] = [];
 

@@ -1,2 +1,2 @@
-export { PeelDrawer } from './peel-drawer';
-export { usePeelDrawer } from './use-peel-drawer';
+export { PeelPreview } from './peel-preview';
+export { peelPreviewClasses } from './peel-preview.styles';

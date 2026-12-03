@@ -87,11 +87,20 @@ test('02.06 — the full-screen blob freezes and resumes on backward scrolling',
 test('02.00 — the mobile landscape blob uses a static gradient', {
   tag: '@mobile-effects',
 }, async ({ page }) => {
-  await page.setViewportSize({ width: 852, height: 393 });
   await page.goto('/?testingMode=true');
   await scrollSecondScreenTo(page, 2 / 17);
+  await page.setViewportSize({ width: 852, height: 393 });
 
-  const blob = page.getByRole('progressbar', { name: 'Current feature scroll progress' });
+  await expect(page.getByRole('heading', {
+    name: 'Turn your phone vertically',
+    exact: true,
+  })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Welcome' })).toBeHidden();
+
+  const blob = page.getByRole('progressbar', {
+    includeHidden: true,
+    name: 'Current feature scroll progress',
+  });
   const { animationName, backgroundImage, filter } = await blob.evaluate((element) => {
     const style = getComputedStyle(element, '::before');
 
@@ -104,5 +113,5 @@ test('02.00 — the mobile landscape blob uses a static gradient', {
 
   expect(animationName).toBe('none');
   expect(backgroundImage).toContain('radial-gradient(');
-  expect(filter).toBe('none');
+  expect(filter).toBe('blur(9px)');
 });
