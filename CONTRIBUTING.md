@@ -42,3 +42,22 @@ npm exec -- @codegena/audit-ci
 The command must exit with code 0. Follow the
 [Security rules](CODE_STYLE.md#security) for patched updates, human approval of
 Nx or breaking changes, and temporary exceptions when no patched release exists.
+
+### Try the built CLI locally
+
+To test the CLI that ships with the `@codegena/oas3-visitor-typescript` npm
+package, run these commands from the repository root.
+
+```bash
+# Build the Nx library and copy the resulting npm package into ./dist/oas3ts/.
+npx nx run-many --target=build-alias
+
+# Let npm create node_modules/.bin/oas3ts from the local package’s bin entry.
+npm i
+
+# Run the local executable and show its help.
+npx oas3ts --help
+```
+
+The help output should list `oas3ts convert`. After changing the library,
+rerun the build command before trying the CLI again. [Why the CLI uses ./dist/oas3ts/](adr/021-test-the-built-cli-through-an-npm-workspace.md)

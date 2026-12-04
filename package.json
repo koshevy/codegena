@@ -27,7 +27,8 @@
   },
   "workspaces": [
     "apps/*",
-    "packages/*"
+    "packages/*",
+    "dist/oas3ts"
   ],
   "nx": {
     "targets": {

@@ -6,7 +6,9 @@
   "module": "../../dist/oas3-visitor-typescript/index.esm.js",
   "types": "../../dist/oas3-visitor-typescript/index.esm.d.ts",
   "bin": {
-    "oas3-visitor-typescript": "./cli.esm.js"
+    "oas3-visitor-typescript": "./cli.esm.js",
+    "oas3ts": "./cli.esm.js",
+    "oapi3ts": "./cli.esm.js"
   },
   "files": [
     "../../dist/oas3-visitor-typescript",
@@ -32,7 +34,7 @@
         "outputs": ["{workspaceRoot}/dist/oapi3ts", "{workspaceRoot}/dist/oapi3codegen"],
         "options": {
           "buildDirectory": "dist/oas3-visitor-typescript",
-          "aliases": ["@codegena/oapi3ts", "oapi3codegen"]
+          "aliases": ["@codegena/oapi3ts", "oapi3codegen", "oas3ts"]
         }
       },
       "test": {

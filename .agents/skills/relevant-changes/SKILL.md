@@ -16,6 +16,8 @@ accessibility, test shape, and refactoring rules. This skill describes the
    `npm exec -- nx show project <project-name> --json`. Read the root
    [ADR index](../../../adr/README.md), the project's ADR index when present,
    and the decisions relevant to the change before investigating code.
+   For requests to improve `npx oas3ts`, work in the Nx library at
+   `packages/oas3-visitor-typescript/`. See [ADR 021](../../../adr/021-test-the-built-cli-through-an-npm-workspace.md).
 2. Read the nearest implementation with the same responsibility, its tests,
    fixtures, mocks, and public entrypoints. When a small project lacks a
    comparable pattern, inspect [oas3-core](../../../packages/oas3-core/) and
