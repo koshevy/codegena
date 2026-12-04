@@ -1,0 +1,18 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "types": ["node"]
+  },
+  "include": [
+    "src/**/*.ts",
+    "iphone-safari/**/*.ts",
+    "iphone-safari/**/*.mts",
+    "ssr/**/*.ts",
+    "quality/**/*.ts",
+    "*.mts"
+  ]
+}

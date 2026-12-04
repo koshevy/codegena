@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Codegena — OpenAPI to TypeScript</title>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Turn an OpenAPI specification into clear TypeScript and explore every relationship in the generated code."
+    />
+    <link rel="icon" type="image/svg+xml" href="/assets/codegena-favicon.svg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="preload" href="/assets/ui-theme/reset.css" as="style" />
+    <link rel="stylesheet" href="/assets/ui-theme/reset.css" />
+    <link
+      rel="preload"
+      href="/assets/ui-theme/golos-text-latin-400-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <style>
+      .PortraitNotice { display: none; }
+
+      @media (orientation: landscape) and (hover: none) and (pointer: coarse)
+        and (max-height: 500px) and (max-width: 1000px) {
+        /* Include overlays rendered into the body outside the application root. */
+        body > :not(.PortraitNotice),
+        body > :not(.PortraitNotice) * {
+          visibility: hidden !important;
+        }
+
+        .PortraitNotice {
+          --portrait-accent: linear-gradient(135deg,
+            var(--portrait-teal, #83cac9), var(--portrait-blue, #8abff4),
+            var(--portrait-violet, #d4b3ff));
+
+          background:
+            radial-gradient(
+              ellipse at 50% 80%,
+              color-mix(in srgb, var(--portrait-blue, #8abff4) 15%, transparent),
+              transparent 62%
+            ),
+            var(--portrait-canvas, #12151a);
+          box-sizing: border-box;
+          color: var(--portrait-ink, #eef1f4);
+          display: grid;
+          font-family: 'Golos Text', 'Golos Text Startup', system-ui, sans-serif;
+          inset: 0 auto 0 0;
+          isolation: isolate;
+          padding-block: 1rem;
+          padding-left: max(2.25rem, env(safe-area-inset-left));
+          padding-right: max(2.25rem, env(safe-area-inset-right));
+          place-items: center;
+          position: fixed;
+          touch-action: none;
+          width: 100vw;
+          z-index: 2000;
+        }
+
+        .PortraitNotice::before {
+          background: var(--portrait-accent);
+          content: '';
+          inset: 0;
+          mask: url('/assets/hero-contours.svg') center 56% / cover no-repeat;
+          opacity: var(--portrait-contour-opacity, 0.22);
+          pointer-events: none;
+          position: absolute;
+          z-index: -1;
+        }
+
+        .PortraitNotice__prompt {
+          align-items: center;
+          background: var(--portrait-paper, #181c22);
+          border: 1px solid var(--portrait-border, #323844);
+          border-radius: 1rem;
+          box-shadow: 0 12px 32px rgb(0 0 0 / 10%);
+          display: flex;
+          gap: clamp(0.85rem, 3vw, 1.5rem);
+          max-width: 100%;
+          padding: clamp(0.85rem, 4dvh, 1.45rem) clamp(1rem, 4vw, 2rem);
+        }
+
+        .PortraitNotice__heading {
+          font-size: clamp(1.15rem, 3.5vw, 1.85rem);
+          font-weight: 650;
+          letter-spacing: -0.035em;
+          line-height: 1.2;
+          margin: 0;
+          text-wrap: balance;
+        }
+
+        .PortraitNotice__icon {
+          background:
+            linear-gradient(var(--portrait-paper, #181c22), var(--portrait-paper, #181c22))
+              padding-box,
+            var(--portrait-accent) border-box;
+          border: 1px solid transparent;
+          border-radius: 0.7rem;
+          color: var(--portrait-blue, #8abff4);
+          display: grid;
+          flex: none;
+          height: 3rem;
+          place-items: center;
+          width: 3rem;
+        }
+
+        .PortraitNotice__icon::before {
+          border: 1.5px solid currentColor;
+          border-radius: 0.22rem;
+          content: '';
+          height: 1.25rem;
+          width: 0.73rem;
+        }
+      }
+    </style>
+  </head>
+  <body class="GlobalCSS__preloading">
+    <section class="PortraitNotice" aria-labelledby="portrait-notice-heading">
+      <div class="PortraitNotice__prompt">
+        <span class="PortraitNotice__icon" aria-hidden="true"></span>
+        <h1 class="PortraitNotice__heading" id="portrait-notice-heading">
+          Turn your phone vertically
+        </h1>
+      </div>
+    </section>
+    <div class="GlobalCSS__preloader" role="status" aria-label="Loading Codegena"></div>
+    <p class="GlobalCSS__preloadingMessage">
+      Your connection seems slow.<br />
+      Please be patient.
+    </p>
+    <div id="root"></div>
+  </body>
+</html>

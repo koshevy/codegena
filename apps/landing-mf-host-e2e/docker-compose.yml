@@ -1,0 +1,123 @@
+x-browser-runner: &browser-runner
+  image: landing-mf-host-e2e
+  pull_policy: never
+  init: true
+  cap_drop: [ALL]
+  security_opt:
+    - no-new-privileges:true
+
+services:
+  playwright:
+    <<: *browser-runner
+    build:
+      context: ../..
+      dockerfile: apps/landing-mf-host-e2e/Dockerfile
+      target: playwright
+    shm_size: 1gb
+    network_mode: service:ssr
+    depends_on:
+      ssr:
+        condition: service_healthy
+    environment:
+      BASE_URL: http://127.0.0.1:${LANDING_SSR_PORT:?}
+      CI: ${CI:-}
+      LANDING_E2E_CHROMIUM: /usr/bin/chromium-headless-shell
+      VK_LOADER_DRIVERS_SELECT: "*lvp*"
+  iphone-safari:
+    <<: *browser-runner
+    profiles: [iphone-safari]
+    environment:
+      BASE_URL: http://127.0.0.1:${LANDING_SSR_PORT:?}
+      MOBILECLI_RPC_URL: http://host.docker.internal:12000/rpc
+      MOBILECLI_URL: ws://host.docker.internal:12000/ws
+      SAFARI_REPORT_DIR: &safari-report-dir ${SAFARI_REPORT_DIR:-${PWD:?}/dist/.playwright/apps/landing-mf-host-e2e/iphone-safari}
+    network_mode: service:ssr-safari
+    depends_on:
+      ssr-safari:
+        condition: service_healthy
+    volumes:
+      - type: bind
+        source: *safari-report-dir
+        target: *safari-report-dir
+      - type: bind
+        source: ${SAFARI_SCREENSHOT_DIR:-./iphone-safari/screenshots}
+        target: /workspace/apps/landing-mf-host-e2e/iphone-safari/screenshots
+    command: ["../../node_modules/.bin/mobilewright", "test", "--config=mobilewright.config.mts"]
+  ssr-checks:
+    <<: *browser-runner
+    profiles: [ssr-checks]
+    shm_size: 1gb
+    network_mode: service:caddy
+    depends_on:
+      caddy:
+        condition: service_healthy
+    environment:
+      CI: ${CI:-}
+      LANDING_E2E_CHROMIUM: /usr/bin/chromium-headless-shell
+    command: ["../../node_modules/.bin/playwright", "test", "--config=playwright.ssr.config.mts", "--retries=0", "--update-snapshots=none"]
+  quality:
+    <<: *browser-runner
+    profiles: [quality]
+    network_mode: service:caddy
+    depends_on:
+      chrome:
+        condition: service_healthy
+    command: ["../../node_modules/.bin/playwright", "test", "--config=playwright.quality.config.mts"]
+  chrome:
+    image: landing-mf-host-e2e-chrome
+    pull_policy: never
+    build:
+      context: ../..
+      dockerfile: apps/landing-mf-host-e2e/Dockerfile
+      target: chrome
+    profiles: [quality]
+    init: true
+    user: "1000:1000"
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    shm_size: 1gb
+    network_mode: service:caddy
+    depends_on:
+      caddy:
+        condition: service_healthy
+    tmpfs: [/tmp]
+    entrypoint: ["/headless-shell/headless-shell"]
+    command:
+      - --no-sandbox
+      - --ignore-certificate-errors
+      - --remote-debugging-port=9222
+      - --user-data-dir=/tmp/lighthouse-chrome
+    healthcheck:
+      test: [CMD, bash, -ec, 'true </dev/tcp/127.0.0.1/9222']
+      interval: 1s
+      timeout: 3s
+      retries: 10
+  caddy:
+    extends:
+      file: ../landing-mf-host-ssr/docker-compose.yml
+      service: caddy
+    pull_policy: never
+    profiles: [quality]
+    environment:
+      CADDY_HTTPS_PORT: "8443"
+    ports: !reset []
+    healthcheck:
+      test: [CMD, wget, --no-check-certificate, --spider, 'https://localhost:8443/manifest.webmanifest']
+      interval: 1s
+      timeout: 3s
+      retries: 10
+  ssr:
+    extends:
+      file: ../landing-mf-host-ssr/docker-compose.yml
+      service: ssr
+    pull_policy: never
+  ssr-safari:
+    extends:
+      service: ssr
+    profiles: [iphone-safari]
+    ports:
+      - "127.0.0.1:${LANDING_SSR_PORT:?}:${LANDING_SSR_PORT:?}"
+
+volumes:
+  caddy-data:

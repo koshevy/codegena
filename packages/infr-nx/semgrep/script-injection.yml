@@ -1,0 +1,147 @@
+# Enforces [code style rule 11](../../../CODE_STYLE.md#rule-11) across the workspace.
+# Reports standalone shell scripts, custom Git hooks, and npm scripts in package manifests.
+rules:
+  - id: stored-shell-file
+    message: Move shell commands into an explicit CI step or a named Nx target.
+    severity: ERROR
+    languages: [regex]
+    paths:
+      include: &shell-extensions
+        - '**/*.sh'
+        - '**/*.bash'
+        - '**/*.dash'
+        - '**/*.ash'
+        - '**/*.ksh'
+        - '**/*.zsh'
+        - '**/*.csh'
+        - '**/*.tcsh'
+        - '**/*.fish'
+    # Match the beginning of even an empty file.
+    pattern-regex: '\A[^\r\n]*'
+
+  - id: stored-shell-shebang
+    message: Move this standalone shell script into an explicit CI step or a named Nx target.
+    severity: ERROR
+    languages: [regex]
+    paths:
+      exclude: *shell-extensions
+    pattern-regex: |-
+      (?x) \A \#! [\t ]*
+      (?: /[^\s]*/env [\t ]+ (?: -S [\t ]+ )? (?: \w+=[^\s]+ [\t ]+ )* )?
+      (?: /(?:[^/\s]+/)* )?
+      (?: sh|bash|dash|ash|ksh(?:93)?|mksh|zsh|fish|csh|tcsh|yash ) (?=\s|\z)
+
+  - id: git-hook-file
+    message: Remove the repository-owned Git hook or hook-manager configuration.
+    severity: ERROR
+    languages: [regex]
+    paths:
+      include:
+        - '**/.githooks/**'
+        - '**/.git-hooks/**'
+        - '**/githooks/**'
+        - '**/.husky/**'
+        - '**/.lefthook/**'
+        - '**/lefthook/**'
+        - '**/.huskyrc'
+        - '**/.huskyrc.*'
+        - '**/husky.config.*'
+        - '**/.pre-commit-config.yaml'
+        - '**/.simple-git-hooks.*'
+        - '**/simple-git-hooks.*'
+        - '**/lefthook.yml'
+        - '**/lefthook.yaml'
+        - '**/lefthook.toml'
+        - '**/.lefthook.yml'
+        - '**/.lefthook.yaml'
+        - '**/.lefthook.toml'
+        - '**/applypatch-msg'
+        - '**/pre-applypatch'
+        - '**/post-applypatch'
+        - '**/pre-commit'
+        - '**/pre-merge-commit'
+        - '**/prepare-commit-msg'
+        - '**/commit-msg'
+        - '**/post-commit'
+        - '**/pre-rebase'
+        - '**/post-checkout'
+        - '**/post-merge'
+        - '**/pre-push'
+        - '**/pre-receive'
+        - '**/hooks/update'
+        - '**/proc-receive'
+        - '**/post-receive'
+        - '**/post-update'
+        - '**/reference-transaction'
+        - '**/push-to-checkout'
+        - '**/pre-auto-gc'
+        - '**/post-rewrite'
+        - '**/sendemail-validate'
+        - '**/fsmonitor-watchman'
+        - '**/p4-changelist'
+        - '**/p4-prepare-changelist'
+        - '**/p4-post-changelist'
+        - '**/p4-pre-submit'
+        - '**/post-index-change'
+      exclude:
+        - '**/*.md'
+        - '**/.gitkeep'
+    pattern-regex: '\A[^\r\n]*'
+
+  - id: git-hook-registration
+    message: Remove the Git hook configuration or install command from repository automation.
+    severity: ERROR
+    languages: [regex]
+    paths:
+      exclude:
+        - '**/*.md'
+        - 'packages/infr-nx/semgrep/repository-automation.spec.ts'
+    pattern-either:
+      # Git config writes, including the legacy and subcommand syntaxes.
+      - pattern-regex: |-
+          (?ix) \bgit [\t ]+ config [\t ]+
+          (?:(?:--(?:local|global|system|worktree|add|replace-all)|set|--file[\t ]+\S+) [\t ]+)*
+          ["']? (?: core\.hooksPath|hook\.[\w.-]+\.(?:command|event) ) ["']? [\t ]+ [^\s;&|]
+      - pattern-regex: |-
+          (?ix) \bgit [\t ]+ -c [\t ]+ ["']? (?:core\.hooksPath|hook\.[\w.-]+\.(?:command|event)) =
+      - pattern-regex: |-
+          (?imx) ^[\t ]* (?: \[hook[\t ]+"[^"\r\n]+"\]
+          | \[core\] [^\r\n]* \r?\n (?: (?![\t ]*\[) [^\r\n]* \r?\n )*? [\t ]* hooksPath [\t ]* = )
+      - pattern-regex: |-
+          (?ix) \b(?:husky|lefthook|pre-commit) [\t ]+ (?:install|init)\b
+          | \b(?:npx|(?:pnpm|yarn)\s+(?:dlx|exec)) [\t ]+ simple-git-hooks\b
+      - pattern-regex: |-
+          (?mx) (?:\b(?:cp|mv|ln|install)\b[^\r\n;&|]+[\t ]|>>?[\t ]*) ["']? [^\s"']* \.git/hooks/ [\w-]+
+
+  - id: npm-git-hook-manager
+    message: Remove the Git hook manager from this package manifest.
+    severity: ERROR
+    languages: [json]
+    paths:
+      include: ['**/package.json']
+    patterns:
+      - pattern-either:
+          - patterns:
+              - pattern: '{..., $MANAGER: $VALUE, ...}'
+              - pattern-not-inside: '$KEY: <... { ..., $MANAGER: $VALUE, ... } ...>'
+          - patterns:
+              - pattern: '$MANAGER: $VALUE'
+              - pattern-inside: '$SECTION: { ..., $MANAGER: $VALUE, ... }'
+              - metavariable-regex:
+                  metavariable: $SECTION
+                  regex: '^"?(?:dependencies|devDependencies|optionalDependencies|peerDependencies|config)"?$'
+      - focus-metavariable: $MANAGER
+      - metavariable-regex:
+          metavariable: $MANAGER
+          regex: '^"?(?:husky|lefthook|@evilmartians/lefthook|simple-git-hooks|pre-commit|ghooks|yorkie)"?$'
+
+  - id: npm-scripts
+    message: Remove the scripts section from package.json and use named Nx targets.
+    severity: ERROR
+    languages: [json]
+    paths:
+      include: ['**/package.json']
+    patterns:
+      - pattern: '{..., "scripts": $SCRIPTS, ...}'
+      - pattern-not-inside: '$KEY: <... { ..., "scripts": $SCRIPTS, ... } ...>'
+      - focus-metavariable: $SCRIPTS
