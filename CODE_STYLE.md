@@ -647,6 +647,10 @@ security checks remain part of the [shared ESLint policy](adr/012-check-source-s
 Use named [Nx targets](#rule-16) for project tasks and explicit workflow steps
 for CI. Keep reusable implementation in the project that owns it.
 
+The pull request security job enforces this policy with the Codegena Semgrep ruleset.
+Run the same scan locally with
+`semgrep scan --config=packages/infr-nx/semgrep --error --disable-nosem --max-target-bytes=0`.
+
 **Why**
 
 Routine installs and Git operations can execute lifecycle scripts and hooks

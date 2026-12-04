@@ -12,6 +12,13 @@ targets, then run `npm exec -- nx build @codegena/infr-nx`,
 `npm exec -- nx lint @codegena/infr-nx`, or
 `npm exec -- nx test @codegena/infr-nx`.
 
+The [Codegena Semgrep ruleset](semgrep/) contains the workspace’s custom rules.
+CI loads every rule YAML file in that directory in one scan.
+
+The test target also runs the Semgrep rule fixtures. It uses the local Semgrep CLI
+or the workspace’s `codegena-pull-request-act:local` Docker image. Build the image
+with `docker compose -f runners/docker-compose.yml build pull-request-act`.
+
 ## Package aliases
 
 The `@codegena/infr-nx:build-alias` executor runs after the project's `build`.

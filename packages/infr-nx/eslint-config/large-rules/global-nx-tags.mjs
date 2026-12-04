@@ -180,8 +180,6 @@ export const globalNxTags = Object.fromEntries(globalNxTagsList
  *
  * @see https://nx.dev/docs/technologies/eslint/eslint-plugin/guides/enforce-module-boundaries#options
  */
-/* eslint-enable max-len */
-
 export const depConstraints = globalNxTagsList.map(({
   name,
   onlyDependOnLibsWithTags,

@@ -107,6 +107,8 @@ jobs:
         run: |
           mkdir -p "$AUDIT_REPORTS_DIRECTORY"
           semgrep scan --config=auto --error --verbose \
+            --exclude='.idea/' --exclude='.vscode/' --exclude='.verdaccio/' --exclude='**/*.spec.*' \
+            --exclude='**/*-e2e/' --exclude='**/__fixtures__/' --exclude='**/__mocks__/' \
             --sarif-output="$AUDIT_REPORTS_DIRECTORY/semgrep.sarif"
       - name: Upload Semgrep to code scanning
         if: >-
@@ -116,6 +118,20 @@ jobs:
         with:
           sarif_file: ${{ env.AUDIT_REPORTS_DIRECTORY }}/semgrep.sarif
           category: semgrep
+      - name: Scan with the Codegena Semgrep ruleset
+        if: ${{ !cancelled() && steps.source.outcome == 'success' }}
+        run: |
+          mkdir -p "$AUDIT_REPORTS_DIRECTORY"
+          semgrep scan --config=packages/infr-nx/semgrep --error --disable-nosem --max-target-bytes=0 \
+            --sarif-output="$AUDIT_REPORTS_DIRECTORY/semgrep-codegena.sarif"
+      - name: Upload Codegena Semgrep findings
+        if: >-
+          ${{ !cancelled() && !env.ACT && steps.source.outcome == 'success'
+              && hashFiles('dist/audit-reports/semgrep-codegena.sarif') != '' }}
+        uses: github/codeql-action/upload-sarif@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
+        with:
+          sarif_file: ${{ env.AUDIT_REPORTS_DIRECTORY }}/semgrep-codegena.sarif
+          category: semgrep-codegena
       - name: Validate landing SSR Caddyfile
         if: ${{ !cancelled() && steps.source.outcome == 'success' }}
         run: |

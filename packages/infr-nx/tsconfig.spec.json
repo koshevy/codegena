@@ -11,6 +11,7 @@
     "jest.config.ts",
     "jest.config.cts",
     "package.json",
+    "semgrep/**/*.spec.ts",
     "src/**/*.test.ts",
     "src/**/*.spec.ts",
     "src/**/*.d.ts"

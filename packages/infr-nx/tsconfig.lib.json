@@ -9,6 +9,7 @@
   "include": ["**/*.ts", "package.json"],
   "exclude": [
     "jest.config.ts",
+    "semgrep/**/*.spec.ts",
     "src/**/*.spec.ts",
     "src/**/*.test.ts"
   ]
