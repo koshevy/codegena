@@ -66,18 +66,18 @@ const cases: [file: string, content: string, rule?: string][] = [
   ['packages/ordinary/package.json', '{"dependencies":{"typescript":"6.0.3"}}'],
 ];
 
-describe('repository automation rules', () => {
+describe('script injection rules', () => {
   let directory: string;
 
   beforeEach(async () => {
-    directory = await mkdtemp(join(tmpdir(), 'repository-automation-'));
+    directory = await mkdtemp(join(tmpdir(), 'script-injection-'));
   });
 
   afterEach(async () => {
     await rm(directory, { recursive: true, force: true });
   });
 
-  it('detects forbidden repository automation', async () => {
+  it('flags script injection via shell files, Git hooks, and npm scripts', async () => {
     await copyFile(
       join(__dirname, '../../../.semgrepignore'),
       join(directory, '.semgrepignore'),

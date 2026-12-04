@@ -95,7 +95,7 @@ rules:
     paths:
       exclude:
         - '**/*.md'
-        - 'packages/infr-nx/semgrep/repository-automation.spec.ts'
+        - 'packages/infr-nx/semgrep/script-injection.spec.ts'
     pattern-either:
       # Git config writes, including the legacy and subcommand syntaxes.
       - pattern-regex: |-
