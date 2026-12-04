@@ -287,35 +287,78 @@ jobs:
   iphone-safari:
     name: iPhone Safari E2E
     needs: [checkout, security-issues]
-    if: >-
-      ${{ always() && vars.IPHONE_SAFARI == 'true'
-          && needs.checkout.result == 'success' && needs.security-issues.result == 'success' }}
-    runs-on: macos-latest
+    if: ${{ always() && needs.checkout.result == 'success' && needs.security-issues.result == 'success' }}
+    runs-on: self-hosted
     env:
       COMPOSE_PROJECT_NAME: codegena-pr-${{ github.run_id }}-${{ github.run_attempt }}-safari
+      SAFARI_REPORT_DIR: /private/tmp/codegena-pr-${{ github.run_id }}-${{ github.run_attempt }}-safari
+      SAFARI_SCREENSHOT_DIR: /private/tmp/codegena-pr-${{ github.run_id }}-${{ github.run_attempt }}-safari/screenshots
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         id: source
-        if: ${{ !cancelled() && env.ACT }}
         with:
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        if: steps.source.outcome == 'success'
-        with:
-          node-version: 26.14.0
-          package-manager-cache: false
+      - name: Check the Mac's iPhone 17 simulator
+        env:
+          MOBILECLI_RPC_URL: http://host.docker.internal:12000/rpc
+        run: |
+          bridge=apps/landing-mf-host-e2e/iphone-safari/remote-mobilecli.mts
+          device="$(node "$bridge" devices | jq -er '
+            first(.data.devices[] | select(.name == "iPhone 17" and .type == "simulator" and .state == "online") | .id)
+            // error("Boot the iPhone 17 simulator on the runner Mac")
+          ')"
+          node "$bridge" agent status --device "$device"
       - *install-dependencies
       - name: Run iPhone Safari E2E
-        if: ${{ !cancelled() && steps.install-dependencies.outcome == 'success' }}
+        id: safari
         run: npm exec -- nx run landing-mf-host-e2e:e2e-iphone-safari
+      - name: Collect Safari reports
+        id: collect-safari
+        if: ${{ !cancelled() && steps.safari.outcome != 'skipped' }}
+        working-directory: apps/landing-mf-host-e2e
+        env:
+          COMPOSE_ENV_FILES: ../landing-mf-host-ssr/.env.local
+        run: |
+          reports="$GITHUB_WORKSPACE/dist/.playwright/apps/landing-mf-host-e2e/iphone-safari"
+          mkdir -p "$reports"
+          docker compose cp "iphone-safari:$SAFARI_REPORT_DIR/." "$reports/"
+      - name: Verify Safari report videos
+        if: ${{ !cancelled() && steps.collect-safari.outcome == 'success' }}
+        working-directory: dist/.playwright/apps/landing-mf-host-e2e/iphone-safari
+        run: |
+          for request in test-output/*/.recording-requested; do
+            for video in "${request%/*}"/attachments/*.mp4; do
+              if [[ ! -s "$video" ]]; then
+                echo "::error::Missing or empty Safari recording: $video"
+                exit 1
+              fi
+            done
+          done
+      - name: Remove Safari recordings from the Mac
+        if: ${{ always() && steps.source.outcome == 'success' && steps.safari.outcome != 'skipped' }}
+        working-directory: apps/landing-mf-host-e2e
+        env:
+          COMPOSE_ENV_FILES: ../landing-mf-host-ssr/.env.local
+        run: |
+          container="$(docker compose ps --all --quiet iphone-safari)"
+          if [[ -n "$container" ]]; then
+            docker run --rm --network none --volumes-from "$container" --pull never \
+              --entrypoint find landing-mf-host-e2e "$SAFARI_REPORT_DIR" -mindepth 1 -delete
+          fi
       - *clean-landing-tests
-      - name: iPhone Safari E2E Artifacts (act)
-        if: ${{ !cancelled() && env.ACT && env.ACTIONS_RESULTS_URL != '' }}
-        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
-        with:
+      - name: iPhone Safari E2E Artifacts
+        if: ${{ !cancelled() && !env.ACT && steps.safari.outcome != 'skipped' }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with: &safari-artifacts
           name: iphone-safari-e2e-artifacts
           path: dist/.playwright/apps/landing-mf-host-e2e/iphone-safari
-          if-no-files-found: ignore
+          include-hidden-files: true
+          if-no-files-found: error
+          overwrite: true
+      - name: iPhone Safari E2E Artifacts (act)
+        if: ${{ !cancelled() && env.ACT && env.ACTIONS_RESULTS_URL != '' && steps.safari.outcome != 'skipped' }}
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        with: *safari-artifacts
 
   publish-test-reports:
     name: Publish test reports

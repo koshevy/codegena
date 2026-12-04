@@ -1,6 +1,7 @@
-import { MobilecliDriver } from '@mobilewright/driver-mobilecli';
 import { defineConfig } from 'mobilewright';
 import { join } from 'node:path';
+
+import { MacSimulatorDriver } from './iphone-safari/mac-simulator-driver.mts';
 
 const reports = process.env['SAFARI_REPORT_DIR'];
 const mobilecliUrl = process.env['MOBILECLI_URL'];
@@ -11,7 +12,7 @@ if (!reports || !mobilecliUrl) {
 
 export default defineConfig({
   testDir: './iphone-safari',
-  driver: new MobilecliDriver({
+  driver: new MacSimulatorDriver({
     mobilecliPath: join(import.meta.dirname, 'iphone-safari/remote-mobilecli.mts'),
     url: mobilecliUrl,
     autoStart: false,

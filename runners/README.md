@@ -50,6 +50,30 @@ To stop it:
 docker compose -f runners/docker-compose.yml stop pull-request-runner
 ```
 
+### iPhone Safari on the Mac runner
+
+Start Docker Desktop on the Mac that runs `pull-request-runner`. From the repository
+root, start the bridge and leave it running while the runner accepts jobs:
+
+```bash
+device_id="$(xcrun simctl list devices available --json | jq -er '
+  [.devices[][] | select(.name == "iPhone 17")]
+  | (map(select(.state == "Booted"))[0] // .[0]).udid // error("Install an iPhone 17 simulator in Xcode")
+')" &&
+  xcrun simctl bootstatus "$device_id" -b &&
+  defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool NO &&
+  xcrun simctl spawn "$device_id" defaults write com.apple.keyboard.preferences AutomaticMinimizationEnabled -bool NO &&
+  npm exec -- mobilecli agent install --device "$device_id" &&
+  npm exec -- mobilecli server start --listen 127.0.0.1:12000
+```
+
+GitHub schedules the Safari job on the registered Linux Docker runner. Its
+test container connects to the bridge at `host.docker.internal:12000`, and
+Safari on the simulator opens the landing server on the Mac's loopback port.
+The job copies screenshots, native recordings, and the HTML report from the
+test container before removing its stack. Use the simulator with personal
+devices disconnected from the bridge, and run one Safari suite at a time.
+
 ### Upgrade an existing runner from the root-based image
 
 Run this once to keep the existing registration and make its volume writable

@@ -480,45 +480,29 @@ search cases check the translucent panel and its join with the search field
 on opening and while typing with the full iOS keyboard. The landing search
 case also checks the magnifier's position during a native press.
 
-Start Docker Desktop and boot the iPhone 17 simulator in Xcode. On the Mac,
-start Mobilecli from the workspace root and leave it running:
-
-```sh
-npm exec -- mobilecli server start --listen 127.0.0.1:12000
-```
-
-Run the tests from another terminal:
+Prepare the Mac's simulator and start the bridge as described in the
+[runner guide](../../runners/README.md#iphone-safari-on-the-mac-runner).
+Run the suite locally from another terminal:
 
 ```sh
 npm exec -- nx run landing-mf-host-e2e:e2e-iphone-safari
 ```
 
-The Nx target configures the Simulator to use the full iOS keyboard and starts
-Docker SSR on loopback port 8104 by default. Set `LANDING_SSR_PORT` to an
-available port when another local session is using 8104. Mobilewright runs in the Linux
-test container and connects to the Mac's Mobilecli server through
-`host.docker.internal:12000`. Safari runs on the iPhone simulator and opens the
-SSR site through the Mac's loopback port. Install Mobilecli's iOS agent on the
-simulator from the Mac before running the tests. Docker and the Mac share the
-same absolute report path so native recordings appear alongside screenshots.
+Docker serves SSR on loopback port 8104 by default. Set `LANDING_SSR_PORT`
+when another local session is using that port. Mobilewright runs in Linux and
+controls Safari on the Mac through Mobilecli.
 [Mobilecli Web Inspector](https://github.com/mobile-next/mobilecli#webview-inspection-)
 
-To include Safari in a local PR check, load `run_act` from the
-[local workflow guide](../../.agents/skills/gh-act/SKILL.md), then run:
-
-```sh
-run_act pull_request -P macos-latest=-self-hosted --var IPHONE_SAFARI=true
-```
+GitHub runs the same Nx target on the Mac's self-hosted Docker runner after
+the PR security check. The `iphone-safari-e2e-artifacts` download includes
+the HTML report, screenshots, and native recordings, including evidence from
+failed tests. To exercise artifact upload locally, use the artifact-server
+options in the [local workflow guide](../../.agents/skills/gh-act/SKILL.md).
 
 Each successful iPhone journey saves its named, full-device PNGs in
 [`iphone-safari/screenshots/`](./iphone-safari/screenshots/), grouped by spec and
 test, then numbered in capture order. These are review screenshots from the
 latest run of each journey. Failed runs keep their evidence in the HTML report.
-
-The Safari job launches the test containers after the security check. The
-HTML report, screenshots, and video are under
-`dist/.playwright/apps/landing-mf-host-e2e/iphone-safari` in the Safari job's
-workspace. Enable the act artifact server to retain them after the job.
 
 ## Adding the next second-screen item
 

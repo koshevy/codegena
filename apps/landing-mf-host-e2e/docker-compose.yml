@@ -30,7 +30,7 @@ services:
       BASE_URL: http://127.0.0.1:${LANDING_SSR_PORT:?}
       MOBILECLI_RPC_URL: http://host.docker.internal:12000/rpc
       MOBILECLI_URL: ws://host.docker.internal:12000/ws
-      SAFARI_REPORT_DIR: &safari-report-dir ${PWD:?}/dist/.playwright/apps/landing-mf-host-e2e/iphone-safari
+      SAFARI_REPORT_DIR: &safari-report-dir ${SAFARI_REPORT_DIR:-${PWD:?}/dist/.playwright/apps/landing-mf-host-e2e/iphone-safari}
     network_mode: service:ssr-safari
     depends_on:
       ssr-safari:
@@ -40,7 +40,7 @@ services:
         source: *safari-report-dir
         target: *safari-report-dir
       - type: bind
-        source: ./iphone-safari/screenshots
+        source: ${SAFARI_SCREENSHOT_DIR:-./iphone-safari/screenshots}
         target: /workspace/apps/landing-mf-host-e2e/iphone-safari/screenshots
     command: ["../../node_modules/.bin/mobilewright", "test", "--config=mobilewright.config.mts"]
   ssr-checks:

@@ -33,22 +33,10 @@
         "exitCodeFrom": "playwright"
       }
     },
-    "prepare-simulator-keyboard": {
-      "executor": "nx:run-commands",
-      "cache": false,
-      "options": {
-        "command": "node iphone-safari/prepare-simulator-keyboard.mts",
-        "cwd": "apps/landing-mf-host-e2e"
-      }
-    },
     "e2e-iphone-safari": {
       "executor": "@codegena/infr-docker-compose:up",
       "cache": false,
-      "dependsOn": [
-        "prepare-simulator-keyboard",
-        "docker-compose-build",
-        "landing-mf-host-ssr:docker-compose-build"
-      ],
+      "dependsOn": ["docker-compose-build", "landing-mf-host-ssr:docker-compose-build"],
       "parallelism": false,
       "options": {
         "rootEnvFilePath": "apps/landing-mf-host-ssr/.env.local",
