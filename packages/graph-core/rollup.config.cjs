@@ -8,8 +8,5 @@ const { join } = require('node:path');
 
 module.exports = createRollupConfig({
   additionalAssetDirs: [],
-  externalPackages: [
-    ...getUnifiedExternalPackages(join(__dirname, '../../')),
-    '@codegena/oas3-visitor-typescript',
-  ],
+  externalPackages: getUnifiedExternalPackages(join(__dirname, '../../')),
 });

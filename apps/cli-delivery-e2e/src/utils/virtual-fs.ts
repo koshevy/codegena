@@ -7,38 +7,23 @@ import { getCustomCliParams } from '../expected-custom-cli-params';
 
 const execute = promisify(execFile);
 const cwd = resolve(__dirname, '../..');
-const projectName = `cli-delivery-e2e-${process.pid}`;
-const workspaceContainer = `${projectName}-workspace`;
-const windowsWorkspaceContainer = `${projectName}-workspace-windows`;
 const { dontSkipTestsForWindows, skipShootDownVirtualFs } = getCustomCliParams();
 const compose = [
-  'compose', '--project-name', projectName,
+  'compose',
   ...(dontSkipTestsForWindows ? ['--profile', 'windows'] : []),
 ];
 
-export { skipShootDownVirtualFs };
-
-async function runCompose(...args: string[]): Promise<void> {
-  await execute('docker', [...compose, ...args], { cwd });
+function runCompose(...args: string[]): Promise<{ stdout: string; stderr: string }> {
+  return execute('docker', [...compose, ...args], { cwd, timeout: 600_000 });
 }
 
 export async function prepareVirtualFs(): Promise<void> {
-  await runCompose('up', '--build', '--detach');
-}
-
-export async function checkIsVirtualFsInitialized(): Promise<void> {
-  await runCommandInDocker(workspaceContainer, 'sh', [
-    '-c', 'test -f "$INIT_COMPLETE_FILE"',
-  ]);
-
-  if (dontSkipTestsForWindows) {
-    await runCommandInDocker(windowsWorkspaceContainer, 'sh', [
-      '-c', 'test -f "$WIN_INIT_COMPLETE_FILE"',
-    ]);
-  }
+  await runCompose('up', '--build', '--wait', '--wait-timeout', '60');
 }
 
 export async function shootDownVirtualFs(): Promise<void> {
+  if (skipShootDownVirtualFs) return;
+
   await runCompose('down', '--volumes');
 }
 
@@ -47,13 +32,15 @@ export function runWorkspaceCommand(
   args: string[],
   workdir: string,
 ): Promise<{ stdout: string; stderr: string }> {
-  return runCommandInDocker(workspaceContainer, command, args, { workdir });
+  return runCompose('exec', '-T', '--workdir', workdir, 'workspace', command, ...args);
 }
 
-export function runWindowsWorkspaceCommand(
+export async function runWindowsWorkspaceCommand(
   command: string,
   args: string[],
 ): Promise<{ stdout: string; stderr: string }> {
   // Wine needs a TTY even when Jest captures the Windows command's output.
-  return runCommandInDocker(windowsWorkspaceContainer, command, args, { tty: true });
+  const { stdout } = await runCompose('ps', '--quiet', 'workspace-windows');
+
+  return runCommandInDocker(stdout.trim(), command, args, { tty: true });
 }

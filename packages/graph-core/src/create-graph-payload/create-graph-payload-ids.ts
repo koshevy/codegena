@@ -6,6 +6,7 @@ export function createGraphPayloadIds<
   TAstObject extends object,
   TSourceFileObject extends object,
 >(): {
+  reserveId: (baseId: string) => string;
   createItemId: (
     groupId: string,
     name: string | undefined,
@@ -62,5 +63,5 @@ export function createGraphPayloadIds<
     return reserveId(baseId);
   }
 
-  return { createItemId, getGroupId };
+  return { createItemId, getGroupId, reserveId };
 }

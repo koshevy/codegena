@@ -1,8 +1,10 @@
-# GitHub search demo graph
+# Landing demo assets
+
+## GitHub search graph
 
 The landing search demo loads `src/assets/github-search-graph.json` only when
-opened. This static graph comes from the real GitHub OpenAPI fixture at
-`packages/oas3-visitor-typescript/src/__fixtures__/oas3-api-github-com.json`.
+opened. This static graph comes from the landing app’s own
+[GitHub OpenAPI specification](assets/oas3-api-github-com.json).
 It includes generated files, directories, declarations, relationships, and
 conversion warnings. Visitor AST objects are removed because search does not
 use them.
@@ -12,5 +14,23 @@ converter:
 
 ```bash
 npm exec -- ts-node --project apps/landing-mf-host/tsconfig.json \
-  apps/landing-mf-host/tools/generate-github-search-graph.ts
+  --eval "require('./apps/landing-mf-host/tools/generate-github-search-graph.ts')"
+```
+
+## Terminal greeting
+
+The terminal demo embeds the colored greeting in [cli-greeting.json](../src/app/landing-page/cli/cli-greeting.json).
+Its test compares the displayed text with the CLI library's current output.
+To refresh it after changing the greeting, run from the repository root:
+
+```bash
+npm exec -- nx build oas3-visitor-typescript
+node --input-type=module <<'JS'
+import { writeFile } from 'node:fs/promises';
+import { createGreeting } from './dist/oas3-visitor-typescript/greeting.esm.js';
+
+const asset = 'apps/landing-mf-host/src/app/landing-page/cli/cli-greeting.json';
+const lines = createGreeting(true).split('\n');
+await writeFile(asset, JSON.stringify(lines, null, 2) + '\n');
+JS
 ```

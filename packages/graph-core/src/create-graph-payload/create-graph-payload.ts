@@ -23,14 +23,19 @@ export async function createGraphPayload<
     | UltimateParserVisitorResultGroup<TSourceFileObject, TAstObject>[]
   ),
   logInputs: CollectedLog[] = [],
-  { includeRedundantReferences = false } = {},
+  { includeRedundantReferences = false, groupLanguages }: {
+    includeRedundantReferences?: boolean;
+    groupLanguages?: ReadonlyMap<UltimateParserVisitorResultGroup, string>;
+  } = {},
 ): Promise<GraphPayload<TAstObject>> {
   const groups = Array.isArray(input) ? input : [input];
   const logEntries = logInputs.map((logInput) => (
     mapCollectedLogToGraphPayloadLogEntry(logInput)
   ));
   const logs = logEntries.map(({ log }) => log);
-  const collected = await collectGraphPayloadGroups(groups, logEntries);
+  const collected = await collectGraphPayloadGroups(
+    groups, logEntries, groupLanguages,
+  );
   const referenceEdges = await createReferenceEdges({
     ...collected,
     includeRedundantReferences,
@@ -38,6 +43,7 @@ export async function createGraphPayload<
   const placement = placeGraphPayloadDirectories(
     collected.nodes,
     collected.idsByItem,
+    collected.reserveId,
   );
 
   return {

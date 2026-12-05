@@ -17,6 +17,7 @@ module.exports = {
   },
   moduleFileExtensions: ['ts', 'js', 'html'],
   moduleNameMapper: {
+    '^@codegena/oas3-visitor-typescript$': '<rootDir>/src/index.ts',
     '^prettier$': '<rootDir>/prettier-jest-compat.cjs',
   },
   coverageDirectory: 'test-output/jest/coverage',

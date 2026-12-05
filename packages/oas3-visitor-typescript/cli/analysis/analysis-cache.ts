@@ -1,4 +1,5 @@
 import { convertSourceToGraph } from '@codegena/graph-core/conversion';
+import { TypescriptParserVisitor } from '@codegena/oas3-visitor-typescript';
 import { createHash, randomUUID } from 'node:crypto';
 import { lstat, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -107,7 +108,7 @@ export async function loadAnalysisGraph(
     sourceFileId,
     sourceText: bytes.toString('utf8'),
     includeRedundantReferences: true,
-  });
+  }, [new TypescriptParserVisitor()]);
   const graph = toAnalysisGraph(payload);
 
   if (file) await cacheGraph(file, graph);

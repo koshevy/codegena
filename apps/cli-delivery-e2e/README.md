@@ -11,7 +11,7 @@ Nx builds the packages and Playground's specifications. Jest bumps the built
 package manifests to an E2E prerelease, then starts Compose
 with a fresh Verdaccio registry on a private network. The workspace
 container publishes OAS3 Core, the TypeScript visitor, Playground UI, and
-their workspace dependencies under the `e2e` tag. Verdaccio 7 accepts anonymous publishes for
+their workspace dependencies under the `e2e` tag. The Linux suites share one registry and one CLI installation per Jest run. Verdaccio 7 accepts anonymous publishes for
 `@codegena/*` on the private network and proxies other packages to npmjs.
 Nx loads the Docker settings from `.env.local`. For direct Compose commands,
 use `docker compose --env-file .env.local` from this project directory.
@@ -40,12 +40,22 @@ npm exec -- nx run cli-delivery-e2e:e2e --dontSkipTestsForWindows=true --testNam
 
   The published CLI converts each specification once. TypeScript 5.9.3,
   6.0.3, and 7.0.2 check every form. Supported imports accept valid mock
-  data and reject invalid assignments. The 1Password subpath case checks
+  data and reject invalid assignments. The GitHub and 1Password cases also verify
+  the root namespace and operation type exports. The 1Password subpath case checks
   the vault list response with implicit and explicit JSON media types.
 
 - **PUB-02** runs Windows Node.js under Wine, converts 1Password Connect with
   the published CLI, and compiles and runs the strict consumer on TypeScript 6.0.3.
   Docker installs the pinned compiler at build time. Windows Node.js runs it directly.
+
+- **PUB-03** checks that all three npm executable names print only the version from the
+  installed package’s `package.json`. [Version tests](src/version.spec.ts)
+- **PUB-04** checks the greeting, commands and options in `oas3ts --help`.
+  [Help tests](src/help.spec.ts)
+- **PUB-05** compares single-file CLI output with the installed npm API and
+  checks relative imports in separate-file output. [Conversion tests](src/convert.spec.ts)
+- **PUB-06** checks graph reports, inspection, diagnostics, exit status and
+  cache reuse and recovery. [Analysis tests](src/analyze.spec.ts)
 
 Jest removes its containers and registry storage unless you pass
 `--skipShootDownVirtualFs=true`. Run

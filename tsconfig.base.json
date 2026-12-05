@@ -55,7 +55,7 @@
       "@codegena/oas3-core/ultimate-parser": ["packages/oas3-core/ultimate-parser/index.ts"],
       "@codegena/graph-core": ["packages/graph-core/src/index.ts"],
       "@codegena/graph-core/conversion": ["packages/graph-core/conversion/index.ts"],
-      "@codegena/graph-core/testing-utils": ["packages/graph-core/testing-utils/index.ts"],
+      "@codegena/graph-core/testing-utils": ["packages/graph-core/conversion/testing-utils/index.ts"],
       "@codegena/graph-search-core": ["packages/graph-search-core/src/index.ts"],
       "@codegena/graph-search-core/react": ["packages/graph-search-core/react-adapter/index.ts"],
       "@codegena/graph-search-core/api": ["packages/graph-search-core/api/index.ts"],

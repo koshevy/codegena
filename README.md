@@ -104,7 +104,7 @@ authority across container restarts.
 | [`@codegena/util-dev-mode`](packages/util-dev-mode/README.md) | Share development and testing settings through React context. |
 
 For examples, see the [generator use cases](packages/oas3-visitor-typescript/USECASES.md)
-and [sample graph payloads](packages/graph-core/__examples__/README.md).
+and [sample graph payloads](packages/oas3-visitor-typescript/__examples__/README.md).
 
 ## Contributing
 

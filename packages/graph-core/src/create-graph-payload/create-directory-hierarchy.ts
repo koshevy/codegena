@@ -10,7 +10,7 @@ interface DirectoryHierarchy {
   groups: GraphPayloadGroupNode[];
 }
 
-function getParentDirectoryId(path: string): string {
+function getParentDirectoryPath(path: string): string {
   const separatorIndex = path.lastIndexOf('/');
 
   return separatorIndex === -1 ? '.' : path.slice(0, separatorIndex);
@@ -29,6 +29,7 @@ function createPlacementEdge(source: string, target: string): GraphPayloadEdge {
 /** Adds one directory per generated path segment, with a virtual output root. */
 export function createDirectoryHierarchy(
   groups: GraphPayloadGroupNode[],
+  reserveId: (baseId: string) => string,
 ): DirectoryHierarchy {
   const directoryPaths = [...new Set(groups.flatMap(({ data }) => {
     const segments = data.fileName.split('/').slice(0, -1);
@@ -40,35 +41,42 @@ export function createDirectoryHierarchy(
     return { directories: [], edges: [], groups };
   }
 
+  const rootId = reserveId('.');
+  const idsByPath = new Map(directoryPaths.map((path) => [path, reserveId(path)]));
+
+  function getParentId(path: string): string {
+    return idsByPath.get(getParentDirectoryPath(path)) ?? rootId;
+  }
+
   const root: GraphPayloadDirectoryNode = {
     data: { kind: 'directory', label: './', relativeDirectoryPath: '.' },
-    id: '.',
+    id: rootId,
     type: 'directory',
   };
 
-  const directories = directoryPaths.map((path): GraphPayloadDirectoryNode => ({
+  const directories = [...idsByPath].map(([path, id]): GraphPayloadDirectoryNode => ({
     data: {
       kind: 'directory',
       label: path.split('/').at(-1) ?? path,
       relativeDirectoryPath: `./${path}`,
     },
-    id: path,
-    parentId: getParentDirectoryId(path),
+    id,
+    parentId: getParentId(path),
     type: 'directory',
   }));
 
   const placedGroups = groups.map((group): GraphPayloadGroupNode => ({
     ...group,
-    parentId: getParentDirectoryId(group.data.fileName),
+    parentId: getParentId(group.data.fileName),
   }));
 
   const edges = [
     ...directories.map(({ id, parentId }) => createPlacementEdge(
-      parentId ?? '.',
+      parentId ?? rootId,
       id,
     )),
     ...placedGroups.map(({ id, parentId }) => createPlacementEdge(
-      parentId ?? '.',
+      parentId ?? rootId,
       id,
     )),
   ];

@@ -44,6 +44,8 @@ COPY dist/ui-unified/ /opt/packages/ui-unified/
 WORKDIR /opt/e2e
 COPY apps/cli-delivery-e2e/docker-files/.npmrc /home/node/.npmrc
 COPY apps/cli-delivery-e2e/docker-files/consumers/ ./templates/
+COPY --chown=node:node apps/cli-delivery-e2e/docker-files/cli-consumer/render-single-file.mjs.template /tmp/cli-consumer/render-single-file.mjs
+COPY apps/cli-delivery-e2e/docker-files/specifications/ ./specifications/
 COPY dist/apps/playground-mf-remote/specifications/pet-store.json ./specifications/
 COPY dist/apps/playground-mf-remote/specifications/one-password.json ./specifications/
 COPY dist/apps/playground-mf-remote/specifications/github.json ./specifications/

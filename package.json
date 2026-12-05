@@ -28,7 +28,6 @@
   "workspaces": [
     "apps/*",
     "packages/*",
-    "packages/oas3-visitor-typescript/cli",
     "dist/oas3ts"
   ],
   "nx": {

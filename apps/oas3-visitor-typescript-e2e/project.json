@@ -10,12 +10,12 @@
       "dependsOn": ["^build-alias"]
     },
     "e2e": {
-      "executor": "nx:run-commands",
+      "executor": "@nx/jest:jest",
       "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
       "dependsOn": ["^build-alias"],
       "options": {
-        "cwd": "apps/oas3-visitor-typescript-e2e",
-        "command": "jest --config jest.config.cts --runInBand"
+        "jestConfig": "apps/oas3-visitor-typescript-e2e/jest.config.cts",
+        "runInBand": true
       }
     },
     "typecheck": {

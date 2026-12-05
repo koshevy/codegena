@@ -7,19 +7,27 @@ export async function convertWorkerInput(
   value: unknown,
 ): Promise<ConversionWorkerResult> {
   try {
-    const [{ mapGraphPayloadToWorkerPayload }, { convertSourceToGraph }] = (
-      await Promise.all([
-        import(/* webpackChunkName: "specification-converter" */ '@codegena/graph-core'),
-        import(
-          /* webpackChunkName: "specification-converter" */
-          '@codegena/graph-core/conversion'
-        ),
-      ])
-    );
-
     const input = conversionWorkerInputSchema.parse(value);
-    const graph = await convertSourceToGraph(input);
-    const serializableGraph = mapGraphPayloadToWorkerPayload(graph);
+
+    const [graphCore, conversion, visitor] = await Promise.all([
+      import(
+        /* webpackChunkName: "specification-converter" */
+        '@codegena/graph-core'
+      ),
+      import(
+        /* webpackChunkName: "specification-converter" */
+        '@codegena/graph-core/conversion'
+      ),
+      import(
+        /* webpackChunkName: "specification-converter" */
+        '@codegena/oas3-visitor-typescript'
+      ),
+    ]);
+
+    const graph = await conversion.convertSourceToGraph(input, [
+      new visitor.TypescriptParserVisitor(),
+    ]);
+    const serializableGraph = graphCore.mapGraphPayloadToWorkerPayload(graph);
 
     return { serializedGraph: JSON.stringify(serializableGraph) };
   }

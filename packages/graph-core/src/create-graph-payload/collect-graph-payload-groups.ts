@@ -12,6 +12,7 @@ import type {
 import { mapResultItemToGraphNode } from './map-result-item-to-graph-node';
 
 export interface CollectedGraphPayloadGroups<TAstObject extends object> {
+  reserveId: (baseId: string) => string;
   groupIdsByItemId: Map<string, string>;
   idsByItem: Map<UltimateParserVisitorResult<TAstObject>, string>;
   importEdges: GraphPayloadEdge[];
@@ -28,15 +29,18 @@ export async function collectGraphPayloadGroups<
 >(
   input: UltimateParserVisitorResultGroup<TSourceFileObject, TAstObject>[],
   logEntries: GraphPayloadLogEntry[],
+  groupLanguages?: ReadonlyMap<UltimateParserVisitorResultGroup, string>,
 ): Promise<CollectedGraphPayloadGroups<TAstObject>> {
   type ResultGroup = UltimateParserVisitorResultGroup<
     TSourceFileObject,
     TAstObject
   >;
 
-  const pendingGroups = [...input];
+  const pendingGroups = input.map((group) => ({
+    group, language: groupLanguages?.get(group),
+  }));
   const visitedGroups = new Set<ResultGroup>();
-  const { createItemId, getGroupId } = createGraphPayloadIds<
+  const { createItemId, getGroupId, reserveId } = createGraphPayloadIds<
     TAstObject,
     TSourceFileObject
   >();
@@ -49,7 +53,7 @@ export async function collectGraphPayloadGroups<
   let nextGroupIndex = 0;
 
   while (nextGroupIndex < pendingGroups.length) {
-    const group = pendingGroups[nextGroupIndex];
+    const { group, language } = pendingGroups[nextGroupIndex];
 
     nextGroupIndex += 1;
 
@@ -59,6 +63,8 @@ export async function collectGraphPayloadGroups<
 
     visitedGroups.add(group);
 
+    const programmingLanguage = group.groupedItems[0]?.programmingLanguage
+      ?? language ?? 'unknown';
     const groupId = getGroupId(group);
     const groupText = await group.toString();
     const itemEntries = group.groupedItems.map((item, index) => ({
@@ -72,7 +78,7 @@ export async function collectGraphPayloadGroups<
         fileName: group.fileName,
         kind: 'group',
         label: group.fileName,
-        programmingLanguage: group.groupedItems[0]?.programmingLanguage ?? 'TypeScript',
+        programmingLanguage,
         text: groupText,
       },
       id: groupId,
@@ -115,13 +121,16 @@ export async function collectGraphPayloadGroups<
       }
     }
 
-    pendingGroups.push(...relatedGroups);
+    pendingGroups.push(...relatedGroups.map((related) => ({
+      group: related, language: groupLanguages?.get(related) ?? programmingLanguage,
+    })));
   }
 
   return {
     groupIdsByItemId,
     idsByItem,
     importEdges: [...importEdges.values()],
+    reserveId,
     itemCountsByGroupId,
     nodes,
   };

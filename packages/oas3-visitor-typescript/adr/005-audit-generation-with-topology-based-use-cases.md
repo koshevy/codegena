@@ -18,7 +18,7 @@ A large fixture can reveal a regression without explaining its cause. A focused 
 - **🧭 One reusable invariant per row:** Each coverage row **MUST** state the invariant, option profile, and coverage status. It **MUST** link existing fixtures, tests, and the primary visitor; a planned gap **MAY** name assets still to be added. Schemas that prove the same behavior **MUST** share a row.
 - **🔎 Status follows assertions:** `covered`, `partial`, `gap`, and `investigate` describe what tests establish, not merely whether a fixture exists.
 - **🧪 Focused tests:** Visitor specs cover a node kind, option boundary, negative case, or diagnostic, with complete output assertions where practical.
-- **📄 Full-output tests:** Public generator fixtures catch interactions among visitors, names, comments, and dependencies. [CLI integration tests](../cli/cli.spec.ts) cover the entrypoint adapter separately, without a table row for each CLI command.
+- **📄 Full-output tests:** Public generator fixtures catch interactions among visitors, names, comments, and dependencies. [CLI integration tests](../../../apps/cli-delivery-e2e/src/convert.spec.ts) cover the entrypoint adapter separately, without a table row for each CLI command.
 
 A golden output protects its rendered text but may still need a focused assertion to explain one semantic rule. Behavior changes **MUST** update the catalog through the [maintenance workflow](../SKILLS.md#maintain-use-cases-table).
 

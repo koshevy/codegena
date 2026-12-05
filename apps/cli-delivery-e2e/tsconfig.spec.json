@@ -7,7 +7,7 @@
   "include": [
     "jest.config.ts",
     "setup-jest.ts",
-    "setup-jest-after-env.ts",
+    "teardown-jest.ts",
     "src/**/*.ts"
   ]
 }

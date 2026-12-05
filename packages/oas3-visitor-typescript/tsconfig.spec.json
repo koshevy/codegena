@@ -9,6 +9,7 @@
   "include": [
     "jest.config.ts",
     "jest.config.cts",
+    "__examples__/**/*.ts",
     "**/*.test.ts",
     "**/*.spec.ts",
     "cli/**/__fixtures__/**/*.ts",

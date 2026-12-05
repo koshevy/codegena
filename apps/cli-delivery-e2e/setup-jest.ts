@@ -3,8 +3,13 @@ import { writeJson } from 'fs-extra';
 import { glob, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-// eslint-disable-next-line no-restricted-imports -- Load the local prerelease helper.
-import { getNextWorkspaceVersion } from './src/utils';
+// eslint-disable-next-line no-restricted-imports -- Load the project’s E2E setup.
+import {
+  getNextWorkspaceVersion,
+  installPublishedCli,
+  prepareVirtualFs,
+  shootDownVirtualFs,
+} from './src/utils';
 
 /** Give built libraries an E2E prerelease before publishing them to Verdaccio. */
 async function imitateVersionBumpForLibraries(): Promise<void> {
@@ -33,5 +38,15 @@ async function imitateVersionBumpForLibraries(): Promise<void> {
 }
 
 export default async function setupJest(): Promise<void> {
+  process.env['COMPOSE_PROJECT_NAME'] = `cli-delivery-e2e-${process.pid}`;
   await imitateVersionBumpForLibraries();
+
+  try {
+    await prepareVirtualFs();
+    await installPublishedCli();
+  }
+  catch (error) {
+    await shootDownVirtualFs();
+    throw error;
+  }
 }

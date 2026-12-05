@@ -35,3 +35,20 @@ reuse it when the specification's SHA-256 checksum, source filename, and CLI
 version match. An untitled schema can derive its root declaration name from
 the filename. Run `npx oas3ts analyze github.json --clearCache` to discard
 the cached graph for that specification and rebuild it before reporting.
+
+## Convert a schema to a graph
+
+Pass a TypeScript visitor in the visitors array when the graph should contain
+TypeScript declarations.
+
+```ts
+import { convertSourceToGraph } from '@codegena/graph-core/conversion';
+import { TypescriptParserVisitor } from '@codegena/oas3-visitor-typescript';
+
+const graph = await convertSourceToGraph(
+  { sourceFileId, sourceText },
+  [new TypescriptParserVisitor()],
+);
+```
+
+See the [graph conversion examples](__examples__/README.md) for complete specifications.

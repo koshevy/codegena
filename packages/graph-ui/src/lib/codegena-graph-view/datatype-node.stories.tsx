@@ -4,6 +4,7 @@ import type {
   GraphPayloadItemNodeData,
 } from '@codegena/graph-core';
 import { convertFixtureToGraph } from '@codegena/graph-core/testing-utils';
+import { TypescriptParserVisitor } from '@codegena/oas3-visitor-typescript';
 import type { Meta, StoryObj } from '@storybook/react';
 
 import { GraphNodeStory } from './story-utils';
@@ -28,8 +29,12 @@ const meta: Meta<typeof GraphNodeStory> = {
   component: GraphNodeStory,
   loaders: async () => {
     const [geometry, comprehensive] = await Promise.all([
-      convertFixtureToGraph('json-schema-from-internet-geometry.jsonc'),
-      convertFixtureToGraph('comprehensive.jsonc'),
+      convertFixtureToGraph(
+        'json-schema-from-internet-geometry.jsonc', [new TypescriptParserVisitor()],
+      ),
+      convertFixtureToGraph(
+        'comprehensive.jsonc', [new TypescriptParserVisitor()],
+      ),
     ]);
     const warningNode = comprehensive.graph.nodes.find(
       (node): node is GraphPayloadItemNode => (

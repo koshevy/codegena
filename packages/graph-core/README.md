@@ -20,46 +20,14 @@ their relationship.
 Declaration node IDs use the finalized identifier, such as
 `position-array.ts::PositionArray`.
 
-See [the examples](__examples__/README.md) for graph payloads created from five
-JSON Schema fixtures in `@codegena/oas3-visitor-typescript`.
+## Convert schema text
 
-## Convert source text in a worker
+Pass an array of visitors implementing `UltimateParserVisitor` from
+`@codegena/oas3-core/ultimate-parser` as the second argument to
+`convertSourceToGraph(input, visitors)`. Each visitor renders the same parsed schema.
+Graph Core connects the resulting groups and attaches source diagnostics.
 
-The optional [`conversion`](conversion/index.ts) entrypoint turns source text
-into a graph with the current TypeScript visitor and collected logs. Its
-one-shot worker client keeps conversion off the browser's UI thread. The
-caller owns the worker entry file so its bundler can emit the worker chunk.
-Consumers of this entrypoint need the optional
-`@codegena/oas3-visitor-typescript` peer installed.
-
-```ts
-// graph-conversion.worker.ts
-import { startGraphConversionWorker } from '@codegena/graph-core/conversion';
-
-startGraphConversionWorker();
-```
-
-```ts
-import { convertSourceToGraphInWorker } from '@codegena/graph-core/conversion';
-
-const worker = new Worker(
-  new URL('./graph-conversion.worker.ts', import.meta.url),
-  { type: 'module' },
-);
-
-const graph = await convertSourceToGraphInWorker({
-  sourceFileId,
-  sourceText,
-  worker,
-});
-```
-
-The client terminates the worker after conversion. Pass an `AbortSignal` to
-stop it earlier. Worker messages keep graph text, locations, edges, and logs;
-they replace visitor AST objects, which cannot be cloned between threads.
-
-Storybook loaders and local examples can use the optional
-[`@codegena/graph-core/testing-utils`](testing-utils/index.ts) entrypoint to
-convert a fixture with the current TypeScript visitor and collected diagnostics.
-Browser stories fetch fixture text from `/fixtures`; Node callers pass local
-source text. This testing entrypoint requires `@codegena/oas3-visitor-typescript`.
+A dedicated worker calls `startGraphConversionWorker(visitors)` with its own
+visitor instances. The client calls `convertSourceToGraphInWorker({ worker,
+sourceFileId, sourceText })`. Only the input data crosses the worker boundary.
+The client terminates the worker after conversion or cancellation.

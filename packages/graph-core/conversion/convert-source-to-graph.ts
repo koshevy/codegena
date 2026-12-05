@@ -1,9 +1,11 @@
 import { createGraphPayload, type GraphPayload } from '@codegena/graph-core';
 import { CollectingLogger } from '@codegena/oas3-core/logger';
+import { extractTransitiveNodesFromSchema } from '@codegena/oas3-core/transitive-parser';
 import {
-  jsonSchemaToTypescript,
-  type JsonSchemaToTypescriptProps,
-} from '@codegena/oas3-visitor-typescript';
+  UltimateParser,
+  type UltimateParserVisitor,
+  type UltimateParserVisitorResultGroup,
+} from '@codegena/oas3-core/ultimate-parser';
 
 export interface ConvertSourceToGraphProps {
   /**
@@ -11,33 +13,49 @@ export interface ConvertSourceToGraphProps {
    * single-declaration files. CLI inspection needs both relationships.
    */
   includeRedundantReferences?: boolean;
-  mode?: JsonSchemaToTypescriptProps['mode'];
+  mode?: 'singleFile' | 'separateFiles';
   sourceFileId: string;
   sourceText: string;
 }
 
 /**
- * Convert source text with the current visitor and preserve its diagnostics.
+ * Parse the source once and combine the visitors’ declarations in one graph.
  */
-export async function convertSourceToGraph({
-  includeRedundantReferences,
-  mode = 'separateFiles',
-  sourceFileId,
-  sourceText,
-}: ConvertSourceToGraphProps): Promise<GraphPayload> {
+export async function convertSourceToGraph<TAst extends object, TFile extends object>(
+  {
+    includeRedundantReferences,
+    mode = 'separateFiles',
+    sourceFileId,
+    sourceText,
+  }: ConvertSourceToGraphProps,
+  visitors: UltimateParserVisitor<TAst, TFile>[],
+): Promise<GraphPayload<TAst>> {
   const logCollector = new CollectingLogger({
     sourceFileId,
     sourceText,
   });
 
-  const groups = await jsonSchemaToTypescript({
+  const parser = new UltimateParser(visitors, logCollector.logger);
+  const nodes = extractTransitiveNodesFromSchema({
     jsoncTextData: sourceText,
     logger: logCollector.logger,
-    mode,
     srcFileId: sourceFileId,
   });
+  const groupLanguages = new Map<
+    UltimateParserVisitorResultGroup<TFile, TAst>, string
+  >();
 
-  return createGraphPayload(groups, logCollector.getLogs(), {
+  for (const visitor of visitors) {
+    const groups = mode === 'singleFile'
+      ? [parser.renderAllTransitiveNodesInSingleFile(visitor, nodes)]
+      : await parser.renderAllTransitiveNodesGrouped(visitor, nodes);
+    const { programmingLanguage } = visitor.getProgrammingLanguageInfo();
+
+    groups.forEach((group) => groupLanguages.set(group, programmingLanguage));
+  }
+
+  return createGraphPayload([...groupLanguages.keys()], logCollector.getLogs(), {
+    groupLanguages,
     includeRedundantReferences,
   });
 }

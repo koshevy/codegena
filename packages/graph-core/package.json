@@ -31,7 +31,6 @@
   },
   "devDependencies": {
     "@codegena/infr-nx": "*",
-    "@codegena/oas3-visitor-typescript": "*",
     "@nx/jest": "23.3.2",
     "@swc/core": "1.15.8",
     "@swc/jest": "~0.2.38",
@@ -44,13 +43,5 @@
     "rollup": "^4.14.0",
     "ts-jest": "^29.4.7",
     "typescript": "6.0.3"
-  },
-  "peerDependencies": {
-    "@codegena/oas3-visitor-typescript": "3.x"
-  },
-  "peerDependenciesMeta": {
-    "@codegena/oas3-visitor-typescript": {
-      "optional": true
-    }
   }
 }

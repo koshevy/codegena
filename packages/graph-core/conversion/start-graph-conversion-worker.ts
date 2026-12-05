@@ -1,6 +1,7 @@
 /// <reference lib="webworker" />
 
 import { mapGraphPayloadToWorkerPayload } from '@codegena/graph-core';
+import type { UltimateParserVisitor } from '@codegena/oas3-core/ultimate-parser';
 
 import { convertSourceToGraph } from './convert-source-to-graph';
 import type {
@@ -11,7 +12,7 @@ import type {
 /**
  * Install the one-shot conversion handler in a dedicated Web Worker entry.
  */
-export function startGraphConversionWorker(): void {
+export function startGraphConversionWorker(visitors: UltimateParserVisitor[]): void {
   globalThis.addEventListener('message', (
     event: MessageEvent<GraphConversionWorkerRequest>,
   ) => {
@@ -19,7 +20,7 @@ export function startGraphConversionWorker(): void {
       return;
     }
 
-    void convertSourceToGraph(event.data.input)
+    void convertSourceToGraph(event.data.input, visitors)
       .then((graph) => {
         const response: GraphConversionWorkerResponse = {
           graph: mapGraphPayloadToWorkerPayload(graph),

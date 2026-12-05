@@ -1,5 +1,6 @@
 import type { GraphPayloadGroupNode } from '@codegena/graph-core';
 import { convertFixtureToGraph } from '@codegena/graph-core/testing-utils';
+import { TypescriptParserVisitor } from '@codegena/oas3-visitor-typescript';
 import type { Meta, StoryObj } from '@storybook/react';
 
 import { GraphNodeStory } from './story-utils';
@@ -9,6 +10,7 @@ const meta: Meta<typeof GraphNodeStory> = {
   loaders: async () => {
     const { graph } = await convertFixtureToGraph(
       'json-schema-from-internet-geometry.jsonc',
+      [new TypescriptParserVisitor()],
     );
     const node = graph.nodes.find((candidate): candidate is GraphPayloadGroupNode => (
       candidate.data.kind === 'group'

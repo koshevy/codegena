@@ -5,14 +5,15 @@
     "declaration": true,
     "types": ["node"]
   },
-  "include": ["src/**/*.ts", "greeting/**/*.ts"],
+  "include": ["src/**/*.ts", "cli/**/*.ts", "greeting/**/*.ts"],
   "exclude": [
     "**/*.spec.ts",
     "**/*.test.ts",
     "src/**/__mocks__/**",
     "src/**/__fixtures__/**",
     "src/**/__snapshots__/**",
-    "src/**/testing-utils/**"
+    "src/**/testing-utils/**",
+    "cli/**/__fixtures__/**"
   ],
   "nx": {
     "sync": {

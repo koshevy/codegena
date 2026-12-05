@@ -2,7 +2,11 @@ import type {
   GraphPayload,
   GraphPayloadGroupNode,
 } from '@codegena/graph-core';
-import { convertFixtureToGraph } from '@codegena/graph-core/testing-utils';
+import {
+  type ConvertedFixtureGraph,
+  convertFixtureToGraph,
+} from '@codegena/graph-core/testing-utils';
+import { TypescriptParserVisitor } from '@codegena/oas3-visitor-typescript';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import type { Meta, StoryObj } from '@storybook/react';
@@ -120,6 +124,10 @@ function ChangingFilesStory({
   );
 }
 
+function loadFileGraph(specificationName: string): Promise<ConvertedFixtureGraph> {
+  return convertFixtureToGraph(specificationName, [new TypescriptParserVisitor()]);
+}
+
 const meta: Meta<typeof GeneratedFileDetails> = {
   args: { onShowAllFiles: fn(), selectedNodeIds: [] },
   component: GeneratedFileDetails,
@@ -136,17 +144,17 @@ const meta: Meta<typeof GeneratedFileDetails> = {
 export default meta;
 
 export const Empty: StoryObj<typeof GeneratedFileDetails> = {
-  loaders: () => convertFixtureToGraph('account.schema.jsonc'),
+  loaders: () => loadFileGraph('account.schema.jsonc'),
 };
 
 export const OneFile: StoryObj<typeof GeneratedFileDetails> = {
   args: { selectedNodeIds: ['account.ts::Account'] },
-  loaders: () => convertFixtureToGraph('account.schema.jsonc'),
+  loaders: () => loadFileGraph('account.schema.jsonc'),
 };
 
 export const MultipleFiles: StoryObj<typeof GeneratedFileDetails> = {
   args: { selectedNodeIds: ['account.ts', 'status.ts'] },
-  loaders: () => convertFixtureToGraph('account.schema.jsonc'),
+  loaders: () => loadFileGraph('account.schema.jsonc'),
 };
 
 export const DirectoryChildren: StoryObj<typeof GeneratedFileDetails> = {
@@ -155,14 +163,12 @@ export const DirectoryChildren: StoryObj<typeof GeneratedFileDetails> = {
     onSelectDirectory: fn(),
     selectedNodeIds: ['items', 'items/_common'],
   },
-  loaders: () => convertFixtureToGraph('oas3-onepassword-connect.json'),
+  loaders: () => loadFileGraph('oas3-onepassword-connect.json'),
 };
 
 export const AllFiles: StoryObj<typeof GeneratedFileDetails> = {
   args: { showAllFiles: true },
-  loaders: () => convertFixtureToGraph(
-    'account-with-warning.schema.jsonc',
-  ),
+  loaders: () => loadFileGraph('account-with-warning.schema.jsonc'),
 };
 
 export const AllFilesWithSelectedDeclaration: StoryObj<typeof GeneratedFileDetails> = {
@@ -170,7 +176,7 @@ export const AllFilesWithSelectedDeclaration: StoryObj<typeof GeneratedFileDetai
     selectedNodeIds: ['account.ts::Account'],
     showAllFiles: true,
   },
-  loaders: () => convertFixtureToGraph('account.schema.jsonc'),
+  loaders: () => loadFileGraph('account.schema.jsonc'),
 };
 
 export const RevealedFile: StoryObj<typeof GeneratedFileDetails> = {
@@ -179,7 +185,7 @@ export const RevealedFile: StoryObj<typeof GeneratedFileDetails> = {
     focusedFileId: 'status.ts',
     selectedNodeIds: ['status.ts', 'account.ts'],
   },
-  loaders: () => convertFixtureToGraph('account.schema.jsonc'),
+  loaders: () => loadFileGraph('account.schema.jsonc'),
 };
 
 export const RevealedWarning: StoryObj<typeof GeneratedFileDetails> = {
@@ -188,9 +194,7 @@ export const RevealedWarning: StoryObj<typeof GeneratedFileDetails> = {
     highlightFocusedWarning: true,
     showAllFiles: true,
   },
-  loaders: () => convertFixtureToGraph(
-    'account-with-warning.schema.jsonc',
-  ),
+  loaders: () => loadFileGraph('account-with-warning.schema.jsonc'),
   render: (args, { loaded }) => (
     <GeneratedFileDetails
       {...args}
@@ -202,9 +206,7 @@ export const RevealedWarning: StoryObj<typeof GeneratedFileDetails> = {
 };
 
 export const InteractiveWarningReveal: StoryObj<typeof GeneratedFileDetails> = {
-  loaders: () => convertFixtureToGraph(
-    'account-with-warning.schema.jsonc',
-  ),
+  loaders: () => loadFileGraph('account-with-warning.schema.jsonc'),
   render: (_args, { loaded }) => (
     <WarningRevealStory
       graph={loaded['graph']}
@@ -219,9 +221,7 @@ export const WarningFromGeneratedItem: StoryObj<typeof GeneratedFileDetails> = {
     detailsOpen: true,
     showAllFiles: true,
   },
-  loaders: () => convertFixtureToGraph(
-    'account-with-warning.schema.jsonc',
-  ),
+  loaders: () => loadFileGraph('account-with-warning.schema.jsonc'),
   render: (args, { loaded }) => (
     <GeneratedFileDetails
       {...args}
@@ -241,7 +241,7 @@ export const VirtualizedFiles: StoryObj<typeof GeneratedFileDetails> = {
   decorators: [(Story) => (
     <Box sx={{ display: 'flex', height: 520 }}><Story /></Box>
   )],
-  loaders: () => convertFixtureToGraph('virtual-files.schema.jsonc'),
+  loaders: () => loadFileGraph('virtual-files.schema.jsonc'),
 };
 
 export const WindowScrolling: StoryObj<typeof GeneratedFileDetails> = {
@@ -249,11 +249,11 @@ export const WindowScrolling: StoryObj<typeof GeneratedFileDetails> = {
     scrollMode: 'window',
     showAllFiles: true,
   },
-  loaders: () => convertFixtureToGraph('virtual-files.schema.jsonc'),
+  loaders: () => loadFileGraph('virtual-files.schema.jsonc'),
 };
 
 export const SnapshotRestoration: StoryObj<typeof GeneratedFileDetails> = {
-  loaders: () => convertFixtureToGraph('virtual-files.schema.jsonc'),
+  loaders: () => loadFileGraph('virtual-files.schema.jsonc'),
   render: (_args, { loaded }) => (
     <SnapshotRestorationStory
       graph={loaded['graph']}
@@ -263,7 +263,7 @@ export const SnapshotRestoration: StoryObj<typeof GeneratedFileDetails> = {
 };
 
 export const ChangingFiles: StoryObj<typeof GeneratedFileDetails> = {
-  loaders: () => convertFixtureToGraph('virtual-files.schema.jsonc'),
+  loaders: () => loadFileGraph('virtual-files.schema.jsonc'),
   render: (_args, { loaded }) => (
     <ChangingFilesStory
       graph={loaded['graph']}
@@ -273,7 +273,7 @@ export const ChangingFiles: StoryObj<typeof GeneratedFileDetails> = {
 };
 
 export const StreamingAtEnd: StoryObj<typeof GeneratedFileDetails> = {
-  loaders: () => convertFixtureToGraph('virtual-files.schema.jsonc'),
+  loaders: () => loadFileGraph('virtual-files.schema.jsonc'),
   render: (_args, { loaded }) => (
     <ChangingFilesStory
       graph={loaded['graph']}

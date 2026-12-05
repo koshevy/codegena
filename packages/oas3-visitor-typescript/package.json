@@ -26,13 +26,7 @@
       "build": {
         "dependsOn": [
           "^build",
-          "oas3ts-cli:typecheck",
           "@codegena/source:apply-dependency-patches"
-        ],
-        "inputs": [
-          "...",
-          { "projects": "oas3ts-cli", "input": "production" },
-          "{workspaceRoot}/packages/graph-core/{conversion,src}/**/*"
         ],
         "outputs": [
           "{workspaceRoot}/dist/oas3-visitor-typescript"
@@ -49,27 +43,13 @@
           "buildDirectory": "dist/oas3-visitor-typescript",
           "aliases": ["@codegena/oapi3ts", "oapi3codegen", "oas3ts"]
         }
-      },
-      "lint": {
-        "inputs": ["...", "{workspaceRoot}/packages/oas3-visitor-typescript/cli/**/*"]
-      },
-      "test": {
-        "dependsOn": [
-          "build"
-        ],
-        "inputs": [
-          "...",
-          "{workspaceRoot}/packages/oas3-visitor-typescript/cli/**/*",
-          { "dependentTasksOutputFiles": "**/*.js" }
-        ],
-        "options": {
-          "command": "node --experimental-vm-modules ../../node_modules/jest/bin/jest.js"
-        }
       }
     }
   },
   "dependencies": {
+    "@codegena/graph-core": "*",
     "@codegena/oas3-core": "*",
+    "ascii-table3": "^1.0.4",
     "pathe": "^2.0.3",
     "prettier": "^3.9.10",
     "prettier-plugin-jsdoc": "^1.8.1",
@@ -85,6 +65,7 @@
     "@types/jest": "~30.0.0",
     "@types/lodash": "^4.17.25",
     "@types/node": "^24.0.0",
+    "@types/yargs": "^17.0.35",
     "esbuild": "^0.28.2",
     "eslint": "^10.13.0",
     "jest": "~30.3.0",
@@ -97,6 +78,7 @@
     "ansi-colors": "4.x",
     "jsonc-parser": "3.x",
     "lodash": "4.x",
-    "typescript": "6.x"
+    "typescript": "6.x",
+    "zod": "4.x"
   }
 }

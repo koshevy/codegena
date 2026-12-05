@@ -1,43 +1,42 @@
-import { execFile } from 'node:child_process';
-import {
-  mkdtemp, mkdir, readFile, readdir, rm, stat, utimes, writeFile,
-} from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { basename, join } from 'node:path';
-import { promisify, stripVTControlCharacters } from 'node:util';
+import { basename, join } from 'node:path/posix';
+import { stripVTControlCharacters } from 'node:util';
 
-const exec = promisify(execFile);
-const cli = join(__dirname, '../../../dist/oas3-visitor-typescript/cli.esm.js');
-const account = join(__dirname, '__fixtures__/account.jsonc');
+import { runPublishedCli, runWorkspaceCommand } from './utils';
 
-interface CliOutput {
-  stdout: string;
-  stderr: string;
-}
+const account = '/opt/e2e/specifications/account.jsonc';
 
-describe('oas3ts analyze', () => {
+describe('PUB-06 oas3ts analyze', () => {
   let directory: string;
 
   beforeEach(async () => {
-    directory = await mkdtemp(join(tmpdir(), 'oas3ts-analyze-test-'));
-    await mkdir(join(directory, 'work'));
+    const { stdout } = await runWorkspaceCommand('mktemp', ['-d'], '/tmp');
+
+    directory = stdout.trim();
+    await runWorkspaceCommand('mkdir', ['work'], directory);
   });
 
-  afterEach(async () => {
-    await rm(directory, { recursive: true, force: true });
-  });
-
-  function runAnalysis(args: string[], env?: NodeJS.ProcessEnv): Promise<CliOutput> {
-    return exec(process.execPath, [cli, 'analyze', ...args], {
-      cwd: join(directory, 'work'),
-      env: {
-        ...process.env, TMPDIR: directory, TEMP: directory, TMP: directory,
-        FORCE_COLOR: undefined, ...env,
-      },
-    });
+  function runAnalysis(
+    args: string[],
+    shouldUseColor = false,
+  ): ReturnType<typeof runPublishedCli> {
+    return runPublishedCli(['analyze', ...args], join(directory, 'work'), [
+      `TMPDIR=${directory}`, shouldUseColor ? 'FORCE_COLOR=1' : 'NO_COLOR=1',
+    ]);
   }
 
-  function analyze(...args: string[]): Promise<CliOutput> {
+  async function writeFile(path: string, text: string): Promise<void> {
+    await runWorkspaceCommand('sh', [
+      '-c', 'printf %s "$2" > "$1"', 'write-fixture', path, text,
+    ], directory);
+  }
+
+  async function readFile(path: string): Promise<string> {
+    const { stdout } = await runWorkspaceCommand('cat', [path], directory);
+
+    return stdout;
+  }
+
+  function analyze(...args: string[]): ReturnType<typeof runPublishedCli> {
     return runAnalysis(args);
   }
 
@@ -49,9 +48,11 @@ describe('oas3ts analyze', () => {
   }
 
   async function entries(): Promise<string[]> {
-    const paths = await readdir(directory, { recursive: true });
+    const { stdout } = await runWorkspaceCommand('find', [
+      '.', '-name', '*.cache',
+    ], directory);
 
-    return paths.filter((path) => path.endsWith('.cache')).toSorted();
+    return stdout.trim().split('\n').filter(Boolean).toSorted();
   }
 
   it('prints a summary and ranks imports without writing TypeScript files', async () => {
@@ -66,7 +67,10 @@ describe('oas3ts analyze', () => {
       kind: 'summary', files: 2, declarations: 2, imports: 1, warnings: 0,
       mostImported: [{ file: 'user.ts', importedBy: 1 }], diagnostics: [],
     });
-    expect(await readdir(join(directory, 'work'))).toEqual([]);
+
+    const work = await runWorkspaceCommand('ls', ['-A', 'work'], directory);
+
+    expect(work.stdout).toBe('');
   });
 
   it.each<[string, string[]]>([
@@ -75,9 +79,7 @@ describe('oas3ts analyze', () => {
     ['declaration', ['--inspect', 'User']],
   ])('styles the %s report and preserves its plain text', async (_, args) => {
     const { stdout: plain } = await analyze(account, ...args);
-    const { stdout: colored } = await runAnalysis([account, ...args], {
-      FORCE_COLOR: '1', NO_COLOR: undefined,
-    });
+    const { stdout: colored } = await runAnalysis([account, ...args], true);
 
     expect(colored).not.toBe(plain);
     expect(stripVTControlCharacters(colored)).toBe(plain);
@@ -85,7 +87,7 @@ describe('oas3ts analyze', () => {
 
   it('keeps JSON free of terminal styling when colors are enabled', async () => {
     const args = [account, '--format', 'json'];
-    const { stdout } = await runAnalysis(args, { FORCE_COLOR: '1', NO_COLOR: undefined });
+    const { stdout } = await runAnalysis(args, true);
 
     const { stdout: plain } = await analyze(...args);
 
@@ -106,7 +108,7 @@ describe('oas3ts analyze', () => {
     expect(user).toEqual(await json(account, '--inspect', 'user.ts::User'));
     expect(user).toMatchObject({
       kind: 'declaration', id: 'user.ts::User', referencedBy: ['account.ts::Account'],
-      references: [], source: { fileName: basename(account), line: 10, col: 13 },
+      references: [], source: { fileName: basename(account), line: 6, col: 13 },
     });
     expect(await json(account, '--inspect', 'Account')).toMatchObject({
       references: ['user.ts::User'],
@@ -133,9 +135,7 @@ describe('oas3ts analyze', () => {
     expect(JSON.stringify(report)).not.toContain(String.raw`\u001b`);
 
     const { stdout: summary } = await analyze(schema);
-    const { stdout: colored } = await runAnalysis([schema], {
-      FORCE_COLOR: '1', NO_COLOR: undefined,
-    });
+    const { stdout: colored } = await runAnalysis([schema], true);
 
     expect(stripVTControlCharacters(colored)).toBe(summary);
 
@@ -166,14 +166,13 @@ describe('oas3ts analyze', () => {
     const first = await json(input);
     const [entry] = await entries();
     const cachePath = join(directory, entry);
-    const pastSeconds = 946684800;
 
-    await utimes(cachePath, pastSeconds, pastSeconds);
+    await runWorkspaceCommand('touch', ['-d', '@946684800', cachePath], directory);
     await analyze(input, '--inspect', 'User');
 
-    const reused = await stat(cachePath);
+    const reused = await runWorkspaceCommand('stat', ['-c', '%Y', cachePath], directory);
 
-    expect(reused.mtimeMs).toBe(pastSeconds * 1000);
+    expect(reused.stdout.trim()).toBe('946684800');
     await writeFile(cachePath, 'broken');
     expect(await json(input)).toEqual(first);
     await writeFile(cachePath, JSON.stringify({ files: [42] }));
@@ -200,7 +199,7 @@ describe('oas3ts analyze', () => {
     await writeFile(cachePath, JSON.stringify(stale));
     expect(await json(account)).toMatchObject({ files: 1, declarations: 0 });
     expect(await json(account, '--clearCache')).toEqual(fresh);
-    expect(await readFile(cachePath, 'utf8')).not.toContain('stale.ts');
+    expect(await readFile(cachePath)).not.toContain('stale.ts');
     expect(await json(account, '--inspect', 'User')).toMatchObject({
       id: 'user.ts::User',
     });
@@ -220,7 +219,7 @@ describe('oas3ts analyze', () => {
     expect(await json(other, '--inspect', 'Order')).toMatchObject({
       source: { fileName: 'order.json' },
     });
-    await mkdir(join(directory, 'sub'));
+    await runWorkspaceCommand('mkdir', ['sub'], directory);
 
     const copy = join(directory, 'sub', 'customer.json');
 

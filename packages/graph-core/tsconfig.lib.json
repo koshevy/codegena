@@ -8,7 +8,7 @@
   "include": ["**/*.ts"],
   "exclude": [
     "jest.config.ts",
-    "__examples__/**",
+    "conversion/testing-utils/**",
     "**/*.spec.ts",
     "**/*.test.ts"
   ],

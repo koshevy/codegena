@@ -12,6 +12,7 @@
   },
   "devDependencies": {
     "@codegena/infr-nx": "*",
+    "@codegena/oas3-visitor-typescript": "*",
     "@nx/esbuild": "23.3.2",
     "@nx/jest": "23.3.2",
     "@nx/module-federation": "23.3.2",
@@ -51,7 +52,6 @@
     "@codegena/graph-core": "3.x",
     "@codegena/graph-search-core": "3.x",
     "@codegena/graph-search-ui": "3.x",
-    "@codegena/oas3-visitor-typescript": "3.x",
     "@codegena/playground-ui": "3.x",
     "@codegena/pwa": "3.x",
     "@codegena/ui-theme": "3.x",

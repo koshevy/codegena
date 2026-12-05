@@ -1,21 +1,24 @@
 import { readFile, writeFile } from 'node:fs/promises';
 
-const fixtureName = 'oas3-api-github-com.json';
+const specificationName = 'oas3-api-github-com.json';
 
 async function generateGithubSearchGraph(): Promise<void> {
-  const [{ mapGraphPayloadToWorkerPayload }, { convertFixtureToGraph }] = (
-    await Promise.all([
-      import('@codegena/graph-core'),
-      import('@codegena/graph-core/testing-utils'),
-    ])
-  );
-
   const sourceSchemaText = await readFile(
-    'packages/oas3-visitor-typescript/src/__fixtures__/oas3-api-github-com.json',
+    `apps/landing-mf-host/tools/assets/${specificationName}`,
     'utf8',
   );
-  const { graph } = await convertFixtureToGraph(fixtureName, { sourceSchemaText });
-  const serializable = mapGraphPayloadToWorkerPayload(graph);
+
+  const [graphCore, conversion, visitor] = await Promise.all([
+    import('@codegena/graph-core'),
+    import('@codegena/graph-core/conversion'),
+    import('@codegena/oas3-visitor-typescript'),
+  ]);
+
+  const graph = await conversion.convertSourceToGraph({
+    sourceFileId: specificationName,
+    sourceText: sourceSchemaText,
+  }, [new visitor.TypescriptParserVisitor()]);
+  const serializable = graphCore.mapGraphPayloadToWorkerPayload(graph);
   const serializedGraph = JSON.stringify(serializable);
 
   await writeFile(

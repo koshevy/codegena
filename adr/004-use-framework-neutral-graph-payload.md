@@ -27,7 +27,7 @@ Generated files import files; declarations reference declarations. Browser views
 
 An item AST remains generic and available in process; it may not be JSON-serializable. Consumers sending a graph across a worker boundary **MUST** use [`mapGraphPayloadToWorkerPayload`](../packages/graph-core/src/map-graph-payload-to-worker-payload.ts) to replace AST objects before posting it. The graph payload does not own selection state.
 
-The production [`graph-core/conversion`](../packages/graph-core/conversion/index.ts) entrypoint combines the TypeScript visitor, collected logs, and graph projection. Its worker client and handler use source text as input; each browser app owns its worker entry file so Vite and Rspack can bundle it. Fixture fetching stays in `graph-core/testing-utils`.
+The caller passes an array of OAS3 Core visitors to `convertSourceToGraph`. A browser worker owns its visitor instances and receives schema text from the client. Fixture loaders use the same conversion path. [Conversion entrypoint](../packages/graph-core/conversion/index.ts)
 
 ## Trade-offs
 

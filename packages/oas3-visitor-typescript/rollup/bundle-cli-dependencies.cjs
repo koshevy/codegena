@@ -30,14 +30,14 @@ function bundleCliDependencies(config) {
         async load(id) {
           if (id !== config.input.cli) return null;
 
-          // Bundle the CLI and graph-core adapter together. Rollup links the
-          // visitor's public API and greeting to the package's existing chunks.
           const result = await build({
             entryPoints: [id],
             bundle: true,
             platform: 'node',
             format: 'esm',
             target: 'node22',
+            // The local alias resolves graph-core to its TypeScript workspace.
+            // Bundle it so Node can run the same binary locally and after installation.
             external: ['@codegena/oas3-*', 'yargs'],
             write: false,
             metafile: true,
@@ -49,14 +49,6 @@ function bundleCliDependencies(config) {
           });
 
           return result.outputFiles[0].text;
-        },
-        generateBundle() {
-          // The executable is a side-effect entry with no public exports.
-          this.emitFile({
-            type: 'asset',
-            fileName: 'cli/index.d.ts',
-            source: 'export {};\n',
-          });
         },
         async writeBundle({ dir }, files) {
           if (files['cli.esm.js']) await chmod(join(dir, 'cli.esm.js'), 0o755);

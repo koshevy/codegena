@@ -1,4 +1,4 @@
-import { createGreeting } from '@codegena/oas3-visitor-typescript/greeting';
+import greetingLines from './cli-greeting.json';
 
 const ansi = {
   blue: '\u{1B}[34m',
@@ -51,7 +51,7 @@ export const cliTerminalExample = {
     '-o="./generated"',
     '--mode="separateFiles"',
   ].join(' '),
-  greeting: createGreeting(true),
+  greeting: greetingLines.join('\n'),
   outputs: [
     createWarning({
       after: '              "type": "object"',

@@ -14,7 +14,7 @@ These records explain the decisions behind `@codegena/oas3-visitor-typescript` t
 
 The zero-padded filenames follow this sequence from the public entry points to their tested output.
 
-1. [Expose one generator through an npm API and a CLI](001-expose-one-generator-through-an-npm-api-and-cli.md) — keep conversion shared while the CLI owns command parsing and file writing.
+1. [Expose one generator through an npm API and a CLI](001-expose-one-generator-through-an-npm-api-and-cli.md) — keep conversion shared, test helper functions in the library, and test the published CLI in `cli-delivery-e2e`.
 2. [Render transitive nodes through ordered TypeScript visitors](002-render-transitive-nodes-through-ordered-typescript-visitors.md) — turn OAS3 Core's language-neutral nodes into declarations.
 3. [Make approximation and fidelity modes explicit](003-make-typescript-approximation-modes-explicit.md) — choose representations or visible fallbacks for constraints TypeScript cannot express directly.
 4. [Construct AST and enrich declarations at print time](004-construct-typescript-ast-and-enrich-at-print-time.md) — apply formatting and documentation at the final declaration boundary.

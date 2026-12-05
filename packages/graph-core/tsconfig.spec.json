@@ -9,10 +9,10 @@
   "include": [
     "jest.config.ts",
     "jest.config.cts",
-    "__examples__/**/*.ts",
     "**/*.test.ts",
     "**/*.spec.ts",
-    "**/*.d.ts"
+    "**/*.d.ts",
+    "conversion/testing-utils/**/*.ts"
   ],
   "references": [
     {

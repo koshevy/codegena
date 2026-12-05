@@ -1,4 +1,5 @@
 import { convertFixtureToGraph } from '@codegena/graph-core/testing-utils';
+import { TypescriptParserVisitor } from '@codegena/oas3-visitor-typescript';
 import type { Meta, StoryObj } from '@storybook/react';
 
 import { WarningDetailed } from './warning-detailed';
@@ -7,6 +8,7 @@ const meta: Meta<typeof WarningDetailed> = {
   component: WarningDetailed,
   loaders: () => convertFixtureToGraph(
     'account-with-warning.schema.jsonc',
+    [new TypescriptParserVisitor()],
   ),
   render: (args, { loaded }) => (
     <WarningDetailed

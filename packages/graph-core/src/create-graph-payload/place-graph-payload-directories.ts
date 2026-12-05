@@ -15,6 +15,7 @@ interface PlacedGraphPayload<TAstObject extends object> {
 export function placeGraphPayloadDirectories<TAstObject extends object>(
   nodes: GraphPayloadNode<TAstObject>[],
   idsByItem: Map<UltimateParserVisitorResult<TAstObject>, string>,
+  reserveId: (baseId: string) => string,
 ): PlacedGraphPayload<TAstObject> {
   const hasOpenApiEntrypoint = idsByItem.keys().some(({ transitiveNode }) => (
     transitiveNode.type === 'openApiDocument'
@@ -28,7 +29,7 @@ export function placeGraphPayloadDirectories<TAstObject extends object>(
   const groups = nodes.filter((node): node is GraphPayloadGroupNode => (
     node.data.kind === 'group'
   ));
-  const hierarchy = createDirectoryHierarchy(groups);
+  const hierarchy = createDirectoryHierarchy(groups, reserveId);
   const placedGroupsById = new Map(hierarchy.groups.map((group) => [
     group.id,
     group,

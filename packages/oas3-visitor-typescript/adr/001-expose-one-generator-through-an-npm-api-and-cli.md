@@ -28,12 +28,26 @@ Programs and command-line users need the same JSON Schema-to-TypeScript conversi
   batches. The command measures elapsed time and prints the completion summary.
 - **🛣️ Same modes:** Both surfaces support single and separate files. The API can accept text with a source ID; the CLI `convert` command accepts a schema path and output directory.
 - **🔎 Analysis** uses [graph-core's conversion adapter](../../graph-core/conversion/convert-source-to-graph.ts)
-  in separate-files mode. The private CLI Nx project combines graph-core with
-  the visitor API and ships in the same npm package. The reusable visitor API
-  stays independent of graph-core. See the [CLI examples](../README.md#analyze-a-specification).
+  in separate-files mode. The library owns the CLI source
+  in `cli/` and ships its executable in the same npm package. The CLI passes `[new TypescriptParserVisitor()]` to
+  `convertSourceToGraph`. See the [CLI examples](../README.md#analyze-a-specification).
 - **🌐 Browser input:** The API **MUST** accept already loaded text with a source ID. For path input, it passes an optional file-reading adapter to OAS3 Core's `ActiveJsoncTree`. The default adapter reads files in Node.js 22+; browser callers can supply their own synchronous adapter.
 
 The CLI-specific [Rollup wrapper](../rollup/bundle-cli-dependencies.cjs) is a packaging exception, not a second conversion owner. OpenAPI document conversion uses the same public generator; this decision does not specify its visitor-level representation.
+
+## 🧪 CLI test ownership
+
+Tests that launch the published `oas3ts` executable **MUST** live in
+`apps/cli-delivery-e2e/src/`. Name each spec for the command or option it
+exercises, such as `convert.spec.ts` or `version.spec.ts`. The E2E app
+publishes to a temporary npm registry and installs the package in a consumer
+environment so the tests exercise the executable npm users receive.
+[CLI delivery cases](../../../apps/cli-delivery-e2e/README.md#cases)
+
+Unit tests stay beside the TypeScript source. `@codegena/oas3-visitor-typescript:test`
+runs both the conversion API tests and the CLI helper tests.
+The library’s unit tests **MUST** run without building its own npm package. Package alias checks for `build-alias` live
+in [the build artifact suite](../../../apps/oas3-visitor-typescript-e2e/src/build-alias.spec.ts).
 
 ## Trade-offs
 
@@ -46,7 +60,7 @@ The CLI-specific [Rollup wrapper](../rollup/bundle-cli-dependencies.cjs) is a pa
 
 ## Verification
 
-- [ ] [API tests](../src/json-schema-to-typescript.spec.ts), [built CLI tests](../cli/cli.spec.ts), and [file-writing tests](../cli/convert-schema.spec.ts) agree on output and relative imports.
-- [ ] Entry-point changes pass OAS3 Visitor TypeScript Nx test, lint, and build checks.
+- [ ] [API tests](../src/json-schema-to-typescript.spec.ts), [built CLI tests](../../../apps/cli-delivery-e2e/src/convert.spec.ts), and [file-writing tests](../cli/convert-schema.spec.ts) agree on output and relative imports.
+- [ ] Entry-point changes pass the library checks and `npm exec -- nx run cli-delivery-e2e:e2e`.
 
 The [declaration-group decision](../../../adr/003-represent-output-as-declaration-groups.md) explains the shared return value.

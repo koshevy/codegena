@@ -1,4 +1,5 @@
 import { convertFixtureToGraph } from '@codegena/graph-core/testing-utils';
+import { TypescriptParserVisitor } from '@codegena/oas3-visitor-typescript';
 import Box from '@mui/material/Box';
 import type { Meta, StoryObj } from '@storybook/react';
 import { fn } from 'storybook/test';
@@ -27,12 +28,15 @@ const meta: Meta<typeof JsonEditor> = {
 export default meta;
 
 export const Default: StoryObj<typeof JsonEditor> = {
-  loaders: () => convertFixtureToGraph('account.schema.jsonc'),
+  loaders: () => convertFixtureToGraph(
+    'account.schema.jsonc', [new TypescriptParserVisitor()],
+  ),
 };
 
 export const WarningWithoutDeclaration: StoryObj<typeof JsonEditor> = {
   loaders: () => convertFixtureToGraph(
     'account-with-warning.schema.jsonc',
+    [new TypescriptParserVisitor()],
   ),
 };
 

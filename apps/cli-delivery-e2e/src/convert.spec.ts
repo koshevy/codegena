@@ -1,9 +1,13 @@
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { stripVTControlCharacters } from 'node:util';
 
 import { getCustomCliParams } from './expected-custom-cli-params';
 import {
+  cliConsumer,
   compileConsumer,
   getCompilerErrors,
+  runPublishedCli,
   runWindowsWorkspaceCommand,
   runWorkspaceCommand,
 } from './utils';
@@ -40,22 +44,80 @@ const importForms = [
 const { dontSkipTestsForWindows } = getCustomCliParams();
 const describeWindows = dontSkipTestsForWindows ? describe : describe.skip;
 
-describe('convert', () => {
+describe('oas3ts convert', () => {
+  describe('PUB-05 generated files', () => {
+    const schema = '/opt/e2e/specifications/composed-types.json';
+
+    it('matches the published npm API for single-file output', async () => {
+      const { stdout } = await runPublishedCli([
+        'convert', `--schemaFilePath=${schema}`, '-o=single',
+      ]);
+      const files = await runWorkspaceCommand('ls', ['single'], cliConsumer);
+      const content = await runWorkspaceCommand('cat', ['single/types.ts'], cliConsumer);
+
+      await runWorkspaceCommand('node', ['render-single-file.mjs', schema], cliConsumer);
+
+      const expected = await runWorkspaceCommand('cat', ['api.ts'], cliConsumer);
+
+      expect(files.stdout.trim()).toBe('types.ts');
+      expect(content.stdout).toBe(expected.stdout);
+      expect(stdout).toMatch(
+        /Generated 1 TypeScript file\(s\) in \d+(?:\.\d{1,2})?s\.\n$/,
+      );
+    });
+
+    it('imports referenced types in separate files', async () => {
+      await runPublishedCli([
+        'convert', `--schemaFilePath=${schema}`, '-o=separate', '--mode=separateFiles',
+      ]);
+
+      const expectedFile = await readFile(join(
+        __dirname, '__fixtures__/inline-object-composition-properties.ts.txt',
+      ), 'utf8');
+      const file = await runWorkspaceCommand('cat', [
+        'separate/inline-object-composition-properties.ts',
+      ], cliConsumer);
+
+      expect(file.stdout).toBe(expectedFile);
+    });
+  });
+
   describe('PUB-01 generated imports', () => {
     beforeAll(async () => {
-      for (const specification of specifications) {
-        await runWorkspaceCommand('npx', [
-          '--yes',
-          '--loglevel=warn',
-          '--package=@codegena/oas3-visitor-typescript@e2e',
-          '--',
-          'oas3-visitor-typescript',
+      await Promise.all(specifications.map(async (specification) => {
+        const { stdout } = await runPublishedCli([
           'convert',
           `--schemaFilePath=/opt/e2e/specifications/${specification}.json`,
           '--outputDir=generated',
           '--mode=separateFiles',
         ], `/tmp/consumers/${specification}`);
-      }
+
+        expect(stripVTControlCharacters(stdout)).toMatch(
+          /Generated [1-9]\d* TypeScript file\(s\) in \d+(?:\.\d{1,2})?s\.\n$/,
+        );
+      }));
+    });
+
+    it.each([
+      {
+        specification: 'github', namespace: 'GitHubV3RestApi',
+        path: 'actions/delete-artifact', operation: 'ActionsDeleteArtifact',
+      },
+      {
+        specification: 'one-password', namespace: 'Api1PasswordConnect',
+        path: 'items/delete-item-by-id', operation: 'ItemsDeleteItemById',
+      },
+    ])('exports $operation from the $specification files', async ({
+      specification, namespace, path, operation,
+    }) => {
+      const directory = `/tmp/consumers/${specification}/generated`;
+      const root = await runWorkspaceCommand('cat', ['index.ts'], directory);
+      const file = await runWorkspaceCommand('cat', [`${path}/index.ts`], directory);
+
+      expect(root.stdout).toContain(`export namespace ${namespace}`);
+      expect(file.stdout).toContain(`export type { Response${operation} } from `);
+      expect(file.stdout).toContain(`export type { PathParameters${operation} } from `);
+      expect(file.stdout).not.toContain('export namespace');
     });
 
     describe.each(importForms)('$directory', ({ assignmentLines, directory }) => {

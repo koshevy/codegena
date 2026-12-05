@@ -1,4 +1,5 @@
 import { convertFixtureToGraph } from '@codegena/graph-core/testing-utils';
+import { TypescriptParserVisitor } from '@codegena/oas3-visitor-typescript';
 import type { Meta, StoryObj } from '@storybook/react';
 
 import { WarningsList } from './warnings-list';
@@ -20,9 +21,12 @@ export default meta;
 export const OneWarning: StoryObj<typeof WarningsList> = {
   loaders: () => convertFixtureToGraph(
     'account-with-warning.schema.jsonc',
+    [new TypescriptParserVisitor()],
   ),
 };
 
 export const MultipleWarnings: StoryObj<typeof WarningsList> = {
-  loaders: () => convertFixtureToGraph('comprehensive.jsonc'),
+  loaders: () => convertFixtureToGraph(
+    'comprehensive.jsonc', [new TypescriptParserVisitor()],
+  ),
 };

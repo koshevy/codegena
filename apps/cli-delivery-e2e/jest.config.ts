@@ -23,6 +23,7 @@ export default {
   testEnvironment: 'node',
   testTimeout: 120_000,
   globalSetup: '<rootDir>/setup-jest.ts',
-  setupFilesAfterEnv: ['<rootDir>/setup-jest-after-env.ts'],
+  globalTeardown: '<rootDir>/teardown-jest.ts',
+  setupFilesAfterEnv: ['cli-testing-library/jest'],
   maxWorkers: 1,
 } satisfies Config;
