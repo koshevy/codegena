@@ -7,6 +7,11 @@
 Generate TypeScript declarations from JSON Schema and OpenAPI 3 schemas.
 Built on `@codegena/oas3-core`, it handles schema types, references, and compositions.
 
+## Try the CLI from a local checkout
+
+From the repository root, run `npx nx run oas3-visitor-typescript:build-cli`,
+then `npx oas3ts --version` to check the linked executable.
+
 ## Analyze a specification
 
 Run `npx oas3ts analyze <schema>` to see how many TypeScript files and declarations

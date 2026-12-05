@@ -43,6 +43,14 @@
           "buildDirectory": "dist/oas3-visitor-typescript",
           "aliases": ["@codegena/oapi3ts", "oapi3codegen", "oas3ts"]
         }
+      },
+      "build-cli": {
+        "executor": "nx:run-commands",
+        "dependsOn": ["build-alias"],
+        "cache": false,
+        "options": {
+          "command": "npm ci --ignore-scripts"
+        }
       }
     }
   },
@@ -68,8 +76,8 @@
     "@types/yargs": "^17.0.35",
     "esbuild": "^0.28.2",
     "eslint": "^10.13.0",
-    "jest": "~30.3.0",
-    "jest-environment-node": "~30.3.0",
+    "jest": "~30.5.2",
+    "jest-environment-node": "~30.5.2",
     "nx": "23.3.2",
     "rollup": "^4.14.0",
     "ts-jest": "^29.4.7"

@@ -32,8 +32,11 @@ those users install.
 
 For local testing, `build-alias` creates a copy in **`./dist/oas3ts/`**
 with `"name": "oas3ts"` in its `package.json`. The root `package.json`
-lists `dist/oas3ts` in `workspaces`. When you run `npm i`, npm links
-`node_modules/.bin/oas3ts` to `./dist/oas3ts/cli.esm.js`. Running
+lists `dist/oas3ts` in `workspaces`. The library’s `build-cli` target runs
+`npm i` at the repository root after `build-alias` finishes. An incremental
+install can leave the executable link missing. The target uses
+`npm rebuild oas3ts --ignore-scripts` to link `node_modules/.bin/oas3ts`
+to `./dist/oas3ts/cli.esm.js`. Running
 `npx oas3ts` then starts that local file. [Contributor instructions](../CONTRIBUTING.md#try-the-built-cli-locally)
 
 Using `npx oas3ts` tests npm’s executable lookup directly. A separate

@@ -45,19 +45,15 @@ Nx or breaking changes, and temporary exceptions when no patched release exists.
 
 ### Try the built CLI locally
 
-To test the CLI that ships with the `@codegena/oas3-visitor-typescript` npm
-package, run these commands from the repository root.
+From the repository root, build the CLI and try its local executable:
 
 ```bash
-# Build the Nx library and copy the resulting npm package into ./dist/oas3ts/.
-npx nx run-many --target=build-alias
-
-# Let npm create node_modules/.bin/oas3ts from the local package’s bin entry.
-npm i
-
-# Run the local executable and show its help.
+npx nx run oas3-visitor-typescript:build-cli
 npx oas3ts --help
 ```
 
-The help output should list `oas3ts convert`. After changing the library,
-rerun the build command before trying the CLI again. [Why the CLI uses ./dist/oas3ts/](adr/021-test-the-built-cli-through-an-npm-workspace.md)
+`build-cli` runs the library’s `build`, creates the npm package aliases with
+`build-alias`, then runs `npm i` at the repository root. It refreshes the
+`oas3ts` executable link with `npm rebuild oas3ts --ignore-scripts` so that
+`npx oas3ts` runs `dist/oas3ts/cli.esm.js`. Rerun `build-cli`
+after editing the CLI. [Why the CLI uses ./dist/oas3ts/](adr/021-test-the-built-cli-through-an-npm-workspace.md)
