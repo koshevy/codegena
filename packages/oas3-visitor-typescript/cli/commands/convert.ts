@@ -1,35 +1,38 @@
+import { createGreeting } from '@codegena/oas3-visitor-typescript/greeting';
 import type { CommandModule } from 'yargs';
 
 import { convertSchema } from '../convert-schema';
-import {
-  getElapsedSeconds,
-  writeConversionSummary,
-} from '../utils';
+import { getElapsedSeconds, writeConversionSummary } from '../utils';
 
-interface ConvertCommandBaseOptions {
-  schemaFilePath?: string;
+interface ConvertCommandOptions {
+  schemaFilePath: string;
   outputDir: string;
-}
-
-interface ConvertCommandOptions extends ConvertCommandBaseOptions {
   mode: 'singleFile' | 'separateFiles';
 }
 
-export const convertCommand: CommandModule<
-  ConvertCommandBaseOptions,
-  ConvertCommandOptions
-> = {
+export const convertCommand: CommandModule<object, ConvertCommandOptions> = {
   command: 'convert',
   describe: 'Convert a JSON Schema file to TypeScript declarations',
-  builder: (command) => command.option('mode', {
-    choices: ['singleFile', 'separateFiles'] as const,
-    default: 'singleFile' as const,
-    describe: 'Whether to combine declarations or create separate files',
-  }),
+  builder: (command) =>
+    command
+      .option('schemaFilePath', {
+        type: 'string',
+        demandOption: true,
+        describe: 'Path to the JSON Schema file',
+      })
+      .option('outputDir', {
+        alias: 'o',
+        type: 'string',
+        demandOption: true,
+        describe: 'Directory for generated files',
+      })
+      .option('mode', {
+        choices: ['singleFile', 'separateFiles'] as const,
+        default: 'singleFile' as const,
+        describe: 'Whether to combine declarations or create separate files',
+      }),
   handler: async (options) => {
-    if (!options.schemaFilePath) {
-      throw new Error('A schema file path is required.');
-    }
+    process.stdout.write(`${createGreeting()}\n`);
 
     const startedAt = performance.now();
 

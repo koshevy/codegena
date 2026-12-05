@@ -6,3 +6,32 @@
 
 Generate TypeScript declarations from JSON Schema and OpenAPI 3 schemas.
 Built on `@codegena/oas3-core`, it handles schema types, references, and compositions.
+
+## Analyze a specification
+
+Run `npx oas3ts analyze <schema>` to see how many TypeScript files and declarations
+the specification produces, which files have the most incoming imports, and which
+conversion warnings point back to the source. Analysis leaves your working directory
+untouched.
+
+```sh
+npx oas3ts analyze github.json
+npx oas3ts analyze github.json --inspect _common/basic-error.ts
+npx oas3ts analyze github.json --inspect '_common/basic-error.ts::BasicError'
+npx oas3ts analyze github.json --format json > report.json
+```
+
+Inspect a file to see its declarations, imports, and the files that import it.
+Inspect a declaration by name or by `file.ts::Name` to see its source location,
+what it references, and which declarations reference it. Add `--format json`
+to either query for machine-readable output. The text summary previews the
+first five diagnostics in a table with their source locations. Terminal tables
+highlight titles, inspected files and declarations, and diagnostic severity.
+Set `NO_COLOR=1` to disable colors. Piped tables default to plain text.
+JSON includes every diagnostic in the selected report.
+
+The CLI caches the graph in the system temporary directory. Subsequent queries
+reuse it when the specification's SHA-256 checksum, source filename, and CLI
+version match. An untitled schema can derive its root declaration name from
+the filename. Run `npx oas3ts analyze github.json --clearCache` to discard
+the cached graph for that specification and rebuild it before reporting.

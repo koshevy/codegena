@@ -24,22 +24,43 @@
     ],
     "targets": {
       "build": {
-        "dependsOn": ["^build", "@codegena/source:apply-dependency-patches"],
+        "dependsOn": [
+          "^build",
+          "oas3ts-cli:typecheck",
+          "@codegena/source:apply-dependency-patches"
+        ],
+        "inputs": [
+          "...",
+          { "projects": "oas3ts-cli", "input": "production" },
+          "{workspaceRoot}/packages/graph-core/{conversion,src}/**/*"
+        ],
         "outputs": [
           "{workspaceRoot}/dist/oas3-visitor-typescript"
         ]
       },
       "build-alias": {
         "executor": "@codegena/infr-nx:build-alias",
-        "outputs": ["{workspaceRoot}/dist/oapi3ts", "{workspaceRoot}/dist/oapi3codegen"],
+        "outputs": [
+          "{workspaceRoot}/dist/oapi3ts",
+          "{workspaceRoot}/dist/oapi3codegen",
+          "{workspaceRoot}/dist/oas3ts"
+        ],
         "options": {
           "buildDirectory": "dist/oas3-visitor-typescript",
           "aliases": ["@codegena/oapi3ts", "oapi3codegen", "oas3ts"]
         }
       },
+      "lint": {
+        "inputs": ["...", "{workspaceRoot}/packages/oas3-visitor-typescript/cli/**/*"]
+      },
       "test": {
         "dependsOn": [
           "build"
+        ],
+        "inputs": [
+          "...",
+          "{workspaceRoot}/packages/oas3-visitor-typescript/cli/**/*",
+          { "dependentTasksOutputFiles": "**/*.js" }
         ],
         "options": {
           "command": "node --experimental-vm-modules ../../node_modules/jest/bin/jest.js"
@@ -65,6 +86,7 @@
     "@types/lodash": "^4.17.25",
     "@types/node": "^24.0.0",
     "@types/yargs": "^17.0.35",
+    "esbuild": "^0.28.2",
     "eslint": "^10.13.0",
     "jest": "~30.3.0",
     "jest-environment-node": "~30.3.0",

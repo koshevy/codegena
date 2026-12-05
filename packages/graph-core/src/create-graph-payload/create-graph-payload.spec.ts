@@ -502,6 +502,32 @@ export interface Account {
     expect(readSource).toHaveBeenCalledTimes(1);
   });
 
+  it('distinguishes declaration references from file imports', async () => {
+    const root = createGroup('Root', '{"type":"string"}', 'export type Root = Target;');
+    const target = createGroup(
+      'Target', '{"type":"string"}', 'export type Target = string;',
+    );
+    const other = createGroup(
+      'Other', '{"type":"boolean"}', 'export type Other = boolean;',
+    );
+    const rootItem = root.groupedItems[0];
+    const targetItem = target.groupedItems[0];
+
+    if (!rootItem || !targetItem) throw new Error('Expected declaration items.');
+
+    rootItem.dependencies = [targetItem];
+    root.relatedGroups = [target, other];
+
+    const graph = await createGraphPayload(root, [], {
+      includeRedundantReferences: true,
+    });
+    const references = graph.edges.filter(({ data }) => data.relation === 'reference');
+
+    expect(references.map(({ source, target: id }) => [source, id])).toEqual([
+      ['root.ts::Root', 'target.ts::Target'],
+    ]);
+  });
+
   it('should retain a reference without an import relation', async () => {
     const sourceGroup = createGroup(
       'Source',

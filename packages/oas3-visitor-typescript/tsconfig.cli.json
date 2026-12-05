@@ -1,0 +1,6 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "noEmit": true, "types": ["node"] },
+  "include": ["cli/**/*.ts"],
+  "exclude": ["**/*.spec.ts", "cli/**/__fixtures__/**"]
+}

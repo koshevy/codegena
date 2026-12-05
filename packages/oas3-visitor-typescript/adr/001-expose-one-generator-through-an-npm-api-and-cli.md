@@ -26,7 +26,11 @@ Programs and command-line users need the same JSON Schema-to-TypeScript conversi
 - **📁 Output files:** The [output-file helpers](../cli/output-files/index.ts)
   **MUST** validate every path before creating directories, then write files in bounded
   batches. The command measures elapsed time and prints the completion summary.
-- **🛣️ Same modes:** Both surfaces support single and separate files. The API can accept text with a source ID; the CLI `convert` command accepts a schema path and output directory. `analyze` remains a placeholder, not another pipeline.
+- **🛣️ Same modes:** Both surfaces support single and separate files. The API can accept text with a source ID; the CLI `convert` command accepts a schema path and output directory.
+- **🔎 Analysis** uses [graph-core's conversion adapter](../../graph-core/conversion/convert-source-to-graph.ts)
+  in separate-files mode. The private CLI Nx project combines graph-core with
+  the visitor API and ships in the same npm package. The reusable visitor API
+  stays independent of graph-core. See the [CLI examples](../README.md#analyze-a-specification).
 - **🌐 Browser input:** The API **MUST** accept already loaded text with a source ID. For path input, it passes an optional file-reading adapter to OAS3 Core's `ActiveJsoncTree`. The default adapter reads files in Node.js 22+; browser callers can supply their own synchronous adapter.
 
 The CLI-specific [Rollup wrapper](../rollup/bundle-cli-dependencies.cjs) is a packaging exception, not a second conversion owner. OpenAPI document conversion uses the same public generator; this decision does not specify its visitor-level representation.
@@ -42,7 +46,7 @@ The CLI-specific [Rollup wrapper](../rollup/bundle-cli-dependencies.cjs) is a pa
 
 ## Verification
 
-- [ ] [API tests](../src/json-schema-to-typescript.spec.ts), [built CLI tests](../cli/index.spec.ts), and [file-writing tests](../cli/convert-schema.spec.ts) agree on output and relative imports.
+- [ ] [API tests](../src/json-schema-to-typescript.spec.ts), [built CLI tests](../cli/cli.spec.ts), and [file-writing tests](../cli/convert-schema.spec.ts) agree on output and relative imports.
 - [ ] Entry-point changes pass OAS3 Visitor TypeScript Nx test, lint, and build checks.
 
 The [declaration-group decision](../../../adr/003-represent-output-as-declaration-groups.md) explains the shared return value.

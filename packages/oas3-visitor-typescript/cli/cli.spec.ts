@@ -1,12 +1,11 @@
 import { jsonSchemaToTypescript } from '@codegena/oas3-visitor-typescript';
+import { createGreeting } from '@codegena/oas3-visitor-typescript/greeting';
 import colors from 'ansi-colors';
 import { execFile } from 'node:child_process';
-import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
+import { cp, mkdtemp, readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
-
-import { createGreeting } from '../greeting';
 
 const execFileAsync = promisify(execFile);
 const schemaFilePath = join(__dirname, '../src/__fixtures__/comprehensive.jsonc');
@@ -14,9 +13,41 @@ const githubSchemaFilePath = join(
   __dirname,
   '../src/__fixtures__/oas3-api-github-com.json',
 );
-const cliFilePath = join(__dirname, '../../../dist/oas3-visitor-typescript/cli.esm.js');
+const cliDirectory = join(__dirname, '../../../dist/oas3-visitor-typescript');
+const cliFilePath = join(cliDirectory, 'cli.esm.js');
 
 describe('CLI', () => {
+  it('should print only the installed package version for --version', async () => {
+    const directory = await mkdtemp(join(tmpdir(), 'codegena-cli-version-'));
+    const version = '4.0.0-test.42';
+
+    try {
+      await cp(cliDirectory, directory, { recursive: true });
+      await symlink(
+        join(__dirname, '../../../node_modules'),
+        join(directory, 'node_modules'),
+        'junction',
+      );
+
+      const packageJsonPath = join(directory, 'package.json');
+      const packageJson = JSON.parse(await readFile(packageJsonPath, 'utf8')) as
+        typeof import('../package.json');
+
+      await writeFile(packageJsonPath, JSON.stringify({ ...packageJson, version }));
+
+      const { stdout, stderr } = await execFileAsync(process.execPath, [
+        join(directory, packageJson.bin.oas3ts),
+        '--version',
+      ], { env: { ...process.env, FORCE_COLOR: undefined } });
+
+      expect(stdout).toBe(`${version}\n`);
+      expect(stderr).toBe('');
+    }
+    finally {
+      await rm(directory, { recursive: true, force: true });
+    }
+  });
+
   it('should describe the program in its help output', async () => {
     const { stdout } = await execFileAsync(process.execPath, [
       cliFilePath,
@@ -35,7 +66,9 @@ describe('CLI', () => {
     expect(helpText).toContain('oas3-visitor-typescript <command> [options]');
     expect(helpText).toContain('oas3-visitor-typescript convert');
     expect(helpText).toContain('oas3-visitor-typescript analyze');
-    expect(helpText).toContain('Convert a JSON Schema file to TypeScript declarations');
+    expect(normalizedHelpText).toContain(
+      'Convert a JSON Schema file to TypeScript declarations',
+    );
     expect(helpText).toContain('Generate TypeScript from JSON Schema and OpenAPI 3');
     expect(normalizedHelpText).toContain('Dependency graphs and source metadata');
     expect(helpText).toContain('Options:');

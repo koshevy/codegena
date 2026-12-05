@@ -9,17 +9,19 @@ interface CreateReferenceEdgesProps<TAstObject extends object> {
   groupIdsByItemId: Map<string, string>;
   idsByItem: Map<UltimateParserVisitorResult<TAstObject>, string>;
   importEdges: GraphPayloadEdge[];
+  includeRedundantReferences: boolean;
   itemCountsByGroupId: Map<string, number>;
 }
 
 /**
- * Resolve declaration dependencies and omit redundant references between
- * single-declaration files that already have an import edge.
+ * Resolve declaration dependencies. The default graph display omits references
+ * between single-declaration files already connected by an import edge.
  */
 export async function createReferenceEdges<TAstObject extends object>({
   groupIdsByItemId,
   idsByItem,
   importEdges,
+  includeRedundantReferences,
   itemCountsByGroupId,
 }: CreateReferenceEdgesProps<TAstObject>): Promise<GraphPayloadEdge[]> {
   type Dependency = AnotherTransitiveNodeParsingResult<TAstObject>;
@@ -58,7 +60,7 @@ export async function createReferenceEdges<TAstObject extends object>({
 
       if (source !== target
         && !referenceEdges.has(id)
-        && (!hasSoleItems || !hasImportEdge)
+        && (includeRedundantReferences || !hasSoleItems || !hasImportEdge)
       ) {
         referenceEdges.set(id, {
           data: { relation: 'reference' },
