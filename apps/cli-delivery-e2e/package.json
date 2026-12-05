@@ -4,8 +4,8 @@
   "private": true,
   "type": "module",
   "devDependencies": {
-    "@codegena/infr-docker-compose": "^0.0.1",
-    "@codegena/infr-nx": "^3.0.0",
+    "@codegena/infr-docker-compose": "*",
+    "@codegena/infr-nx": "*",
     "@nx/jest": "23.3.2",
     "@types/fs-extra": "^11.0.4",
     "@types/jest": "~30.0.0",
@@ -19,7 +19,7 @@
     "jest": "~30.3.0",
     "jest-environment-node": "~30.3.0",
     "semver": "6.3.2",
-    "ts-jest": "29.4.15",
+    "ts-jest": "^29.4.7",
     "ts-node": "10.9.1",
     "typescript": "6.0.3",
     "yargs-parser": "21.1.1"

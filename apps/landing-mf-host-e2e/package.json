@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "devDependencies": {
-    "@codegena/infr-docker-compose": "^0.0.1",
+    "@codegena/infr-docker-compose": "*",
     "@codegena/infr-nx": "*",
     "@codegena/util-e2e": "*",
     "@mobilewright/driver-mobilecli": "0.0.72",

@@ -3,12 +3,7 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@codegena/graph-core": "*",
-    "@codegena/oas3-visitor-typescript": "*",
-    "ansi-colors": "4.1.3",
-    "ascii-table3": "^1.0.4",
-    "yargs": "^18.2.0",
-    "zod": "^4.6.7"
+    "ascii-table3": "^1.0.4"
   },
   "nx": {
     "projectType": "application",
@@ -27,10 +22,18 @@
       }
     }
   },
+  "peerDependencies": {
+    "@codegena/graph-core": "3.x",
+    "@codegena/oas3-visitor-typescript": "3.x",
+    "ansi-colors": "4.x",
+    "yargs": "18.x",
+    "zod": "4.x"
+  },
   "devDependencies": {
     "@types/jest": "~30.0.0",
     "@types/node": "^24.0.0",
     "@types/yargs": "^17.0.35",
+    "eslint": "^10.13.0",
     "typescript": "6.0.3"
   }
 }

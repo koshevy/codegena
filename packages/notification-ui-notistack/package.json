@@ -70,7 +70,6 @@
     "clsx": "2.x",
     "lucide-react": "1.x",
     "notistack": "3.x",
-    "overlayscrollbars": "2.x",
     "react": "19.x",
     "react-dom": "19.x"
   }

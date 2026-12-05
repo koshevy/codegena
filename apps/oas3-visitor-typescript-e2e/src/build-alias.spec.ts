@@ -1,6 +1,9 @@
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
-import { basename, resolve } from 'node:path';
+import {
+  mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import { basename, dirname, join, resolve } from 'node:path';
 
 const dist = resolve(__dirname, '../../../dist');
 
@@ -15,7 +18,9 @@ const readManifest = (directory: string): BuiltManifest => JSON.parse(
   readFileSync(resolve(directory, 'package.json'), 'utf8'),
 );
 
-describe.each(['@codegena/oapi3ts', 'oapi3codegen'])('built alias %s', (alias) => {
+const aliases = ['@codegena/oapi3ts', 'oapi3codegen', 'oas3ts'];
+
+describe.each(aliases)('built alias %s', (alias) => {
   it('exposes the library and CLI under the alias', () => {
     const command = basename(alias);
     const cwd = resolve(dist, command);
@@ -25,7 +30,11 @@ describe.each(['@codegena/oapi3ts', 'oapi3codegen'])('built alias %s', (alias) =
     expect(manifest.name).toBe(alias);
     expect(manifest.version).toBe(canonical.version);
     expect(manifest.exports).toEqual(canonical.exports);
-    expect(Object.keys(manifest.bin)).toEqual([command]);
+    expect(manifest.bin).toEqual({
+      [command]: './cli.esm.js',
+      oas3ts: './cli.esm.js',
+      oapi3ts: './cli.esm.js',
+    });
 
     const options = { cwd, encoding: 'utf8' } as const;
     const help = execFileSync(
@@ -43,9 +52,34 @@ describe.each(['@codegena/oapi3ts', 'oapi3codegen'])('built alias %s', (alias) =
     const exports = execFileSync(
       process.execPath, ['--input-type=module', '--eval', probe], options,
     );
-    const declaration = readFileSync(resolve(cwd, 'cli/convert-schema.d.ts'), 'utf8');
 
     expect(exports.trim()).toBe('function function');
-    expect(declaration).toContain(`from '${alias}'`);
+  });
+
+  it('type-checks a consumer of the aliased library', () => {
+    const project = mkdtempSync(join(tmpdir(), 'oas3ts-alias-consumer-'));
+
+    try {
+      const installed = join(project, 'node_modules', alias);
+
+      mkdirSync(dirname(installed), { recursive: true });
+      symlinkSync(resolve(dist, basename(alias)), installed, 'junction');
+
+      const source = join(project, 'consumer.mts');
+
+      writeFileSync(source, `import {
+        jsonSchemaToTypescript, type JsonSchemaToTypescriptProps,
+      } from '${alias}';
+      declare const options: JsonSchemaToTypescriptProps;
+      void jsonSchemaToTypescript(options);`);
+
+      execFileSync(process.execPath, [
+        require.resolve('typescript/bin/tsc'), '--noEmit', '--strict',
+        '--skipLibCheck', '--module', 'ESNext', '--moduleResolution', 'Bundler', source,
+      ], { cwd: project });
+    }
+    finally {
+      rmSync(project, { recursive: true, force: true });
+    }
   });
 });
