@@ -2,7 +2,7 @@
 
 Each TypeScript module exports a `graph` (also its default export) generated
 from a JSON Schema fixture in
-[`oas3-visitor-typescript`](../src/__fixtures__). The
+[`@codegena/oas3-example-specs`](../../oas3-example-specs/package.json). The
 examples call [`convertSourceToGraph`](../../graph-core/conversion/convert-source-to-graph.ts) directly, so
 they use the current visitor, graph converter, and collected diagnostics.
 
@@ -27,8 +27,8 @@ cannot be rendered in separate-files mode.
 
 | Example | Source fixture |
 | --- | --- |
-| [comprehensive.ts](comprehensive.ts) | [comprehensive.jsonc](../src/__fixtures__/comprehensive.jsonc) |
-| [core-vocabulary-meta-schema.ts](core-vocabulary-meta-schema.ts) | [core-vocabulary-meta-schema.jsonc](../src/__fixtures__/core-vocabulary-meta-schema.jsonc) |
-| [json-schema-from-internet-avro-schema.ts](json-schema-from-internet-avro-schema.ts) | [json-schema-from-internet-avro-schema.jsonc](../src/__fixtures__/json-schema-from-internet-avro-schema.jsonc) |
-| [json-schema-from-internet-geometry.ts](json-schema-from-internet-geometry.ts) | [json-schema-from-internet-geometry.jsonc](../src/__fixtures__/json-schema-from-internet-geometry.jsonc) |
-| [json-schema-from-internet-jsonrpc-request-2.0.ts](json-schema-from-internet-jsonrpc-request-2.0.ts) | [json-schema-from-internet-jsonrpc-request-2.0.jsonc](../src/__fixtures__/json-schema-from-internet-jsonrpc-request-2.0.jsonc) |
+| [comprehensive.ts](comprehensive.ts) | [comprehensive.jsonc](../../oas3-example-specs/specifications/comprehensive.jsonc) |
+| [core-vocabulary-meta-schema.ts](core-vocabulary-meta-schema.ts) | [core-vocabulary-meta-schema.jsonc](../../oas3-example-specs/specifications/core-vocabulary-meta-schema.jsonc) |
+| [json-schema-from-internet-avro-schema.ts](json-schema-from-internet-avro-schema.ts) | [json-schema-from-internet-avro-schema.jsonc](../../oas3-example-specs/specifications/json-schema-from-internet-avro-schema.jsonc) |
+| [json-schema-from-internet-geometry.ts](json-schema-from-internet-geometry.ts) | [json-schema-from-internet-geometry.jsonc](../../oas3-example-specs/specifications/json-schema-from-internet-geometry.jsonc) |
+| [json-schema-from-internet-jsonrpc-request-2.0.ts](json-schema-from-internet-jsonrpc-request-2.0.ts) | [json-schema-from-internet-jsonrpc-request-2.0.jsonc](../../oas3-example-specs/specifications/json-schema-from-internet-jsonrpc-request-2.0.jsonc) |

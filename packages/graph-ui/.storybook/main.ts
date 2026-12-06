@@ -4,10 +4,15 @@ import { mergeConfig } from 'vite';
 
 const config: StorybookConfig = {
   stories: ['../src/**/*.stories.@(ts|tsx)'],
-  staticDirs: [{
-    from: '../src/lib/__fixtures__',
-    to: '/fixtures',
-  }],
+  staticDirs: [
+    'comprehensive.jsonc',
+    'core-vocabulary-meta-schema.jsonc',
+    'json-schema-from-internet-geometry.jsonc',
+    'oas3-onepassword-connect.json',
+  ].map((name) => ({
+    from: fileURLToPath(import.meta.resolve(`@codegena/oas3-example-specs/${name}`)),
+    to: `/fixtures/${name}`,
+  })),
   addons: ['@storybook/addon-docs'],
   // Generate prop metadata outside Vite's per-module transform loop.
   features: { experimentalDocgenServer: true },

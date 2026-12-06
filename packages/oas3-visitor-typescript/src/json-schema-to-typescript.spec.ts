@@ -1,9 +1,12 @@
 import { createTestingLogger, type Logger } from '@codegena/oas3-core/logger';
 import colors from 'ansi-colors';
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { join } from 'node:path';
 
 import { jsonSchemaToTypescript } from './json-schema-to-typescript';
+
+const resolveSpec = createRequire(__filename).resolve;
 
 async function renderRequestSchema(
   fileName: string,
@@ -14,11 +17,7 @@ async function renderRequestSchema(
     logger,
     mode: 'singleFile',
     rootSchemaTypeName,
-    srcFilePath: join(
-      __dirname,
-      '__fixtures__',
-      fileName,
-    ),
+    srcFilePath: resolveSpec(`@codegena/oas3-example-specs/${fileName}`),
   });
 
   const renderedItems = await Promise.all(groups.map(({ toString }) => (
@@ -102,7 +101,7 @@ describe('json-schema-to-typescript', () => {
       `Unable to correctly parse object at ${warnedSchemaPath}`,
       'Used Record<string, unknown> as a fallback.',
       'Encountered at:',
-      `${join(__dirname, '__fixtures__/comprehensive.jsonc')}:934:22`,
+      `${resolveSpec('@codegena/oas3-example-specs/comprehensive.jsonc')}:934:22`,
       '  933 |           },',
       '> 934 |           "content": {',
     ].join('\n'));

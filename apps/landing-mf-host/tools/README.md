@@ -3,8 +3,8 @@
 ## GitHub search graph
 
 The landing search demo loads `src/assets/github-search-graph.json` only when
-opened. This static graph comes from the landing app’s own
-[GitHub OpenAPI specification](assets/oas3-api-github-com.json).
+opened. This static graph comes from the shared
+[GitHub OpenAPI specification](../../../packages/oas3-example-specs/specifications/oas3-api-github-com.json).
 It includes generated files, directories, declarations, relationships, and
 conversion warnings. Visitor AST objects are removed because search does not
 use them.

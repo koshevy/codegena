@@ -4,7 +4,7 @@ const specificationName = 'oas3-api-github-com.json';
 
 async function generateGithubSearchGraph(): Promise<void> {
   const sourceSchemaText = await readFile(
-    `apps/landing-mf-host/tools/assets/${specificationName}`,
+    require.resolve(`@codegena/oas3-example-specs/${specificationName}`),
     'utf8',
   );
 

@@ -74,25 +74,15 @@ export default async function createRemoteConfig(
             to: '.',
             info: { minimized: true },
           },
-          {
-            from: join(__dirname, './src/assets/specifications/pet-store.json'),
-            to: 'specifications/pet-store.json',
-          },
-          {
-            from: join(__dirname, '../../packages/oas3-visitor-typescript',
-              'src/__fixtures__/oas3-api-github-com.json'),
-            to: 'specifications/github.json',
-          },
-          {
-            from: join(__dirname,
-              '../../packages/playground-ui/src/lib/__fixtures__/account.schema.jsonc'),
-            to: 'specifications/account.schema.jsonc',
-          },
-          {
-            from: join(__dirname, '../../packages/playground-ui/src/lib',
-              '__fixtures__/oas3-onepassword-connect.json'),
-            to: 'specifications/one-password.json',
-          },
+          ...[
+            ['pet-store.json', 'pet-store.json'],
+            ['oas3-api-github-com.json', 'github.json'],
+            ['account.schema.jsonc', 'account.schema.jsonc'],
+            ['oas3-onepassword-connect.json', 'one-password.json'],
+          ].map(([source, filename]) => ({
+            from: require.resolve(`@codegena/oas3-example-specs/${source}`),
+            to: `specifications/${filename}`,
+          })),
         ],
       }),
       new MonacoWebpackPlugin(monacoOptions),

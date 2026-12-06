@@ -76,6 +76,7 @@
   },
   "devDependencies": {
     "@codegena/infr-nx": "*",
+    "@codegena/oas3-example-specs": "*",
     "@nx/jest": "23.3.2",
     "@swc/core": "1.15.8",
     "@swc/jest": "~0.2.38",

@@ -74,6 +74,7 @@
   "devDependencies": {
     "@codegena/infr-nx": "*",
     "@codegena/notification-ui-notistack": "*",
+    "@codegena/oas3-example-specs": "*",
     "@codegena/oas3-visitor-typescript": "*",
     "@codegena/pwa": "*",
     "@nx/react": "23.3.2",

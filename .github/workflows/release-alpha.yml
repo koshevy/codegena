@@ -80,9 +80,9 @@ jobs:
             ' "$manifest"
           done | while IFS= read -r name; do
             directory="dist/${name##*/}"
-            if [[ "$name" == '@codegena/audit-ci' ]]; then
-              directory=packages/audit-ci
-            fi
+            case "$name" in
+              @codegena/audit-ci|@codegena/oas3-example-specs) directory="packages/${name##*/}" ;;
+            esac
             jq -e --arg name "$name" --arg version "$RELEASE_VERSION" '.name == $name and .version == $version' "$directory/package.json" >/dev/null
             previous=$(jq -r --arg name "$name" --arg version "$RELEASE_VERSION" '.[] | select(.packageName == $name and .version == $version and .tag == "alpha") | .shasum' <<< "$staged")
             if [[ -n "$previous" ]]; then

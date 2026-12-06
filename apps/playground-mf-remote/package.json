@@ -8,6 +8,7 @@
   },
   "devDependencies": {
     "@codegena/infr-nx": "*",
+    "@codegena/oas3-example-specs": "*",
     "@module-federation/enhanced": "^2.9.2",
     "@nx/jest": "23.3.2",
     "@nx/rspack": "23.3.2",

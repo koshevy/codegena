@@ -15,6 +15,7 @@ Schema parsing, TypeScript generation, graph data, and browser views need to evo
 > [!IMPORTANT]
 > **Dependencies MUST point from composition toward reusable contracts; a contract package MUST NOT depend on its consumer.**
 
+- **📄 Shared example specifications.** [`@codegena/oas3-example-specs`](../packages/oas3-example-specs/package.json) exports JSON and JSONC files directly. Apps, stories and parser tests read the same files. The package needs no build step. Tests keep their case-specific fixtures alongside the code they exercise.
 - **🧩 Interpretation:** [`oas3-core`](../packages/oas3-core/package.json) owns schema meaning and generic visitor/results contracts. [`oas3-visitor-typescript`](../packages/oas3-visitor-typescript/package.json) adds TypeScript rendering and a CLI.
 - **Graph conversion.** Graph Core accepts an array of `UltimateParserVisitor` instances from OAS3 Core. It **MUST NOT** import a concrete visitor or declare one as a package dependency. The caller supplies the visitors used for production and fixture conversion. [Graph conversion](../packages/graph-core/conversion/convert-source-to-graph.ts)
 - **🔎 Search:** [`graph-search-core`](../packages/graph-search-core/adr/README.md) indexes graph data and owns suggestion identity and visit history. `graph-search-ui` presents those suggestions; Playground connects selection to its panels and editors.

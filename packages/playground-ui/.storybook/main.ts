@@ -23,9 +23,19 @@ const config: StorybookConfig = {
       from: '../json-editor/__fixtures__',
       to: '/fixtures',
     },
+    ...[
+      'account.schema.jsonc',
+      'comprehensive.jsonc',
+      'oas3-onepassword-connect.json',
+    ].map((name) => ({
+      from: fileURLToPath(import.meta.resolve(`@codegena/oas3-example-specs/${name}`)),
+      to: `/fixtures/${name}`,
+    })),
     {
-      from: '../../oas3-visitor-typescript/src/__fixtures__',
-      to: '/visitor-fixtures',
+      from: fileURLToPath(import.meta.resolve(
+        '@codegena/oas3-example-specs/oas3-api-github-com.json',
+      )),
+      to: '/visitor-fixtures/oas3-api-github-com.json',
     },
   ],
   addons: ['@storybook/addon-docs'],

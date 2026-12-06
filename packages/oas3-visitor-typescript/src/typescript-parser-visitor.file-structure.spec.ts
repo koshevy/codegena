@@ -1,16 +1,16 @@
 import { createTestingLogger } from '@codegena/oas3-core/logger';
-import { join } from 'node:path';
+import { createRequire } from 'node:module';
 
 import { jsonSchemaToTypescript } from './json-schema-to-typescript';
 
-const onePasswordFixturePath = join(
-  __dirname,
-  '../../oas3-core/transitive-parser/__fixtures__/oas3-onepassword-connect.json',
+const resolveSpec = createRequire(__filename).resolve;
+
+const onePasswordFixturePath = resolveSpec(
+  '@codegena/oas3-example-specs/oas3-onepassword-connect.json',
 );
 
-const githubFixturePath = join(
-  __dirname,
-  '__fixtures__/oas3-api-github-com.json',
+const githubFixturePath = resolveSpec(
+  '@codegena/oas3-example-specs/oas3-api-github-com.json',
 );
 
 describe('TypeScript separate-file output smoke', () => {

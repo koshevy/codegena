@@ -2,7 +2,7 @@
 
 `onepassword-generated-file-tree.graph.json` is a snapshot of the graph loaded
 by the `GeneratedFilesList` **ConstrainedDirectories** story. Its source is
-`packages/playground-ui/src/lib/__fixtures__/oas3-onepassword-connect.json`
+`packages/oas3-example-specs/specifications/oas3-onepassword-connect.json`
 (SHA-256: `50f3c4ad1c2bc2067a817191703248a0b400b009751e06740dbde28a94b47fc4`).
 
 The landing page needs a ready hierarchy without running the TypeScript

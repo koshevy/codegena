@@ -125,11 +125,6 @@ export default async function createLandingConfig(
           {
             from: join(__dirname, '../../dist/apps/playground-mf-remote/specifications'),
             to: 'specifications',
-            globOptions: { ignore: ['**/github.json'] },
-          },
-          {
-            from: join(__dirname, 'tools/assets/oas3-api-github-com.json'),
-            to: 'specifications/github.json',
           },
           {
             from: join(__dirname, '../../dist/apps/documentation-mf-remote'),

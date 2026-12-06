@@ -16,6 +16,7 @@ import type {
 } from '@codegena/oas3-core/transitive-node';
 import trim from 'lodash/trim';
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { join } from 'node:path';
 
 import {
@@ -1259,16 +1260,13 @@ describe('OpenAPI 3 transitive nodes', () => {
     logger = createTestingLogger(logsCollection);
   });
 
-  function extractFixture(name: string): TransitiveNode[] {
-    return extractTransitiveNodesFromSchema({
-      jsoncTextData: loadFixtureFile(name),
-      logger,
-      srcFileId: name,
-    });
-  }
-
   it('creates named entrypoints and nested content from 1Password Connect', () => {
-    const nodes = extractFixture('oas3-onepassword-connect.json');
+    const nodes = extractTransitiveNodesFromSchema({
+      srcFilePath: createRequire(__filename).resolve(
+        '@codegena/oas3-example-specs/oas3-onepassword-connect.json',
+      ),
+      logger,
+    });
     const document = getDocument(nodes);
     const createItem = document.entrypoints.find((entrypoint) => (
       entrypoint.suggestedName === 'ItemsCreateNewItem'
@@ -1333,7 +1331,10 @@ describe('OpenAPI 3 transitive nodes', () => {
   });
 
   it('uses stable method-and-path names when operationId is missing', () => {
-    const nodes = extractFixture('oas3-storefront.json');
+    const nodes = extractTransitiveNodesFromSchema({
+      srcFilePath: getFixturePath('oas3-storefront.json'),
+      logger,
+    });
     const document = getDocument(nodes);
     const product = document.entrypoints.find((entrypoint) => (
       entrypoint.path === '/products/{id}'
