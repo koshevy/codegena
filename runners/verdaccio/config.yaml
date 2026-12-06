@@ -1,4 +1,6 @@
 storage: /verdaccio/storage
+# Allow staging the CLI tarball with its bundled Playground.
+max_body_size: 20mb
 
 flags:
   stage: true

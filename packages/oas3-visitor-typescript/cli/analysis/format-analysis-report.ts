@@ -1,17 +1,12 @@
-import ansiColors from 'ansi-colors';
 import { AsciiTable3 } from 'ascii-table3';
 import { stripVTControlCharacters } from 'node:util';
 
+import { terminalColors } from '../terminal-colors';
 import type { AnalysisDiagnostic } from './analysis-graph-schema';
 import type { AnalysisReport } from './analysis-report';
 
 const previewLimit = 5;
-const colors = ansiColors.create();
-const forceColor = process.env['FORCE_COLOR'];
-const hasColorTerminal = !!process.stdout.isTTY && process.env['TERM'] !== 'dumb';
-
-colors.enabled = !process.env['NO_COLOR']
-  && (forceColor === undefined ? hasColorTerminal : forceColor !== '0');
+const colors = terminalColors(process.stdout);
 
 const diagnosticColors = new Map([
   ['warn', colors.yellow],

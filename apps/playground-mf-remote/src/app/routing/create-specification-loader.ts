@@ -31,6 +31,24 @@ export function createSpecificationLoader(
 
     request.signal.throwIfAborted();
 
+    const { searchParams } = new URL(request.url);
+    const graphUrl = searchParams.get('graph');
+
+    if (graphUrl) {
+      const response = await fetch(new URL(graphUrl, request.url), {
+        mode: 'same-origin',
+        signal: request.signal,
+      });
+
+      if (!response.ok) {
+        throw new Error(`Could not load the graph (HTTP ${response.status}).`);
+      }
+
+      const snapshot: unknown = await response.json();
+
+      return convertedSpecificationSchema.parse(snapshot);
+    }
+
     const specUrl = params['specUrl'];
 
     if (!specUrl) {

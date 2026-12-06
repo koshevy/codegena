@@ -9,7 +9,8 @@ import {
 import { ApplicationLayout } from './application-layout';
 import { createSpecificationLoader } from './create-specification-loader';
 import { RouteError } from './route-error';
-import { getSpecificationPath, specificationExamples } from './specification-examples';
+
+const defaultSpecification = encodeURIComponent('/specifications/account.schema.jsonc');
 
 export function createAppRouter(
   appBuildId: string,
@@ -22,10 +23,10 @@ export function createAppRouter(
       {
         index: true,
         Component: PlaygroundConvertingPlaceholder,
-        loader: () => redirect(getSpecificationPath(specificationExamples[0].path)),
+        loader: () => redirect(`/playground/${defaultSpecification}`),
       },
       {
-        path: 'playground/:specUrl',
+        path: 'playground/:specUrl?',
         ErrorBoundary: RouteError,
         lazy: async () => {
           const {

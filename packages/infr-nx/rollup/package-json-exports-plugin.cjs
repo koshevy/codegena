@@ -15,15 +15,18 @@ const packageJsonExportsPlugin = ({
   writeBundle: ({ dir }) => {
     const packageJsonPath = join(dir, 'package.json');
     const packageJsonContent = readJsonSync(packageJsonPath);
+    const exclusions = (packageJsonContent.files ?? [])
+      .filter((pattern) => pattern.startsWith('!'));
 
     packageJsonContent.exports ||= {};
     packageJsonContent.main = './index.cjs';
     packageJsonContent.module = './index.esm.js';
     packageJsonContent.types = './index.d.ts';
     // The generated manifest is published from the build output directory.
-    packageJsonContent.files = [
+    packageJsonContent.files = [...new Set([
       '**/*', '!**/*.tsbuildinfo', '!**/*.spec.*', '!**/*.test.*',
-    ];
+      ...exclusions,
+    ])];
 
     subDirectories.forEach((entryPoint) => {
       packageJsonContent.exports[`./${entryPoint}`] = {

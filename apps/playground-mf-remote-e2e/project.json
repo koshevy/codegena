@@ -10,6 +10,15 @@
     "playground-mf-remote"
   ],
   "targets": {
+    "e2e": {
+      "dependsOn": ["@codegena/oas3-visitor-typescript:package-cli"]
+    },
+    "e2e-ci--src/cli-graph.spec.ts": {
+      "dependsOn": ["@codegena/oas3-visitor-typescript:package-cli"]
+    },
+    "e2e-ci--src/playground.spec.ts": {
+      "dependsOn": ["^build"]
+    },
     "typecheck": {
       "executor": "nx:run-commands",
       "options": {

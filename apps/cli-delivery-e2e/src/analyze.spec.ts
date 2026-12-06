@@ -1,7 +1,7 @@
 import { basename, join } from 'node:path/posix';
 import { stripVTControlCharacters } from 'node:util';
 
-import { runPublishedCli, runWorkspaceCommand } from './utils';
+import { cliConsumer, runPublishedCli, runWorkspaceCommand } from './utils';
 
 const account = '/opt/e2e/specifications/account.jsonc';
 
@@ -93,6 +93,15 @@ describe('PUB-06 oas3ts analyze', () => {
 
     expect(stdout).toBe(plain);
   });
+
+  it.each(['SIGINT', 'SIGTERM'])(
+    'serves the installed Playground and its analysis until %s',
+    async (signal) => {
+      await runWorkspaceCommand('node', [
+        'serve-analysis.mjs', account, signal, directory,
+      ], cliConsumer);
+    },
+  );
 
   it('inspects file imports and declaration references in both directions', async () => {
     expect(await json(account, '--inspect', 'user.ts')).toMatchObject({

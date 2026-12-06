@@ -24,6 +24,7 @@ npx oas3ts analyze github.json
 npx oas3ts analyze github.json --inspect _common/basic-error.ts
 npx oas3ts analyze github.json --inspect '_common/basic-error.ts::BasicError'
 npx oas3ts analyze github.json --format json > report.json
+npx oas3ts analyze github.json --serve-ui
 ```
 
 Inspect a file to see its declarations, imports, and the files that import it.
@@ -40,6 +41,17 @@ reuse it when the specification's SHA-256 checksum, source filename, and CLI
 version match. An untitled schema can derive its root declaration name from
 the filename. Run `npx oas3ts analyze github.json --clearCache` to discard
 the cached graph for that specification and rebuild it before reporting.
+
+**Explore the graph in a browser.** `--serve-ui` opens the Playground in your
+default browser and prints a local URL you can open manually. It shows the generated files,
+declarations and original schema from the CLI conversion. Press **Ctrl+C**
+to stop the server. Its messages go to stderr, so `--format json` still
+writes only the report to stdout.
+
+The CLI writes the browser graph to `static/playground-mf-remote/tmp/<sha256>.json`
+inside the installed package. This directory must be writable. Each server
+binds to an available loopback port and exposes only its selected graph.
+Local graphs are excluded from npm packages.
 
 ## Convert a schema to a graph
 

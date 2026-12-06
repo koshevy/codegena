@@ -32,12 +32,13 @@ those users install.
 
 For local testing, `build-alias` creates a copy in **`./dist/oas3ts/`**
 with `"name": "oas3ts"` in its `package.json`. The root `package.json`
-lists `dist/oas3ts` in `workspaces`. The library’s `build-cli` target runs
-`npm i` at the repository root after `build-alias` finishes. An incremental
-install can leave the executable link missing. The target uses
-`npm rebuild oas3ts --ignore-scripts` to link `node_modules/.bin/oas3ts`
-to `./dist/oas3ts/cli.esm.js`. Running
-`npx oas3ts` then starts that local file. [Contributor instructions](../CONTRIBUTING.md#try-the-built-cli-locally)
+lists `dist/oas3ts` in `workspaces`. The library’s `build-cli` target
+assembles the packages and their browser assets, then links the local CLI
+with npm at the repository root. The Playground build enters this workflow
+only during packaging. [Build dependency exception](002-keep-package-dependencies-one-directional.md#-cli-packaging-exception)
+
+Running `npx oas3ts` starts the executable from `./dist/oas3ts/`.
+[Contributor instructions](../CONTRIBUTING.md#try-the-built-cli-locally)
 
 Using `npx oas3ts` tests npm’s executable lookup directly. A separate
 `npm run oas3ts` command would require a script in the root `package.json`,

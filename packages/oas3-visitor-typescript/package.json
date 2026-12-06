@@ -12,7 +12,8 @@
   },
   "files": [
     "../../dist/oas3-visitor-typescript",
-    "!**/*.tsbuildinfo"
+    "!**/*.tsbuildinfo",
+    "!static/playground-mf-remote/tmp/**"
   ],
   "engines": {
     "node": ">=22",
@@ -44,12 +45,20 @@
           "aliases": ["@codegena/oapi3ts", "oapi3codegen", "oas3ts"]
         }
       },
-      "build-cli": {
+      "package-cli": {
         "executor": "nx:run-commands",
-        "dependsOn": ["build-alias"],
+        "dependsOn": ["build-alias", "playground-mf-remote:build"],
         "cache": false,
         "options": {
-          "command": "npm ci --ignore-scripts"
+          "command": "node packages/oas3-visitor-typescript/tools/after-build-attach-playground.mjs"
+        }
+      },
+      "build-cli": {
+        "executor": "nx:run-commands",
+        "dependsOn": ["package-cli"],
+        "cache": false,
+        "options": {
+          "command": "npm ci --ignore-scripts && npm rebuild oas3ts --ignore-scripts"
         }
       }
     }
@@ -58,6 +67,7 @@
     "@codegena/graph-core": "*",
     "@codegena/oas3-core": "*",
     "ascii-table3": "^1.0.4",
+    "open": "^10.1.0",
     "pathe": "^2.0.3",
     "prettier": "^3.9.10",
     "prettier-plugin-jsdoc": "^1.8.1",

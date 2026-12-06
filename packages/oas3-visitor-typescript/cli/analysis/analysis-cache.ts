@@ -4,9 +4,18 @@ import { createHash, randomUUID } from 'node:crypto';
 import { lstat, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
+import * as z from 'zod/mini';
 
 import { toAnalysisGraph } from './analysis-graph';
-import { analysisGraphSchema, type AnalysisGraph } from './analysis-graph-schema';
+import { analysisGraphSchema } from './analysis-graph-schema';
+import { hasPlaygroundGraph, writePlaygroundGraph } from '../playground';
+
+const digestSchema = z.string().check(z.regex(/^[a-f0-9]{64}$/));
+const cachedGraphSchema = z.extend(analysisGraphSchema, {
+  playgroundDigest: z.optional(digestSchema),
+});
+
+type CachedGraph = z.infer<typeof cachedGraphSchema>;
 
 function checksum(value: Buffer | string): string {
   return createHash('sha256').update(value).digest('hex');
@@ -34,7 +43,7 @@ async function privateCacheDirectory(): Promise<string | undefined> {
   return directory;
 }
 
-async function readCachedGraph(file: string): Promise<AnalysisGraph | undefined> {
+async function readCachedGraph(file: string): Promise<CachedGraph | undefined> {
   let data: unknown;
 
   try {
@@ -44,7 +53,7 @@ async function readCachedGraph(file: string): Promise<AnalysisGraph | undefined>
     return undefined;
   }
 
-  const parsed = analysisGraphSchema.safeParse(data);
+  const parsed = cachedGraphSchema.safeParse(data);
 
   if (!parsed.success) return undefined;
 
@@ -57,7 +66,7 @@ async function readCachedGraph(file: string): Promise<AnalysisGraph | undefined>
   return validIds ? graph : undefined;
 }
 
-async function cacheGraph(file: string, graph: AnalysisGraph): Promise<void> {
+async function cacheGraph(file: string, graph: CachedGraph): Promise<void> {
   const pending = `${file}.${randomUUID()}.tmp`;
   const json = JSON.stringify(graph);
 
@@ -83,7 +92,8 @@ export async function loadAnalysisGraph(
   schemaPath: string,
   version: string,
   shouldClearCache: boolean,
-): Promise<AnalysisGraph> {
+  playgroundRoot?: string,
+): Promise<CachedGraph> {
   const bytes = await readFile(schemaPath);
   const sourceFileId = basename(schemaPath);
   const directory = await privateCacheDirectory();
@@ -101,15 +111,25 @@ export async function loadAnalysisGraph(
   else if (file) {
     const cached = await readCachedGraph(file);
 
-    if (cached) return cached;
+    if (cached && (!playgroundRoot
+      || await hasPlaygroundGraph(playgroundRoot, cached.playgroundDigest))) {
+      return cached;
+    }
   }
 
+  const sourceText = bytes.toString('utf8');
   const payload = await convertSourceToGraph({
     sourceFileId,
-    sourceText: bytes.toString('utf8'),
+    sourceText,
     includeRedundantReferences: true,
   }, [new TypescriptParserVisitor()]);
-  const graph = toAnalysisGraph(payload);
+  const graph: CachedGraph = toAnalysisGraph(payload);
+
+  if (playgroundRoot) {
+    graph.playgroundDigest = await writePlaygroundGraph(
+      playgroundRoot, payload, sourceText,
+    );
+  }
 
   if (file) await cacheGraph(file, graph);
 

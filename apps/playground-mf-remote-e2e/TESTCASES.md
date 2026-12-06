@@ -8,10 +8,12 @@ desktop Chrome and iPhone 15, with independent browser contexts and no retries.
 
 | Case | Priority | Status | User path and expected result |
 | --- | --- | --- | --- |
-| 01 | 🔴 P0 | 🟢 Implemented | Open the app, select 1Password, open search, and find ApiRequest. Real conversion succeeds; search responses come from PWA; the page fits its viewport without console diagnostics. |
-| 02 | 🔴 P0 | 🟢 Implemented | With the conversion compiler download held to simulate a slow connection, select 1Password. Confirm the pending placeholder, then select Account schema. Cancel that exact unfinished API job and show the replacement specification. |
+| 01 | 🔴 P0 | 🟢 Implemented | Open the 1Password URL and search for ApiRequest. Results come from PWA, the page fits the viewport, and there are no example links. |
+| 02 | 🔴 P0 | 🟢 Implemented | Open the root URL on a slow connection. The conversion placeholder gives way to the Account specification. Both states omit the example bar. |
 | 03 | 🔴 P0 | 🟢 Implemented | Open a route whose specUrl points to another origin. Show an error and do not load the foreign specification. |
+| 04 | 🔴 P0 | 🟢 Implemented | Run `oas3ts analyze --serve-ui` where the OS cannot launch a browser. Open the printed URL, find a declaration, and repeat the search after reload. The graph has no example bar. |
 
 The landing's [embedded journeys](../../apps/landing-mf-host-e2e/TESTCASES.md)
 also check shared appearance during conversion, host navigation, and switching
-examples through the menu. Standalone routes retain their example links.
+examples through the landing menu. They also verify that leaving a pending
+conversion cancels that specific job.

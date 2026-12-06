@@ -14,7 +14,7 @@
     "docker-compose-build": {
       "executor": "@codegena/infr-docker-compose:build",
       "cache": false,
-      "dependsOn": ["^build"]
+      "dependsOn": ["^build", "@codegena/oas3-visitor-typescript:package-cli"]
     },
     "docker-compose-up": {
       "executor": "@codegena/infr-docker-compose:up",

@@ -1,0 +1,82 @@
+import { once } from 'node:events';
+import { access, realpath } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { terminalColors } from '../terminal-colors';
+import { openPlaygroundInBrowser } from './open-playground-in-browser';
+import { servePlaygroundFile } from './serve-playground-file';
+
+/**
+ * Resolve assets relative to the installed executable, including npm package aliases.
+ */
+export async function getPlaygroundRoot(): Promise<string> {
+  const assetUrl = new URL('./static/playground-mf-remote/', import.meta.url);
+  const directory = fileURLToPath(assetUrl);
+
+  try {
+    await access(join(directory, 'index.html'));
+    return await realpath(directory);
+  }
+  catch {
+    throw new Error(
+      'Playground assets are missing. In a checkout, run the build-cli target.',
+    );
+  }
+}
+
+/**
+ * Keep the local graph available until Ctrl+C or a process manager requests shutdown.
+ */
+export async function servePlayground(
+  root: string, digest: string, version: string,
+): Promise<void> {
+  const graphPath = `/tmp/${digest}.json`;
+  const launchUrl = new URL('http://127.0.0.1/playground');
+  const colors = terminalColors(process.stderr);
+  const server = createServer((request, response) => {
+    void servePlaygroundFile(root, launchUrl, graphPath, request, response);
+  });
+
+  launchUrl.searchParams.set('graph', graphPath);
+  server.listen(0, launchUrl.hostname);
+  await once(server, 'listening');
+
+  const address = server.address();
+
+  if (!address || typeof address === 'string') {
+    server.close();
+    throw new Error('Could not determine the local Playground port.');
+  }
+
+  launchUrl.port = String(address.port);
+
+  const stop = (): void => {
+    if (!server.listening) return;
+
+    server.close();
+    setTimeout(() => server.closeAllConnections(), 1000).unref();
+  };
+
+  process.on('SIGINT', stop);
+  process.on('SIGTERM', stop);
+
+  try {
+    process.stderr.write([
+      '',
+      `${colors.cyan.bold('oas3ts Playground')} ${colors.inverse(` v${version} `)}`,
+      'Opening your graph in the default browser…',
+      colors.cyan.underline(launchUrl.origin),
+      '',
+      `Press ${colors.bold('Ctrl+C')} to stop the local server.\n`,
+    ].join('\n'));
+    void openPlaygroundInBrowser(launchUrl.origin);
+    await once(server, 'close');
+    process.stderr.write(`\n${colors.green.bold('✓ Playground stopped.')} Goodbye!\n`);
+  }
+  finally {
+    process.off('SIGINT', stop);
+    process.off('SIGTERM', stop);
+  }
+}

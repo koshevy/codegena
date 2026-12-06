@@ -47,7 +47,7 @@ jobs:
             echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
           fi
       - name: Build apps and libraries
-        run: npm exec -- nx run-many --target=build,build-alias --parallel=1
+        run: npm exec -- nx run-many --target=build,build-alias,package-cli --parallel=1
       - name: Upload release artifacts
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
         with:

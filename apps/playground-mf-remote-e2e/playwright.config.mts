@@ -16,7 +16,8 @@ export default defineConfig({
   workers: 1,
   use: { baseURL, headless: true, trace: 'retain-on-failure' },
   webServer: {
-    command: 'npm exec -- nx run playground-mf-remote:serve',
+    // The E2E targets build dependencies before the CLI packages the Playground.
+    command: 'npm exec -- nx run playground-mf-remote:serve --excludeTaskDependencies',
     url: baseURL,
     reuseExistingServer: false,
     cwd: workspaceRoot,

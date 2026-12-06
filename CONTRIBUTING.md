@@ -52,8 +52,7 @@ npx nx run oas3-visitor-typescript:build-cli
 npx oas3ts --help
 ```
 
-`build-cli` runs the library’s `build`, creates the npm package aliases with
-`build-alias`, then runs `npm i` at the repository root. It refreshes the
-`oas3ts` executable link with `npm rebuild oas3ts --ignore-scripts` so that
-`npx oas3ts` runs `dist/oas3ts/cli.esm.js`. Rerun `build-cli`
-after editing the CLI. [Why the CLI uses ./dist/oas3ts/](adr/021-test-the-built-cli-through-an-npm-workspace.md)
+`build-cli` builds the library, creates its npm aliases, and packages the
+standalone Playground with each one. It installs the workspace so `npx oas3ts`
+runs `dist/oas3ts/cli.esm.js`. Rerun it after editing the CLI or Playground.
+[Why the CLI uses ./dist/oas3ts/](adr/021-test-the-built-cli-through-an-npm-workspace.md)

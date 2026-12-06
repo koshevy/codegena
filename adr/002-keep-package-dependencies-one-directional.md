@@ -23,6 +23,20 @@ Schema parsing, TypeScript generation, graph data, and browser views need to evo
 
 A new cross-package contract **MUST** live in the lowest package that can express it without importing a consumer. Siblings **MUST** use public `@codegena/*` entrypoints. This decision describes intended direction; it does not claim every boundary is currently enforced by Nx tags.
 
+### 📦 CLI packaging exception
+
+`oas3ts analyze --serve-ui` opens the analyzed graph in the same Playground
+that runs in the browser. To ship that UI, `oas3-visitor-typescript:build-cli`
+depends on `playground-mf-remote:build` through its `package-cli` task.
+After both builds finish, packaging copies the browser files into
+`static/playground-mf-remote/` in the canonical npm package and each alias.
+The release and CLI delivery tests use this same assembly step.
+
+This reverse dependency **MUST** stay in the Nx packaging tasks. The library's
+build, tests and conversion engine stay independent of the application. At
+runtime the CLI serves the files over HTTP and passes the URL of a precomputed
+graph to the browser. [Local CLI workflow](021-test-the-built-cli-through-an-npm-workspace.md)
+
 ## Trade-offs
 
 - **✅ Good:** OAS3 Core remains reusable without TypeScript UI, Monaco, or React dependencies.

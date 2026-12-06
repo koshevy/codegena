@@ -3,12 +3,14 @@ import type { CommandModule } from 'yargs';
 import {
   formatAnalysisReport, inspectGraph, loadAnalysisGraph, summarizeGraph,
 } from '../analysis';
+import { getPlaygroundRoot, servePlayground } from '../playground';
 
 interface AnalyzeCommandOptions {
-  schema: string;
-  inspect?: string;
-  format: 'text' | 'json';
-  clearCache: boolean;
+  'schema': string;
+  'inspect'?: string;
+  'format': 'text' | 'json';
+  'clearCache': boolean;
+  'serve-ui': boolean;
 }
 
 export function createAnalyzeCommand(
@@ -36,13 +38,19 @@ export function createAnalyzeCommand(
           default: false,
           describe: 'Discard the cached graph for this specification before analysis',
         })
+        .option('serve-ui', {
+          type: 'boolean',
+          default: false,
+          describe: 'Serve the graph locally and open it in your default browser',
+        })
         .option('format', {
           choices: ['text', 'json'] as const,
           default: 'text' as const,
           describe: 'Output format',
         }),
-    handler: async ({ schema, inspect, format, clearCache }) => {
-      const graph = await loadAnalysisGraph(schema, version, clearCache);
+    handler: async ({ schema, inspect, format, clearCache, 'serve-ui': serveUi }) => {
+      const playground = serveUi ? await getPlaygroundRoot() : undefined;
+      const graph = await loadAnalysisGraph(schema, version, clearCache, playground);
       const report = inspect === undefined
         ? summarizeGraph(graph)
         : inspectGraph(graph, inspect);
@@ -51,6 +59,10 @@ export function createAnalyzeCommand(
         : formatAnalysisReport(report);
 
       process.stdout.write(`${output}\n`);
+
+      if (playground && graph.playgroundDigest) {
+        await servePlayground(playground, graph.playgroundDigest, version);
+      }
     },
   };
 }

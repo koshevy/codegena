@@ -37,7 +37,7 @@ decision-makers: Codegena project maintainers
   the only primary link and the menu includes Examples and compact theme
   choices. The selected example is disabled. The host enables
   `hideHeaderGithubIcon` because the menu already links to GitHub.
-  The ordinary remote's example bar is omitted when embedded.
+  Only the landing menu offers navigation between example specifications.
 - **📐 iPhone Safari:** The host extends the converted Playground surface behind
   Safari's toolbar and supplies `--playground-bottom-inset`. The central panel
   fills the surface. The file list puts the inset inside its scrollable area,

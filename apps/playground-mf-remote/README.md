@@ -7,7 +7,7 @@ same-origin OpenAPI or JSON Schema URL.
 npm exec -- nx serve playground-mf-remote
 ```
 
-Open `http://localhost:8101/`. The example links load local specifications.
+Open `http://localhost:8101/` to load the Account schema.
 To open another file, encode its URL as the route's `specUrl` segment:
 
 ```text
@@ -23,12 +23,13 @@ leaving a specification cancels its unfinished conversion.
 `playground_mf_remote/App` exports `App` and `createAppRouter`. The composition
 owner creates the router once with its `appBuildId`, passes it to `App`, and
 disposes it when the remote is unmounted. Standalone bootstrap owns that setup.
-For an embedded view, pass `{ initialEntries: [encodedSpecificationRoute] }` as
-the second argument to `createAppRouter`. It uses memory history and leaves the
-host's browser URL unchanged. The route remains `/playground/:specUrl`.
-Pass `appearance: { mode, onModeChange }` to `App` to share the host's theme.
-Loading and ready routes use that same choice. `onSandwichButtonClick` exposes
-the host's menu through Playground's topbar and hides the standalone example bar.
+`App` accepts `appearance: { mode, onModeChange }` to share a theme across its
+loading and ready views.
+
+The landing host uses its own `/playground/:specUrl` route. It imports
+`createSpecificationLoader` to load the selected specification and
+`loadPlaygroundView` to render it. The Playground toolbar opens the landing
+menu through `onSandwichButtonClick`. Example links appear only in that menu.
 The embedding host must serve the compiled browser-service assets from its own
 origin; PWA intentionally rejects cross-origin handler URLs.
 

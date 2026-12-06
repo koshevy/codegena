@@ -47,6 +47,12 @@ test('02.06 — cancelling a pending host route aborts its conversion', async ({
     await route.continue();
   }, { times: 1 });
 
+  const pendingJob = page.waitForResponse((response) => (
+    response.url().includes('/api/specification?')
+    && response.request().method() === 'GET'
+    && response.status() === 202
+  ));
+
   await startEmbeddedPlayground(page, 'Simplest pet store');
 
   try {
@@ -54,12 +60,10 @@ test('02.06 — cancelling a pending host route aborts its conversion', async ({
     await expect(page.getByRole('status', { name: 'Specification is converting' }))
       .toBeVisible();
 
-    const cancellation = page.waitForResponse((response) => {
-      const url = new URL(response.url());
-
-      return url.pathname === '/api/specification'
-        && response.request().method() === 'DELETE';
-    });
+    const pending = await pendingJob;
+    const cancellation = page.waitForResponse((response) => (
+      response.url() === pending.url() && response.request().method() === 'DELETE'
+    ));
 
     await page.getByRole('button', { name: 'Cancel conversion' }).click();
     await expect(page.getByRole('region', { name: 'Welcome' })).toBeVisible();
@@ -67,7 +71,7 @@ test('02.06 — cancelling a pending host route aborts its conversion', async ({
 
     const cancelled = await cancellation;
 
-    expect(cancelled.ok()).toBe(true);
+    expect(cancelled.status()).toBe(204);
     expectNoDiagnostics();
   }
   finally {

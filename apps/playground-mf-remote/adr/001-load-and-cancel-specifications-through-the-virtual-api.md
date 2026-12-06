@@ -46,7 +46,7 @@ decision-makers: Codegena project maintainers
 `App` **MUST** wrap router initialization, conversion placeholders, and ready
 routes in one `PlaygroundAppearanceProvider`. An embedding host **MAY** supply
 `appearance` and `onSandwichButtonClick` explicitly. The provider reports theme
-edits to the host; embedded routes omit the standalone example navigation bar.
+edits to the host. Only the landing menu offers navigation between example specifications.
 Standalone use retains an application-owned saved choice. See the
 [appearance decision](../../../../packages/playground-ui/adr/008-share-appearance-and-host-navigation.md).
 

@@ -1,11 +1,25 @@
 import { testWithBrowserDiagnostics as test } from '@codegena/util-e2e';
-import { expect, type Response } from '@playwright/test';
+import { expect } from '@playwright/test';
+
+test('shows the Codegena wordmark only in the desktop toolbar', async ({
+  isMobile,
+  page,
+}) => {
+  await page.goto('/');
+
+  const toolbar = page.getByRole('group', { name: 'Playground toolbar' });
+
+  await expect(toolbar).toBeVisible();
+  await expect(toolbar.getByRole('img', { name: 'Codegena wordmark' }))
+    .toBeVisible({ visible: !isMobile });
+});
 
 test('loads a local specification and searches through the virtual API', async ({
   page,
 }) => {
-  await page.goto('/');
-  await page.getByRole('link', { name: '1Password', exact: true }).click();
+  const specUrl = encodeURIComponent('/specifications/one-password.json');
+
+  await page.goto(`/playground/${specUrl}`);
   await page.getByRole('button', { name: 'Search in files and directories' }).click();
 
   const search = page.getByRole('combobox');
@@ -32,21 +46,18 @@ test('loads a local specification and searches through the virtual API', async (
   expect(response.fromServiceWorker()).toBe(true);
   await expect(page.getByRole('option', { name: /^ApiRequest\b/ })).toBeVisible();
   await search.press('Escape');
+  await expect(page.getByRole('link', { name: /^(Account schema|1Password)$/ }))
+    .toHaveCount(0);
 
   const documentHeight = await page.evaluate(() => document.documentElement.scrollHeight);
 
   expect(documentHeight).toBeLessThanOrEqual(page.viewportSize()?.height ?? 0);
 });
 
-test('cancels an unfinished conversion when another specification is selected', async ({
+test('opens the default Account specification without an example bar', async ({
   context,
   page,
 }) => {
-  await page.goto('/');
-  await expect(page.getByRole('button', {
-    name: 'Search in files and directories',
-  })).toBeVisible();
-
   const download = Promise.withResolvers<void>();
   const resume = Promise.withResolvers<void>();
 
@@ -56,56 +67,25 @@ test('cancels an unfinished conversion when another specification is selected', 
     await route.continue();
   }, { times: 1 });
 
+  const examples = page.getByRole('navigation', { name: 'Example specifications' });
+
   try {
-    const started = page.waitForResponse((response) => (
-      response.url().endsWith('/api/specification')
-      && response.request().method() === 'POST'
-    ));
-
-    await page.getByRole('link', { name: '1Password', exact: true }).click();
-
-    const startResponse = await started;
-    const jobUrl = getSpecificationJobUrl(startResponse);
-
-    expect(startResponse.fromServiceWorker()).toBe(true);
-
-    const pending = page.waitForResponse((response) => (
-      response.url() === jobUrl
-      && response.request().method() === 'GET'
-      && response.status() === 202
-    ));
-
+    await page.goto('/');
     await download.promise;
-    await pending;
-    await expect(page.getByRole('status', {
-      name: 'Specification is converting',
-    })).toBeVisible();
-
-    const cancelled = page.waitForResponse((response) => (
-      response.url() === jobUrl
-      && response.request().method() === 'DELETE'
-    ));
-
-    await page.getByRole('link', { name: 'Account schema', exact: true }).click();
-
-    const cancelResponse = await cancelled;
-
-    expect(cancelResponse.status()).toBe(204);
-
-    await expect(page.getByRole('status', {
-      name: 'Specification is converting',
-    })).toBeHidden();
-    await expect(page.getByRole('button', {
-      name: 'Search in files and directories',
-    })).toBeVisible();
-    await expect(page.getByRole('link', {
-      name: 'Account schema',
-      exact: true,
-    })).toHaveAttribute('aria-current', 'page');
+    await expect(page.getByRole('status', { name: 'Specification is converting' }))
+      .toBeVisible();
+    await expect(examples).toHaveCount(0);
   }
   finally {
     resume.resolve();
   }
+
+  await expect(page.getByRole('button', { name: 'Search in files and directories' }))
+    .toBeVisible();
+  await expect(page).toHaveURL(/account\.schema\.jsonc$/);
+  await expect(examples).toHaveCount(0);
+  await expect(page.getByRole('link', { name: /^(Account schema|1Password)$/ }))
+    .toHaveCount(0);
 });
 
 test('rejects a foreign specification URL', async ({ page }) => {
@@ -114,23 +94,3 @@ test('rejects a foreign specification URL', async ({ page }) => {
   await page.goto(`/playground/${specUrl}`);
   await expect(page.getByRole('alert')).toContainText('same-origin');
 });
-
-function getSpecificationJobUrl(response: Response): string {
-  const input: unknown = response.request().postDataJSON();
-
-  const id = typeof input === 'object'
-    && input !== null
-    && 'id' in input
-    ? input.id
-    : undefined;
-
-  if (typeof id !== 'string') {
-    throw new TypeError('The conversion request must include its job ID.');
-  }
-
-  const jobUrl = new URL(response.url());
-
-  jobUrl.searchParams.set('id', id);
-
-  return jobUrl.href;
-}

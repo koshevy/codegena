@@ -1,6 +1,6 @@
 import { GraphSearch, type GraphSearchProps } from '@codegena/graph-search-ui';
 import { PlaygroundPreferencesButton } from '@codegena/playground-ui/preferences';
-import { CodegenaLogo } from '@codegena/ui-unified/branding';
+import { CodegenaWordmark } from '@codegena/ui-unified/branding';
 import { GitHubInvertocatIcon } from '@codegena/ui-unified/icons';
 import type { ThemeMode } from '@codegena/ui-unified/menus';
 import { HeaderIconButton } from '@codegena/ui-unified/panels';
@@ -75,7 +75,7 @@ export function PlaygroundTopbar({
       value={mobilePanel}
     />
   );
-  const renderedLogo = !isCompact && <CodegenaLogo subtitle="Schema playground" />;
+  const renderedLogo = !isCompact && <CodegenaWordmark isAnimated={false} />;
   const renderedSearch = (
     <GraphSearch
       compact={isCompact}

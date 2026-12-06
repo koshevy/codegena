@@ -23,7 +23,7 @@ These terms apply to the proposed decision, not its rationale, examples, or trad
 The zero-padded filenames follow this sequence across repository-level decisions.
 
 1. [Use transitive nodes as the schema interpretation boundary](001-use-transitive-nodes-as-schema-boundary.md) — keep JSON Schema interpretation in `oas3-core` and pass a language-neutral model to renderers.
-2. [Keep generation and presentation packages in one dependency direction](002-keep-package-dependencies-one-directional.md) — separate schema semantics, output rendering, graph derivation, and UI composition.
+2. [Keep generation and presentation packages in one dependency direction](002-keep-package-dependencies-one-directional.md) — separate parsing, rendering, graph data and UI. The CLI packaging task may copy the built Playground.
 3. [Represent generated output as dependency-aware declaration groups](003-represent-output-as-declaration-groups.md) — distinguish referenced declarations from items that must share a file, then render single or separate files.
 4. [Use a framework-neutral graph payload with source provenance](004-use-framework-neutral-graph-payload.md) — derive file and declaration nodes, relations, locations, and logs without depending on React Flow.
 5. [Standardize React UI on a shared toolkit](005-standardize-react-ui-toolkit.md) — use React, MUI, the Codegena theme, Monaco, Lucide, feature-owned state, and service-free presentational components across browser UI.

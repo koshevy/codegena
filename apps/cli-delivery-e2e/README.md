@@ -55,7 +55,9 @@ npm exec -- nx run cli-delivery-e2e:e2e --dontSkipTestsForWindows=true --testNam
 - **PUB-05** compares single-file CLI output with the installed npm API and
   checks relative imports in separate-file output. [Conversion tests](src/convert.spec.ts)
 - **PUB-06** checks graph reports, inspection, diagnostics, exit status and
-  cache reuse and recovery. [Analysis tests](src/analyze.spec.ts)
+  cache reuse and recovery. It checks that the installed CLI opens the printed
+  URL, serves the selected graph, and shuts down on SIGINT and SIGTERM.
+  [Analysis tests](src/analyze.spec.ts)
 
 Jest removes its containers and registry storage unless you pass
 `--skipShootDownVirtualFs=true`. Run
