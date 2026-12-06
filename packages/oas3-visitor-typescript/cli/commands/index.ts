@@ -1,2 +1,2 @@
-export * from './analyze';
+export * from './graph';
 export * from './convert';

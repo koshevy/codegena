@@ -5,40 +5,31 @@ import { once } from 'node:events';
 import { watch } from 'node:fs';
 import { readFile, readlink } from 'node:fs/promises';
 import { join } from 'node:path';
-import { createInterface } from 'node:readline';
 import { stripVTControlCharacters } from 'node:util';
 
-const [schema, shutdownSignal, directory] = process.argv.slice(2);
+const [schema, shutdownSignal, directory, silent] = process.argv.slice(2);
 const browserUrl = join(directory, 'browser-url');
 const watcher = watch(directory);
 // xdg-open hands its URL to BROWSER. Record that argument in the headless consumer.
 const cli = spawn('npx', [
-  '--offline', 'oas3ts', 'analyze', schema, '--serve-ui', '--format', 'json',
+  '--offline', 'oas3ts', 'graph', schema, '--format=web', `--silent=${silent}`,
 ], {
   detached: true,
-  env: { ...process.env, BROWSER: `ln -s %s ${browserUrl}`, FORCE_COLOR: '1', NO_COLOR: '' },
+  env: { ...process.env, BROWSER: `ln -s %s ${browserUrl}`, FORCE_COLOR: '1', NO_COLOR: undefined },
 });
 const exited = once(cli, 'close');
 const messages = [];
-const report = [];
+const output = [];
 
 cli.stderr.on('data', (chunk) => messages.push(chunk));
-cli.stdout.on('data', (chunk) => report.push(chunk));
+cli.stdout.on('data', (chunk) => output.push(chunk));
 
 try {
   const signal = AbortSignal.timeout(30000);
-  const lines = createInterface({ input: cli.stderr, signal });
-  const ready = Promise.withResolvers();
-
-  lines.on('line', (line) => {
-    const match = stripVTControlCharacters(line).match(/^http:\/\/127\.0\.0\.1:\d+$/);
-
-    if (match) ready.resolve(new URL(match[0]));
-  });
-  lines.once('close', () => ready.reject(new Error(Buffer.concat(messages).toString())));
-
-  const [url] = await Promise.all([ready.promise, once(watcher, 'change', { signal })]);
-  assert.equal(await readlink(browserUrl), url.origin);
+  await once(watcher, 'change', { signal });
+  const url = new URL(await readlink(browserUrl));
+  assert.equal(url.hostname, '127.0.0.1');
+  if (silent === 'false') assert.ok(Buffer.concat(messages).toString().includes(url.origin));
   const page = await fetch(url);
   assert.equal(page.status, 200);
   const html = await page.text();
@@ -70,7 +61,12 @@ finally {
 
 assert.deepEqual(await exited, [0, null]);
 const terminal = Buffer.concat(messages).toString();
-assert.notEqual(terminal, stripVTControlCharacters(terminal));
-assert.match(stripVTControlCharacters(terminal), /oas3ts Playground\s+v\d+\.\d+\.\d+/);
-assert.match(stripVTControlCharacters(terminal), /Playground stopped\. Goodbye!/);
-assert.equal(JSON.parse(Buffer.concat(report)).kind, 'summary');
+assert.equal(Buffer.concat(output).length, 0);
+if (silent === 'true') {
+  assert.equal(terminal, '');
+} else {
+  assert.notEqual(terminal, stripVTControlCharacters(terminal));
+  assert.match(stripVTControlCharacters(terminal), /oas3ts Playground\s+v\d+\.\d+\.\d+/);
+  assert.equal(terminal.match(/Playground stopped\./g)?.length, 1);
+  assert.match(stripVTControlCharacters(terminal), /Playground stopped\. Goodbye!/);
+}

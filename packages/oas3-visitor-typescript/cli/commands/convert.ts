@@ -1,16 +1,17 @@
 import { createGreeting } from '@codegena/oas3-visitor-typescript/greeting';
 import type { CommandModule } from 'yargs';
 
+import type { CliOptions } from '../cli-options';
 import { convertSchema } from '../convert-schema';
 import { getElapsedSeconds, writeConversionSummary } from '../utils';
 
-interface ConvertCommandOptions {
+interface ConvertCommandOptions extends CliOptions {
   schemaFilePath: string;
   outputDir: string;
   mode: 'singleFile' | 'separateFiles';
 }
 
-export const convertCommand: CommandModule<object, ConvertCommandOptions> = {
+export const convertCommand: CommandModule<CliOptions, ConvertCommandOptions> = {
   command: 'convert',
   describe: 'Convert a JSON Schema file to TypeScript declarations',
   builder: (command) =>
@@ -32,7 +33,7 @@ export const convertCommand: CommandModule<object, ConvertCommandOptions> = {
         describe: 'Whether to combine declarations or create separate files',
       }),
   handler: async (options) => {
-    process.stdout.write(`${createGreeting()}\n`);
+    if (!options.silent) process.stdout.write(`${createGreeting()}\n`);
 
     const startedAt = performance.now();
 
@@ -40,10 +41,11 @@ export const convertCommand: CommandModule<object, ConvertCommandOptions> = {
       options.schemaFilePath,
       options.outputDir,
       options.mode,
+      options.silent,
     );
 
-    const elapsedSeconds = getElapsedSeconds(startedAt);
-
-    writeConversionSummary(outputPaths.length, elapsedSeconds);
+    if (!options.silent) {
+      writeConversionSummary(outputPaths.length, getElapsedSeconds(startedAt));
+    }
   },
 };

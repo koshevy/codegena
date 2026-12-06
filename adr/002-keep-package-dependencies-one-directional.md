@@ -25,7 +25,7 @@ A new cross-package contract **MUST** live in the lowest package that can expres
 
 ### 📦 CLI packaging exception
 
-`oas3ts analyze --serve-ui` opens the analyzed graph in the same Playground
+`oas3ts graph <schema> --format=web` opens the converted graph in the same Playground
 that runs in the browser. To ship that UI, `oas3-visitor-typescript:build-cli`
 depends on `playground-mf-remote:build` through its `package-cli` task.
 After both builds finish, packaging copies the browser files into

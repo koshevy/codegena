@@ -1,7 +1,7 @@
 export { GraphSearchClient } from './graph-search-client';
-export { graphSearchPayloadSchema } from './graph-search-payload-schema';
 export {
   graphSearchApiPath,
+  graphSearchPayloadSchema,
   graphSearchRequestSchema,
 } from './graph-search-api-contract';
 export type {

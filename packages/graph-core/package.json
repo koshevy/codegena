@@ -43,5 +43,8 @@
     "rollup": "^4.14.0",
     "ts-jest": "^29.4.7",
     "typescript": "6.0.3"
+  },
+  "peerDependencies": {
+    "zod": "4.x"
   }
 }

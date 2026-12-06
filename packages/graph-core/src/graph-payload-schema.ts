@@ -1,7 +1,8 @@
-import type { GraphPayload } from '@codegena/graph-core';
 import { z } from 'zod';
 
-export const graphSearchLocationSchema = z.object({
+import type { GraphPayload } from './graph-payload';
+
+export const graphSourceLocationSchema = z.object({
   col: z.number(),
   fileName: z.string(),
   line: z.number(),
@@ -13,12 +14,12 @@ const logSchema = z.object({
     name: z.string(),
     stack: z.string().optional(),
   }).optional(),
-  jsoncNode: graphSearchLocationSchema.optional(),
+  jsoncNode: graphSourceLocationSchema.optional(),
   level: z.string(),
   message: z.string(),
 });
 
-export const graphSearchDeclarationTypeSchema = z.enum([
+export const graphDeclarationTypeSchema = z.enum([
   'Interface', 'Namespace', 'Union', 'Intersection', 'Array',
   'Record', 'Literal', 'Scalar', 'Alias',
 ]);
@@ -46,7 +47,7 @@ const declarationNodeSchema = z.object({
   data: z.looseObject({
     ast: z.looseObject({}),
     col: z.number().optional(),
-    declarationType: graphSearchDeclarationTypeSchema,
+    declarationType: graphDeclarationTypeSchema,
     identifierName: z.string().optional(),
     kind: z.literal('item'),
     label: z.string(),
@@ -55,7 +56,7 @@ const declarationNodeSchema = z.object({
     programmingLanguage: z.string(),
     programmingLanguageVersion: z.string(),
     relativeFilePath: z.string(),
-    sourceLocation: graphSearchLocationSchema,
+    sourceLocation: graphSourceLocationSchema,
     text: z.string(),
   }),
   extent: z.literal('parent'),
@@ -77,10 +78,7 @@ const nodeSchema = z.union([
   directoryNodeSchema, fileNodeSchema, declarationNodeSchema,
 ]);
 
-/**
- * Graph data accepted by the search API after visitor ASTs have been removed.
- */
-export const graphSearchPayloadSchema: z.ZodType<GraphPayload> = z.object({
+export const graphPayloadSchema: z.ZodType<GraphPayload> = z.object({
   edges: z.array(edgeSchema),
   logs: z.array(logSchema),
   nodes: z.array(nodeSchema),

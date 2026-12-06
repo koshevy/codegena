@@ -1,6 +1,9 @@
 export { createGraphPayload } from './create-graph-payload';
 export { mapGraphPayloadToWorkerPayload } from './map-graph-payload-to-worker-payload';
 export type { GraphPayload } from './graph-payload';
+export {
+  graphDeclarationTypeSchema, graphPayloadSchema, graphSourceLocationSchema,
+} from './graph-payload-schema';
 export type { GraphPayloadEdge, GraphPayloadEdgeRelation } from './graph-payload-edge';
 export type { GraphPayloadDirectoryNodeData } from './graph-payload-directory-node-data';
 export type { GraphPayloadGroupNodeData } from './graph-payload-group-node-data';

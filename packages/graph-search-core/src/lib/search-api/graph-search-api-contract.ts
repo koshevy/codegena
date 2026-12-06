@@ -1,13 +1,12 @@
+import {
+  graphDeclarationTypeSchema, graphPayloadSchema, graphSourceLocationSchema,
+} from '@codegena/graph-core';
 import { z } from 'zod';
 
-import {
-  graphSearchDeclarationTypeSchema,
-  graphSearchLocationSchema,
-  graphSearchPayloadSchema,
-} from './graph-search-payload-schema';
 import type { GraphSearchSuggestionsResult } from '../graph-search-suggestions-result';
 
 export const graphSearchApiPath = '/api/graph-search';
+export const graphSearchPayloadSchema = graphPayloadSchema;
 
 const sourceSpecificationSchema = z.object({ fileName: z.string(), text: z.string() });
 
@@ -67,7 +66,7 @@ const snippetSchema = z.object({
 const suggestionSchema = z.object({
   id: z.string(),
   nodeId: z.string().optional(),
-  sourceLocation: graphSearchLocationSchema.optional(),
+  sourceLocation: graphSourceLocationSchema.optional(),
   title: z.string(),
 });
 
@@ -76,7 +75,7 @@ const graphSuggestionSchema = z.union([
     directoryCount: z.number(), fileCount: z.number(), kind: z.literal('directory'),
   }),
   suggestionSchema.extend({
-    declarationType: graphSearchDeclarationTypeSchema, fileName: z.string(),
+    declarationType: graphDeclarationTypeSchema, fileName: z.string(),
     kind: z.literal('declaration'), snippet: snippetSchema.optional(),
   }),
   suggestionSchema.extend({ kind: z.literal('file'), snippet: snippetSchema.optional() }),

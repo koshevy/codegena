@@ -1,3 +1,4 @@
+import { logger } from '@codegena/oas3-core/logger';
 import {
   jsonSchemaToTypescript,
   type JsonSchemaToTypescriptProps,
@@ -14,8 +15,10 @@ export async function convertSchema(
   schemaFilePath: string,
   outputDirectory: string,
   mode: JsonSchemaToTypescriptProps['mode'],
+  isSilent = false,
 ): Promise<string[]> {
   const groups = await jsonSchemaToTypescript({
+    logger: isSilent ? logger({ level: 'silent' }) : undefined,
     mode,
     srcFilePath: resolve(schemaFilePath),
   });

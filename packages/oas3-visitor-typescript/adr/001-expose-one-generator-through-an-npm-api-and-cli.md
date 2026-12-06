@@ -27,10 +27,10 @@ Programs and command-line users need the same JSON Schema-to-TypeScript conversi
   **MUST** validate every path before creating directories, then write files in bounded
   batches. The command measures elapsed time and prints the completion summary.
 - **🛣️ Same modes:** Both surfaces support single and separate files. The API can accept text with a source ID; the CLI `convert` command accepts a schema path and output directory.
-- **🔎 Analysis** uses [graph-core's conversion adapter](../../graph-core/conversion/convert-source-to-graph.ts)
+- **🔎 The graph command** uses [graph-core's conversion adapter](../../graph-core/conversion/convert-source-to-graph.ts)
   in separate-files mode. The library owns the CLI source
   in `cli/` and ships its executable in the same npm package. The CLI passes `[new TypescriptParserVisitor()]` to
-  `convertSourceToGraph`. See the [CLI examples](../README.md#analyze-a-specification).
+  `convertSourceToGraph`. See the [CLI examples](../README.md#explore-a-specification-graph).
 - **🌐 Browser input:** The API **MUST** accept already loaded text with a source ID. For path input, it passes an optional file-reading adapter to OAS3 Core's `ActiveJsoncTree`. The default adapter reads files in Node.js 22+; browser callers can supply their own synchronous adapter.
 
 The CLI-specific [Rollup wrapper](../rollup/bundle-cli-dependencies.cjs) is a packaging exception, not a second conversion owner. OpenAPI document conversion uses the same public generator; this decision does not specify its visitor-level representation.

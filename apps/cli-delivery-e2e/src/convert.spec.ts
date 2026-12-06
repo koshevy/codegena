@@ -48,6 +48,19 @@ describe('oas3ts convert', () => {
   describe('PUB-05 generated files', () => {
     const schema = '/opt/e2e/specifications/composed-types.json';
 
+    it('writes the generated file quietly with the global silent option', async () => {
+      const output = await runPublishedCli([
+        '--silent=true', 'convert', `--schemaFilePath=${schema}`, '-o=quiet',
+      ]);
+
+      expect(output.stdout).toBe('');
+      expect(output.stderr).toBe('');
+
+      const file = await runWorkspaceCommand('cat', ['quiet/types.ts'], cliConsumer);
+
+      expect(file.stdout).toContain('export ');
+    });
+
     it('matches the published npm API for single-file output', async () => {
       const { stdout } = await runPublishedCli([
         'convert', `--schemaFilePath=${schema}`, '-o=single',

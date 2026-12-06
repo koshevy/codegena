@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import { basename } from 'node:path';
 import * as z from 'zod/mini';
 
-import { convertCommand, createAnalyzeCommand } from './commands';
+import { convertCommand, createGraphCommand } from './commands';
 
 const requireFromCli = createRequire(import.meta.url);
 const cliPackage = z.object({ name: z.string(), version: z.string() });
@@ -16,17 +16,41 @@ const programDescription = [
 export async function runCli(args = process.argv.slice(2)): Promise<void> {
   const { default: yargs } = await import('yargs');
   const y = yargs(args);
+  const isMissingCommand = args.length === 0;
 
   await y
     .scriptName(basename(packageJson.name))
+    .parserConfiguration({ 'duplicate-arguments-array': false })
     .version(packageJson.version)
     .wrap(Math.max(90, y.terminalWidth()))
-    .usage(`${createGreeting()}\n$0 <command> [options]`)
+    .usage('$0 <command> [options]')
     .epilogue(programDescription)
+    .option('silent', {
+      type: 'boolean',
+      default: false,
+      describe: 'Hide greetings, progress and server messages',
+    })
+    .check(() => args.every((arg) => (
+      !arg.startsWith('--silent=') || arg === '--silent=true' || arg === '--silent=false'
+    )) || 'Use --silent=true or --silent=false')
     .command(convertCommand)
-    .command(createAnalyzeCommand(packageJson.version))
+    .command(createGraphCommand(packageJson.version))
     .demandCommand(1)
     .strict()
     .help()
-    .parseAsync();
+    .fail(false)
+    .parseAsync(isMissingCommand ? ['--help'] : args, {}, (error, argv, output) => {
+      if (error || !output) return;
+
+      const shouldShowGreeting = !argv.silent && !argv['version'] && !argv._.length;
+
+      if (shouldShowGreeting) process.stdout.write(`${createGreeting()}\n`);
+      process.stdout.write(`${output}\n`);
+    });
+
+  if (isMissingCommand) {
+    throw new Error(
+      'To get started, use "graph" to explore a schema or "convert" to generate types.',
+    );
+  }
 }

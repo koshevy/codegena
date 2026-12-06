@@ -19,11 +19,9 @@ async function hasDigest(path: string, digest: string): Promise<boolean> {
 /**
  * Reuse a saved browser graph only while its bytes match the cached checksum.
  */
-export async function hasPlaygroundGraph(
-  root: string, digest?: string,
+async function hasPlaygroundGraph(
+  root: string, digest: string,
 ): Promise<boolean> {
-  if (!digest) return false;
-
   try {
     return await hasDigest(join(root, 'tmp', `${digest}.json`), digest);
   }
@@ -67,6 +65,8 @@ export async function writePlaygroundGraph(
   const json = JSON.stringify({ graph, sourceSchemaText });
   const digest = createHash('sha256').update(json).digest('hex');
   const directory = join(root, 'tmp');
+
+  if (await hasPlaygroundGraph(root, digest)) return digest;
 
   try {
     await storeGraph(directory, json, digest);

@@ -51,13 +51,15 @@ npm exec -- nx run cli-delivery-e2e:e2e --dontSkipTestsForWindows=true --testNam
 - **PUB-03** checks that all three npm executable names print only the version from the
   installed package’s `package.json`. [Version tests](src/version.spec.ts)
 - **PUB-04** checks the greeting, commands and options in `oas3ts --help`.
+  Running `oas3ts` without arguments shows the same help, suggests a command and exits with code 1.
   [Help tests](src/help.spec.ts)
 - **PUB-05** compares single-file CLI output with the installed npm API and
   checks relative imports in separate-file output. [Conversion tests](src/convert.spec.ts)
-- **PUB-06** checks graph reports, inspection, diagnostics, exit status and
-  cache reuse and recovery. It checks that the installed CLI opens the printed
-  URL, serves the selected graph, and shuts down on SIGINT and SIGTERM.
-  [Analysis tests](src/analyze.spec.ts)
+- **PUB-06** checks the exported JSON graph, DOT relationships, cache reuse and
+  recovery, and errors for invalid CLI input. The web checks open the browser
+  URL, fetch the graph, and interrupt `npx` and its child together. Both SIGINT
+  and SIGTERM must exit with code 0, print one farewell in normal mode, and
+  leave stderr empty in silent mode. [Graph tests](src/graph.spec.ts)
 
 Jest removes its containers and registry storage unless you pass
 `--skipShootDownVirtualFs=true`. Run

@@ -4,7 +4,7 @@ import { createServer } from 'node:http';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { terminalColors } from '../terminal-colors';
+import { writePlaygroundReady, writePlaygroundStopped } from '../terminal-output';
 import { openPlaygroundInBrowser } from './open-playground-in-browser';
 import { servePlaygroundFile } from './serve-playground-file';
 
@@ -30,11 +30,10 @@ export async function getPlaygroundRoot(): Promise<string> {
  * Keep the local graph available until Ctrl+C or a process manager requests shutdown.
  */
 export async function servePlayground(
-  root: string, digest: string, version: string,
+  root: string, digest: string, version: string, isSilent: boolean,
 ): Promise<void> {
   const graphPath = `/tmp/${digest}.json`;
   const launchUrl = new URL('http://127.0.0.1/playground');
-  const colors = terminalColors(process.stderr);
   const server = createServer((request, response) => {
     void servePlaygroundFile(root, launchUrl, graphPath, request, response);
   });
@@ -59,24 +58,22 @@ export async function servePlayground(
     setTimeout(() => server.closeAllConnections(), 1000).unref();
   };
 
+  // npm can forward a terminal signal after the HTTP server has already closed.
+  // Keep both handlers installed until this CLI process exits.
   process.on('SIGINT', stop);
   process.on('SIGTERM', stop);
 
-  try {
-    process.stderr.write([
-      '',
-      `${colors.cyan.bold('oas3ts Playground')} ${colors.inverse(` v${version} `)}`,
-      'Opening your graph in the default browser…',
-      colors.cyan.underline(launchUrl.origin),
-      '',
-      `Press ${colors.bold('Ctrl+C')} to stop the local server.\n`,
-    ].join('\n'));
-    void openPlaygroundInBrowser(launchUrl.origin);
-    await once(server, 'close');
-    process.stderr.write(`\n${colors.green.bold('✓ Playground stopped.')} Goodbye!\n`);
-  }
-  finally {
-    process.off('SIGINT', stop);
-    process.off('SIGTERM', stop);
-  }
+  if (!isSilent) writePlaygroundReady(launchUrl.origin, version);
+
+  void openPlaygroundInBrowser(launchUrl.origin)
+    .catch(() => null)
+    .then((exitCode) => {
+      if (!isSilent && exitCode !== 0 && server.listening) {
+        process.stderr.write('Could not open a browser. Open the URL above manually.\n');
+      }
+    });
+
+  await once(server, 'close');
+
+  if (!isSilent) writePlaygroundStopped();
 }

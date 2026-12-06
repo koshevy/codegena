@@ -10,7 +10,7 @@ import {
 export interface ConvertSourceToGraphProps {
   /**
    * Keep declaration references even when a file import connects the same two
-   * single-declaration files. CLI inspection needs both relationships.
+   * single-declaration files.
    */
   includeRedundantReferences?: boolean;
   mode?: 'singleFile' | 'separateFiles';

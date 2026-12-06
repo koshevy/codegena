@@ -12,46 +12,33 @@ Built on `@codegena/oas3-core`, it handles schema types, references, and composi
 From the repository root, run `npx nx run oas3-visitor-typescript:build-cli`,
 then `npx oas3ts --version` to check the linked executable.
 
-## Analyze a specification
+## Explore a specification graph
 
-Run `npx oas3ts analyze <schema>` to see how many TypeScript files and declarations
-the specification produces, which files have the most incoming imports, and which
-conversion warnings point back to the source. Analysis leaves your working directory
-untouched.
+`npx oas3ts graph <schema>` writes graph-core’s JSON to stdout. The `nodes` array
+contains generated files and declarations with their TypeScript source. The
+`edges` array records imports, references and directory membership. Conversion
+diagnostics and their source locations are in `logs`.
 
 ```sh
-npx oas3ts analyze github.json
-npx oas3ts analyze github.json --inspect _common/basic-error.ts
-npx oas3ts analyze github.json --inspect '_common/basic-error.ts::BasicError'
-npx oas3ts analyze github.json --format json > report.json
-npx oas3ts analyze github.json --serve-ui
+npx oas3ts graph github.json --silent=true > github.graph.json
+npx oas3ts graph github.json --format=web
+npx oas3ts graph account.jsonc --format=graphviz | dot -Tsvg -o account.svg
 ```
 
-Inspect a file to see its declarations, imports, and the files that import it.
-Inspect a declaration by name or by `file.ts::Name` to see its source location,
-what it references, and which declarations reference it. Add `--format json`
-to either query for machine-readable output. The text summary previews the
-first five diagnostics in a table with their source locations. Terminal tables
-highlight titles, inspected files and declarations, and diagnostic severity.
-Set `NO_COLOR=1` to disable colors. Piped tables default to plain text.
-JSON includes every diagnostic in the selected report.
+**JSON** is the default. **Web** opens the graph in the local Playground and
+prints its URL. Press Ctrl+C to stop the server. **Graphviz** writes directed
+DOT, including file-to-declaration links. The last example uses Graphviz’s
+`dot` executable to render the SVG.
 
-The CLI caches the graph in the system temporary directory. Subsequent queries
-reuse it when the specification's SHA-256 checksum, source filename, and CLI
-version match. An untitled schema can derive its root declaration name from
-the filename. Run `npx oas3ts analyze github.json --clearCache` to discard
-the cached graph for that specification and rebuild it before reporting.
+The global `--silent` option defaults to `false`. Set it to `true` to hide
+greetings, progress and server messages. Errors still go to stderr. Graph JSON
+and DOT go to stdout in either mode.
 
-**Explore the graph in a browser.** `--serve-ui` opens the Playground in your
-default browser and prints a local URL you can open manually. It shows the generated files,
-declarations and original schema from the CLI conversion. Press **Ctrl+C**
-to stop the server. Its messages go to stderr, so `--format json` still
-writes only the report to stdout.
-
-The CLI writes the browser graph to `static/playground-mf-remote/tmp/<sha256>.json`
-inside the installed package. This directory must be writable. Each server
-binds to an available loopback port and exposes only its selected graph.
-Local graphs are excluded from npm packages.
+The CLI reuses the converted graph from the system temporary directory when the
+specification checksum, filename and CLI version match. Web mode serves the
+selected graph from `static/playground-mf-remote/tmp/<sha256>.json` inside the
+installed package. This directory must be writable. Local graphs are excluded
+from npm packages.
 
 ## Convert a schema to a graph
 

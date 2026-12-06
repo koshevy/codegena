@@ -24,7 +24,7 @@ test('opens the CLI graph and searches its declarations after reload', async ({
   const cli = spawn(process.execPath, [
     '--permission', '--allow-fs-read=*', '--allow-fs-write=*', ...networkPermission,
     join(workspaceRoot, 'dist/oas3ts/cli.esm.js'),
-    'analyze', schema, '--serve-ui',
+    'graph', schema, '--format=web',
   ], { stdio: ['ignore', 'ignore', 'pipe'], env: { ...process.env, NO_COLOR: '1' } });
   const closed = once(cli, 'close');
   const lines = createInterface({ input: cli.stderr });

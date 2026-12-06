@@ -11,7 +11,7 @@ desktop Chrome and iPhone 15, with independent browser contexts and no retries.
 | 01 | 🔴 P0 | 🟢 Implemented | Open the 1Password URL and search for ApiRequest. Results come from PWA, the page fits the viewport, and there are no example links. |
 | 02 | 🔴 P0 | 🟢 Implemented | Open the root URL on a slow connection. The conversion placeholder gives way to the Account specification. Both states omit the example bar. |
 | 03 | 🔴 P0 | 🟢 Implemented | Open a route whose specUrl points to another origin. Show an error and do not load the foreign specification. |
-| 04 | 🔴 P0 | 🟢 Implemented | Run `oas3ts analyze --serve-ui` where the OS cannot launch a browser. Open the printed URL, find a declaration, and repeat the search after reload. The graph has no example bar. |
+| 04 | 🔴 P0 | 🟢 Implemented | Run `oas3ts graph <schema> --format=web` where the OS cannot launch a browser. Open the printed URL, find a declaration, and repeat the search after reload. The graph has no example bar. |
 
 The landing's [embedded journeys](../../apps/landing-mf-host-e2e/TESTCASES.md)
 also check shared appearance during conversion, host navigation, and switching
