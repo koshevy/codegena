@@ -81,6 +81,40 @@ describe('PUB-06 oas3ts graph', () => {
     },
   );
 
+  it('locates declarations and warnings in formatted HTTP JSON', async () => {
+    const name = 'compact-account.json';
+    const fixture = `/opt/e2e/specifications/${name}`;
+    const raw = await run('graph', fixture, '--silent');
+
+    expect(JSON.parse(raw.stdout)).toMatchObject({
+      logs: [expect.objectContaining({
+        jsoncNode: expect.objectContaining({ line: 1 }),
+      })],
+    });
+
+    const web = await runWorkspaceCommand('env', [
+      `TMPDIR=${directory}`, 'node', 'serve-graph.mjs', fixture, 'SIGINT',
+      directory, 'true', 'http',
+    ], cliConsumer);
+
+    const user = expect.objectContaining({
+      id: 'user.ts::User',
+      data: expect.objectContaining({
+        sourceLocation: { fileName: name, line: 10, col: 13 },
+      }),
+    });
+
+    expect(JSON.parse(web.stdout)).toMatchObject({
+      nodes: expect.arrayContaining([user]),
+      logs: [expect.objectContaining({
+        jsoncNode: { fileName: name, line: 13, col: 15 },
+      })],
+    });
+    await expect(run('graph', fixture, '--silent')).resolves.toMatchObject({
+      stdout: raw.stdout,
+    });
+  });
+
   it('rejects unsupported formats, removed options and missing input', async () => {
     await expect(run('analyze', account)).rejects.toMatchObject({
       stdout: '', stderr: expect.stringContaining('analyze'),

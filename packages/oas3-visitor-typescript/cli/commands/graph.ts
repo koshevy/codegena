@@ -3,6 +3,7 @@ import type { CommandModule } from 'yargs';
 import type { CliOptions } from '../cli-options';
 import { formatGraphviz, loadGraph } from '../graph';
 import { getPlaygroundRoot, servePlayground, writePlaygroundGraph } from '../playground';
+import { getSchemaFileName, resolveSchemaLocation } from '../read-schema-source';
 import { writeGraphStart } from '../terminal-output';
 
 interface GraphCommandOptions extends CliOptions {
@@ -20,7 +21,7 @@ export function createGraphCommand(version: string): CommandModule<
       .positional('schema', {
         type: 'string',
         demandOption: true,
-        describe: 'Path to a JSON Schema or OpenAPI specification',
+        describe: 'File path or HTTP(S) URL to a JSON Schema or OpenAPI specification',
       })
       .option('format', {
         choices: ['json', 'web', 'graphviz'] as const,
@@ -29,11 +30,14 @@ export function createGraphCommand(version: string): CommandModule<
         describe: 'Write graph JSON, open the Playground, or write Graphviz DOT',
       }),
     handler: async ({ schema, format, silent }) => {
-      writeGraphStart(schema, silent);
+      const location = resolveSchemaLocation(schema);
 
-      const { graph, sourceText } = await loadGraph(schema, version);
+      writeGraphStart(getSchemaFileName(location), silent);
 
-      if (format === 'web') {
+      const isWeb = format === 'web';
+      const { graph, sourceText } = await loadGraph(location, version, isWeb);
+
+      if (isWeb) {
         const root = await getPlaygroundRoot();
         const digest = await writePlaygroundGraph(root, graph, sourceText);
 
@@ -41,7 +45,9 @@ export function createGraphCommand(version: string): CommandModule<
         return;
       }
 
-      const output = format === 'json' ? JSON.stringify(graph) : formatGraphviz(graph);
+      const output = format === 'json'
+        ? JSON.stringify(graph)
+        : formatGraphviz(graph);
 
       process.stdout.write(`${output}\n`);
     },

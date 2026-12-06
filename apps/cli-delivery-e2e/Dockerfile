@@ -30,6 +30,7 @@ for version in "$TYPESCRIPT_5_VERSION" "$TYPESCRIPT_6_VERSION" "$TYPESCRIPT_7_VE
 done
 npm cache clean --force
 SH
+RUN apk add --no-cache openssl
 COPY dist/oas3-core/ /opt/packages/oas3-core/
 COPY dist/oas3-visitor-typescript/ /opt/packages/oas3-visitor-typescript/
 COPY dist/playground-ui/ /opt/packages/playground-ui/
@@ -46,6 +47,7 @@ COPY apps/cli-delivery-e2e/docker-files/.npmrc /home/node/.npmrc
 COPY apps/cli-delivery-e2e/docker-files/consumers/ ./templates/
 COPY --chown=node:node apps/cli-delivery-e2e/docker-files/cli-consumer/render-single-file.mjs.template /tmp/cli-consumer/render-single-file.mjs
 COPY --chown=node:node apps/cli-delivery-e2e/docker-files/cli-consumer/serve-graph.mjs.template /tmp/cli-consumer/serve-graph.mjs
+COPY apps/cli-delivery-e2e/docker-files/cli-consumer/with-schema-url.mjs.template /tmp/cli-consumer/with-schema-url.mjs
 COPY apps/cli-delivery-e2e/docker-files/specifications/ ./specifications/
 COPY dist/apps/playground-mf-remote/specifications/pet-store.json ./specifications/
 COPY dist/apps/playground-mf-remote/specifications/one-password.json ./specifications/

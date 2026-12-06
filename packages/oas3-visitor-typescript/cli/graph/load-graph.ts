@@ -6,7 +6,10 @@ import { lstat, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 
-function checksum(value: Buffer | string): string {
+import { formatPlaygroundSource } from './format-playground-source';
+import { readSchemaSource } from '../read-schema-source';
+
+function checksum(value: string): string {
   return createHash('sha256').update(value).digest('hex');
 }
 
@@ -72,14 +75,18 @@ async function cacheGraph(file: string, graph: GraphPayload): Promise<void> {
  * filename can produce a different root declaration for an untitled schema.
  */
 export async function loadGraph(
-  schemaPath: string, version: string,
+  location: string | URL, version: string,
+  shouldFormatSource: boolean,
 ): Promise<{ graph: GraphPayload; sourceText: string }> {
-  const bytes = await readFile(schemaPath);
-  const sourceFileId = basename(schemaPath);
+  const { bytes, sourceFileId: sourceId } = await readSchemaSource(location);
+  const sourceFileId = typeof location === 'string' ? basename(location) : sourceId;
+  const originalText = bytes.toString('utf8');
+  const sourceText = shouldFormatSource
+    ? formatPlaygroundSource(originalText)
+    : originalText;
   const directory = await privateCacheDirectory();
   const namespace = checksum(JSON.stringify({ version, sourceFileId }));
-  const file = directory && join(directory, `${checksum(bytes)}-${namespace}.cache`);
-  const sourceText = bytes.toString('utf8');
+  const file = directory && join(directory, `${checksum(sourceText)}-${namespace}.cache`);
 
   if (file) {
     const cached = await readCachedGraph(file);

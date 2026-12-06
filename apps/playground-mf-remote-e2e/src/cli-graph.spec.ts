@@ -46,6 +46,20 @@ test('opens the CLI graph and searches its declarations after reload', async ({
     }
   });
 
+  async function expectFormattedSource(): Promise<void> {
+    if (testInfo.project.use.isMobile) {
+      await page.getByRole('button', { name: 'JSON Schema', exact: true }).click();
+    }
+
+    const editor = page.locator('.monaco-editor').filter({
+      has: page.getByRole('textbox', { name: 'Source schema code editor' }),
+    });
+    const sourceLines = editor.locator('.view-line');
+
+    await expect(sourceLines.first()).toHaveText('{');
+    await expect(sourceLines.nth(1)).toHaveText(/^\s{2}"title":\s"ParcelTracking",$/);
+  }
+
   async function findParcel(): Promise<void> {
     const searchButton = page.getByRole('button', {
       name: 'Search in files and directories',
@@ -68,6 +82,7 @@ test('opens the CLI graph and searches its declarations after reload', async ({
     await expect.poll(() => diagnostics).toContain(
       'Could not open a browser. Open the URL above manually.',
     );
+    await expectFormattedSource();
     await findParcel();
     await page.reload();
     await findParcel();

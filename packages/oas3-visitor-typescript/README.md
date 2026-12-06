@@ -12,6 +12,16 @@ Built on `@codegena/oas3-core`, it handles schema types, references, and composi
 From the repository root, run `npx nx run oas3-visitor-typescript:build-cli`,
 then `npx oas3ts --version` to check the linked executable.
 
+## Convert a specification to TypeScript
+
+```sh
+npx oas3ts convert schema.json -o ./generated
+```
+
+Both `convert` and `graph` accept a local path or an HTTP or HTTPS URL to a JSON
+Schema or OpenAPI specification. Quote URLs that contain query parameters.
+`convert` also accepts the input through `--schemaFilePath`.
+
 ## Explore a specification graph
 
 `npx oas3ts graph <schema>` writes graph-core’s JSON to stdout. The `nodes` array
@@ -21,12 +31,13 @@ diagnostics and their source locations are in `logs`.
 
 ```sh
 npx oas3ts graph github.json --silent=true > github.graph.json
-npx oas3ts graph github.json --format=web
+npx oas3ts graph "https://petstore3.swagger.io/api/v3/openapi.json" --format=web
 npx oas3ts graph account.jsonc --format=graphviz | dot -Tsvg -o account.svg
 ```
 
 **JSON** is the default. **Web** opens the graph in the local Playground and
-prints its URL. Press Ctrl+C to stop the server. **Graphviz** writes directed
+prints its URL. The source editor displays indented JSON and JSONC, with
+declaration links and warnings pointing to the displayed lines. Press Ctrl+C to stop the server. **Graphviz** writes directed
 DOT, including file-to-declaration links. The last example uses Graphviz’s
 `dot` executable to render the SVG.
 

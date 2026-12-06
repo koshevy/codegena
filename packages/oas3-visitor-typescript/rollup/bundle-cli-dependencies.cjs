@@ -38,7 +38,7 @@ function bundleCliDependencies(config) {
             target: 'node22',
             // The local alias resolves graph-core to its TypeScript workspace.
             // Bundle it so Node can run the same binary locally and after installation.
-            external: ['@codegena/oas3-*', 'open', 'yargs'],
+            external: ['@codegena/oas3-*', 'jsonc-parser', 'open', 'yargs'],
             write: false,
             metafile: true,
             sourcemap: 'inline',

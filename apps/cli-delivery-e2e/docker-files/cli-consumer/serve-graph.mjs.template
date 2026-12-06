@@ -4,10 +4,21 @@ import { createHash } from 'node:crypto';
 import { once } from 'node:events';
 import { watch } from 'node:fs';
 import { readFile, readlink } from 'node:fs/promises';
-import { join } from 'node:path';
+import { createServer } from 'node:http';
+import { basename, join } from 'node:path';
 import { stripVTControlCharacters } from 'node:util';
 
-const [schema, shutdownSignal, directory, silent] = process.argv.slice(2);
+const [fixture, shutdownSignal, directory, silent, protocol] = process.argv.slice(2);
+const source = await readFile(fixture, 'utf8');
+const server = protocol === 'http'
+  ? createServer((_, response) => response.end(source)).listen(0, '127.0.0.1')
+  : undefined;
+
+if (server) await once(server, 'listening');
+
+const schema = server
+  ? `http://127.0.0.1:${server.address().port}/${basename(fixture)}`
+  : fixture;
 const browserUrl = join(directory, 'browser-url');
 const watcher = watch(directory);
 // xdg-open hands its URL to BROWSER. Record that argument in the headless consumer.
@@ -47,13 +58,16 @@ try {
   const bytes = Buffer.from(await graph.arrayBuffer());
   assert.equal(graphPath, `/tmp/${createHash('sha256').update(bytes).digest('hex')}.json`);
   const snapshot = JSON.parse(bytes);
-  assert.equal(snapshot.sourceSchemaText, await readFile(schema, 'utf8'));
+  const expectedSource = JSON.stringify(JSON.parse(source), null, 2);
+  assert.equal(snapshot.sourceSchemaText, `${expectedSource}\n`);
   assert.ok(snapshot.graph.nodes.some((node) => node.id === 'user.ts::User'));
   assert.ok(snapshot.graph.edges.length > 0);
+  process.stdout.write(JSON.stringify(snapshot.graph));
   assert.equal((await fetch(new URL('/tmp/another.json', url))).status, 404);
   assert.equal((await fetch(url, { method: 'POST' })).status, 405);
 }
 finally {
+  server?.close();
   watcher.close();
   // A terminal interrupts the foreground group. npm also forwards that signal.
   if (cli.exitCode === null && cli.signalCode === null) process.kill(-cli.pid, shutdownSignal);

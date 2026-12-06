@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import { basename } from 'node:path';
 import * as z from 'zod/mini';
 
-import { convertCommand, createGraphCommand } from './commands';
+import { createConvertCommand, createGraphCommand } from './commands';
 
 const requireFromCli = createRequire(import.meta.url);
 const cliPackage = z.object({ name: z.string(), version: z.string() });
@@ -33,7 +33,7 @@ export async function runCli(args = process.argv.slice(2)): Promise<void> {
     .check(() => args.every((arg) => (
       !arg.startsWith('--silent=') || arg === '--silent=true' || arg === '--silent=false'
     )) || 'Use --silent=true or --silent=false')
-    .command(convertCommand)
+    .command(createConvertCommand(args))
     .command(createGraphCommand(packageJson.version))
     .demandCommand(1)
     .strict()

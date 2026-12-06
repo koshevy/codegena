@@ -53,13 +53,17 @@ npm exec -- nx run cli-delivery-e2e:e2e --dontSkipTestsForWindows=true --testNam
 - **PUB-04** checks the greeting, commands and options in `oas3ts --help`.
   Running `oas3ts` without arguments shows the same help, suggests a command and exits with code 1.
   [Help tests](src/help.spec.ts)
-- **PUB-05** compares single-file CLI output with the installed npm API and
-  checks relative imports in separate-file output. [Conversion tests](src/convert.spec.ts)
+- **PUB-05** compares positional `convert <schema> -o <dir>` output with the installed
+  npm API, checks the required schema, and exercises `--schemaFilePath` in separate-file mode. [Conversion tests](src/convert.spec.ts)
 - **PUB-06** checks the exported JSON graph, DOT relationships, cache reuse and
-  recovery, and errors for invalid CLI input. The web checks open the browser
+  recovery, and errors for invalid CLI input. A single-line HTTP schema checks
+  declaration and warning locations in the formatted web source. The web checks open the browser
   URL, fetch the graph, and interrupt `npx` and its child together. Both SIGINT
   and SIGTERM must exit with code 0, print one farewell in normal mode, and
   leave stderr empty in silent mode. [Graph tests](src/graph.spec.ts)
+
+- **PUB-07** compares `convert` and `graph` output from local files, HTTP and HTTPS.
+  It follows redirects, requests a specific revision and checks HTTP errors. [Schema URL tests](src/schema-url.spec.ts)
 
 Jest removes its containers and registry storage unless you pass
 `--skipShootDownVirtualFs=true`. Run

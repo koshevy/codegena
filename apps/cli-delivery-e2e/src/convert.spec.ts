@@ -61,9 +61,16 @@ describe('oas3ts convert', () => {
       expect(file.stdout).toContain('export ');
     });
 
+    it('requires a schema when given only an output directory', async () => {
+      await expect(runPublishedCli(['convert', '-o', 'single'])).rejects.toMatchObject({
+        code: 1,
+        stderr: expect.stringContaining('Not enough non-option arguments'),
+      });
+    });
+
     it('matches the published npm API for single-file output', async () => {
       const { stdout } = await runPublishedCli([
-        'convert', `--schemaFilePath=${schema}`, '-o=single',
+        'convert', schema, '-o', 'single',
       ]);
       const files = await runWorkspaceCommand('ls', ['single'], cliConsumer);
       const content = await runWorkspaceCommand('cat', ['single/types.ts'], cliConsumer);

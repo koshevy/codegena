@@ -13,6 +13,14 @@ describe('PUB-04 oas3ts --help', () => {
     });
   });
 
+  it('shows the same convert usage with either schema syntax', async () => {
+    const { stdout } = await runPublishedCli(['convert', '--help']);
+    const named = await runPublishedCli(['convert', '--schemaFilePath=x.json', '--help']);
+
+    expect(stdout).toContain('oas3-visitor-typescript convert <schema>');
+    expect(named.stdout).toBe(stdout);
+  });
+
   it('describes the program in its help output', async () => {
     const { stdout } = await runPublishedCli(['--help']);
     const greeting = await runWorkspaceCommand('node', [
@@ -23,8 +31,8 @@ describe('PUB-04 oas3ts --help', () => {
 
     expect(helpText).toContain(greeting.stdout.trimEnd());
     expect(helpText).toContain('oas3-visitor-typescript <command> [options]');
-    expect(helpText).toContain('oas3-visitor-typescript convert');
-    expect(helpText).toContain('oas3-visitor-typescript graph');
+    expect(helpText).toContain('oas3-visitor-typescript convert <schema>');
+    expect(helpText).toContain('oas3-visitor-typescript graph <schema>');
     expect(normalizedHelpText).toContain(
       'Convert a JSON Schema file to TypeScript declarations',
     );

@@ -1,0 +1,46 @@
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { readFile } from 'node:fs/promises';
+import { createServer as httpServer } from 'node:http';
+import { createServer as httpsServer } from 'node:https';
+import { join } from 'node:path';
+
+const [scheme, directory, path, command, ...args] = process.argv.slice(2);
+const schema = await readFile('/opt/e2e/specifications/account.jsonc');
+
+function serveSchema(request, response) {
+  if (request.url === '/latest?revision=2') {
+    response.writeHead(302, { location: '/account.jsonc?revision=2' }).end();
+    return;
+  }
+
+  if (request.url === '/account.jsonc?revision=2') {
+    response.writeHead(200, { 'content-type': 'application/json' }).end(schema);
+    return;
+  }
+
+  response.writeHead(404).end();
+}
+
+const server = scheme === 'https'
+  ? httpsServer({
+    cert: await readFile(join(directory, 'cert.pem')),
+    key: await readFile(join(directory, 'key.pem')),
+  }, serveSchema)
+  : httpServer(serveSchema);
+
+server.listen(0, '127.0.0.1');
+await once(server, 'listening');
+
+try {
+  const url = `${scheme}://127.0.0.1:${server.address().port}${path}`;
+  const child = spawn('npx', ['--offline', '--', 'oas3ts', command, url, ...args], {
+    stdio: 'inherit',
+  });
+  const [code] = await once(child, 'exit');
+
+  process.exitCode = code ?? 1;
+}
+finally {
+  server.close();
+}

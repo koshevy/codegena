@@ -1,13 +1,11 @@
-import { basename } from 'node:path';
-
 import { terminalColors } from './terminal-colors';
 
 const colors = terminalColors(process.stderr);
 
-export function writeGraphStart(schema: string, isSilent: boolean): void {
+export function writeGraphStart(fileName: string, isSilent: boolean): void {
   if (isSilent) return;
 
-  process.stderr.write(`Preparing the graph for ${colors.bold(basename(schema))}…\n`);
+  process.stderr.write(`Preparing the graph for ${colors.bold(fileName)}…\n`);
 }
 
 export function writePlaygroundReady(url: string, version: string): void {
