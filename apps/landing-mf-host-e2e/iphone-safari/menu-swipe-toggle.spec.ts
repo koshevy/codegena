@@ -12,7 +12,9 @@ async function observeToggleDuringSwipe(page: Page): Promise<void> {
     const icon = toggle?.querySelector('.Toggle__icon');
     const paper = document.querySelector('.SwipeOverlay__paper');
 
-    if (!toggle || !icon || !paper) throw new Error('The mobile menu is missing.');
+    if (!toggle || !icon || !paper) {
+      throw new Error('The mobile menu is missing.');
+    }
 
     let dragCrossings = 0;
     let releaseCrossings = 0;
@@ -21,13 +23,21 @@ async function observeToggleDuringSwipe(page: Page): Promise<void> {
     const deadline = window.performance.now() + 5000;
 
     const record = (now: number): void => {
-      if (now < deadline) frame = window.requestAnimationFrame(record);
-      if (window.getComputedStyle(paper).visibility !== 'visible') return;
-      if (toggle.getAttribute('aria-expanded') === 'true') return;
+      if (now < deadline) {
+        frame = window.requestAnimationFrame(record);
+      }
+      if (window.getComputedStyle(paper).visibility !== 'visible') {
+        return;
+      }
+      if (toggle.getAttribute('aria-expanded') === 'true') {
+        return;
+      }
 
       const docsText = paper.querySelector('a[href="/docs"]')?.lastChild;
 
-      if (!(docsText instanceof Text)) return;
+      if (!(docsText instanceof Text)) {
+        return;
+      }
 
       const range = document.createRange();
 
@@ -38,7 +48,9 @@ async function observeToggleDuringSwipe(page: Page): Promise<void> {
       const isCrossing = label.left < mark.right && label.right > mark.left
         && label.top < mark.bottom && label.bottom > mark.top;
 
-      if (!isCrossing) return;
+      if (!isCrossing) {
+        return;
+      }
 
       const hasSurface = ['', '::before'].some((layer) => {
         const style = window.getComputedStyle(toggle, layer || null);
@@ -48,9 +60,15 @@ async function observeToggleDuringSwipe(page: Page): Promise<void> {
           && style.getPropertyValue('backdrop-filter').includes('blur');
       });
 
-      if (paper.closest('[data-dragging]')) dragCrossings += 1;
-      else releaseCrossings += 1;
-      if (hasSurface) protectedCrossings += 1;
+      if (paper.closest('[data-dragging]')) {
+        dragCrossings += 1;
+      }
+      else {
+        releaseCrossings += 1;
+      }
+      if (hasSurface) {
+        protectedCrossings += 1;
+      }
     };
 
     window.addEventListener('read-menu-swipe-crossings', () => {
@@ -88,7 +106,9 @@ test('iPhone Safari shields the menu icon as navigation swipes in at the top', a
       '[aria-label="Open navigation menu"]',
     );
 
-    if (!toggle) throw new Error('The menu toggle did not return after the swipe.');
+    if (!toggle) {
+      throw new Error('The menu toggle did not return after the swipe.');
+    }
 
     window.dispatchEvent(new Event('read-menu-swipe-crossings'));
 

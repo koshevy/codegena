@@ -57,6 +57,7 @@ export function useFocusGraphNodeAfterLayout({
         maxZoom: 1,
         padding: 0.18,
       });
+
       return;
     }
 
@@ -73,6 +74,7 @@ export function useFocusGraphNodeAfterLayout({
         maxZoom: 0.75,
         nodes: [{ id: revealedNodeId }],
       });
+
       return;
     }
 

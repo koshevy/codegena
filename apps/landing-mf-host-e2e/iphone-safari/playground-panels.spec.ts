@@ -19,7 +19,9 @@ async function tapControl(
 
   const bounds = await control.boundingBox();
 
-  if (!bounds) throw new Error('The Playground control is outside the viewport.');
+  if (!bounds) {
+    throw new Error('The Playground control is outside the viewport.');
+  }
 
   await tapSafariPoint(page, screen, {
     x: bounds.x + bounds.width / 2,
@@ -56,7 +58,9 @@ test('iPhone Safari switches between the three Playground panels', async ({
   const header = await page.evaluate(() => {
     const group = document.querySelector('[aria-label="Playground panel"]');
 
-    if (!group) throw new Error('The Playground switcher is missing.');
+    if (!group) {
+      throw new Error('The Playground switcher is missing.');
+    }
 
     const buttons = [...group.querySelectorAll('button')];
 
@@ -114,7 +118,9 @@ test('iPhone Safari switches between the three Playground panels', async ({
     const editor = panel?.querySelector('.monaco-editor');
     const viewport = window.visualViewport;
 
-    if (!panel || !editor || !viewport) return false;
+    if (!panel || !editor || !viewport) {
+      return false;
+    }
 
     const panelBottom = panel.getBoundingClientRect().bottom;
     const editorBottom = editor.getBoundingClientRect().bottom;
@@ -131,7 +137,9 @@ test('iPhone Safari switches between the three Playground panels', async ({
 
   await page.evaluate(() => {
     const observer = new MutationObserver(() => {
-      if (!document.querySelector('[role="tooltip"]')) return;
+      if (!document.querySelector('[role="tooltip"]')) {
+        return;
+      }
 
       document.documentElement.dataset['playgroundTooltipOpened'] = 'true';
       observer.disconnect();
@@ -177,7 +185,9 @@ test('iPhone Safari switches between the three Playground panels', async ({
     const warning = container?.querySelector('button[aria-label^="Scroll to warnings"]');
     const viewport = window.visualViewport;
 
-    if (!scroller || !container || !warning || !viewport) return false;
+    if (!scroller || !container || !warning || !viewport) {
+      return false;
+    }
 
     const overlay = getComputedStyle(container, '::after');
     const overlayHeight = Number(overlay.blockSize.replace('px', ''));
@@ -254,7 +264,9 @@ test('iPhone Safari keeps the Playground loading controls above its toolbar', as
       const cancel = placeholder?.querySelector('button');
       const viewport = window.visualViewport;
 
-      if (!placeholder || !cancel || !viewport) return false;
+      if (!placeholder || !cancel || !viewport) {
+        return false;
+      }
 
       const viewportBottom = viewport.offsetTop + viewport.height;
       const placeholderBottom = placeholder.getBoundingClientRect().bottom;

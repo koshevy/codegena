@@ -114,7 +114,9 @@ export async function nativeSafariPoint(
   const pageMenu = await page.getByRole('button', menu).boundingBox();
   const nativeMenu = await screen.getByRole('button', menu).boundingBox();
 
-  if (!pageMenu || !nativeMenu) throw new Error('The Safari menu position is missing.');
+  if (!pageMenu || !nativeMenu) {
+    throw new Error('The Safari menu position is missing.');
+  }
 
   const scale = nativeMenu.width / pageMenu.width;
 

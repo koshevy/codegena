@@ -58,6 +58,7 @@ export function useGraphNodeClick({
         : toggleSelectedNode(graph, explicitlySelectedIds, node.id, event.shiftKey);
 
       updateSelection(selectedIds, node.id, event.shiftKey);
+
       return;
     }
 

@@ -19,7 +19,9 @@ export function useProgressBlobOffset(
 ): ProgressBlobPosition {
   const stageHeight = useMotionValue(0);
   const stageRef = useCallback<RefCallback<HTMLDivElement>>((stage) => {
-    if (!stage) return;
+    if (!stage) {
+      return;
+    }
 
     const measureStage = (): void => stageHeight.set(stage.clientHeight);
     const observer = new ResizeObserver(measureStage);

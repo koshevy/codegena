@@ -43,7 +43,9 @@ export function createConvertCommand(args: string[]): CommandModule<
           describe: 'Whether to combine declarations or create separate files',
         }),
     handler: async (options) => {
-      if (!options.silent) process.stdout.write(`${createGreeting()}\n`);
+      if (!options.silent) {
+        process.stdout.write(`${createGreeting()}\n`);
+      }
 
       const startedAt = performance.now();
 
@@ -52,6 +54,7 @@ export function createConvertCommand(args: string[]): CommandModule<
         options.outputDir,
         options.mode,
         options.silent,
+        options.plugins,
       );
 
       if (!options.silent) {

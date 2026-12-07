@@ -19,7 +19,9 @@ test('Safari centers the React Flow link below the address bar', async ({
     const link = credit?.querySelector('a');
     const viewport = window.visualViewport;
 
-    if (!area || !credit || !link || !viewport) return null;
+    if (!area || !credit || !link || !viewport) {
+      return null;
+    }
 
     const graph = area.getBoundingClientRect();
     const bounds = credit.getBoundingClientRect();

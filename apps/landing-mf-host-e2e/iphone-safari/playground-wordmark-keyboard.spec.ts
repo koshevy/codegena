@@ -52,7 +52,9 @@ test('Safari keeps the Playground wordmark painted through JSON keyboard use', a
         '[data-playground-status-artwork] svg',
       );
 
-      if (!wordmark) throw new Error('The wordmark is missing.');
+      if (!wordmark) {
+        throw new Error('The wordmark is missing.');
+      }
 
       wordmark.style.visibility = value;
       await new Promise<void>((resolve) => requestAnimationFrame(() => {

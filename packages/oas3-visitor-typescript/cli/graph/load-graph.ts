@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 
 import { formatPlaygroundSource } from './format-playground-source';
+import { loadVisitorPlugins } from '../load-visitor-plugins';
 import { readSchemaSource } from '../read-schema-source';
 
 function checksum(value: string): string {
@@ -26,7 +27,9 @@ async function privateCacheDirectory(): Promise<string | undefined> {
     return undefined;
   }
 
-  if (!info.isDirectory()) return undefined;
+  if (!info.isDirectory()) {
+    return undefined;
+  }
 
   if (uid !== undefined && (info.uid !== uid || (info.mode & 0o077) !== 0)) {
     return undefined;
@@ -77,28 +80,40 @@ async function cacheGraph(file: string, graph: GraphPayload): Promise<void> {
 export async function loadGraph(
   location: string | URL, version: string,
   shouldFormatSource: boolean,
+  plugins?: string,
 ): Promise<{ graph: GraphPayload; sourceText: string }> {
-  const { bytes, sourceFileId: sourceId } = await readSchemaSource(location);
+  const {
+    bytes, sourceFileId: sourceId, location: sourceLocation,
+  } = await readSchemaSource(location);
+
   const sourceFileId = typeof location === 'string' ? basename(location) : sourceId;
+
   const originalText = bytes.toString('utf8');
   const sourceText = shouldFormatSource
     ? formatPlaygroundSource(originalText)
     : originalText;
-  const directory = await privateCacheDirectory();
+
+  const visitors = await loadVisitorPlugins(plugins, sourceLocation);
+  const directory = visitors.length ? undefined : await privateCacheDirectory();
+
   const namespace = checksum(JSON.stringify({ version, sourceFileId }));
   const file = directory && join(directory, `${checksum(sourceText)}-${namespace}.cache`);
 
   if (file) {
     const cached = await readCachedGraph(file);
 
-    if (cached) return { graph: cached, sourceText };
+    if (cached) {
+      return { graph: cached, sourceText };
+    }
   }
 
   const graph = await convertSourceToGraph(
-    { sourceFileId, sourceText }, [new TypescriptParserVisitor()],
+    { sourceFileId, sourceText }, [new TypescriptParserVisitor(), ...visitors],
   );
 
-  if (file) await cacheGraph(file, graph);
+  if (file) {
+    await cacheGraph(file, graph);
+  }
 
   return { graph, sourceText };
 }

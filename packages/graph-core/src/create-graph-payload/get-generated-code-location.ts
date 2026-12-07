@@ -21,7 +21,7 @@ export function getGeneratedCodeLocation(
     const nextCharacter = line.at(col + keySnippet.length);
 
     return line.slice(0, col).trim().length === 0
-      && (nextCharacter === undefined || /[\s<={.]/.test(nextCharacter));
+      && (nextCharacter === undefined || /[\s(<={.]/.test(nextCharacter));
   });
 
   if (lineIndex === -1) {

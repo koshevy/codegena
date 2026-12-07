@@ -29,6 +29,7 @@ export function useSearchDrawerPeelTabHotkey(onClick: () => void): void {
       if (hasShiftChord || event.altKey || event.ctrlKey || event.metaKey) {
         lastShiftReleaseAt = undefined;
         hasShiftChord = false;
+
         return;
       }
 

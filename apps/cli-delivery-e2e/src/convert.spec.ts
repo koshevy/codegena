@@ -161,8 +161,7 @@ describe('oas3ts convert', () => {
             'rejects invalid data on TypeScript %s',
             async (version) => {
               const { error, errorLines } = await getCompilerErrors(
-                project,
-                version,
+                () => compileConsumer(project, version, 'tsconfig.invalid.json'),
                 /^invalid\.ts\((\d+),\d+\): error TS2322:/,
               );
 
@@ -176,8 +175,7 @@ describe('oas3ts convert', () => {
             'rejects default import on TypeScript %s',
             async (version) => {
               const { error, errorLines } = await getCompilerErrors(
-                project,
-                version,
+                () => compileConsumer(project, version, 'tsconfig.invalid.json'),
                 /^invalid\.ts\((\d+),\d+\): error TS(?:1192|2613):/,
               );
 

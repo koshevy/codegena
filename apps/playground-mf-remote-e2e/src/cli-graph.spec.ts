@@ -25,7 +25,12 @@ test('opens the CLI graph and searches its declarations after reload', async ({
     '--permission', '--allow-fs-read=*', '--allow-fs-write=*', ...networkPermission,
     join(workspaceRoot, 'dist/oas3ts/cli.esm.js'),
     'graph', schema, '--format=web',
-  ], { stdio: ['ignore', 'ignore', 'pipe'], env: { ...process.env, NO_COLOR: '1' } });
+    '--plugins=@codegena-preview/oas3-visitor-typescript-plugins/ajv-validators',
+  ], {
+    stdio: ['ignore', 'ignore', 'pipe'],
+    env: { ...process.env, NO_COLOR: '1' },
+  });
+
   const closed = once(cli, 'close');
   const lines = createInterface({ input: cli.stderr });
   const ready = Promise.withResolvers<string>();
@@ -35,9 +40,12 @@ test('opens the CLI graph and searches its declarations after reload', async ({
   lines.on('line', (line: string) => {
     diagnostics.push(line);
 
-    if (/^http:\/\/127\.0\.0\.1:\d+$/.test(line)) ready.resolve(line);
+    if (/^http:\/\/127\.0\.0\.1:\d+$/.test(line)) {
+      ready.resolve(line);
+    }
   });
   lines.once('close', () => ready.reject(new Error(diagnostics.join('\n'))));
+
   page.on('request', (request) => {
     const url = new URL(request.url());
 
@@ -60,7 +68,7 @@ test('opens the CLI graph and searches its declarations after reload', async ({
     await expect(sourceLines.nth(1)).toHaveText(/^\s{2}"title":\s"ParcelTracking",$/);
   }
 
-  async function findParcel(): Promise<void> {
+  async function findDeclaration(name: string): Promise<void> {
     const searchButton = page.getByRole('button', {
       name: 'Search in files and directories',
     });
@@ -69,12 +77,20 @@ test('opens the CLI graph and searches its declarations after reload', async ({
     await expect(page.getByRole('navigation', { name: 'Example specifications' }))
       .toHaveCount(0);
     await searchButton.click();
-    await page.getByRole('combobox').fill('ParcelTracking');
+    await page.getByRole('combobox').fill(name);
 
-    const declaration = page.getByRole('option', { name: /^ParcelTracking\b/ }).first();
+    const declaration = page.getByRole('option').filter({
+      has: page.getByText(name, { exact: true }),
+    }).first();
 
     await expect(declaration).toBeVisible();
     await declaration.click();
+  }
+
+  async function openGeneratedCode(): Promise<void> {
+    if (testInfo.project.use.isMobile) {
+      await page.getByRole('button', { name: 'TypeScript', exact: true }).click();
+    }
   }
 
   try {
@@ -83,13 +99,30 @@ test('opens the CLI graph and searches its declarations after reload', async ({
       'Could not open a browser. Open the URL above manually.',
     );
     await expectFormattedSource();
-    await findParcel();
+    await findDeclaration('ParcelTracking');
     await page.reload();
-    await findParcel();
+    await findDeclaration('isParcelTracking');
+
+    await openGeneratedCode();
+
+    const glyph = page.getByRole('button', {
+      name: 'Reveal isParcelTracking in source schema at line 1',
+    });
+
+    await expect(glyph).toBeVisible();
+    await glyph.click();
+    await expect(page.locator('.Playground__source .line-numbers.active-line-number'))
+      .toHaveText('1');
+
     expect(conversions).toEqual([]);
   }
   finally {
-    cli.kill('SIGTERM');
-    await closed;
+    try {
+      await page.close();
+    }
+    finally {
+      cli.kill('SIGTERM');
+      await closed;
+    }
   }
 });

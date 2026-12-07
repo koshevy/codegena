@@ -5,6 +5,12 @@
   "main": "../../dist/oas3-visitor-typescript/index.cjs",
   "module": "../../dist/oas3-visitor-typescript/index.esm.js",
   "types": "../../dist/oas3-visitor-typescript/index.esm.d.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./greeting": "./greeting/index.ts",
+    "./package.json": "./package.json",
+    "./prettier-options": "./prettier-options/index.ts"
+  },
   "bin": {
     "oas3-visitor-typescript": "./cli.esm.js",
     "oas3ts": "./cli.esm.js",
@@ -66,6 +72,7 @@
   "dependencies": {
     "@codegena/graph-core": "*",
     "@codegena/oas3-core": "*",
+    "import-meta-resolve": "^4.2.0",
     "open": "^10.1.0",
     "pathe": "^2.0.3",
     "prettier": "^3.9.10",

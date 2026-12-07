@@ -4,7 +4,9 @@ import { useMemo } from 'react';
 
 export function useContextMenuItems(onHide?: () => void): ContextMenuItem[] | undefined {
   return useMemo(() => {
-    if (!onHide) return;
+    if (!onHide) {
+      return;
+    }
 
     return [{
       icon: <PanelRightClose aria-hidden />,

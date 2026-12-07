@@ -5,7 +5,9 @@ export async function openPlaygroundInBrowser(url: string): Promise<number | nul
   const launcher = await open(url);
   const isRunning = launcher.exitCode === null && launcher.signalCode === null;
 
-  if (isRunning) await once(launcher, 'close');
+  if (isRunning) {
+    await once(launcher, 'close');
+  }
 
   return launcher.exitCode;
 }

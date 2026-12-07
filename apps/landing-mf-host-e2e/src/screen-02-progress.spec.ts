@@ -191,7 +191,9 @@ async function checkDollyHandoff(
   label: string,
   getScale: () => Promise<number>,
 ): Promise<void> {
-  if (isMobile) return;
+  if (isMobile) {
+    return;
+  }
 
   const color = await overlay.evaluate((element) => (
     getComputedStyle(element).backgroundColor

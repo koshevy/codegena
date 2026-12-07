@@ -15,7 +15,7 @@ Programs and command-line users need the same JSON Schema-to-TypeScript conversi
 > [!IMPORTANT]
 > **The npm API MUST own conversion. The CLI MUST call it and write its result groups rather than implement a second conversion pipeline.**
 
-- **🧩 Public conversion:** [`jsonSchemaToTypescript`](../src/json-schema-to-typescript.ts) takes OAS3 Core extraction inputs, required `singleFile` or `separateFiles` mode, optional root name, and visitor options. It uses `UltimateParser` with `TypescriptParserVisitor` and returns groups with filenames, declarations, AST, and renderers, not just text.
+- **🧩 Public conversion:** [`jsonSchemaToTypescript`](../src/json-schema-to-typescript.ts) takes OAS3 Core extraction inputs, required `singleFile` or `separateFiles` mode, optional root name, and visitor options. It uses `UltimateParser` with `TypescriptParserVisitor` and returns groups with filenames, declarations, AST, and renderers. Optional visitors run in order after the TypeScript visitor. Each contributes its own groups and can read the primary groups when it needs to link to a generated declaration.
 - **📦 Package API:** [`src/index.ts`](../src/index.ts) exports the function, props type, and version. The [`oas3-visitor-typescript` binary](../package.json) uses a separate [`cli/index.ts`](../cli/index.ts) entrypoint.
 - **🎨 Shared greeting:** The small [`greeting` entrypoint](../greeting/index.ts)
   exports the CLI's `createGreeting` for browser illustrations without loading

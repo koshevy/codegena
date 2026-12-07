@@ -1037,8 +1037,12 @@ helper in the source sets that use it.
 
 - **Control flow:** Related invalid cases **SHOULD** return early together so
   the successful path stays at one indentation level.
+- **Braces:** Conditional and loop bodies in JavaScript and TypeScript **MUST**
+  use braces, including single-statement bodies.
 - **Spacing:** Independent `if` constructions **MUST** have a blank line
-  between them; an `else` chain remains one construction.
+  between them; an `else` chain remains one construction. A `return` that
+  follows another statement in the same block **MUST** have a blank line
+  before it.
 
 The [OpenAPI guards](packages/oas3-core/oas3/oas3-type-guards.ts) show this pattern.
 

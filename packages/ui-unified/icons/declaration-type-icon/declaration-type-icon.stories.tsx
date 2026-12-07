@@ -7,6 +7,7 @@ import type { DeclarationGlyphKind } from './declaration-type-icon.props';
 
 const declarationKinds: DeclarationGlyphKind[] = [
   'Interface',
+  'Function',
   'Namespace',
   'Union',
   'Intersection',

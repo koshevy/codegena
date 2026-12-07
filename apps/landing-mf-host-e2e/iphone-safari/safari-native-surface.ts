@@ -18,7 +18,9 @@ export async function tapSafariControl(
 
   const bounds = await control.boundingBox();
 
-  if (!bounds) throw new Error('The control has no visible hit target.');
+  if (!bounds) {
+    throw new Error('The control has no visible hit target.');
+  }
 
   await tapSafariPoint(page, screen, {
     x: bounds.x + bounds.width / 2,
@@ -54,7 +56,9 @@ export async function captureSafariFrame(
     width: window.visualViewport?.width ?? window.innerWidth,
   }));
 
-  if (!web || !native) throw new Error('Cannot align Safari web and native bounds.');
+  if (!web || !native) {
+    throw new Error('Cannot align Safari web and native bounds.');
+  }
 
   const top = native.y / (native.width / web.width) - web.y;
 
@@ -89,7 +93,9 @@ export async function sampleSafariChrome(
     const canvas = document.createElement('canvas');
     const paint = canvas.getContext('2d');
 
-    if (!paint) throw new Error('Cannot sample native Safari pixels.');
+    if (!paint) {
+      throw new Error('Cannot sample native Safari pixels.');
+    }
 
     const width = bitmap.width;
     const scale = width / bounds.width;

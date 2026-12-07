@@ -351,7 +351,9 @@ test('02.01 — mobile Chromium fits short code drawers to the last line', {
     const header = panel?.querySelector('.SlideWindow__header');
     const firstLine = element.querySelector('[data-line="1"]');
 
-    if (!header || !firstLine) throw new Error('The code preview is incomplete.');
+    if (!header || !firstLine) {
+      throw new Error('The code preview is incomplete.');
+    }
 
     return Math.abs(
       firstLine.getBoundingClientRect().top - header.getBoundingClientRect().bottom,
@@ -373,7 +375,9 @@ test('02.01 — mobile Chromium fits short code drawers to the last line', {
     const paper = element.closest('[role="dialog"]');
     const lastLine = element.querySelector('[data-line]:last-child');
 
-    if (!paper || !lastLine) throw new Error('The open code drawer is incomplete.');
+    if (!paper || !lastLine) {
+      throw new Error('The open code drawer is incomplete.');
+    }
 
     return Math.max(
       Math.abs(window.innerHeight - paper.getBoundingClientRect().bottom),

@@ -8,7 +8,9 @@ import { tapHeroPlayground } from './safari-native-surface';
 async function spreadTwoFingers(device: Device): Promise<void> {
   const endpoint = process.env['MOBILECLI_RPC_URL'];
 
-  if (!endpoint) throw new Error('The iPhone Safari simulator bridge is required.');
+  if (!endpoint) {
+    throw new Error('The iPhone Safari simulator bridge is required.');
+  }
 
   // The Mobilewright gesture adapter only supports one finger.
   const response = await fetch(endpoint, {
@@ -37,7 +39,9 @@ async function pinchAndMeasurePageScale(page: Page, device: Device): Promise<num
   await page.evaluate(() => {
     const viewport = window.visualViewport;
 
-    if (!viewport) throw new Error('Safari did not expose its visual viewport.');
+    if (!viewport) {
+      throw new Error('Safari did not expose its visual viewport.');
+    }
 
     const root = document.documentElement;
 
@@ -75,7 +79,9 @@ async function openGraph(page: Page, screen: Screen): Promise<void> {
 
   const button = await graphButton.boundingBox();
 
-  if (!button) throw new Error('The Graph button has no visible hit target.');
+  if (!button) {
+    throw new Error('The Graph button has no visible hit target.');
+  }
 
   await tapSafariPoint(page, screen, {
     x: button.x + button.width / 2,
@@ -95,7 +101,9 @@ test('Safari pinches the Playground graph without zooming the page', async ({
   const readGraphScale = (): Promise<number> => page.evaluate(() => {
     const graph = document.querySelector('.react-flow__viewport');
 
-    if (!graph) throw new Error('The Playground graph viewport is missing.');
+    if (!graph) {
+      throw new Error('The Playground graph viewport is missing.');
+    }
 
     const matrix = new DOMMatrix(getComputedStyle(graph).transform);
 

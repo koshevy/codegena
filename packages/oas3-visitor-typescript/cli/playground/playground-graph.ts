@@ -7,11 +7,15 @@ import { join } from 'node:path';
 async function hasDigest(path: string, digest: string): Promise<boolean> {
   const file = await lstat(path);
 
-  if (!file.isFile() || !file.size) return false;
+  if (!file.isFile() || !file.size) {
+    return false;
+  }
 
   const hash = createHash('sha256');
 
-  for await (const chunk of createReadStream(path)) hash.update(chunk);
+  for await (const chunk of createReadStream(path)) {
+    hash.update(chunk);
+  }
 
   return hash.digest().equals(Buffer.from(digest, 'hex'));
 }
@@ -66,7 +70,9 @@ export async function writePlaygroundGraph(
   const digest = createHash('sha256').update(json).digest('hex');
   const directory = join(root, 'tmp');
 
-  if (await hasPlaygroundGraph(root, digest)) return digest;
+  if (await hasPlaygroundGraph(root, digest)) {
+    return digest;
+  }
 
   try {
     await storeGraph(directory, json, digest);

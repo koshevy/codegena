@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { once } from 'node:events';
+import { on, once } from 'node:events';
 import { watch } from 'node:fs';
 import { readFile, readlink } from 'node:fs/promises';
 import { createServer } from 'node:http';
@@ -35,9 +35,30 @@ const output = [];
 cli.stderr.on('data', (chunk) => messages.push(chunk));
 cli.stdout.on('data', (chunk) => output.push(chunk));
 
+async function waitForBrowserLink(signal) {
+  const changes = on(watcher, 'change', { signal, close: ['close'] });
+
+  for await (const [, fileName] of changes) {
+    if (fileName === basename(browserUrl)) {
+      return;
+    }
+  }
+}
+
 try {
   const signal = AbortSignal.timeout(30000);
-  await once(watcher, 'change', { signal });
+  const browserStarted = waitForBrowserLink(signal);
+  const exitedBeforeBrowser = exited.then(([code, exitSignal]) => {
+    const diagnostic = Buffer.concat(messages).toString().trim();
+    throw new Error([
+      'Playground CLI exited before launching the browser',
+      'Process result: ' + (exitSignal ?? code),
+      diagnostic,
+    ].filter(Boolean).join('\n'));
+  });
+
+  await Promise.race([browserStarted, exitedBeforeBrowser]);
+
   const url = new URL(await readlink(browserUrl));
   assert.equal(url.hostname, '127.0.0.1');
   if (silent === 'false') assert.ok(Buffer.concat(messages).toString().includes(url.origin));

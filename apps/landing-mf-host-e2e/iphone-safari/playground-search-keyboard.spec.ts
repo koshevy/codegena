@@ -40,7 +40,9 @@ async function tapButton(page: Page, screen: Screen, name: string): Promise<void
 
   const bounds = await button.boundingBox();
 
-  if (!bounds) throw new Error(`The ${name} button has no tap target.`);
+  if (!bounds) {
+    throw new Error(`The ${name} button has no tap target.`);
+  }
 
   await tapSafariPoint(page, screen, {
     x: bounds.x + bounds.width / 2,
@@ -100,7 +102,9 @@ function readSearchLayout(page: Page): Promise<SearchLayout> {
     const list = dialog?.querySelector('[role="listbox"]');
     const viewport = window.visualViewport;
 
-    if (!field || !backdrop || !viewport) throw new Error('Search overlay is missing.');
+    if (!field || !backdrop || !viewport) {
+      throw new Error('Search overlay is missing.');
+    }
 
     const visibleBottom = viewport.offsetTop + viewport.height;
     const fieldRect = field.getBoundingClientRect();
@@ -151,7 +155,9 @@ async function readNativeSearchFrame(
 
     const paint = canvas.getContext('2d');
 
-    if (!paint) throw new Error('Cannot read the native Safari screenshot.');
+    if (!paint) {
+      throw new Error('Cannot read the native Safari screenshot.');
+    }
 
     paint.drawImage(image, 0, 0);
 
@@ -211,7 +217,9 @@ async function tapSearchResult(
   const bounds = await result.boundingBox();
   const { viewportOffset } = await readSearchLayout(page);
 
-  if (!bounds) throw new Error('The matching file has no tap target.');
+  if (!bounds) {
+    throw new Error('The matching file has no tap target.');
+  }
 
   await screen.tap(
     Math.round(bounds.x + bounds.width / 2),
@@ -284,7 +292,9 @@ for (const view of ['List', 'Graph']) {
       const painted = await readNativeSearchFrame(page, typedFrame, typed.field);
 
       statusBarSeam = painted.statusBarSeam;
-      if (!painted.isCaretInsideField) typedFrame.body = await screen.screenshot();
+      if (!painted.isCaretInsideField) {
+        typedFrame.body = await screen.screenshot();
+      }
 
       return painted.isCaretInsideField;
     }, {

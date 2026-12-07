@@ -6,7 +6,9 @@
   "tags": ["application:backend"],
   "implicitDependencies": [
     "@codegena/oas3-core",
+    "@codegena/oas3-example-specs",
     "@codegena/oas3-visitor-typescript",
+    "@codegena/oas3-visitor-typescript-plugins",
     "@codegena/playground-ui",
     "playground-mf-remote"
   ],

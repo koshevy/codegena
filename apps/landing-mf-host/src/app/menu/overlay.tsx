@@ -75,7 +75,9 @@ export function Overlay({
     </>
   );
 
-  if (insideSwipePanel) return renderedContent;
+  if (insideSwipePanel) {
+    return renderedContent;
+  }
 
   const renderedRegion = (
     <Box

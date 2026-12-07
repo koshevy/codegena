@@ -36,25 +36,48 @@ export async function convertSourceToGraph<TAst extends object, TFile extends ob
   });
 
   const parser = new UltimateParser(visitors, logCollector.logger);
+
   const nodes = extractTransitiveNodesFromSchema({
     jsoncTextData: sourceText,
     logger: logCollector.logger,
     srcFileId: sourceFileId,
   });
-  const groupLanguages = new Map<
-    UltimateParserVisitorResultGroup<TFile, TAst>, string
-  >();
 
-  for (const visitor of visitors) {
+  type ResultGroup = UltimateParserVisitorResultGroup<TFile, TAst>;
+
+  const groupLanguages = new Map<ResultGroup, string>();
+
+  async function renderVisitorGroups(
+    previousGroups: Promise<ResultGroup[] | undefined>,
+    visitor: UltimateParserVisitor<TAst, TFile>,
+  ): Promise<ResultGroup[]> {
+    const primaryGroups = await previousGroups;
+
+    const setPrimaryGroups = 'setPrimaryGroups' in visitor
+      ? visitor.setPrimaryGroups
+      : undefined;
+
+    if (typeof setPrimaryGroups === 'function') {
+      setPrimaryGroups.call(visitor, primaryGroups ?? []);
+    }
+
     const groups = mode === 'singleFile'
       ? [parser.renderAllTransitiveNodesInSingleFile(visitor, nodes)]
       : await parser.renderAllTransitiveNodesGrouped(visitor, nodes);
+
     const { programmingLanguage } = visitor.getProgrammingLanguageInfo();
 
     groups.forEach((group) => groupLanguages.set(group, programmingLanguage));
+
+    return primaryGroups ?? groups;
   }
 
-  return createGraphPayload([...groupLanguages.keys()], logCollector.getLogs(), {
+  await visitors.reduce(
+    (previousGroups, visitor) => renderVisitorGroups(previousGroups, visitor),
+    Promise.resolve<ResultGroup[] | undefined>(undefined),
+  );
+
+  return createGraphPayload([...groupLanguages.keys()], () => logCollector.getLogs(), {
     groupLanguages,
     includeRedundantReferences,
   });

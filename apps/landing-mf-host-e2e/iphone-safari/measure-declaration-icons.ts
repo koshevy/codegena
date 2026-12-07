@@ -26,7 +26,9 @@ export async function measureDeclarationIcons(
 
     const paint = canvas.getContext('2d');
 
-    if (!paint) throw new Error('Cannot read the Safari screenshot.');
+    if (!paint) {
+      throw new Error('Cannot read the Safari screenshot.');
+    }
 
     paint.drawImage(screenshot, 0, 0);
 
@@ -38,7 +40,9 @@ export async function measureDeclarationIcons(
         `button[aria-label^="Reveal ${name} in source schema"] svg`,
       );
 
-      if (!row || !svg) throw new Error(`Missing row or icon for ${name}`);
+      if (!row || !svg) {
+        throw new Error(`Missing row or icon for ${name}`);
+      }
 
       const glyph = svg.getBoundingClientRect();
       const line = row.getBoundingClientRect();

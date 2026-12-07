@@ -20,7 +20,9 @@ test('iOS Safari first view', async ({ device, request, screen }, testInfo) => {
     );
     const viewport = window.visualViewport;
 
-    if (!scrim || !viewport) return false;
+    if (!scrim || !viewport) {
+      return false;
+    }
 
     const visibleBottom = viewport.offsetTop + viewport.height;
     const hit = document.elementFromPoint(viewport.width / 2, visibleBottom - 1);
@@ -43,11 +45,15 @@ test('iOS Safari first view', async ({ device, request, screen }, testInfo) => {
 
     const drawer = actions?.closest('[role="region"]');
 
-    if (!actions || !drawer || drawer.getAnimations().length > 0) return false;
+    if (!actions || !drawer || drawer.getAnimations().length > 0) {
+      return false;
+    }
 
     const [accept, disable, leave] = actions.children;
 
-    if (!accept || !disable || !leave) return false;
+    if (!accept || !disable || !leave) {
+      return false;
+    }
 
     const area = actions.getBoundingClientRect();
     const first = accept.getBoundingClientRect();
@@ -111,7 +117,9 @@ test('iOS Safari first view', async ({ device, request, screen }, testInfo) => {
       '[aria-label="Welcome"] > .Hero__stage',
     );
 
-    if (!stage || !window.visualViewport) return null;
+    if (!stage || !window.visualViewport) {
+      return null;
+    }
 
     const { top, bottom } = stage.getBoundingClientRect();
     const { offsetTop, height } = window.visualViewport;
@@ -141,7 +149,9 @@ test('iOS Safari first view', async ({ device, request, screen }, testInfo) => {
     const action = link?.nextElementSibling;
     const label = action?.firstChild;
 
-    if (!link || !action || !label) return false;
+    if (!link || !action || !label) {
+      return false;
+    }
 
     const first = link.getBoundingClientRect();
     const second = action.getBoundingClientRect();
@@ -436,7 +446,9 @@ test('iOS Safari first view', async ({ device, request, screen }, testInfo) => {
   await expect.poll(() => reversePage.evaluate(() => {
     const stage = document.querySelector('.FeatureSections__stage');
 
-    if (!stage) return Infinity;
+    if (!stage) {
+      return Infinity;
+    }
 
     return Math.abs(stage.getBoundingClientRect().top + stage.clientTop);
   }), {

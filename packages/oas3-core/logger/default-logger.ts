@@ -8,6 +8,7 @@ function writeFormattedRecord(record: unknown): void {
 
   if (typeof process !== 'undefined') {
     process.stdout.write(`${formattedLine}\n`);
+
     return;
   }
 
@@ -20,11 +21,13 @@ function writeFormattedRecord(record: unknown): void {
   ) {
     if (record.level >= 50) {
       browserConsole.error(formattedLine);
+
       return;
     }
 
     if (record.level >= 40) {
       browserConsole.warn(formattedLine);
+
       return;
     }
   }

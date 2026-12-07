@@ -29,19 +29,20 @@ export function createGraphCommand(version: string): CommandModule<
         requiresArg: true,
         describe: 'Write graph JSON, open the Playground, or write Graphviz DOT',
       }),
-    handler: async ({ schema, format, silent }) => {
+    handler: async ({ schema, format, silent, plugins }) => {
       const location = resolveSchemaLocation(schema);
 
       writeGraphStart(getSchemaFileName(location), silent);
 
       const isWeb = format === 'web';
-      const { graph, sourceText } = await loadGraph(location, version, isWeb);
+      const { graph, sourceText } = await loadGraph(location, version, isWeb, plugins);
 
       if (isWeb) {
         const root = await getPlaygroundRoot();
         const digest = await writePlaygroundGraph(root, graph, sourceText);
 
         await servePlayground(root, digest, version, silent);
+
         return;
       }
 

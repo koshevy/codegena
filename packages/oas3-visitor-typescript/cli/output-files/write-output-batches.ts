@@ -19,7 +19,9 @@ export async function writeOutputBatches(
     await Promise.all(batch.map(async ({ group, outputPath }) => {
       const renderedText = await group.toString();
 
-      return writeFile(outputPath, `${renderedText}\n`, 'utf8');
+      const text = renderedText.endsWith('\n') ? renderedText : `${renderedText}\n`;
+
+      return writeFile(outputPath, text, 'utf8');
     }));
   }, Promise.resolve());
 }

@@ -29,6 +29,7 @@ function ContextMenuExample({
   const handleOpen = useCallback((event: MouseEvent<HTMLButtonElement>): void => {
     if (placement === 'position') {
       setPosition({ left: event.clientX, top: event.clientY });
+
       return;
     }
 

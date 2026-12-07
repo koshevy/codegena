@@ -33,6 +33,7 @@ SH
 RUN apk add --no-cache openssl
 COPY dist/oas3-core/ /opt/packages/oas3-core/
 COPY dist/oas3-visitor-typescript/ /opt/packages/oas3-visitor-typescript/
+COPY dist/oas3-visitor-typescript-plugins/ /opt/packages/oas3-visitor-typescript-plugins/
 COPY dist/playground-ui/ /opt/packages/playground-ui/
 COPY dist/graph-core/ /opt/packages/graph-core/
 COPY dist/graph-search-core/ /opt/packages/graph-search-core/
@@ -43,9 +44,14 @@ COPY dist/pwa/ /opt/packages/pwa/
 COPY dist/ui-theme/ /opt/packages/ui-theme/
 COPY dist/ui-unified/ /opt/packages/ui-unified/
 WORKDIR /opt/e2e
+ARG CLI_E2E_PACKAGE_VERSION
+COPY apps/cli-delivery-e2e/docker-files/cli-consumer/stage-publication-packages.mjs.template ./stage-publication-packages.mjs
+RUN node stage-publication-packages.mjs "$CLI_E2E_PACKAGE_VERSION"
 COPY apps/cli-delivery-e2e/docker-files/.npmrc /home/node/.npmrc
 COPY apps/cli-delivery-e2e/docker-files/consumers/ ./templates/
 COPY --chown=node:node apps/cli-delivery-e2e/docker-files/cli-consumer/render-single-file.mjs.template /tmp/cli-consumer/render-single-file.mjs
+COPY --chown=node:node apps/cli-delivery-e2e/docker-files/ajv-validator-consumers/ ./ajv-validator-consumers/
+COPY packages/oas3-example-specs/specifications/ ./shared-specifications/
 COPY --chown=node:node apps/cli-delivery-e2e/docker-files/cli-consumer/serve-graph.mjs.template /tmp/cli-consumer/serve-graph.mjs
 COPY apps/cli-delivery-e2e/docker-files/cli-consumer/with-schema-url.mjs.template /tmp/cli-consumer/with-schema-url.mjs
 COPY apps/cli-delivery-e2e/docker-files/specifications/ ./specifications/
@@ -55,6 +61,8 @@ COPY dist/apps/playground-mf-remote/specifications/github.json ./specifications/
 USER node
 RUN <<'SH'
 set -eu
+mv ajv-validator-consumers/check-graph-relations.mjs.template \
+  ajv-validator-consumers/check-graph-relations.mjs
 for template in templates/*/*/; do
   specification="$(basename "$template")"
   import_form="$(basename "$(dirname "$template")")"
@@ -112,6 +120,8 @@ RUN node_archive="node-v${WIN_NODE_VERSION}-win-x64.zip" \
 COPY --from=windows-compiler /opt/node_modules/npm ${WINE_NODE_DIST_DIR}/node_modules/npm
 WORKDIR /opt/e2e
 COPY dist/apps/playground-mf-remote/specifications/one-password.json ./
+COPY packages/oas3-example-specs/specifications/pet-store.json ./
+COPY apps/cli-delivery-e2e/docker-files/ajv-validator-consumers/pet-store/valid.ts.template ./check-pet-guard.ts
 COPY apps/cli-delivery-e2e/docker-files/consumers/05-root-named/one-password/valid.ts.template ./valid.ts
 COPY apps/cli-delivery-e2e/docker-files/consumers/tsconfig.json.template ./tsconfig.json
 COPY --chmod=0755 <<'SH' /usr/local/bin/node

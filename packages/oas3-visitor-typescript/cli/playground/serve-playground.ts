@@ -17,6 +17,7 @@ export async function getPlaygroundRoot(): Promise<string> {
 
   try {
     await access(join(directory, 'index.html'));
+
     return await realpath(directory);
   }
   catch {
@@ -52,7 +53,9 @@ export async function servePlayground(
   launchUrl.port = String(address.port);
 
   const stop = (): void => {
-    if (!server.listening) return;
+    if (!server.listening) {
+      return;
+    }
 
     server.close();
     setTimeout(() => server.closeAllConnections(), 1000).unref();
@@ -63,7 +66,9 @@ export async function servePlayground(
   process.on('SIGINT', stop);
   process.on('SIGTERM', stop);
 
-  if (!isSilent) writePlaygroundReady(launchUrl.origin, version);
+  if (!isSilent) {
+    writePlaygroundReady(launchUrl.origin, version);
+  }
 
   void openPlaygroundInBrowser(launchUrl.origin)
     .catch(() => null)
@@ -75,5 +80,7 @@ export async function servePlayground(
 
   await once(server, 'close');
 
-  if (!isSilent) writePlaygroundStopped();
+  if (!isSilent) {
+    writePlaygroundStopped();
+  }
 }

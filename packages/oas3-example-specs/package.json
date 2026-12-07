@@ -10,6 +10,7 @@
     "./json-schema-from-internet-geometry.jsonc": "./specifications/json-schema-from-internet-geometry.jsonc",
     "./json-schema-from-internet-jsonrpc-request-2.0.jsonc": "./specifications/json-schema-from-internet-jsonrpc-request-2.0.jsonc",
     "./oas3-api-github-com.json": "./specifications/oas3-api-github-com.json",
+    "./oas3-glide.json": "./specifications/oas3-glide.json",
     "./oas3-onepassword-connect.json": "./specifications/oas3-onepassword-connect.json",
     "./pet-store.json": "./specifications/pet-store.json"
   },

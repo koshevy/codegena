@@ -51,6 +51,7 @@ async function expectMenuActionPlacement(
 
   if (isNarrow) {
     expect(started.x).toBeCloseTo(docs.x, 0);
+
     return;
   }
 
@@ -221,7 +222,9 @@ test('01.02 — scrolling transforms the welcome into the next screen', async ({
     const fontSizePixels = Number(fontSize.replace('px', ''));
     const [first, second] = element.querySelectorAll('.PhraseLine__closing');
 
-    if (!first || !second) return null;
+    if (!first || !second) {
+      return null;
+    }
 
     return {
       lineHeightRatio: lineHeightPixels / fontSizePixels,

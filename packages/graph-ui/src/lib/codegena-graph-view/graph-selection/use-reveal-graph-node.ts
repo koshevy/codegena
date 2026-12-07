@@ -61,6 +61,7 @@ export function useRevealGraphNode(
         ...current,
         ...collapsedDirectoryIds,
       ]));
+
       return;
     }
 

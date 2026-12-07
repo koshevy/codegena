@@ -1,12 +1,9 @@
-import { compileConsumer } from './compile-consumer';
-
 export async function getCompilerErrors(
-  project: string,
-  version: string,
+  compile: () => Promise<unknown>,
   expectedDiagnostic: RegExp,
 ): Promise<{ error: object; errorLines: number[] }> {
   try {
-    await compileConsumer(project, version, 'tsconfig.invalid.json');
+    await compile();
   }
   catch (error) {
     if (!error || typeof error !== 'object'
@@ -15,7 +12,7 @@ export async function getCompilerErrors(
       throw error;
     }
 
-    const diagnostics = error.stdout.match(/^.*: error TS\d+:.*$/gm) ?? [];
+    const diagnostics = error.stdout.match(/^(?:.*: )?error TS\d+:.*$/gm) ?? [];
     const errorLines = diagnostics.map((diagnostic) => (
       Number(expectedDiagnostic.exec(diagnostic)?.[1])
     ));

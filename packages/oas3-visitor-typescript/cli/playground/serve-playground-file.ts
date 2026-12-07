@@ -37,11 +37,14 @@ function getAssetPath(url: URL, graphPath: string): string | undefined {
   const path = decodeURIComponent(url.pathname);
   const parts = path.slice(1).split('/');
   const isPrivate = parts[0]?.toLowerCase() === 'tmp' && path !== graphPath;
+
   const isInvalid = parts.some((part) => (
     !part || part.startsWith('.') || part.endsWith('.') || part.endsWith(' ')
   )) || /[\\:\0]/.test(path);
 
-  if (isPrivate || isInvalid) return undefined;
+  if (isPrivate || isInvalid) {
+    return undefined;
+  }
 
   return parts.join('/');
 }
@@ -53,6 +56,7 @@ async function sendFile(
 
   if (!info.isFile()) {
     headers(response, 404).end();
+
     return;
   }
 
@@ -61,8 +65,12 @@ async function sendFile(
     'Content-Type': mediaTypes.get(extname(path)) ?? 'application/octet-stream',
   });
 
-  if (method === 'HEAD') response.end();
-  else await pipeline(file.createReadStream({ autoClose: false }), response);
+  if (method === 'HEAD') {
+    response.end();
+  }
+  else {
+    await pipeline(file.createReadStream({ autoClose: false }), response);
+  }
 }
 
 async function sendAsset(
@@ -71,11 +79,13 @@ async function sendAsset(
 ): Promise<void> {
   if (request.headers.host !== launchUrl.host) {
     headers(response, 403).end();
+
     return;
   }
 
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     headers(response, 405, { Allow: 'GET, HEAD' }).end();
+
     return;
   }
 
@@ -83,11 +93,13 @@ async function sendAsset(
 
   if (url.origin !== launchUrl.origin) {
     headers(response, 403).end();
+
     return;
   }
 
   if (url.pathname === '/') {
     headers(response, 302, { Location: launchUrl.href }).end();
+
     return;
   }
 
@@ -95,6 +107,7 @@ async function sendAsset(
 
   if (!asset) {
     headers(response, 404).end();
+
     return;
   }
 
@@ -103,6 +116,7 @@ async function sendAsset(
 
   if (relative(path, resolved)) {
     headers(response, 404).end();
+
     return;
   }
 
@@ -129,11 +143,13 @@ export async function servePlaygroundFile(
   catch (error) {
     if (response.headersSent) {
       response.destroy();
+
       return;
     }
 
     if (error instanceof URIError || error instanceof TypeError) {
       headers(response, 400).end();
+
       return;
     }
 

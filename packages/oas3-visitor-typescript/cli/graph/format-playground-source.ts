@@ -12,7 +12,9 @@ export function formatPlaygroundSource(source: string): string {
     tabSize: 2,
   });
 
-  if (!edits.length) return source;
+  if (!edits.length) {
+    return source;
+  }
 
   // Applying each edit to the full string repeatedly copies large specifications.
   const parts: string[] = [];

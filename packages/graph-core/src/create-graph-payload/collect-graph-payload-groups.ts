@@ -4,8 +4,10 @@ import type {
 } from '@codegena/oas3-core/ultimate-parser';
 
 import type { GraphPayloadEdge } from '../graph-payload-edge';
-import type { GraphPayloadNode } from '../graph-payload-node';
+import type { GraphPayloadLog } from '../graph-payload-log';
+import type { GraphPayloadItemNode, GraphPayloadNode } from '../graph-payload-node';
 import { createGraphPayloadIds } from './create-graph-payload-ids';
+import { isGraphPayloadLogWithinSource } from './is-graph-payload-log-within-source';
 import type {
   GraphPayloadLogEntry,
 } from './map-collected-log-to-graph-payload-log-entry';
@@ -17,6 +19,7 @@ export interface CollectedGraphPayloadGroups<TAstObject extends object> {
   idsByItem: Map<UltimateParserVisitorResult<TAstObject>, string>;
   importEdges: GraphPayloadEdge[];
   itemCountsByGroupId: Map<string, number>;
+  logs: GraphPayloadLog[];
   nodes: GraphPayloadNode<TAstObject>[];
 }
 
@@ -28,7 +31,7 @@ export async function collectGraphPayloadGroups<
   TSourceFileObject extends object,
 >(
   input: UltimateParserVisitorResultGroup<TSourceFileObject, TAstObject>[],
-  logEntries: GraphPayloadLogEntry[],
+  getLogEntries: () => GraphPayloadLogEntry[],
   groupLanguages?: ReadonlyMap<UltimateParserVisitorResultGroup, string>,
 ): Promise<CollectedGraphPayloadGroups<TAstObject>> {
   type ResultGroup = UltimateParserVisitorResultGroup<
@@ -40,6 +43,7 @@ export async function collectGraphPayloadGroups<
     group, language: groupLanguages?.get(group),
   }));
   const visitedGroups = new Set<ResultGroup>();
+
   const { createItemId, getGroupId, reserveId } = createGraphPayloadIds<
     TAstObject,
     TSourceFileObject
@@ -49,6 +53,12 @@ export async function collectGraphPayloadGroups<
   const groupIdsByItemId = new Map<string, string>();
   const itemCountsByGroupId = new Map<string, number>();
   const nodes: GraphPayloadNode<TAstObject>[] = [];
+
+  const sourcesByItemNode = new Map<
+    GraphPayloadItemNode<TAstObject>,
+    UltimateParserVisitorResult<TAstObject>['transitiveNode']['source']
+  >();
+
   const importEdges = new Map<string, GraphPayloadEdge>();
   let nextGroupIndex = 0;
 
@@ -65,8 +75,10 @@ export async function collectGraphPayloadGroups<
 
     const programmingLanguage = group.groupedItems[0]?.programmingLanguage
       ?? language ?? 'unknown';
+
     const groupId = getGroupId(group);
     const groupText = await group.toString();
+
     const itemEntries = group.groupedItems.map((item, index) => ({
       id: createItemId(groupId, item.identifierName, index),
       item,
@@ -91,16 +103,16 @@ export async function collectGraphPayloadGroups<
         groupText,
         id,
         item,
-        logEntries,
       })
     )));
 
     nodes.push(...itemNodes);
 
-    for (const { id, item } of itemEntries) {
+    itemEntries.forEach(({ id, item }, index) => {
       idsByItem.set(item, id);
       groupIdsByItemId.set(id, groupId);
-    }
+      sourcesByItemNode.set(itemNodes[index], item.transitiveNode.source);
+    });
 
     const relatedGroups = (group.relatedGroups ?? []).filter((relatedGroup) => (
       relatedGroup !== group
@@ -126,12 +138,23 @@ export async function collectGraphPayloadGroups<
     })));
   }
 
+  const logEntries = getLogEntries();
+
+  if (logEntries.length > 0) {
+    sourcesByItemNode.forEach((source, { data }) => {
+      data.logs = logEntries
+        .filter((entry) => isGraphPayloadLogWithinSource(entry, source))
+        .map(({ log }) => log);
+    });
+  }
+
   return {
     groupIdsByItemId,
     idsByItem,
     importEdges: [...importEdges.values()],
     reserveId,
     itemCountsByGroupId,
+    logs: logEntries.map(({ log }) => log),
     nodes,
   };
 }

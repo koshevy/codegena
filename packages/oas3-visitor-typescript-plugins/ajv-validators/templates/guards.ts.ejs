@@ -1,0 +1,109 @@
+<% const typeName = ['AjvValidateFunction', 'RE2JS'].includes(locals.typeName)
+  ? '$' + locals.typeName : locals.typeName; -%>
+<% if (locals.typePath) { -%>
+import type { <%- locals.typeName %><% if (typeName !== locals.typeName) { %> as <%- typeName %><% } %> } from <%- JSON.stringify(locals.typePath) %> with { 'resolution-mode': 'require' };
+<% } else if (locals.imports) { -%>
+// @ts-nocheck -- AJV emits JavaScript. Consumers use the exported type predicates.
+<% if (locals.imports.size) { -%>
+import type { ValidateFunction as AjvValidateFunction } from 'ajv';
+<% } -%>
+<% locals.helpers?.forEach(([binding, path]) => { -%>
+import <%- binding %> from <%- JSON.stringify(path) %>;
+<% }); -%>
+<% if (locals.usesFormats) { -%>
+import { fullFormats as ajvFormats } from 'ajv-formats/dist/formats.js';
+<% }
+
+if (locals.usesRe2Js) { -%>
+import { RE2JS } from 're2js';
+<% }
+
+if (locals.imports.size) { -%>
+
+<% locals.validatorImports?.forEach(({ alias, name, path }) => { -%>
+import { <%- name %> as <%- alias %> } from <%- JSON.stringify(path) %>;
+<% }); -%>
+<%- [...locals.imports].join('\n') %>
+<% } else { -%>
+export {};
+<% } -%>
+<% } else if (locals.code || locals.hasMatrixGuard) { -%>
+<% if (locals.hasMatrixGuard) { -%>
+function validateOne(
+  guard: Pick<AjvValidateFunction, 'errors'>,
+  value: unknown,
+  validate: AjvValidateFunction | null | undefined,
+): boolean {
+  const valid = validate === null || (validate?.(value) ?? false);
+  guard.errors = valid ? null : validate?.errors ?? null;
+
+  return valid;
+}
+
+function validateAny(
+  guard: Pick<AjvValidateFunction, 'errors'>,
+  value: unknown,
+  validators: (AjvValidateFunction | null)[],
+): boolean {
+  let errors: AjvValidateFunction['errors'] = null;
+  const valid = validators.some((validate) => {
+    if (validate === null || validate(value)) {
+      return true;
+    }
+
+    errors = validate.errors ?? null;
+
+    return false;
+  });
+  guard.errors = valid ? null : errors;
+
+  return valid;
+}
+
+<% } -%>
+<% locals.validatorImports?.forEach(({ alias, wrapper }) => { -%>
+<% if (wrapper) { -%>
+const <%- wrapper %> = {
+  get validate() {
+    return <%- alias %>;
+  },
+};
+
+<% } -%>
+<% }); -%>
+<%- locals.code %>
+<% } else { -%>
+/**
+<% if (locals.hasUnsupportedPattern && !locals.selectors) { -%>
+ * Rejects every value because RE2JS could not compile the pattern for `<%- locals.typeName %>`.
+<% } else if (locals.failed && !locals.selectors) { -%>
+ * Accepts any value because AJV could not compile the schema for `<%- locals.typeName %>`.
+<% } else { -%>
+ * Checks whether a value matches the schema for `<%- locals.typeName %>`.
+<% } -%>
+ *
+ * AJV emits the validation code as-is, so it can be hard to read.
+ * Precompilation lets the guard run under a strict Content Security Policy
+ * without needing `unsafe-eval`.
+ *
+ * @see {@link https://ajv.js.org/security.html#content-security-policy | AJV and CSP}
+ */
+<% if (locals.selectors) { -%>
+<%- include('matrix-guard.ts.ejs', { ...locals, typeName }) %>
+<% } else if (locals.validator) { -%>
+export const <%- locals.guardName %> = <%- locals.validator %> as
+  ((value: unknown) => value is <%- typeName %>) & AjvValidateFunction<<%- typeName %>>;
+<% } else { -%>
+export const <%- locals.guardName %> = Object.assign(
+  (value: unknown): value is <%- typeName %> => {
+<% if (locals.hasUnsupportedPattern) { -%>
+    // RE2JS could not compile the schema pattern.
+<% } else if (locals.failed) { -%>
+    // Schema compilation failed. This guard accepts every value.
+<% } -%>
+    return <%- !locals.hasUnsupportedPattern %>;
+  },
+  { errors: null as AjvValidateFunction<<%- typeName %>>['errors'] },
+);
+<% } -%>
+<% } -%>

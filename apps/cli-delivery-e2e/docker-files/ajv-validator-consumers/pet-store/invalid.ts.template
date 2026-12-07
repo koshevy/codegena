@@ -1,0 +1,11 @@
+import type { Pet } from './generated/pets/_common/pet';
+import type { QueryParametersListPets } from './generated/pets/list/query-parameters-list-pets';
+import type { PathParametersShowPetById } from './generated/pets/show-pet-by-id/path-parameters-show-pet-by-id';
+import type { ResponseShowPetById } from './generated/pets/show-pet-by-id/response-show-pet-by-id';
+import { isResponseShowPetById } from './generated/_ajv-validators/pets/show-pet-by-id/is-response-show-pet-by-id';
+
+export const pet: Pet = { id: '7', name: 'Milo' };
+export const query: QueryParametersListPets = { limit: '10' };
+export const path: PathParametersShowPetById = { petId: '7' };
+export const missing: ResponseShowPetById<404> = { code: '404', message: 'Missing' };
+isResponseShowPetById({}, 500);

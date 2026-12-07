@@ -13,6 +13,9 @@ import { placeGraphPayloadDirectories } from './place-graph-payload-directories'
 
 /**
  * Convert declaration groups and their dependencies to graph nodes and edges.
+ *
+ * @param logInputs - Existing logs or a callback read once after rendering all groups
+ *   and declarations, including diagnostics produced during rendering.
  */
 export async function createGraphPayload<
   TAstObject extends object,
@@ -22,24 +25,25 @@ export async function createGraphPayload<
     | UltimateParserVisitorResultGroup<TSourceFileObject, TAstObject>
     | UltimateParserVisitorResultGroup<TSourceFileObject, TAstObject>[]
   ),
-  logInputs: CollectedLog[] = [],
+  logInputs: CollectedLog[] | (() => CollectedLog[]) = [],
   { includeRedundantReferences = false, groupLanguages }: {
     includeRedundantReferences?: boolean;
     groupLanguages?: ReadonlyMap<UltimateParserVisitorResultGroup, string>;
   } = {},
 ): Promise<GraphPayload<TAstObject>> {
   const groups = Array.isArray(input) ? input : [input];
-  const logEntries = logInputs.map((logInput) => (
-    mapCollectedLogToGraphPayloadLogEntry(logInput)
-  ));
-  const logs = logEntries.map(({ log }) => log);
-  const collected = await collectGraphPayloadGroups(
-    groups, logEntries, groupLanguages,
-  );
+
+  const collected = await collectGraphPayloadGroups(groups, () => {
+    const inputs = typeof logInputs === 'function' ? logInputs() : logInputs;
+
+    return inputs.map((log) => mapCollectedLogToGraphPayloadLogEntry(log));
+  }, groupLanguages);
+
   const referenceEdges = await createReferenceEdges({
     ...collected,
     includeRedundantReferences,
   });
+
   const placement = placeGraphPayloadDirectories(
     collected.nodes,
     collected.idsByItem,
@@ -52,7 +56,7 @@ export async function createGraphPayload<
       ...collected.importEdges,
       ...referenceEdges,
     ],
-    logs,
+    logs: collected.logs,
     nodes: placement.nodes,
   };
 }

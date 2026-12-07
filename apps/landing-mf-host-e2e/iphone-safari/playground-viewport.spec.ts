@@ -16,7 +16,9 @@ async function tapButton(page: Page, screen: Screen, name: string): Promise<void
 
   const bounds = await button.boundingBox();
 
-  if (!bounds) throw new Error(`The ${name} button is missing its tap target.`);
+  if (!bounds) {
+    throw new Error(`The ${name} button is missing its tap target.`);
+  }
 
   await tapSafariPoint(page, screen, {
     x: bounds.x + bounds.width / 2,
@@ -77,7 +79,9 @@ async function observePlaygroundMotion(page: Page): Promise<() => Promise<number
     );
     const wordmark = document.querySelector('[data-playground-status-artwork] svg');
 
-    if (!toolbar || !wordmark) throw new Error('Playground chrome is missing.');
+    if (!toolbar || !wordmark) {
+      throw new Error('Playground chrome is missing.');
+    }
 
     const read = (): readonly number[] => [
       toolbar.getBoundingClientRect().top,
@@ -165,7 +169,9 @@ async function expandFileTreeLevel(
       const files = document.querySelector('[role="tree"][aria-label="Generated files"]');
       const scroller = files?.closest<HTMLElement>('.GeneratedFilesList__root');
 
-      if (!files || !scroller) throw new Error('The Playground file list is missing.');
+      if (!files || !scroller) {
+        throw new Error('The Playground file list is missing.');
+      }
 
       const collapsed = files.querySelectorAll(
         '[role="treeitem"][aria-expanded="false"]',
@@ -177,7 +183,9 @@ async function expandFileTreeLevel(
         const isAtLevel = depth === 1 ? !parent : parent && !hasGrandparent;
         const control = item.querySelector('button[aria-label^="Expand "]');
 
-        if (!isAtLevel || !control) continue;
+        if (!isAtLevel || !control) {
+          continue;
+        }
 
         // Bring the next control into the file list's visible area for a native tap.
         const listTop = scroller.getBoundingClientRect().top;
@@ -193,7 +201,9 @@ async function expandFileTreeLevel(
       return null;
     }, level);
 
-    if (!label) return expanded;
+    if (!label) {
+      return expanded;
+    }
 
     await tapButton(page, screen, label);
     await tree.getByRole('button', {

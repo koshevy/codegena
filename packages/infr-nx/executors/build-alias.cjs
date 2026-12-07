@@ -1,5 +1,5 @@
 const {
-  cpSync, existsSync, mkdtempSync, readdirSync, readFileSync,
+  cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync,
   renameSync, rmSync, writeFileSync,
 } = require('node:fs');
 const { basename, dirname, join, resolve } = require('node:path');
@@ -17,23 +17,31 @@ function rewriteReferences(directory, originalName, alias) {
       const path = join(entry.parentPath, entry.name);
       const original = readFileSync(path, 'utf8');
 
-      if (!original.includes(originalName)) return;
+      if (!original.includes(originalName)) {
+        return;
+      }
 
       const updated = original.replaceAll(packageReference, (name) => (
         name === originalName ? alias : name
       ));
 
-      if (updated !== original) writeFileSync(path, updated);
+      if (updated !== original) {
+        writeFileSync(path, updated);
+      }
     });
 }
 
-function createManifest(manifest, alias) {
-  const result = { ...manifest, name: alias };
+function createManifest(manifest, { name, isLocal }) {
+  const result = {
+    ...manifest,
+    name,
+    ...(isLocal && { private: true }),
+  };
 
   if (typeof manifest.bin === 'object' && manifest.bin) {
     result.bin = Object.fromEntries(
-      Object.entries(manifest.bin).map(([name, path]) => [
-        name === basename(manifest.name) ? basename(alias) : name,
+      Object.entries(manifest.bin).map(([binName, path]) => [
+        binName === basename(manifest.name) ? basename(name) : binName,
         path,
       ]),
     );
@@ -43,9 +51,9 @@ function createManifest(manifest, alias) {
 }
 
 function writeAlias(source, manifest, alias) {
-  const destination = join(dirname(source), basename(alias));
+  const { destination, name } = alias;
 
-  if (existsSync(destination) && readManifest(destination).name !== alias) {
+  if (existsSync(destination) && readManifest(destination).name !== name) {
     throw new Error(`Another package already uses ${destination}`);
   }
 
@@ -64,7 +72,9 @@ function writeAlias(source, manifest, alias) {
       join(staging, 'package.json'),
       `${JSON.stringify(aliasManifest, null, 2)}\n`,
     );
-    rewriteReferences(staging, manifest.name, alias);
+    rewriteReferences(staging, manifest.name, name);
+
+    mkdirSync(dirname(destination), { recursive: true });
     rmSync(destination, { recursive: true, force: true });
     renameSync(staging, destination);
   }
@@ -73,18 +83,31 @@ function writeAlias(source, manifest, alias) {
   }
 }
 
-module.exports = async function buildAlias({ buildDirectory, aliases }, { root }) {
+module.exports = async function buildAlias(
+  { buildDirectory, aliases = [], localAliases = [] }, { root },
+) {
   const source = resolve(root, buildDirectory);
+  const buildRoot = dirname(source);
   const manifest = readManifest(source);
-  const directoryNames = [basename(source), ...aliases.map((alias) => basename(alias))];
 
-  const distinctDirectories = new Set(directoryNames);
+  const aliasBuilds = [
+    ...aliases.map((name) => ({ name, destination: join(buildRoot, basename(name)) })),
+    ...localAliases.map((name) => ({
+      name,
+      destination: join(buildRoot, name),
+      isLocal: true,
+    })),
+  ];
 
-  if (distinctDirectories.size !== directoryNames.length) {
+  const directories = [source, ...aliasBuilds.map(({ destination }) => destination)];
+
+  const distinctDirectories = new Set(directories);
+
+  if (distinctDirectories.size !== directories.length) {
     throw new Error('Each package build requires a distinct output directory');
   }
 
-  aliases.forEach((alias) => writeAlias(source, manifest, alias));
+  aliasBuilds.forEach((alias) => writeAlias(source, manifest, alias));
 
   return { success: true };
 };

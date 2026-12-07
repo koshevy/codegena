@@ -12,7 +12,9 @@ async function recordDrawerTracking(page: Page): Promise<void> {
   await page.evaluate(() => {
     const paper = document.querySelector<HTMLElement>('.SwipeOverlay__paper');
 
-    if (!paper) throw new Error('The phone navigation panel is missing.');
+    if (!paper) {
+      throw new Error('The phone navigation panel is missing.');
+    }
 
     let startX = 0;
     let wasOpen = false;
@@ -26,7 +28,9 @@ async function recordDrawerTracking(page: Page): Promise<void> {
     document.addEventListener('touchmove', (event) => {
       const clientX = event.touches[0]?.clientX;
 
-      if (clientX === undefined) return;
+      if (clientX === undefined) {
+        return;
+      }
 
       requestAnimationFrame(() => {
         const { left, width } = paper.getBoundingClientRect();
@@ -102,7 +106,9 @@ async function tapThemeChoice(
 ): Promise<void> {
   const bounds = await choice.boundingBox();
 
-  if (!bounds) throw new Error('The theme choice is outside the menu.');
+  if (!bounds) {
+    throw new Error('The theme choice is outside the menu.');
+  }
 
   await tapSafariPoint(page, screen, {
     x: bounds.x + bounds.width / 2,

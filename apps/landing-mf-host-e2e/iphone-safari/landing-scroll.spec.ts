@@ -332,7 +332,9 @@ test('iPhone Safari keeps the full landing scroll clear of its toolbar', async (
     const button = action?.querySelector('button');
     const cue = action?.querySelector('.lucide-mouse-pointer-click');
 
-    if (!button || !cue) return false;
+    if (!button || !cue) {
+      return false;
+    }
 
     const measureCue = (): { x: number; y: number } => {
       const cueBounds = cue.getBoundingClientRect();
@@ -369,7 +371,9 @@ test('iPhone Safari keeps the full landing scroll clear of its toolbar', async (
   await expect.poll(() => page.evaluate(() => {
     const stage = document.querySelector('.FeatureSections__stage');
 
-    if (!stage) return false;
+    if (!stage) {
+      return false;
+    }
 
     const radius = Number(getComputedStyle(stage).borderTopLeftRadius.replace('px', ''));
 

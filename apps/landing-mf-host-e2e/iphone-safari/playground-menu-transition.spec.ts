@@ -27,7 +27,9 @@ test('Safari opens the Playground navigation without a detached close button', a
   await page.evaluate(() => {
     const toolbar = document.querySelector('[aria-label="Playground toolbar"]');
 
-    if (!toolbar) throw new Error('The Playground toolbar is missing.');
+    if (!toolbar) {
+      throw new Error('The Playground toolbar is missing.');
+    }
 
     const initialTop = toolbar.getBoundingClientRect().top;
     const samples: MenuFrames = {
@@ -53,15 +55,22 @@ test('Safari opens the Playground navigation without a detached close button', a
 
         samples.toolbarShift = Math.max(samples.toolbarShift, shift);
       }
-      if (closeControl && (!paper || !link)) samples.detachedCloseButton = true;
+      if (closeControl && (!paper || !link)) {
+        samples.detachedCloseButton = true;
+      }
       if (!menu && wordmark && getComputedStyle(wordmark).visibility === 'hidden') {
         samples.prematureWordmarkHide = true;
       }
-      if (paper) samples.slide.push(paper.left);
+      if (paper) {
+        samples.slide.push(paper.left);
+      }
 
-      if (paper && Math.abs(paper.left) <= 1) samples.settled = true;
+      if (paper && Math.abs(paper.left) <= 1) {
+        samples.settled = true;
+      }
       if (samples.settled || window.performance.now() >= deadline) {
         document.documentElement.dataset['menuFrames'] = JSON.stringify(samples);
+
         return;
       }
 

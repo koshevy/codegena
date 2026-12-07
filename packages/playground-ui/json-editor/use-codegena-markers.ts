@@ -46,6 +46,7 @@ export function useCodegenaMarkers(
         }
 
         onRevealWarning(log);
+
         return true;
       },
     });

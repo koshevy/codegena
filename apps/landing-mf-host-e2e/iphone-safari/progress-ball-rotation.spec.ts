@@ -15,7 +15,9 @@ function readBall(page: Page): Promise<BallPosition> {
   return page.evaluate((name) => {
     const ball = document.querySelector(`[role="progressbar"][aria-label="${name}"]`);
 
-    if (!ball) throw new Error('The colored progress ball is missing.');
+    if (!ball) {
+      throw new Error('The colored progress ball is missing.');
+    }
 
     const bounds = ball.getBoundingClientRect();
 

@@ -23,7 +23,9 @@ export function PlaygroundConversionMessages(): ReactElement {
   const [messageIndex, setMessageIndex] = useState(0);
 
   useEffect(() => {
-    if (messageIndex === conversionMessages.length - 1) return;
+    if (messageIndex === conversionMessages.length - 1) {
+      return;
+    }
 
     const timer = window.setTimeout(() => setMessageIndex(messageIndex + 1), 6000);
 

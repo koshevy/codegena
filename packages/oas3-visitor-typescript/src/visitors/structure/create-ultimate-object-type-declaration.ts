@@ -128,6 +128,7 @@ export function createUltimateObjectTypeDeclaration(props: VisitorFnProps & {
         ? patternsType
         : createTypeAliasDeclaration(name, patternsType);
     }
+
     return null;
   };
 

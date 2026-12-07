@@ -33,9 +33,15 @@ function saveScreenshots(test: TestCase, result: TestResult): void {
       const order = String(index + 1).padStart(2, '0');
       const destination = join(staging, `${order}-${filename(name)}.png`);
 
-      if (body) writeFileSync(destination, body);
-      else if (path) copyFileSync(path, destination);
-      else throw new Error(`Missing screenshot data for "${name}" in "${test.title}"`);
+      if (body) {
+        writeFileSync(destination, body);
+      }
+      else if (path) {
+        copyFileSync(path, destination);
+      }
+      else {
+        throw new Error(`Missing screenshot data for "${name}" in "${test.title}"`);
+      }
     });
 
     readdirSync(staging).forEach((file) => {
@@ -54,7 +60,9 @@ export default class ScreenshotReporter implements Reporter {
   private failed = false;
 
   onTestEnd(test: TestCase, result: TestResult): void {
-    if (result.status !== 'passed') return;
+    if (result.status !== 'passed') {
+      return;
+    }
 
     try {
       saveScreenshots(test, result);

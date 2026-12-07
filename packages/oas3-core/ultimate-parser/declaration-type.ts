@@ -1,10 +1,15 @@
-/** A language-independent category for a rendered declaration. */
-export type DeclarationType = 'Interface'
-  | 'Namespace'
-  | 'Union'
-  | 'Intersection'
+/**
+ * A language-independent category for a rendered declaration.
+ */
+export type DeclarationType = (
+  | 'Alias'
   | 'Array'
-  | 'Record'
+  | 'Function'
+  | 'Interface'
+  | 'Intersection'
   | 'Literal'
+  | 'Namespace'
+  | 'Record'
   | 'Scalar'
-  | 'Alias';
+  | 'Union'
+);

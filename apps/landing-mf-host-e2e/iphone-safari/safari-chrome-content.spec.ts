@@ -34,7 +34,9 @@ async function tapButton(page: Page, screen: Screen, name: string): Promise<void
 
   const bounds = await button.boundingBox();
 
-  if (!bounds) throw new Error(`The ${name} button has no tap target.`);
+  if (!bounds) {
+    throw new Error(`The ${name} button has no tap target.`);
+  }
 
   await tapSafariPoint(page, screen, {
     x: bounds.x + bounds.width / 2,
@@ -59,7 +61,9 @@ function paintedContent(
     const canvas = document.createElement('canvas');
     const paint = canvas.getContext('2d');
 
-    if (!paint) throw new Error('Cannot read the Safari screenshot.');
+    if (!paint) {
+      throw new Error('Cannot read the Safari screenshot.');
+    }
 
     const scale = screenshotImage.naturalWidth / screenWidth;
     const left = Math.round(area.x * scale);
@@ -84,7 +88,9 @@ function paintedContent(
         const green = Math.abs(data[first + 1] - data[next + 1]);
         const blue = Math.abs(data[first + 2] - data[next + 2]);
 
-        if (Math.max(red, green, blue) >= minimumContrast) content += 1;
+        if (Math.max(red, green, blue) >= minimumContrast) {
+          content += 1;
+        }
       }
     }
 
@@ -215,7 +221,9 @@ test('Safari paints the departing hero prompt behind its status bar', async ({
     const stage = document.querySelector('.Hero__stage');
     const hero = document.querySelector('[aria-label="Welcome"]');
 
-    if (!prompt || !stage || !hero) throw new Error('Cannot align the hero prompt.');
+    if (!prompt || !stage || !hero) {
+      throw new Error('Cannot align the hero prompt.');
+    }
 
     const stageHeight = stage.getBoundingClientRect().height;
     const stageEnd = hero.getBoundingClientRect().bottom - stageHeight;

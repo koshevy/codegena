@@ -25,7 +25,9 @@ test('iPhone Safari strengthens the prompt and shortens the first chapters', asy
   const { smallViewportHeight, storyTop } = await page.evaluate(() => {
     const story = document.querySelector('[aria-label="Landing feature sections"]');
 
-    if (!story) throw new Error('The landing feature story is missing.');
+    if (!story) {
+      throw new Error('The landing feature story is missing.');
+    }
 
     const ruler = document.createElement('div');
 

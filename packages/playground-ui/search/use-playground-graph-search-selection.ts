@@ -65,6 +65,7 @@ export function usePlaygroundGraphSearchSelection({
         : undefined;
 
       onNavigateToSource(node.data.sourceLocation, node.id, generatedLine);
+
       return;
     }
 

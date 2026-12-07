@@ -42,6 +42,7 @@ export async function attachRelatedGroups(groups: ResultGroup[]): Promise<void> 
 
       if (relatedGroup && relatedGroup !== group) {
         relatedGroups.add(relatedGroup);
+
         return;
       }
 

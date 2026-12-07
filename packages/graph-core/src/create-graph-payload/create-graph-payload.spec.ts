@@ -473,6 +473,29 @@ export interface Account {
     });
   });
 
+  it('keeps render-time diagnostics and renders files once', async () => {
+    const sourceText = '{"type":"string"}';
+    const group = createGroup('Late', sourceText, 'export type Late = string;');
+    const { source } = group.groupedItems[0].transitiveNode;
+    const logger = new CollectingLogger({ sourceFileId: 'late.json', sourceText });
+    const render = group.toString;
+
+    group.toString = jest.fn(async () => {
+      logger.logger.warn({ node: source.node }, 'Renderer warning');
+
+      return render();
+    });
+
+    const graph = await createGraphPayload(group, () => logger.getLogs());
+
+    expect(group.toString).toHaveBeenCalledTimes(1);
+    expect(graph.logs).toHaveLength(1);
+    expect(graph.nodes).toContainEqual(expect.objectContaining({
+      id: 'late.ts::Late',
+      data: expect.objectContaining({ logs: graph.logs }),
+    }));
+  });
+
   it('associates located logs without repeatedly reading source text', async () => {
     const group = createGroup(
       'Account',
@@ -513,7 +536,9 @@ export interface Account {
     const rootItem = root.groupedItems[0];
     const targetItem = target.groupedItems[0];
 
-    if (!rootItem || !targetItem) throw new Error('Expected declaration items.');
+    if (!rootItem || !targetItem) {
+      throw new Error('Expected declaration items.');
+    }
 
     rootItem.dependencies = [targetItem];
     root.relatedGroups = [target, other];

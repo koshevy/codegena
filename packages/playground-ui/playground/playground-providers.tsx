@@ -27,7 +27,9 @@ export function PlaygroundProviders({
 }: PlaygroundProvidersProps): ReactNode {
   const inheritedTheme = useTheme();
   const resolvedTheme = useMemo(() => {
-    if (!disableTooltips) return theme;
+    if (!disableTooltips) {
+      return theme;
+    }
 
     const activeTheme = theme ?? inheritedTheme;
     const tooltip = activeTheme.components?.MuiTooltip;

@@ -23,7 +23,9 @@ export function readThemePreference(): ThemeMode {
 
   const savedMode = themeModes.find((mode) => mode === storedMode);
 
-  if (savedMode) return savedMode;
+  if (savedMode) {
+    return savedMode;
+  }
 
   const usesTouchSafari = globalThis.CSS?.supports('-webkit-touch-callout', 'none')
     && window.matchMedia('(hover: none) and (pointer: coarse)').matches;

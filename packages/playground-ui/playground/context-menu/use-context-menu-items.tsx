@@ -39,7 +39,9 @@ export function useContextMenuItems({
       onSelect: onToggleGeneratedView,
     };
 
-    if (!hasSidePanels) return [toggleView];
+    if (!hasSidePanels) {
+      return [toggleView];
+    }
 
     return [
       {

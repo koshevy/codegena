@@ -29,7 +29,9 @@ async function tapButton(
 
   const bounds = await button.boundingBox();
 
-  if (!bounds) throw new Error(`The ${name} button is outside the viewport.`);
+  if (!bounds) {
+    throw new Error(`The ${name} button is outside the viewport.`);
+  }
 
   await tapSafariPoint(page, screen, {
     x: bounds.x + bounds.width / 2,
@@ -65,7 +67,9 @@ test('one tap on Has warnings jumps to the first warning on iPhone Safari', asyn
     const shortcut = document.querySelector(`button[aria-label="${label}"]`);
     const viewport = window.visualViewport;
 
-    if (!shortcut || !viewport) return false;
+    if (!shortcut || !viewport) {
+      return false;
+    }
 
     const { left, top, width, height } = shortcut.getBoundingClientRect();
     const centerY = top + height / 2;
@@ -83,7 +87,9 @@ test('one tap on Has warnings jumps to the first warning on iPhone Safari', asyn
     const panel = document.querySelector('[aria-label="Generated file details"]');
     const viewport = window.visualViewport;
 
-    if (!card || !panel || !viewport) return false;
+    if (!card || !panel || !viewport) {
+      return false;
+    }
 
     const { top } = card.getBoundingClientRect();
 
@@ -118,14 +124,18 @@ test('iPhone Safari shows and hides a warning source in one step', async ({
   await page.evaluate((name) => {
     const card = document.querySelector<HTMLElement>(`article[aria-label="${name}"]`);
 
-    if (!card) throw new Error('The warning card is missing.');
+    if (!card) {
+      throw new Error('The warning card is missing.');
+    }
 
     const heights: number[] = [];
 
     const observer = new ResizeObserver(() => {
       const height = Math.round(card.getBoundingClientRect().height);
 
-      if (heights.at(-1) !== height) heights.push(height);
+      if (heights.at(-1) !== height) {
+        heights.push(height);
+      }
 
       document.documentElement.dataset['sourceHeights'] = heights.join(',');
     });
@@ -177,7 +187,9 @@ async function openGitHubPlayground(page: Page, screen: Screen): Promise<void> {
 
   const bounds = await example.boundingBox();
 
-  if (!bounds) throw new Error('The GitHub example is missing its tap target.');
+  if (!bounds) {
+    throw new Error('The GitHub example is missing its tap target.');
+  }
 
   await tapSafariPoint(page, screen, {
     x: bounds.x + bounds.width / 2,
@@ -357,7 +369,9 @@ test('light Playground menu fits iPhone Safari and restores the wordmark', async
       const footer = region?.querySelector('[aria-label="Navigation contact"]');
       const viewport = window.visualViewport;
 
-      if (!region || !surface || !footer || !viewport) return null;
+      if (!region || !surface || !footer || !viewport) {
+        return null;
+      }
 
       const panel = surface.getBoundingClientRect();
       const bottom = viewport.offsetTop + viewport.height;
@@ -387,7 +401,9 @@ test('light Playground menu fits iPhone Safari and restores the wordmark', async
       const toolbar = document.querySelector('[aria-label="Playground toolbar"]');
       const viewport = window.visualViewport;
 
-      if (!logo || !toolbar || !viewport) return false;
+      if (!logo || !toolbar || !viewport) {
+        return false;
+      }
 
       return getComputedStyle(logo).visibility === 'visible'
         && logo.getBoundingClientRect().bottom < viewport.offsetTop
@@ -419,7 +435,9 @@ test('Pet store conversion from Unified UI fills behind both Safari bars', async
     });
 
     window.fetch = async (input, init) => {
-      if (input === '/api/specification' && init?.method === 'POST') await holdConversion;
+      if (input === '/api/specification' && init?.method === 'POST') {
+        await holdConversion;
+      }
 
       return fetchResource(input, init);
     };
@@ -485,7 +503,9 @@ test('the Safari JSON editor scrolls sideways without a floating scrollbar', asy
     const code = editor?.querySelector<HTMLElement>('.lines-content');
     const track = editor?.querySelector<HTMLElement>('.scrollbar.horizontal');
 
-    if (!code || !track) throw new Error('The JSON editor has no scroll surface.');
+    if (!code || !track) {
+      throw new Error('The JSON editor has no scroll surface.');
+    }
 
     const bounds = track.getBoundingClientRect();
 

@@ -25,6 +25,7 @@ export function getVisibleGraphNodes(
     );
 
     visibilityById.set(node.id, visible);
+
     return visible;
   }
 

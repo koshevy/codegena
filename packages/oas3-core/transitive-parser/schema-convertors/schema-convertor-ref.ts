@@ -182,6 +182,7 @@ export class SchemaConvertorRef extends SchemaConvertorAbstract<
         { node: this.source.node },
         `$dynamicRef ${ref} cannot be resolved: external anchors are not indexed`,
       );
+
       return null;
     }
 
@@ -197,6 +198,7 @@ export class SchemaConvertorRef extends SchemaConvertorAbstract<
           { node: this.source.node },
           `$dynamicRef ${ref} cannot be resolved: anchor is not indexed`,
         );
+
         return null;
       }
 

@@ -1,0 +1,53 @@
+import type { ACollectionOfRowObjects } from './generated/tables/_common/a-collection-of-row-objects';
+import type { RequestHeadersPatchTablesTableIdRowsRowId } from './generated/tables/by-table-id/rows/row/patch-tables-table-id-rows-row-id/request-headers-patch-tables-table-id-rows-row-id';
+import type { ResponsePostTablesTableIdRows } from './generated/tables/by-table-id/rows/post-tables-table-id-rows/response-post-tables-table-id-rows';
+import { isACollectionOfRowObjects } from './generated/_ajv-validators/tables/_common/is-a-collection-of-row-objects';
+import { isRequestHeadersPatchTablesTableIdRowsRowId } from './generated/_ajv-validators/tables/by-table-id/rows/row/patch-tables-table-id-rows-row-id/is-request-headers-patch-tables-table-id-rows-row-id';
+import { isRequestPostTablesTableIdRows } from './generated/_ajv-validators/tables/by-table-id/rows/post-tables-table-id-rows/is-request-post-tables-table-id-rows';
+import { isQueryParametersPostTablesTableIdRows } from './generated/_ajv-validators/tables/by-table-id/rows/post-tables-table-id-rows/is-query-parameters-post-tables-table-id-rows';
+import { isPathParametersPostTablesTableIdRows } from './generated/_ajv-validators/tables/by-table-id/rows/post-tables-table-id-rows/is-path-parameters-post-tables-table-id-rows';
+import { isResponsePostTablesTableIdRows } from './generated/_ajv-validators/tables/by-table-id/rows/post-tables-table-id-rows/is-response-post-tables-table-id-rows';
+
+const rows: ACollectionOfRowObjects = [{ fullName: 'Milo' }];
+const created: ResponsePostTablesTableIdRows<201> = { data: { rowIDs: ['row-1'] } };
+const headers: RequestHeadersPatchTablesTableIdRowsRowId = { 'if-match': '"123"' };
+
+function csvText(value: unknown): string {
+  if (isRequestPostTablesTableIdRows(value, 'text/csv')) {
+    return value.trim();
+  }
+
+  throw new Error('Expected a Glide CSV request');
+}
+
+function readRowIds(value: unknown): string[] {
+  if (isResponsePostTablesTableIdRows(value, 201)) {
+    return value.data.rowIDs;
+  }
+
+  throw new Error('Expected a successful Glide response');
+}
+
+if (!isACollectionOfRowObjects(rows) || isACollectionOfRowObjects([3])
+  || !isRequestPostTablesTableIdRows(rows, 'application/json')
+  || isRequestPostTablesTableIdRows(rows, 'text/csv')
+  || csvText('Name\nMilo\n') !== 'Name\nMilo') {
+  throw new Error('Glide model or request media selection failed');
+}
+
+if (readRowIds(created)[0] !== 'row-1' || isResponsePostTablesTableIdRows(created, 402)) {
+  throw new Error('Glide selected the wrong response status');
+}
+
+if (!isQueryParametersPostTablesTableIdRows({ onSchemaError: 'abort' })
+  || isQueryParametersPostTablesTableIdRows({ onSchemaError: 'ignore' })
+  || !isPathParametersPostTablesTableIdRows({ tableID: 'table-1' })
+  || isPathParametersPostTablesTableIdRows({})) {
+  throw new Error('Glide parameters were not checked');
+}
+
+if (!isRequestHeadersPatchTablesTableIdRowsRowId(headers)
+  || isRequestHeadersPatchTablesTableIdRowsRowId({ 'if-match': '123' })
+  || isRequestHeadersPatchTablesTableIdRowsRowId.errors?.[0]?.instancePath !== '/if-match') {
+  throw new Error('Glide ETag was not checked');
+}

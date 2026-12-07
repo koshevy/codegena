@@ -1,0 +1,18 @@
+import type { AnotherSimpleObjectWithProperties } from './generated/another-simple-object-with-properties';
+import { isAnotherSimpleObjectWithProperties } from './generated/_ajv-validators/is-another-simple-object-with-properties';
+
+const model: AnotherSimpleObjectWithProperties = { title: 'Guide', content: { draft: true } };
+
+function heading(value: unknown): string | undefined {
+  if (isAnotherSimpleObjectWithProperties(value)) {
+    return value.title?.toUpperCase();
+  }
+
+  throw new Error('Expected the JSON Schema example model');
+}
+
+if (heading(model) !== 'GUIDE'
+  || isAnotherSimpleObjectWithProperties({ title: 3, content: {} })
+  || isAnotherSimpleObjectWithProperties({ title: 'Guide' })) {
+  throw new Error('Comprehensive model constraints were not checked');
+}

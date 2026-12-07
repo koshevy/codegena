@@ -3,7 +3,9 @@ import { terminalColors } from './terminal-colors';
 const colors = terminalColors(process.stderr);
 
 export function writeGraphStart(fileName: string, isSilent: boolean): void {
-  if (isSilent) return;
+  if (isSilent) {
+    return;
+  }
 
   process.stderr.write(`Preparing the graph for ${colors.bold(fileName)}…\n`);
 }

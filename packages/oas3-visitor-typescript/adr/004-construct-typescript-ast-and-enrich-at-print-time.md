@@ -20,6 +20,8 @@ The generator needs syntax, imports, names, exports, and documentation. Enrichin
 - **📄 Whole files:** [`createGroupSourceFile`](../src/ast-utils/create-group-source-file.ts) assembles imports and declarations and documents each source node once per file. The source node used for annotations is retained when a visitor renders through a different transitive node.
 - **🏷️ Properties:** The [structure visitor](../src/visitors/structure/extract-property-signatures.ts) attaches TSDoc to annotated property signatures, including members of inline object types. Its member comments and final declaration comments use the same [`addTransitiveNodeComment`](../src/misc-utils/add-transitive-node-comment.ts) helper and [`createTsDocComment`](../src/misc-utils/create-ts-doc-comment.ts) formatter.
 - **✨ Final formatting:** A complete source file **MUST** go through Prettier 3 with `prettier-plugin-jsdoc` once, after imports and exports have been assembled. Prettier keeps single-specifier imports on one line even beyond `printWidth`; the final renderer wraps those imports and, when needed, moves a long module path below `from`.
+  The library and the AJV validators addon load the same options from
+  [`@codegena/oas3-visitor-typescript/prettier-options`](../prettier-options/index.ts).
 - **📝 Annotation boundary:** [`createTsDocComment`](../src/misc-utils/create-ts-doc-comment.ts) builds title, description, deprecation, private remarks, and examples for declarations and properties.
   - Missing annotations may come from inline or anonymous referred nodes in order.
   - A **named** referenced declaration does not donate its documentation.

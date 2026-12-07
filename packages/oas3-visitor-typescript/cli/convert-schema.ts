@@ -4,6 +4,7 @@ import {
   type JsonSchemaToTypescriptProps,
 } from '@codegena/oas3-visitor-typescript';
 
+import { loadVisitorPlugins } from './load-visitor-plugins';
 import {
   createOutputDirectories,
   createOutputPlans,
@@ -16,14 +17,17 @@ export async function convertSchema(
   outputDirectory: string,
   mode: JsonSchemaToTypescriptProps['mode'],
   isSilent = false,
+  plugins?: string,
 ): Promise<string[]> {
-  const { bytes, sourceFileId } = await readSchemaSource(resolveSchemaLocation(schema));
+  const source = await readSchemaSource(resolveSchemaLocation(schema));
+  const visitors = await loadVisitorPlugins(plugins, source.location);
+
   const groups = await jsonSchemaToTypescript({
-    jsoncTextData: bytes.toString('utf8'),
+    jsoncTextData: source.bytes.toString('utf8'),
     logger: isSilent ? logger({ level: 'silent' }) : undefined,
     mode,
-    srcFileId: sourceFileId,
-  });
+    srcFileId: source.sourceFileId,
+  }, visitors);
 
   const outputPlans = createOutputPlans(groups, outputDirectory);
 

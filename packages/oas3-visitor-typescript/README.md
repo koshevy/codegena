@@ -22,6 +22,20 @@ Both `convert` and `graph` accept a local path or an HTTP or HTTPS URL to a JSON
 Schema or OpenAPI specification. Quote URLs that contain query parameters.
 `convert` also accepts the input through `--schemaFilePath`.
 
+## Add parser visitors
+
+Install each plugin in the project where you run `oas3ts`. Pass npm package names
+or package entrypoints to `--plugins`, separated by commas. Both `convert` and
+`graph` run the built-in TypeScript visitor first, followed by the plugins in order.
+A plugin entrypoint must default-export an `UltimateParserVisitor` class. The CLI
+passes `{ sourceLocation }` to its constructor. Graphs with plugins are rebuilt on
+each run so a changed plugin takes effect immediately.
+
+```sh
+npm install @codegena/oas3-visitor-typescript-plugins
+npx oas3ts graph https://petstore3.swagger.io/api/v3/openapi.json --plugins=@codegena/oas3-visitor-typescript-plugins/ajv-validators
+```
+
 ## Explore a specification graph
 
 `npx oas3ts graph <schema>` writes graph-core’s JSON to stdout. The `nodes` array

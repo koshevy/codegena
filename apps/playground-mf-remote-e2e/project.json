@@ -11,10 +11,16 @@
   ],
   "targets": {
     "e2e": {
-      "dependsOn": ["@codegena/oas3-visitor-typescript:package-cli"]
+      "dependsOn": [
+        "@codegena/oas3-visitor-typescript:package-cli",
+        "@codegena/oas3-visitor-typescript-plugins:link-preview"
+      ]
     },
     "e2e-ci--src/cli-graph.spec.ts": {
-      "dependsOn": ["@codegena/oas3-visitor-typescript:package-cli"]
+      "dependsOn": [
+        "@codegena/oas3-visitor-typescript:package-cli",
+        "@codegena/oas3-visitor-typescript-plugins:link-preview"
+      ]
     },
     "e2e-ci--src/playground.spec.ts": {
       "dependsOn": ["^build"]

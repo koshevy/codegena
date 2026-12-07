@@ -7,12 +7,13 @@ Run the suite with Docker Compose and access to npmjs.
 npm exec -- nx run cli-delivery-e2e:e2e
 ```
 
-Nx builds the packages and Playground's specifications. Jest bumps the built
-package manifests to an E2E prerelease, then starts Compose
-with a fresh Verdaccio registry on a private network. The workspace
-container publishes OAS3 Core, the TypeScript visitor, Playground UI, and
-their workspace dependencies under the `e2e` tag. The Linux suites share one registry and one CLI installation per Jest run. Verdaccio 7 accepts anonymous publishes for
-`@codegena/*` on the private network and proxies other packages to npmjs.
+Nx builds the packages and Playground specifications. Jest starts Compose
+with a fresh Verdaccio registry on a private network. The Docker build applies
+the E2E prerelease version to the copied manifests, keeping the local build
+outputs available to other Nx targets. The workspace container publishes the
+packages under the `e2e` tag. Linux suites share the registry and CLI
+installation. Verdaccio accepts anonymous publishes for `@codegena/*` on the
+private network and proxies other packages to npmjs.
 Nx loads the Docker settings from `.env.local`. For direct Compose commands,
 use `docker compose --env-file .env.local` from this project directory.
 The workspace image installs and verifies the pinned Linux compilers at build
@@ -47,6 +48,8 @@ npm exec -- nx run cli-delivery-e2e:e2e --dontSkipTestsForWindows=true --testNam
 - **PUB-02** runs Windows Node.js under Wine, converts 1Password Connect with
   the published CLI, and compiles and runs the strict consumer on TypeScript 6.0.3.
   Docker installs the pinned compiler at build time. Windows Node.js runs it directly.
+  A second Windows case installs the AJV validators plugin, generates guards from Petstore and
+  executes the compiled guard against valid and invalid request bodies.
 
 - **PUB-03** checks that all three npm executable names print only the version from the
   installed package’s `package.json`. [Version tests](src/version.spec.ts)
@@ -64,6 +67,15 @@ npm exec -- nx run cli-delivery-e2e:e2e --dontSkipTestsForWindows=true --testNam
 
 - **PUB-07** compares `convert` and `graph` output from local files, HTTP and HTTPS.
   It follows redirects, requests a specific revision and checks HTTP errors. [Schema URL tests](src/schema-url.spec.ts)
+
+- **PUB-08** installs the published AJV validators plugin and converts the shared
+  Petstore, 1Password Connect, Glide, GitHub, and comprehensive specifications.
+  TypeScript consumers assign mock data, use guards to narrow unknown values,
+  reject invalid values at runtime, and check compiler diagnostics for bad
+  assignments and selectors. OpenAPI cases cover models, request and response
+  bodies, query and path parameters, status or media selectors, and headers
+  where declared. The exported graphs connect guard, type, and model files.
+  [AJV validator tests](src/plugins/oas3-visitor-typescript-plugins-ajv-validators.spec.ts)
 
 Jest removes its containers and registry storage unless you pass
 `--skipShootDownVirtualFs=true`. Run

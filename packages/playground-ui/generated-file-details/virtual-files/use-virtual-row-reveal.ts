@@ -101,6 +101,7 @@ export function useVirtualRowReveal({
   useEffect(() => {
     if (!detailsOpen || !focusedFileId) {
       lastFileFocusRef.current = undefined;
+
       return;
     }
 
@@ -136,6 +137,7 @@ export function useVirtualRowReveal({
   useEffect(() => {
     if (!detailsOpen || !focusedWarning) {
       lastWarningFocusRef.current = undefined;
+
       return;
     }
 

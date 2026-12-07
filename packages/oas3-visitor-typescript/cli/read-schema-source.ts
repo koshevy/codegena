@@ -3,6 +3,7 @@ import { basename, posix, resolve } from 'node:path';
 
 interface SchemaSource {
   bytes: Buffer;
+  location: string;
   sourceFileId: string;
 }
 
@@ -11,7 +12,9 @@ export function resolveSchemaLocation(input: string): string | URL {
 }
 
 export function getSchemaFileName(location: string | URL): string {
-  if (typeof location === 'string') return basename(location);
+  if (typeof location === 'string') {
+    return basename(location);
+  }
 
   const name = posix.basename(location.pathname) || 'schema.json';
 
@@ -32,7 +35,7 @@ export function getSchemaFileName(location: string | URL): string {
 
 export async function readSchemaSource(location: string | URL): Promise<SchemaSource> {
   if (typeof location === 'string') {
-    return { bytes: await readFile(location), sourceFileId: location };
+    return { bytes: await readFile(location), sourceFileId: location, location };
   }
 
   const response = await fetch(location);
@@ -48,5 +51,6 @@ export async function readSchemaSource(location: string | URL): Promise<SchemaSo
   return {
     bytes: Buffer.from(await response.arrayBuffer()),
     sourceFileId: getSchemaFileName(url),
+    location: url.origin + url.pathname,
   };
 }

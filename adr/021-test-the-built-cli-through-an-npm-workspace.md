@@ -44,6 +44,16 @@ Using `npx oas3ts` tests npm’s executable lookup directly. A separate
 `npm run oas3ts` command would require a script in the root `package.json`,
 which the repository’s security policy forbids. [Code style rule 11](../CODE_STYLE.md#rule-11)
 
+## 🧪 Test a built CLI plugin
+
+The plugins package’s `build-alias` target creates the private
+`@codegena-preview/oas3-visitor-typescript-plugins` package in
+`dist/@codegena-preview/oas3-visitor-typescript-plugins/`. The root npm
+workspace lists that directory. The `link-preview` target
+builds and links both the CLI and the preview package. When
+launched from the repository root, the CLI can resolve the preview
+package’s `ajv-validators` export.
+
 ## 🤖 Guidance for AI assistants
 
 When a developer says “I want to improve `npx oas3ts`,” treat that as a

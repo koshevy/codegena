@@ -7,7 +7,9 @@ export function anchorSearchBackdrop(
 
   const drawer = element?.querySelector<HTMLElement>('.MuiDrawer-paper');
 
-  if (!element || !drawer || !viewport || !usesTouchSafari) return;
+  if (!element || !drawer || !viewport || !usesTouchSafari) {
+    return;
+  }
 
   const alignBackdrop = (): void => {
     element.style.setProperty('--search-overlay-top', `${window.scrollY}px`);
@@ -35,7 +37,6 @@ export function anchorSearchBackdrop(
   observer.observe(drawer);
 
   // Safari can scroll the document independently of the visual viewport on focus.
-  // eslint-disable-next-line unicorn/prefer-observer-apis
   window.addEventListener('scroll', alignBackdrop, {
     passive: true,
     signal: connection.signal,

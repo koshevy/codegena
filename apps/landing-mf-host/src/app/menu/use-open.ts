@@ -52,6 +52,7 @@ export function useOpen(
   const handleKeyDown = useCallback((event: KeyboardEvent): void => {
     if (event.key === 'Escape') {
       closeMenu();
+
       return;
     }
 

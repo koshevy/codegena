@@ -25,6 +25,11 @@ export async function runCli(args = process.argv.slice(2)): Promise<void> {
     .wrap(Math.max(90, y.terminalWidth()))
     .usage('$0 <command> [options]')
     .epilogue(programDescription)
+    .option('plugins', {
+      type: 'string',
+      requiresArg: true,
+      describe: 'Comma-separated npm package entrypoints for additional parser visitors',
+    })
     .option('silent', {
       type: 'boolean',
       default: false,
@@ -40,11 +45,16 @@ export async function runCli(args = process.argv.slice(2)): Promise<void> {
     .help()
     .fail(false)
     .parseAsync(isMissingCommand ? ['--help'] : args, {}, (error, argv, output) => {
-      if (error || !output) return;
+      if (error || !output) {
+        return;
+      }
 
       const shouldShowGreeting = !argv.silent && !argv['version'] && !argv._.length;
 
-      if (shouldShowGreeting) process.stdout.write(`${createGreeting()}\n`);
+      if (shouldShowGreeting) {
+        process.stdout.write(`${createGreeting()}\n`);
+      }
+
       process.stdout.write(`${output}\n`);
     });
 

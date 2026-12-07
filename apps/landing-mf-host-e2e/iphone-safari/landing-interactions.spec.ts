@@ -53,7 +53,9 @@ async function expectPaddedHeaderToggle(
       const button = document.querySelector(`button[aria-label="${name}"]`);
       const header = button?.closest('.SlideWindow__header, .TerminalImitator__header');
 
-      if (!button || !header) return null;
+      if (!button || !header) {
+        return null;
+      }
 
       const bounds = header.getBoundingClientRect();
 

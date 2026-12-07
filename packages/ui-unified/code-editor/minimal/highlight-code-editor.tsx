@@ -48,7 +48,9 @@ export function HighlightCodeEditor({
   useLayoutEffect(() => {
     const viewport = viewportRef.current;
 
-    if (!viewport || selectedLine === undefined) return;
+    if (!viewport || selectedLine === undefined) {
+      return;
+    }
 
     const lineTop = (selectedLine - 1) * codeEditorMetrics.lineHeight;
 

@@ -11,7 +11,9 @@ async function tapButton(page: Page, screen: Screen, name: string): Promise<void
 
   const bounds = await button.boundingBox();
 
-  if (!bounds) throw new Error(`The button ${name} has no tap target.`);
+  if (!bounds) {
+    throw new Error(`The button ${name} has no tap target.`);
+  }
 
   await tapSafariPoint(page, screen, {
     x: bounds.x + bounds.width / 2,
@@ -68,14 +70,18 @@ test('Safari keeps Playground controls stationary and usable through swipes', as
   const opener = screen.getByRole('button', { name: 'Open navigation menu' });
   const menu = await opener.boundingBox();
 
-  if (!menu) throw new Error('The Playground toolbar is missing.');
+  if (!menu) {
+    throw new Error('The Playground toolbar is missing.');
+  }
 
   await page.evaluate(() => {
     const toolbar = document.querySelector<HTMLElement>(
       '[aria-label="Playground toolbar"]',
     );
 
-    if (!toolbar) throw new Error('The Playground toolbar is missing.');
+    if (!toolbar) {
+      throw new Error('The Playground toolbar is missing.');
+    }
 
     const deadline = window.performance.now() + 10_000;
     const initialScroll = window.scrollY;
@@ -154,7 +160,9 @@ test('Safari keeps Playground controls stationary and usable through swipes', as
     const label = listbox?.querySelector('.MuiAutocomplete-groupLabel');
     const icon = listbox?.querySelector('.SearchSuggestionsItem__icon');
 
-    if (!label || !icon) throw new Error('The search group or result is missing.');
+    if (!label || !icon) {
+      throw new Error('The search group or result is missing.');
+    }
 
     const text = document.createRange();
 
@@ -191,7 +199,9 @@ async function findNativeScrollStart(page: Page, screen: Screen): Promise<number
   const native = await screen.getByRole('button', button).boundingBox();
   const web = await page.getByRole('button', button).boundingBox();
 
-  if (!native || !web) throw new Error('Could not locate the Playground header.');
+  if (!native || !web) {
+    throw new Error('Could not locate the Playground header.');
+  }
 
   return native.y / (native.width / web.width) - web.y;
 }
@@ -220,7 +230,9 @@ test('Safari chains generated code scrolling into the file list', async ({
   const editor = page.getByRole('region', { name: indexEditorLabel });
   const code = await editor.boundingBox();
 
-  if (!code) throw new Error('The generated index.ts has no visible hit target.');
+  if (!code) {
+    throw new Error('The generated index.ts has no visible hit target.');
+  }
 
   const overflow = await page.evaluate((name) => {
     const pre = document.querySelector(`pre[aria-label="${name}"]`);
@@ -257,7 +269,9 @@ test('Safari chains generated code scrolling into the file list', async ({
   await page.evaluate((name) => {
     const pre = document.querySelector(`pre[aria-label="${name}"]`);
 
-    if (pre) pre.scrollTop = pre.scrollHeight - pre.clientHeight;
+    if (pre) {
+      pre.scrollTop = pre.scrollHeight - pre.clientHeight;
+    }
   }, indexEditorLabel);
   await screen.swipe('up', { distance: 110, duration: 540, startX: 185, startY });
   await expect.poll(listScroll).toBeGreaterThan(start.list);

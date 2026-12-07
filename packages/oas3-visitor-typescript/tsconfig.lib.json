@@ -3,9 +3,10 @@
   "compilerOptions": {
     "outDir": "../../dist/out-tsc",
     "declaration": true,
+    "rewriteRelativeImportExtensions": true,
     "types": ["node"]
   },
-  "include": ["src/**/*.ts", "cli/**/*.ts", "greeting/**/*.ts"],
+  "include": ["src/**/*.ts", "cli/**/*.ts", "greeting/**/*.ts", "prettier-options/**/*.ts"],
   "exclude": [
     "**/*.spec.ts",
     "**/*.test.ts",

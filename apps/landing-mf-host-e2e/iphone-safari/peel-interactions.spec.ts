@@ -48,7 +48,9 @@ async function tapPreview(
       const preview = document.querySelector('[data-peel-preview="true"]');
       const viewport = window.visualViewport;
 
-      if (!preview || !viewport) return null;
+      if (!preview || !viewport) {
+        return null;
+      }
 
       const bounds = preview.getBoundingClientRect();
       const top = Math.max(bounds.top, viewport.offsetTop);
@@ -78,7 +80,9 @@ async function tapPreview(
   const previewStyle = await page.evaluate(() => {
     const preview = document.querySelector('[data-peel-surface]');
 
-    if (!preview) throw new Error('The closed peel is missing.');
+    if (!preview) {
+      throw new Error('The closed peel is missing.');
+    }
 
     const { left, right } = preview.getBoundingClientRect();
 
@@ -139,7 +143,9 @@ async function recordPeelFrames(
       ];
 
       return elements.map((element) => {
-        if (!element) return '';
+        if (!element) {
+          return '';
+        }
 
         const style = getComputedStyle(element);
 
@@ -157,7 +163,9 @@ async function recordPeelFrames(
 
     const anchor = document.querySelector('[data-peel-preview-anchor]');
 
-    if (!anchor) throw new Error('The peel preview has no animation anchor.');
+    if (!anchor) {
+      throw new Error('The peel preview has no animation anchor.');
+    }
 
     const originalAppearance = readAppearance(document);
 
@@ -311,7 +319,9 @@ test('iPhone Safari keeps edge swipes in expanded code and restores menu swipes'
 
   const header = await collapse.boundingBox();
 
-  if (!header) throw new Error('The expanded peel header is missing.');
+  if (!header) {
+    throw new Error('The expanded peel header is missing.');
+  }
 
   const swipe = { distance: 270, duration: 650, startX: width - 12 };
 

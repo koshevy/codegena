@@ -22,7 +22,9 @@ test('iPhone Safari eases the install command into place as the hero scrolls',
       const command = document.querySelector('.HeroIntro__install');
       const replacement = document.querySelector('.HeroIntro__replacement');
 
-      if (!command || !replacement) throw new Error('The install command is missing.');
+      if (!command || !replacement) {
+        throw new Error('The install command is missing.');
+      }
 
       await document.fonts.ready;
 

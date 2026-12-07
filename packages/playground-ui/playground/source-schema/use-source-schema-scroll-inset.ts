@@ -8,7 +8,9 @@ export function useSourceSchemaScrollInset(
   useEffect(() => {
     const inset = insetRef.current;
 
-    if (!editorMount || !inset) return;
+    if (!editorMount || !inset) {
+      return;
+    }
 
     const [editor, monaco] = editorMount;
     const padding = editor.getRawOptions().padding;
@@ -26,7 +28,9 @@ export function useSourceSchemaScrollInset(
     let revealFrame = 0;
     const layout = editor.onDidLayoutChange(() => {
       if (!editor.hasTextFocus()
-        || !editor.getDomNode()?.closest('[data-playground-keyboard]')) return;
+        || !editor.getDomNode()?.closest('[data-playground-keyboard]')) {
+        return;
+      }
 
       window.cancelAnimationFrame(revealFrame);
       revealFrame = window.requestAnimationFrame(() => {

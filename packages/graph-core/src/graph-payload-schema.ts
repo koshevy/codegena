@@ -20,8 +20,16 @@ const logSchema = z.object({
 });
 
 export const graphDeclarationTypeSchema = z.enum([
-  'Interface', 'Namespace', 'Union', 'Intersection', 'Array',
-  'Record', 'Literal', 'Scalar', 'Alias',
+  'Alias',
+  'Array',
+  'Function',
+  'Interface',
+  'Intersection',
+  'Literal',
+  'Namespace',
+  'Record',
+  'Scalar',
+  'Union',
 ]);
 
 const directoryNodeSchema = z.object({

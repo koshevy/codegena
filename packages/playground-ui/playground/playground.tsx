@@ -125,8 +125,12 @@ export function Playground({
 
   const handleMobileSearch = useCallback<typeof handleGraphSearchSelect>((item) => {
     handleGraphSearchSelect(item);
-    if (item.kind === 'spec-snippet') setMobilePanel('source');
-    else if (item.kind !== 'warning') setMobilePanel('navigate');
+    if (item.kind === 'spec-snippet') {
+      setMobilePanel('source');
+    }
+    else if (item.kind !== 'warning') {
+      setMobilePanel('navigate');
+    }
   }, [handleGraphSearchSelect]);
 
   const handleMobileSource = useCallback<typeof handleNavigateToSource>((...args) => {

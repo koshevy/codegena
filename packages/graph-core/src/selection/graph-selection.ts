@@ -87,10 +87,12 @@ function toggleExplicitNodeId(
 
   if (nextIds.has(nodeId)) {
     nextIds.delete(nodeId);
+
     return nextIds;
   }
 
   nextIds.add(nodeId);
+
   return nextIds;
 }
 
@@ -139,6 +141,7 @@ export function toggleSelectedNode(
 
   if (!selectedIds.has(nodeId)) {
     nextIds.add(nodeId);
+
     return nextIds;
   }
 
@@ -185,6 +188,7 @@ export function deselectSelectedNode(
   if (singleItemPair) {
     nextIds.delete(singleItemPair.groupId);
     nextIds.delete(singleItemPair.itemId);
+
     return nextIds;
   }
 

@@ -33,7 +33,9 @@ async function holdConversion(page: Page): Promise<() => Promise<void>> {
     });
 
     const fetchWhenReady: typeof window.fetch = async (input, init) => {
-      if (input === '/api/specification' && init?.method === 'POST') await ready;
+      if (input === '/api/specification' && init?.method === 'POST') {
+        await ready;
+      }
 
       return fetchResource(input, init);
     };
@@ -81,11 +83,15 @@ function readIconAngle(page: Page): Promise<number | null> {
       '[data-playground-pending] svg[viewBox="0 0 640 640"]',
     );
 
-    if (!mark) return null;
+    if (!mark) {
+      return null;
+    }
 
     const { transform } = window.getComputedStyle(mark);
 
-    if (transform === 'none') return 0;
+    if (transform === 'none') {
+      return 0;
+    }
 
     const { a, b } = new DOMMatrixReadOnly(transform);
     const degrees = Math.round(Math.atan2(b, a) * 180 / Math.PI);
@@ -127,7 +133,9 @@ async function expectConversionProgress(
     messageTime = nextMessageTime;
     expect(await readPosition(page)).toEqual(before);
 
-    if (index === 3) await capture('A multiline conversion caption');
+    if (index === 3) {
+      await capture('A multiline conversion caption');
+    }
   }
 
   await capture('Final Playground conversion message');

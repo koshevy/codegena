@@ -74,12 +74,9 @@
       }
     },
     "e2e": {
-      "executor": "nx:run-commands",
+      "executor": "nx:noop",
       "cache": false,
-      "dependsOn": [],
-      "options": {
-        "command": "npm exec -- nx run landing-mf-host-e2e:docker-compose-up"
-      }
+      "dependsOn": ["docker-compose-up"]
     }
   }
 }

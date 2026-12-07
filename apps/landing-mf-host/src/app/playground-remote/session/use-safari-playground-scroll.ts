@@ -24,12 +24,16 @@ export function useSafariPlaygroundScroll(
   example: string | undefined,
 ): void {
   useLayoutEffect(() => {
-    if (!CSS.supports('-webkit-touch-callout', 'none')) return;
+    if (!CSS.supports('-webkit-touch-callout', 'none')) {
+      return;
+    }
 
     const artwork = artworkRef.current;
     const surface = surfaceRef.current;
 
-    if (!artwork || !surface) return;
+    if (!artwork || !surface) {
+      return;
+    }
 
     const portrait = window.matchMedia(safariPlaygroundPortrait);
     const viewport = window.visualViewport;
@@ -65,7 +69,9 @@ export function useSafariPlaygroundScroll(
       surface.style.removeProperty('--playground-visual-height');
 
       // Leave Safari's document position alone while search owns text focus.
-      if (isKeyboardOpen || (textInput && !hasPlaygroundInput)) return;
+      if (isKeyboardOpen || (textInput && !hasPlaygroundInput)) {
+        return;
+      }
 
       const top = artwork.offsetHeight;
 
@@ -81,14 +87,20 @@ export function useSafariPlaygroundScroll(
     const startPan = (event: TouchEvent): void => {
       [previousTouch] = event.touches;
 
-      if (!portrait.matches || !(event.target instanceof Element)) return;
+      if (!portrait.matches || !(event.target instanceof Element)) {
+        return;
+      }
 
-      if (!surface.contains(event.target)) return;
+      if (!surface.contains(event.target)) {
+        return;
+      }
 
       const input = event.target.closest('.Playground__source .monaco-editor')
         ?.querySelector<HTMLTextAreaElement>('textarea.inputarea');
 
-      if (!input || Object.hasOwn(input, 'focus')) return;
+      if (!input || Object.hasOwn(input, 'focus')) {
+        return;
+      }
 
       // Monaco focuses its own input when the tap finishes.
       const focus = input.focus.bind(input);
@@ -101,7 +113,9 @@ export function useSafariPlaygroundScroll(
     function focusTreeItemWithoutScrolling(event: MouseEvent): void {
       const target = event.target;
 
-      if (!portrait.matches || !event.detail || !(target instanceof Element)) return;
+      if (!portrait.matches || !event.detail || !(target instanceof Element)) {
+        return;
+      }
 
       const button = target.closest(
         '.Playground__generated button.MuiTreeItem-iconContainer',
@@ -128,7 +142,9 @@ export function useSafariPlaygroundScroll(
       const deltaY = touch.clientY - previous.clientY;
       const deltaX = touch.clientX - previous.clientX;
 
-      if (Math.abs(deltaY) <= Math.abs(deltaX)) return;
+      if (Math.abs(deltaY) <= Math.abs(deltaX)) {
+        return;
+      }
 
       // Preserve nested panel scrolling and stop vertical gestures escaping to Safari.
       if (event.composedPath().every((target) => !canScrollVertically(target, deltaY))) {

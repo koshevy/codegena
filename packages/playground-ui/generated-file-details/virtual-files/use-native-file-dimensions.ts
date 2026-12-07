@@ -48,7 +48,9 @@ export function useNativeFileDimensions({
     const card = row.firstElementChild;
     const header = card?.firstElementChild;
 
-    if (!card || !header) return rowHeight;
+    if (!card || !header) {
+      return rowHeight;
+    }
 
     const styles = getComputedStyle(card);
     const cardEdges = readPixels(styles.borderTopWidth)
@@ -66,7 +68,9 @@ export function useNativeFileDimensions({
     const frameHeight = header.getBoundingClientRect().height
       + cardEdges + rootFontSize * generatedFileEditorInsetRem;
 
-    if (!Number.isFinite(maxHeight) || !Number.isFinite(frameHeight)) return rowHeight;
+    if (!Number.isFinite(maxHeight) || !Number.isFinite(frameHeight)) {
+      return rowHeight;
+    }
 
     // These dimensions are shared by every file card in this view.
     measuredViewport.current = viewportKey;

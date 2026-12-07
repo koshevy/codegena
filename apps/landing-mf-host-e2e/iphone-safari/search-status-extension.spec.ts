@@ -87,7 +87,9 @@ async function observeSearchPress(page: Page): Promise<void> {
     const button = document.querySelector('.SearchIllustration__action button');
     const icon = button?.querySelector('svg');
 
-    if (!button || !icon) throw new Error('The landing search button is missing.');
+    if (!button || !icon) {
+      throw new Error('The landing search button is missing.');
+    }
 
     const before = icon.getBoundingClientRect();
     let shift = 0;

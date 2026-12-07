@@ -29,6 +29,13 @@ accessibility, test shape, and refactoring rules. This skill describes the
    Inspect their specs, Storybook state, and case catalog. Do not infer an E2E
    relationship from project names alone.
 
+## Human approval for OAS3 Core
+
+Every change to `@codegena/oas3-core` in `packages/oas3-core/` **MUST** have
+explicit approval from the human operator before editing. If the current request
+does not explicitly authorize the specific core change, describe it and wait
+for approval.
+
 ## Apply the design gate
 
 1. State the requested behavior and strongest observable case. For a

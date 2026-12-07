@@ -7,6 +7,7 @@ import {
   Braces,
   Brackets,
   CircleDot,
+  FunctionSquare,
   Layers,
   Network,
   TableProperties,
@@ -28,6 +29,13 @@ function renderDeclarationIcon(
   iconSize: number | string,
 ): ReactElement {
   switch (declarationType) {
+    case 'Function':
+      return (
+        <FunctionSquare
+          aria-hidden
+          size={iconSize}
+        />
+      );
     case 'Interface':
       return (
         <TableProperties

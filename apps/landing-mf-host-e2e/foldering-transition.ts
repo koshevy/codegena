@@ -56,11 +56,13 @@ export function observeFolderingTransition(target: number): void {
 
     if (hasSettled) {
       viewport.dataset['slideTransition'] = hasGap ? 'gap' : 'continuous';
+
       return;
     }
 
     if (now - startedAt > 2500) {
       viewport.dataset['slideTransition'] = 'incomplete';
+
       return;
     }
 

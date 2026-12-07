@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 
 export type DeclarationGlyphKind = (
   'Interface'
+  | 'Function'
   | 'Namespace'
   | 'Union'
   | 'Intersection'

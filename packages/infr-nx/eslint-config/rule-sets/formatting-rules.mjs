@@ -26,6 +26,7 @@ export const formatingRules = {
       { blankLine: 'always', prev: ['const', 'let', 'var'], next: '*' },
       { blankLine: 'always', prev: '*', next: ['const', 'let', 'var'] },
       { blankLine: 'any', prev: ['const', 'let', 'var'], next: ['const', 'let', 'var'] },
+      { blankLine: 'always', prev: '*', next: 'return' },
     ],
     'camelcase': ['error', {
       allow: [
@@ -35,6 +36,7 @@ export const formatingRules = {
       ignoreDestructuring: false,
       properties: 'always',
     }],
+    'curly': ['error', 'all'],
     'max-classes-per-file': ['error', 1],
     'max-len': ['error', 90],
     'max-lines': ['error', {

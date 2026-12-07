@@ -17,8 +17,32 @@
       },
       "minItems": 1,
       "uniqueItems": true
+    },
+    "localAliases": {
+      "type": "array",
+      "description": "Private scoped workspace aliases written under their full package names.",
+      "items": {
+        "type": "string",
+        "pattern": "^@[a-z0-9][a-z0-9._-]*/[a-z0-9][a-z0-9._-]*$"
+      },
+      "minItems": 1,
+      "uniqueItems": true
     }
   },
-  "required": ["buildDirectory", "aliases"],
-  "additionalProperties": false
+  "required": [
+    "buildDirectory"
+  ],
+  "additionalProperties": false,
+  "anyOf": [
+    {
+      "required": [
+        "aliases"
+      ]
+    },
+    {
+      "required": [
+        "localAliases"
+      ]
+    }
+  ]
 }

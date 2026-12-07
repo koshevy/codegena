@@ -32,7 +32,9 @@ test('Safari carries the landing background through Unified UI and Ideology', as
     const top = await headingTop();
     const difference = initialHeadingTop - top;
 
-    if (Math.abs(difference) < 70) break;
+    if (Math.abs(difference) < 70) {
+      break;
+    }
 
     const direction = difference > 0 ? 'down' : 'up';
     const absoluteDistance = Math.abs(difference);
@@ -132,7 +134,9 @@ for (const scrollTop of [0, 250]) {
       });
 
       window.fetch = async (input, init) => {
-        if (input === '/api/specification' && init?.method === 'POST') await converted;
+        if (input === '/api/specification' && init?.method === 'POST') {
+          await converted;
+        }
 
         return networkFetch(input, init);
       };

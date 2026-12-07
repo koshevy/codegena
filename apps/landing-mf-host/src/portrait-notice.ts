@@ -45,7 +45,9 @@ export function bindPortraitNotice(notice: Element): void {
   }
 
   function updateViewportFit(shouldCoverScreen: boolean): void {
-    if (!viewport || !portraitViewport) return;
+    if (!viewport || !portraitViewport) {
+      return;
+    }
 
     viewport.content = shouldCoverScreen
       ? `${portraitViewport}, viewport-fit=cover`
@@ -56,7 +58,9 @@ export function bindPortraitNotice(notice: Element): void {
     // Safari may keep the old safe-area offset when the viewport expands.
     const isUnzoomed = window.visualViewport?.scale === 1;
 
-    if (!isUnzoomed || !orientation.matches || window.scrollX === 0) return;
+    if (!isUnzoomed || !orientation.matches || window.scrollX === 0) {
+      return;
+    }
 
     window.scrollTo({ left: 0, top: window.scrollY, behavior: 'instant' });
   }
@@ -77,7 +81,9 @@ export function bindPortraitNotice(notice: Element): void {
     holdsPortraitPosition = true;
     updateViewportFit(matches);
 
-    if (matches) return;
+    if (matches) {
+      return;
+    }
 
     restorePosition();
     restoreFrame = requestAnimationFrame(() => {
@@ -90,19 +96,25 @@ export function bindPortraitNotice(notice: Element): void {
     });
   }
 
-  if (isTouchSafari || orientation.matches) updateViewportFit(orientation.matches);
+  if (isTouchSafari || orientation.matches) {
+    updateViewportFit(orientation.matches);
+  }
 
   if (isTouchSafari) {
     // Safari ignores maximum-scale for pinches. Cancel the second contact
     // without adding a blocking touchmove listener to one-finger scrolling.
     window.addEventListener('touchstart', (event) => {
-      if (event.touches.length < 2) return;
+      if (event.touches.length < 2) {
+        return;
+      }
 
       const { pathname } = window.location;
       const isLandingOrPlayground = pathname === '/'
         || /^\/playground(?:\/|$)/i.test(pathname);
 
-      if (isLandingOrPlayground) event.preventDefault();
+      if (isLandingOrPlayground) {
+        event.preventDefault();
+      }
     }, { capture: true, passive: false });
   }
 

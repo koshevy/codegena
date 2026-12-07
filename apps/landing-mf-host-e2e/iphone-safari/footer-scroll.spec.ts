@@ -15,7 +15,9 @@ test('iPhone Safari reaches and immediately scrolls back from the site footer', 
       'footer[aria-label="Site footer"] a[aria-label="Codegena home"]',
     );
 
-    if (!link) return false;
+    if (!link) {
+      return false;
+    }
 
     const { left, top, width, height } = link.getBoundingClientRect();
     const hit = document.elementFromPoint(left + width / 2, top + height / 2);
@@ -84,7 +86,9 @@ test('iPhone Safari reaches and immediately scrolls back from the site footer', 
     const coveredStage = document.querySelector('[data-unified-ui-covered="true"]');
     const progress = coveredStage?.querySelector('[role="progressbar"]');
 
-    if (!progress) return false;
+    if (!progress) {
+      return false;
+    }
 
     const { transform, willChange } = getComputedStyle(progress);
 

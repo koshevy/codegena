@@ -55,7 +55,9 @@ test('first-visit disclaimer locks the landing during native swipes', async ({
         Math.abs(hero.getBoundingClientRect().top - top - heroTop));
       sample.exposed ||= hit !== backdrop
         || backdrop.getBoundingClientRect().bottom < bottom;
-      if (banner.isConnected) requestAnimationFrame(record);
+      if (banner.isConnected) {
+        requestAnimationFrame(record);
+      }
     };
 
     Object.assign(window, { disclaimerFrames: sample });

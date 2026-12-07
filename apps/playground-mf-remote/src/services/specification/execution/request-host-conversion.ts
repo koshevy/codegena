@@ -29,11 +29,13 @@ export async function requestHostConversion(
 
     if (!result.success) {
       reject(new Error('Invalid conversion worker result.'));
+
       return;
     }
 
     if ('error' in result.data) {
       reject(new Error(result.data.error));
+
       return;
     }
 

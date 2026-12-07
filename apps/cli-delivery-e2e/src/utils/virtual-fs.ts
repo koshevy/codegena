@@ -22,7 +22,9 @@ export async function prepareVirtualFs(): Promise<void> {
 }
 
 export async function shootDownVirtualFs(): Promise<void> {
-  if (skipShootDownVirtualFs) return;
+  if (skipShootDownVirtualFs) {
+    return;
+  }
 
   await runCompose('down', '--volumes');
 }

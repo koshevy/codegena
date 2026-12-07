@@ -29,6 +29,10 @@ Run `npx nx run oas3-visitor-typescript:build-alias` to prepare
 `@codegena/oapi3ts` in `dist/oapi3ts` and `oapi3codegen` in
 `dist/oapi3codegen`. Each directory can be packed or published with npm.
 
+Use `localAliases` for private npm workspace copies. For example,
+`@scope/example` is created under `dist/@scope/example/` when the
+original package builds directly into `dist/`.
+
 ## Nx and minimatch
 
 The workspace overrides minimatch to v11. The Nx 23.3.2 patch uses its

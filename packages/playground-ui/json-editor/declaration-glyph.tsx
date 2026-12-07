@@ -50,11 +50,13 @@ export function DeclarationGlyph({
   const handleClick = useCallback((event: MouseEvent<HTMLButtonElement>): void => {
     if (onlyItem && !hasChoices && onRevealNode) {
       onRevealNode(onlyItem.id);
+
       return;
     }
 
     if (!items.length && logs[0]) {
       onRevealWarning?.(logs[0]);
+
       return;
     }
 

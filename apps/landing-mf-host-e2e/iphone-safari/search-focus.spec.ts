@@ -21,7 +21,9 @@ async function scrollToSearch(page: Page, screen: Screen): Promise<void> {
   await expect.poll(() => page.evaluate(() => {
     const trigger = document.querySelector('.SearchIllustration__action button');
 
-    if (!trigger) return false;
+    if (!trigger) {
+      return false;
+    }
 
     const { left, top, width, height } = trigger.getBoundingClientRect();
     const hit = document.elementFromPoint(left + width / 2, top + height / 2);
@@ -35,7 +37,9 @@ async function expectSearchBackdropBehindToolbar(page: Page): Promise<void> {
     const backdrop = document.querySelector('.SearchDrawer__root .MuiBackdrop-root');
     const viewport = window.visualViewport;
 
-    if (!backdrop || !viewport) return null;
+    if (!backdrop || !viewport) {
+      return null;
+    }
 
     const visibleBottom = viewport.offsetTop + viewport.height;
     const hit = document.elementFromPoint(viewport.width / 2, visibleBottom - 2);
@@ -61,7 +65,9 @@ test('iPhone Safari search keeps its scale with the keyboard open', async ({
   const readViewport = (): Promise<SafariViewport> => page.evaluate(() => {
     const viewport = window.visualViewport;
 
-    if (!viewport) throw new Error('Safari did not report a visual viewport.');
+    if (!viewport) {
+      throw new Error('Safari did not report a visual viewport.');
+    }
 
     return {
       offsetLeft: viewport.offsetLeft,
@@ -161,7 +167,9 @@ test('iPhone Safari keeps search excerpt line numbers inside the gutter', async 
     const column = viewport?.closest('.SearchSuggestionsCodeSnippet__panel')
       ?.querySelector('.SearchSuggestionsCodeSnippet__gutterColumn');
 
-    if (!viewport || !column) throw new Error('The search excerpt has no gutter column.');
+    if (!viewport || !column) {
+      throw new Error('The search excerpt has no gutter column.');
+    }
 
     viewport.scrollIntoView({ block: 'center', inline: 'nearest' });
     viewport.scrollLeft = viewport.scrollWidth;

@@ -106,7 +106,10 @@ describe('script injection rules', () => {
       ], { encoding: 'utf8' });
     }
 
-    if (scan.error) throw scan.error;
+    if (scan.error) {
+      throw scan.error;
+    }
+
     if (scan.status !== 1) {
       throw new Error(scan.stderr || scan.stdout || 'Semgrep failed');
     }

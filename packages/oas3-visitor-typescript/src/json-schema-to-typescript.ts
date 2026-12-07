@@ -18,14 +18,22 @@ export type JsonSchemaToTypescriptProps = ExtractTransitiveNodesFromSchemaProps 
   typescriptVisitorOptions?: VisitorFnProps['options'];
 };
 
-export async function jsonSchemaToTypescript({
-  mode,
-  rootSchemaTypeName,
-  typescriptVisitorOptions,
-  ...otherProps
-}: JsonSchemaToTypescriptProps): Promise<
-  UltimateParserVisitorResultGroup<SourceFile, TsNode>[]
-> {
+export function jsonSchemaToTypescript(
+  props: JsonSchemaToTypescriptProps,
+): Promise<UltimateParserVisitorResultGroup<SourceFile, TsNode>[]>;
+export function jsonSchemaToTypescript(
+  props: JsonSchemaToTypescriptProps,
+  additionalVisitors: UltimateParserVisitor[],
+): Promise<UltimateParserVisitorResultGroup[]>;
+export async function jsonSchemaToTypescript(
+  {
+    mode,
+    rootSchemaTypeName,
+    typescriptVisitorOptions,
+    ...otherProps
+  }: JsonSchemaToTypescriptProps,
+  additionalVisitors: UltimateParserVisitor[] = [],
+): Promise<UltimateParserVisitorResultGroup[]> {
   const transitiveNodes = extractTransitiveNodesFromSchema(otherProps).map((node) => (
     rootSchemaTypeName && !node.name
       ? { ...node, suggestedName: rootSchemaTypeName }
@@ -40,14 +48,34 @@ export async function jsonSchemaToTypescript({
     typescriptVisitorOptions,
   );
 
-  const parser = new UltimateParser([typescriptVisitor], otherProps.logger);
+  const visitors = [typescriptVisitor, ...additionalVisitors];
+  const parser = new UltimateParser(visitors, otherProps.logger);
 
-  if (mode === 'singleFile') {
-    return [parser.renderAllTransitiveNodesInSingleFile(
-      typescriptVisitor,
-      transitiveNodes,
-    )];
+  const groups: UltimateParserVisitorResultGroup[] = [];
+
+  async function renderVisitorGroups(
+    previousGroups: Promise<UltimateParserVisitorResultGroup[] | undefined>,
+    visitor: UltimateParserVisitor,
+  ): Promise<UltimateParserVisitorResultGroup[]> {
+    const primaryGroups = await previousGroups;
+
+    if ('setPrimaryGroups' in visitor && typeof visitor.setPrimaryGroups === 'function') {
+      visitor.setPrimaryGroups(primaryGroups ?? []);
+    }
+
+    const rendered = mode === 'singleFile'
+      ? [parser.renderAllTransitiveNodesInSingleFile(visitor, transitiveNodes)]
+      : await parser.renderAllTransitiveNodesGrouped(visitor, transitiveNodes);
+
+    groups.push(...rendered);
+
+    return primaryGroups ?? rendered;
   }
 
-  return parser.renderAllTransitiveNodesGrouped(typescriptVisitor, transitiveNodes);
+  await visitors.reduce(
+    (previousGroups, visitor) => renderVisitorGroups(previousGroups, visitor),
+    Promise.resolve<UltimateParserVisitorResultGroup[] | undefined>(undefined),
+  );
+
+  return groups;
 }

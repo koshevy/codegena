@@ -92,6 +92,7 @@ export function useProgressBlobShader({
 
       if (!isActive) {
         created.destroy();
+
         return;
       }
 
@@ -99,6 +100,7 @@ export function useProgressBlobShader({
 
       if (created.getFailureReason()) {
         onUnavailable();
+
         return;
       }
 

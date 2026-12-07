@@ -1,8 +1,5 @@
 import type { TransitiveNode } from '@codegena/oas3-core/transitive-node';
-import { format, type Options as PrettierOptions } from 'prettier';
-import * as prettierPluginEstree from 'prettier/plugins/estree';
-import * as prettierPluginMarkdown from 'prettier/plugins/markdown';
-import * as prettierPluginTypescript from 'prettier/plugins/typescript';
+import { format } from 'prettier';
 import {
   createSourceFile,
   EmitHint,
@@ -21,38 +18,8 @@ import {
 
 import { createPrinterCached } from './create-printer-cached';
 import { wrapLongImportDeclarations } from './wrap-long-import-declarations';
+import { getPrettierOptions } from '../../prettier-options/prettier-options';
 import { enrichTypescriptNode } from '../misc-utils/enrich-typescript-node';
-
-type GeneratedCodeFormatOptions = PrettierOptions & {
-  jsdocCapitalizeDescription: boolean;
-  jsdocCommentLineStrategy: 'multiline';
-  jsdocLineWrappingStyle: 'greedy';
-  jsdocPrintWidth: number;
-  printWidth: number;
-  tsdoc: boolean;
-};
-
-const prettierOptions: Omit<GeneratedCodeFormatOptions, 'plugins'> & {
-  printWidth: number;
-} = {
-  arrowParens: 'always',
-  bracketSpacing: true,
-  endOfLine: 'lf',
-  jsdocCapitalizeDescription: false,
-  jsdocCommentLineStrategy: 'multiline',
-  jsdocLineWrappingStyle: 'greedy',
-  jsdocPrintWidth: 80,
-  parser: 'typescript',
-  printWidth: 90,
-  quoteProps: 'consistent',
-  semi: true,
-  singleQuote: true,
-  proseWrap: 'always',
-  tabWidth: 2,
-  trailingComma: 'all',
-  tsdoc: true,
-  useTabs: false,
-};
 
 function isTrailingExport(statement: Statement): boolean {
   return isExportAssignment(statement) || isExportDeclaration(statement);
@@ -60,9 +27,11 @@ function isTrailingExport(statement: Statement): boolean {
 
 function printSourceFileSections(sourceFile: SourceFile): string {
   const imports = sourceFile.statements.filter(isImportDeclaration);
+
   const declarations = sourceFile.statements.filter((statement) => (
     !isImportDeclaration(statement) && !isTrailingExport(statement)
   ));
+
   const trailingExports = sourceFile.statements.filter((item) => isTrailingExport(item));
 
   const sections = [
@@ -98,16 +67,8 @@ export function createAstToString(
 
     if (isSourceFile(astToPrint)) {
       const printedFile = printSourceFileSections(astToPrint);
-      const jsdocPlugin = await import('prettier-plugin-jsdoc');
-      const formattedFile = await format(printedFile, {
-        ...prettierOptions,
-        plugins: [
-          prettierPluginTypescript,
-          prettierPluginEstree,
-          prettierPluginMarkdown,
-          { ...jsdocPlugin, defaultOptions: { ...jsdocPlugin.defaultOptions } },
-        ],
-      });
+      const prettierOptions = await getPrettierOptions();
+      const formattedFile = await format(printedFile, prettierOptions);
 
       return wrapLongImportDeclarations(
         formattedFile.trimEnd(),

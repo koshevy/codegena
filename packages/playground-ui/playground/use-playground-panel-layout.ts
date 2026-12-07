@@ -151,6 +151,7 @@ export function usePlaygroundPanelLayout(
   const toggleSourcePanel = useCallback((): void => {
     if (sourceOpen) {
       hideSourcePanel();
+
       return;
     }
 

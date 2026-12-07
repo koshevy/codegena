@@ -28,7 +28,9 @@ function bundleCliDependencies(config) {
       {
         name: 'bundle-oas3ts-cli',
         async load(id) {
-          if (id !== config.input.cli) return null;
+          if (id !== config.input.cli) {
+            return null;
+          }
 
           const result = await build({
             entryPoints: [id],
@@ -51,7 +53,9 @@ function bundleCliDependencies(config) {
           return result.outputFiles[0].text;
         },
         async writeBundle({ dir }, files) {
-          if (files['cli.esm.js']) await chmod(join(dir, 'cli.esm.js'), 0o755);
+          if (files['cli.esm.js']) {
+            await chmod(join(dir, 'cli.esm.js'), 0o755);
+          }
         },
       },
       resolveCoreForCliPlugin,

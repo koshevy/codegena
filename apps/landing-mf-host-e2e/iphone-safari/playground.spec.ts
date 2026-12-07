@@ -36,11 +36,14 @@ async function recordDolly(page: Page): Promise<void> {
           && [[1, 1], [width - 2, 1], [1, height - 2], [width - 2, height - 2]]
             .every(([x, y]) => document.elementFromPoint(x, y) === cover)) {
           document.body.dataset['dollyCovered'] = 'true';
+
           return;
         }
       }
 
-      if (performance.now() < deadline) requestAnimationFrame(sample);
+      if (performance.now() < deadline) {
+        requestAnimationFrame(sample);
+      }
     }
 
     sample();
@@ -118,7 +121,9 @@ test('iPhone Safari fills the viewport and opens only the central panel', async 
     const button = document.querySelector('[aria-label="Close navigation menu"]');
     const canvas = document.createElement('canvas').getContext('2d');
 
-    if (!button || !canvas) return false;
+    if (!button || !canvas) {
+      return false;
+    }
 
     canvas.fillStyle = getComputedStyle(button).backgroundColor;
     canvas.fillRect(0, 0, 1, 1);
@@ -141,7 +146,9 @@ test('iPhone Safari fills the viewport and opens only the central panel', async 
     const switcher = navigation?.querySelector('[role="group"][aria-label="Theme"]');
     const examplesHeading = navigation?.querySelector('h2');
 
-    if (!returnLink || !switcher || !examplesHeading) return false;
+    if (!returnLink || !switcher || !examplesHeading) {
+      return false;
+    }
 
     const bounds = switcher.getBoundingClientRect();
     const rootFontSize = getComputedStyle(document.documentElement).fontSize;
@@ -194,7 +201,9 @@ function readPlaygroundPanel(
     const content = panel?.querySelector(selector);
     const viewport = window.visualViewport;
 
-    if (!root || !panel || !content || !viewport) return null;
+    if (!root || !panel || !content || !viewport) {
+      return null;
+    }
 
     const viewportBottom = viewport.offsetTop + viewport.height;
     const panelBottom = panel.getBoundingClientRect().bottom;
@@ -274,7 +283,9 @@ test('iPhone Safari fills behind the toolbar and keeps Playground controls reach
       const lastFile = list?.querySelector('[data-node-id="index.ts"]');
       const viewport = window.visualViewport;
 
-      if (!list || !lastFile || !viewport) return false;
+      if (!list || !lastFile || !viewport) {
+        return false;
+      }
 
       const viewportBottom = viewport.offsetTop + viewport.height;
       const fileBounds = lastFile.getBoundingClientRect();
@@ -306,7 +317,9 @@ test('iPhone Safari keeps 1Password graph declarations and edges visible',
     await page.evaluate(() => {
       const canvas = document.querySelector<HTMLElement>('.react-flow');
 
-      if (!canvas) throw new Error('The initial graph is missing.');
+      if (!canvas) {
+        throw new Error('The initial graph is missing.');
+      }
 
       const observer = new MutationObserver(() => {
         const edge = canvas.querySelector('.react-flow__edge[data-id=".->index.ts"]');
@@ -315,7 +328,9 @@ test('iPhone Safari keeps 1Password graph declarations and edges visible',
           && getComputedStyle(edge).visibility === 'visible'
           && getComputedStyle(node).visibility === 'visible';
 
-        if (isVisible) return;
+        if (isVisible) {
+          return;
+        }
 
         canvas.dataset['interrupted'] = 'true';
         observer.disconnect();
@@ -357,12 +372,16 @@ test('iPhone Safari bypasses a stale cached Playground entry', async ({
     const registration = await navigator.serviceWorker.ready;
     const controller = navigator.serviceWorker.controller;
 
-    if (!controller) throw new Error('Safari has no active service worker.');
+    if (!controller) {
+      throw new Error('Safari has no active service worker.');
+    }
 
     const workerUrl = new URL(controller.scriptURL);
     const buildId = workerUrl.searchParams.get('buildId');
 
-    if (!buildId) throw new Error('Safari’s service worker has no build ID.');
+    if (!buildId) {
+      throw new Error('Safari’s service worker has no build ID.');
+    }
 
     const scope = encodeURIComponent(registration.scope);
     const key = `codegena-files:${scope}:${encodeURIComponent(buildId)}`;

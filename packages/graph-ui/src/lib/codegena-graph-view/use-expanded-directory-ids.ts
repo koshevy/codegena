@@ -20,6 +20,7 @@ export function useExpandedDirectoryIds(
         : update;
 
       onChange?.(next);
+
       return;
     }
 

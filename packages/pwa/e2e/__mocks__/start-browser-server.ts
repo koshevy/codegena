@@ -38,6 +38,7 @@ export async function startBrowserServer(): Promise<BrowserTestServer> {
         'content-type': 'text/javascript',
       });
       response.end(`document.body.dataset.assetVersion = "${assetVersion}";`);
+
       return;
     }
 

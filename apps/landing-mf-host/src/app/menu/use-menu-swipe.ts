@@ -31,17 +31,23 @@ export function useMenuSwipe(
   useEffect(() => {
     const surface = surfaceRef.current;
 
-    if (!isEnabled || !surface || (isOpen && !onClose)) return;
+    if (!isEnabled || !surface || (isOpen && !onClose)) {
+      return;
+    }
 
     const owner = surface.ownerDocument;
     const drawer = surface.querySelector<HTMLElement>('.SwipeOverlay__paper');
     let swipe: SwipeGesture | undefined;
 
     function containDrawerPan(event: TouchEvent): void {
-      if (!drawer || !event.cancelable) return;
+      if (!drawer || !event.cancelable) {
+        return;
+      }
 
       // Safari can scroll the document when the drawer has no scroll range.
-      if (drawer.scrollHeight <= drawer.clientHeight) event.preventDefault();
+      if (drawer.scrollHeight <= drawer.clientHeight) {
+        event.preventDefault();
+      }
     }
 
     function resetSwipe(): void {
@@ -55,14 +61,18 @@ export function useMenuSwipe(
     }
 
     function startSwipe(event: TouchEvent): void {
-      if (swipe) resetSwipe();
+      if (swipe) {
+        resetSwipe();
+      }
 
       const [touch] = event.touches;
       const target = event.target;
 
       if (!touch || event.defaultPrevented || event.touches.length !== 1
         || !(target instanceof Element)
-        || owner.querySelector('[data-peel-drawer]')) return;
+        || owner.querySelector('[data-peel-drawer]')) {
+        return;
+      }
 
       const width = window.innerWidth;
       const isInDrawer = !!surface?.contains(target) && touch.clientX <= width / 2;
@@ -72,7 +82,9 @@ export function useMenuSwipe(
       const isAtEntry = !modal && touch.clientX >= width - edgeWidth;
       const canStart = isOpen ? isInDrawer : isAtEntry;
 
-      if (!canStart) return;
+      if (!canStart) {
+        return;
+      }
 
       swipe = {
         id: touch.identifier,
@@ -90,7 +102,9 @@ export function useMenuSwipe(
     function moveSwipe(event: TouchEvent): void {
       const [touch] = event.touches;
 
-      if (!swipe || !touch || !surface || swipe.id !== touch.identifier) return;
+      if (!swipe || !touch || !surface || swipe.id !== touch.identifier) {
+        return;
+      }
 
       const delta = touch.clientX - swipe.startX;
 
@@ -98,7 +112,9 @@ export function useMenuSwipe(
         const horizontalDistance = Math.abs(delta);
         const verticalDistance = Math.abs(touch.clientY - swipe.startY);
 
-        if (Math.max(horizontalDistance, verticalDistance) < directionThreshold) return;
+        if (Math.max(horizontalDistance, verticalDistance) < directionThreshold) {
+          return;
+        }
 
         const canMoveDrawer = isOpen ? delta > 0 : delta < 0;
 
@@ -106,16 +122,23 @@ export function useMenuSwipe(
 
         if (!canMoveDrawer || isVertical || !event.cancelable) {
           resetSwipe();
+
           return;
         }
 
-        if (!isOpen) onStart?.();
+        if (!isOpen) {
+          onStart?.();
+        }
 
-        if (onStart) surface.dataset['dragging'] = '';
+        if (onStart) {
+          surface.dataset['dragging'] = '';
+        }
         swipe.isDragging = true;
       }
 
-      if (event.cancelable) event.preventDefault();
+      if (event.cancelable) {
+        event.preventDefault();
+      }
 
       const elapsed = event.timeStamp - swipe.lastTime;
 
@@ -139,22 +162,32 @@ export function useMenuSwipe(
     function finishSwipe(event: TouchEvent): void {
       const [touch] = event.changedTouches;
 
-      if (!swipe || !touch || swipe.id !== touch.identifier) return;
+      if (!swipe || !touch || swipe.id !== touch.identifier) {
+        return;
+      }
 
       const { isDragging, lastTime, velocity, width } = swipe;
 
       resetSwipe();
 
-      if (!isDragging) return;
+      if (!isDragging) {
+        return;
+      }
 
       const hasFlicked = event.timeStamp - lastTime <= flickTimeout
         && Math.abs(velocity) >= flickVelocity;
       const shouldOpen = hasFlicked ? velocity < 0 : touch.clientX <= width / 2;
 
-      if (isOpen === shouldOpen) return;
+      if (isOpen === shouldOpen) {
+        return;
+      }
 
-      if (shouldOpen) onOpen();
-      else onClose?.();
+      if (shouldOpen) {
+        onOpen();
+      }
+      else {
+        onClose?.();
+      }
     }
 
     if (isOpen) {

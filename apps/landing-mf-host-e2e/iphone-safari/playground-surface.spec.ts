@@ -12,7 +12,9 @@ function setWordmarkVisibility(page: Page, visibility: '' | 'hidden'): Promise<v
   return page.evaluate(async ({ selector, value }) => {
     const wordmark = document.querySelector<SVGElement>(selector);
 
-    if (!wordmark) throw new Error('The Playground wordmark is missing.');
+    if (!wordmark) {
+      throw new Error('The Playground wordmark is missing.');
+    }
 
     wordmark.style.visibility = value;
     await new Promise<void>((resolve) => requestAnimationFrame(() => {

@@ -1,6 +1,6 @@
 storage: /verdaccio/storage
 # npm publishes the CLI tarball and bundled Playground as one base64 request.
-max_body_size: 20mb
+max_body_size: 40mb
 auth:
   htpasswd:
     file: /verdaccio/storage/htpasswd

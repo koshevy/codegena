@@ -1,0 +1,49 @@
+import type { Pet } from './generated/pets/_common/pet';
+import type { ResponseShowPetById } from './generated/pets/show-pet-by-id/response-show-pet-by-id';
+import { isPet } from './generated/_ajv-validators/pets/_common/is-pet';
+import { isRequestCreatePet } from './generated/_ajv-validators/pets/create-pet/is-request-create-pet';
+import { isQueryParametersListPets } from './generated/_ajv-validators/pets/list/is-query-parameters-list-pets';
+import { isResponseListPets } from './generated/_ajv-validators/pets/list/is-response-list-pets';
+import { isPathParametersShowPetById } from './generated/_ajv-validators/pets/show-pet-by-id/is-path-parameters-show-pet-by-id';
+import { isResponseShowPetById } from './generated/_ajv-validators/pets/show-pet-by-id/is-response-show-pet-by-id';
+
+const pet: Pet = { id: 7, name: 'Milo', tag: 'cat' };
+const missing: ResponseShowPetById<404> = { code: 404, message: 'Missing' };
+
+function nameOfPet(value: unknown): string {
+  if (isPet(value) && isRequestCreatePet(value) && isResponseShowPetById(value, 200)) {
+    return value.name.toUpperCase();
+  }
+
+  throw new Error('Expected a Petstore pet');
+}
+
+function missingMessage(value: unknown): string {
+  if (isResponseShowPetById(value, 404)) {
+    return value.message;
+  }
+
+  throw new Error('Expected a Petstore error');
+}
+
+if (nameOfPet(pet) !== 'MILO' || missingMessage(missing) !== 'Missing') {
+  throw new Error('Petstore request or response narrowing failed');
+}
+
+if (!isResponseListPets([pet]) || isResponseShowPetById(missing, 200)) {
+  throw new Error('Petstore selected the wrong payload schema');
+}
+
+if (!isQueryParametersListPets({ limit: 10 }) || isQueryParametersListPets({ limit: '10' })) {
+  throw new Error('Petstore query parameters were not checked');
+}
+
+if (!isPathParametersShowPetById({ petId: 7 }) || isPathParametersShowPetById({})) {
+  throw new Error('Petstore path parameters were not checked');
+}
+
+if (isPet({ ...pet, id: '7' }) || isPet.errors?.[0]?.instancePath !== '/id') {
+  throw new Error('Petstore did not report the invalid pet id');
+}
+
+console.log('Petstore guards passed');

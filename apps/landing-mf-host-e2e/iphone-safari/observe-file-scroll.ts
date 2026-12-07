@@ -15,7 +15,9 @@ export async function observeFileScroll(page: Page): Promise<void> {
       '[aria-label="Generated file details"]',
     );
 
-    if (!list) throw new Error('Generated file details is missing.');
+    if (!list) {
+      throw new Error('Generated file details is missing.');
+    }
 
     const initialHeight = list.scrollHeight;
     const firstPositions = new Map<string, { top: number; height: number }>();
@@ -31,7 +33,9 @@ export async function observeFileScroll(page: Page): Promise<void> {
     let frame = window.requestAnimationFrame(sample);
 
     function sample(): void {
-      if (!list) return;
+      if (!list) {
+        return;
+      }
 
       const offset = list.scrollTop;
       const travelled = offset - lastOffset;
@@ -95,7 +99,9 @@ export async function readFileScrollMeasurements(
     return document.documentElement.dataset['fileScrollMeasurements'];
   });
 
-  if (!measurements) throw new Error('No file scroll measurements were collected.');
+  if (!measurements) {
+    throw new Error('No file scroll measurements were collected.');
+  }
 
   return JSON.parse(measurements) as FileScrollMeasurements;
 }

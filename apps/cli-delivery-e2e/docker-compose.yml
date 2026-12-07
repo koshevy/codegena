@@ -25,12 +25,14 @@ services:
       retries: 15
   workspace:
     container_name: ${COMPOSE_PROJECT_NAME}-workspace
-    image: codegena/cli-delivery-e2e
     init: true
     pull_policy: never
     build:
       <<: *image-build
       target: workspace
+      args:
+        <<: *image-build-args
+        CLI_E2E_PACKAGE_VERSION: ${CLI_E2E_PACKAGE_VERSION:-}
     environment:
       VERDACCIO_PORT: ${VERDACCIO_PORT:?}
       INIT_COMPLETE_FILE: ${INIT_COMPLETE_FILE:?}

@@ -19,7 +19,9 @@ test('iPhone Safari keeps one code surface including the gutter', async ({
     const editorBody = viewport?.parentElement;
     const surface = viewport?.closest('[data-peel-surface]');
 
-    if (!line || !editorBody || !surface) throw new Error('The code peel is missing.');
+    if (!line || !editorBody || !surface) {
+      throw new Error('The code peel is missing.');
+    }
 
     return [
       getComputedStyle(line, '::before').backgroundColor,
@@ -48,7 +50,9 @@ test('iPhone Safari keeps one code surface including the gutter', async ({
   const scrollLeft = await page.evaluate((selector) => {
     const viewport = document.querySelector(selector);
 
-    if (!viewport) return 0;
+    if (!viewport) {
+      return 0;
+    }
 
     viewport.scrollLeft = 210;
 
@@ -66,7 +70,9 @@ test('iPhone Safari keeps one code surface including the gutter', async ({
   const gutter = await page.evaluate((selector) => {
     const row = document.querySelector(`${selector} [data-line="2"]`);
 
-    if (!row) throw new Error('The expanded example has no line numbers.');
+    if (!row) {
+      throw new Error('The expanded example has no line numbers.');
+    }
 
     const bounds = row.getBoundingClientRect();
     const inFront = document.elementFromPoint(8, bounds.top + bounds.height / 2);
@@ -155,7 +161,9 @@ test('iPhone Safari keeps the same tinted header for each peel', async ({
       ':is(.SlideWindow__header, .TerminalImitator__header)',
     );
 
-    if (!header) throw new Error('The peel header is missing.');
+    if (!header) {
+      throw new Error('The peel header is missing.');
+    }
 
     const style = getComputedStyle(header);
 

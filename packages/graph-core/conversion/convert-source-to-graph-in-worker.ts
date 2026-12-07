@@ -21,6 +21,7 @@ export function convertSourceToGraphInWorker({
 }: ConvertSourceToGraphInWorkerProps): Promise<GraphPayload> {
   if (signal?.aborted) {
     worker.terminate();
+
     return Promise.reject(new DOMException('Conversion cancelled.', 'AbortError'));
   }
 
@@ -39,6 +40,7 @@ export function convertSourceToGraphInWorker({
 
       if (data.type === 'converted') {
         resolve(data.graph);
+
         return;
       }
 

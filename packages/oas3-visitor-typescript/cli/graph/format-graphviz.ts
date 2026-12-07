@@ -8,7 +8,9 @@ function formatNode(node: GraphPayloadNode): string {
   const shape = shapes[node.data.kind];
   const declaration = `  ${id} [label=${label}, shape=${shape}];`;
 
-  if (!('extent' in node)) return declaration;
+  if (!('extent' in node)) {
+    return declaration;
+  }
 
   const parent = JSON.stringify(node.parentId);
 

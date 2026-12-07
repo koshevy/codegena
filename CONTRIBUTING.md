@@ -56,3 +56,12 @@ npx oas3ts --help
 standalone Playground with each one. It installs the workspace so `npx oas3ts`
 runs `dist/oas3ts/cli.esm.js`. Rerun it after editing the CLI or Playground.
 [Why the CLI uses ./dist/oas3ts/](adr/021-test-the-built-cli-through-an-npm-workspace.md)
+
+The preview target builds and links the CLI and plugins package for local testing.
+Run it from the repository root.
+
+```sh
+npm exec -- nx run @codegena/oas3-visitor-typescript-plugins:link-preview
+npx oas3ts graph packages/oas3-example-specs/specifications/pet-store.json \
+  --plugins=@codegena-preview/oas3-visitor-typescript-plugins/ajv-validators
+```

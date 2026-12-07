@@ -147,6 +147,7 @@ export async function waitForLandingScrollbar(
 
   if (isNarrow) {
     await expect(scrollbar).toHaveCSS('display', 'none');
+
     return;
   }
 

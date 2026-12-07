@@ -191,6 +191,7 @@ function addObject(result: TypeNode[], object: TypeLiteralNode): void {
 
     if (isObjectSubset(existing, object)) {
       result[index] = object;
+
       return;
     }
   }

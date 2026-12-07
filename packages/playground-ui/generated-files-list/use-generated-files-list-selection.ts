@@ -82,12 +82,10 @@ export function useGeneratedFilesListSelection({
       return;
     }
 
-    if (isExpansionControlled) {
-      onExpandedFileIdsChange?.(nextItems);
-      return;
+    if (!isExpansionControlled) {
+      setLocalExpandedItems(nextItems);
     }
 
-    setLocalExpandedItems(nextItems);
     onExpandedFileIdsChange?.(nextItems);
   }, [
     expandedItems,
@@ -243,6 +241,7 @@ export function useGeneratedFilesListSelection({
       );
 
       updateSelection(nextIds, targetNodeId, isShiftSelection);
+
       return;
     }
 
