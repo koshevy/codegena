@@ -9,7 +9,10 @@
     ".": "./src/index.ts",
     "./greeting": "./greeting/index.ts",
     "./package.json": "./package.json",
-    "./prettier-options": "./prettier-options/index.ts"
+    "./prettier-options": {
+      "node": "./prettier-options/prettier-options.ts",
+      "default": "./prettier-options/index.ts"
+    }
   },
   "bin": {
     "oas3-visitor-typescript": "./cli.esm.js",

@@ -10,89 +10,89 @@ const validatorFor = (entry) => entry ? entry.validator ?? 'null' : 'undefined';
 const validatorsFor = (entries) => entries.map(validatorFor).join(', ');
 const [first, second] = parameters;
 -%>
-export function <%- locals.guardName %><TSelectors extends [
+export function <%= locals.guardName %><TSelectors extends [
 <% parameters.forEach(({ name, values }) => { -%>
-  <%- name %>?: <%- values.map((value) => JSON.stringify(value)).join(' | ') %> | undefined,
+  <%= name %>?: <%= values.map((value) => JSON.stringify(value)).join(' | ') %> | undefined,
 <% }); -%>
 ]>(
   value: unknown,
-  ...[<%- parameters.map(({ name }) => name).join(', ') %>]: TSelectors
-): value is <%- locals.typeName %><
+  ...[<%= parameters.map(({ name }) => name).join(', ') %>]: TSelectors
+): value is <%= locals.typeName %><
 <% parameters.forEach(({ values }, index) => { -%>
-  undefined extends TSelectors[<%= index %>] ? <%- values.map((value) => JSON.stringify(value)).join(' | ') %> : TSelectors[<%= index %>],
+  undefined extends TSelectors[<%= index %>] ? <%= values.map((value) => JSON.stringify(value)).join(' | ') %> : TSelectors[<%= index %>],
 <% }); -%>
 > {
 <% if (!second) { -%>
-  switch (<%- first.name %>) {
+  switch (<%= first.name %>) {
     case undefined: {
-      const <%- guardName %>Validators = [<%- validatorsFor(cases) %>];
+      const <%= guardName %>Validators = [<%= validatorsFor(cases) %>];
 
-      return validateAny(<%- guardName %>, value, <%- guardName %>Validators);
+      return validateAny(<%= guardName %>, value, <%= guardName %>Validators);
     }
 <% first.values.forEach((selector) => {
   const entry = cases.find((item) => item[first.name] === selector);
 -%>
-    case <%- JSON.stringify(selector) %>:
-      return validateOne(<%- guardName %>, value, <%- validatorFor(entry) %>);
+    case <%= JSON.stringify(selector) %>:
+      return validateOne(<%= guardName %>, value, <%= validatorFor(entry) %>);
 <% }); -%>
     default:
-      <%- guardName %>.errors = null;
-      throw new Error('Unsupported <%- first.label %> ' + <%- first.name %>);
+      <%= guardName %>.errors = null;
+      throw new Error('Unsupported <%= first.label %> ' + <%= first.name %>);
   }
 <% } else { -%>
-  const status = code === undefined ? undefined : <%- dispatchName %>ByCode.get(code);
-  const media = contentType === undefined ? undefined : <%- dispatchName %>ByContentType.get(contentType);
+  const status = code === undefined ? undefined : <%= dispatchName %>ByCode.get(code);
+  const media = contentType === undefined ? undefined : <%= dispatchName %>ByContentType.get(contentType);
 
   if (code !== undefined && !status) {
-    <%- guardName %>.errors = null;
+    <%= guardName %>.errors = null;
     throw new Error('Unsupported response status ' + code);
   }
 
   if (contentType !== undefined && !media) {
-    <%- guardName %>.errors = null;
+    <%= guardName %>.errors = null;
     throw new Error('Unsupported content type ' + contentType);
   }
 
   if (status && contentType !== undefined) {
     const validator = status.byContentType === null ? null : status.byContentType.get(contentType);
 
-    return validateOne(<%- guardName %>, value, validator);
+    return validateOne(<%= guardName %>, value, validator);
   }
 
-  return validateAny(<%- guardName %>, value, status?.validators ?? media ?? <%- dispatchName %>Validators);
+  return validateAny(<%= guardName %>, value, status?.validators ?? media ?? <%= dispatchName %>Validators);
 <% } -%>
 }
 
-<%- guardName %>.errors = null as AjvValidateFunction['errors'];
+<%= guardName %>.errors = null as AjvValidateFunction['errors'];
 <% if (second) { -%>
 
-const <%- dispatchName %>Validators = [<%- validatorsFor(cases) %>];
+const <%= dispatchName %>Validators = [<%= validatorsFor(cases) %>];
 
-const <%- dispatchName %>ByCode = new Map([
+const <%= dispatchName %>ByCode = new Map([
 <% first.values.forEach((code) => {
   const entries = cases.filter((entry) => entry.code === code);
   const hasUnspecifiedContentType = entries.some((entry) => entry.contentType === undefined);
 -%>
-  [<%- JSON.stringify(code) %>, {
+  [<%= JSON.stringify(code) %>, {
 <% if (hasUnspecifiedContentType) { -%>
     byContentType: null,
 <% } else { -%>
     byContentType: new Map([
 <% entries.forEach((entry) => { -%>
-      [<%- JSON.stringify(entry.contentType) %>, <%- validatorFor(entry) %>],
+      [<%= JSON.stringify(entry.contentType) %>, <%= validatorFor(entry) %>],
 <% }); -%>
     ]),
 <% } -%>
-    validators: [<%- validatorsFor(entries) %>],
+    validators: [<%= validatorsFor(entries) %>],
   }],
 <% }); -%>
 ]);
 
-const <%- dispatchName %>ByContentType = new Map([
+const <%= dispatchName %>ByContentType = new Map([
 <% second.values.forEach((contentType) => {
   const entries = cases.filter((entry) => entry.contentType === undefined || entry.contentType === contentType);
 -%>
-  [<%- JSON.stringify(contentType) %>, [<%- validatorsFor(entries) %>]],
+  [<%= JSON.stringify(contentType) %>, [<%= validatorsFor(entries) %>]],
 <% }); -%>
 ]);
 <% } -%>

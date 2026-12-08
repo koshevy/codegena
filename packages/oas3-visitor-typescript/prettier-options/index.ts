@@ -1,1 +1,1 @@
-export { getPrettierOptions } from './prettier-options.ts';
+export { getPrettierOptions } from './prettier-options';

@@ -1,14 +1,14 @@
 <% const typeName = ['AjvValidateFunction', 'RE2JS'].includes(locals.typeName)
   ? '$' + locals.typeName : locals.typeName; -%>
 <% if (locals.typePath) { -%>
-import type { <%- locals.typeName %><% if (typeName !== locals.typeName) { %> as <%- typeName %><% } %> } from <%- JSON.stringify(locals.typePath) %> with { 'resolution-mode': 'require' };
+import type { <%= locals.typeName %><% if (typeName !== locals.typeName) { %> as <%= typeName %><% } %> } from <%= JSON.stringify(locals.typePath) %> with { 'resolution-mode': 'require' };
 <% } else if (locals.imports) { -%>
 // @ts-nocheck -- AJV emits JavaScript. Consumers use the exported type predicates.
 <% if (locals.imports.size) { -%>
 import type { ValidateFunction as AjvValidateFunction } from 'ajv';
 <% } -%>
 <% locals.helpers?.forEach(([binding, path]) => { -%>
-import <%- binding %> from <%- JSON.stringify(path) %>;
+import <%= binding %> from <%= JSON.stringify(path) %>;
 <% }); -%>
 <% if (locals.usesFormats) { -%>
 import { fullFormats as ajvFormats } from 'ajv-formats/dist/formats.js';
@@ -21,9 +21,9 @@ import { RE2JS } from 're2js';
 if (locals.imports.size) { -%>
 
 <% locals.validatorImports?.forEach(({ alias, name, path }) => { -%>
-import { <%- name %> as <%- alias %> } from <%- JSON.stringify(path) %>;
+import { <%= name %> as <%= alias %> } from <%= JSON.stringify(path) %>;
 <% }); -%>
-<%- [...locals.imports].join('\n') %>
+<%= [...locals.imports].join('\n') %>
 <% } else { -%>
 export {};
 <% } -%>
@@ -63,23 +63,23 @@ function validateAny(
 <% } -%>
 <% locals.validatorImports?.forEach(({ alias, wrapper }) => { -%>
 <% if (wrapper) { -%>
-const <%- wrapper %> = {
+const <%= wrapper %> = {
   get validate() {
-    return <%- alias %>;
+    return <%= alias %>;
   },
 };
 
 <% } -%>
 <% }); -%>
-<%- locals.code %>
+<%= locals.code %>
 <% } else { -%>
 /**
 <% if (locals.hasUnsupportedPattern && !locals.selectors) { -%>
- * Rejects every value because RE2JS could not compile the pattern for `<%- locals.typeName %>`.
+ * Rejects every value because RE2JS could not compile the pattern for `<%= locals.typeName %>`.
 <% } else if (locals.failed && !locals.selectors) { -%>
- * Accepts any value because AJV could not compile the schema for `<%- locals.typeName %>`.
+ * Accepts any value because AJV could not compile the schema for `<%= locals.typeName %>`.
 <% } else { -%>
- * Checks whether a value matches the schema for `<%- locals.typeName %>`.
+ * Checks whether a value matches the schema for `<%= locals.typeName %>`.
 <% } -%>
  *
  * AJV emits the validation code as-is, so it can be hard to read.
@@ -89,21 +89,21 @@ const <%- wrapper %> = {
  * @see {@link https://ajv.js.org/security.html#content-security-policy | AJV and CSP}
  */
 <% if (locals.selectors) { -%>
-<%- include('matrix-guard.ts.ejs', { ...locals, typeName }) %>
+<%= include('matrix-guard.ts.ejs', { ...locals, typeName }) %>
 <% } else if (locals.validator) { -%>
-export const <%- locals.guardName %> = <%- locals.validator %> as
-  ((value: unknown) => value is <%- typeName %>) & AjvValidateFunction<<%- typeName %>>;
+export const <%= locals.guardName %> = <%= locals.validator %> as
+  ((value: unknown) => value is <%= typeName %>) & AjvValidateFunction<<%= typeName %>>;
 <% } else { -%>
-export const <%- locals.guardName %> = Object.assign(
-  (value: unknown): value is <%- typeName %> => {
+export const <%= locals.guardName %> = Object.assign(
+  (value: unknown): value is <%= typeName %> => {
 <% if (locals.hasUnsupportedPattern) { -%>
     // RE2JS could not compile the schema pattern.
 <% } else if (locals.failed) { -%>
     // Schema compilation failed. This guard accepts every value.
 <% } -%>
-    return <%- !locals.hasUnsupportedPattern %>;
+    return <%= !locals.hasUnsupportedPattern %>;
   },
-  { errors: null as AjvValidateFunction<<%- typeName %>>['errors'] },
+  { errors: null as AjvValidateFunction<<%= typeName %>>['errors'] },
 );
 <% } -%>
 <% } -%>
