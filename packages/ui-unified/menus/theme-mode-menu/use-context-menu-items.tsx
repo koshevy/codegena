@@ -9,9 +9,9 @@ const themeModeOptions: {
   label: string;
   mode: ThemeMode;
 }[] = [
-  { icon: <Sun />, label: 'Light', mode: 'light' },
-  { icon: <Moon />, label: 'Dark', mode: 'dark' },
-  { icon: <Monitor />, label: 'System', mode: 'system' },
+  { icon: <Sun strokeWidth={1.5} />, label: 'Light', mode: 'light' },
+  { icon: <Moon strokeWidth={1.5} />, label: 'Dark', mode: 'dark' },
+  { icon: <Monitor strokeWidth={1.5} />, label: 'System', mode: 'system' },
 ];
 
 export function useContextMenuItems(

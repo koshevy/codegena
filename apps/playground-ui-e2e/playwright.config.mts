@@ -8,11 +8,20 @@ const baseURL = process.env['BASE_URL'] ?? storybookUrl;
 
 export default defineConfig({
   ...nxE2EPreset(import.meta.dirname, { testDir: './e2e' }),
-  expect: { toHaveScreenshot: e2eCommonOptions.screenshots },
+  expect: {
+    toHaveScreenshot: {
+      ...e2eCommonOptions.screenshots,
+      pathTemplate: '{testDir}/../screenshots/{arg}{ext}',
+    },
+  },
   // Story loaders convert large schemas in the browser; parallel pages delay
   // Monaco and graph initialization beyond individual assertion timeouts.
   workers: 1,
-  projects: [{ ...desktopChromiumProject, name: 'chromium' }],
+  projects: [{
+    ...desktopChromiumProject,
+    grepInvert: process.platform === 'darwin' ? undefined : /@macos-screenshot/,
+    name: 'chromium',
+  }],
   use: {
     baseURL,
     screenshot: 'on',

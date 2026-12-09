@@ -79,7 +79,7 @@ test('iPhone Safari switches between the three Playground panels', async ({
     };
   });
 
-  expect(header.border).toBe('1px');
+  expect(header.border).toBe('0px');
 
   const buttonSize = '34px × 34px / 0px';
 
@@ -290,4 +290,94 @@ test('iPhone Safari keeps the Playground loading controls above its toolbar', as
 
   await page.getByRole('main', { name: 'Specification playground' })
     .waitFor({ state: 'visible' });
+});
+
+test('iPhone Safari fills Generated file details with one warning-free file', async ({
+  device,
+  request,
+  screen,
+}, info) => {
+  const page = await openReturningSafariLanding(device, request);
+
+  await scrollToFeatureProgress(page, 16 / 17);
+  await screen.getByRole('button', { name: onePassword }).tap();
+
+  const tree = page.getByRole('tree', { name: 'Generated files' });
+  const list = page.getByRole('button', { name: 'List', exact: true });
+  const file = tree.getByRole('treeitem', { name: /(?:^|\s)item\.ts(?:\s|$)/ });
+  const details = page.getByRole('region', { name: 'Generated file details' });
+  const items = tree.getByRole('button', { name: 'Expand ./items', exact: true });
+  const common = tree.getByRole('button', {
+    name: 'Expand ./items/_common',
+    exact: true,
+  });
+  const typeScript = page.getByRole('button', { name: 'TypeScript', exact: true });
+
+  await tapControl(page, screen, list);
+  await tapControl(page, screen, page.getByRole('button', { name: 'By filename' }));
+  await tapControl(page, screen, items);
+  await tapControl(page, screen, common);
+  await tapControl(page, screen, file);
+  await tapControl(page, screen, typeScript);
+  await tapControl(page, screen, page.getByRole('button', { name: 'Show selected' }));
+
+  const editor = details.getByRole('region', {
+    name: 'Generated code editor for items/_common/item.ts',
+  });
+
+  await expect.poll(() => editor.getAttribute('aria-busy')).toBe('false');
+
+  await expect.poll(() => page.evaluate(() => {
+    const region = document.querySelector(
+      '[role="region"][aria-label="Generated file details"]',
+    );
+    const descriptionId = region?.getAttribute('aria-describedby');
+    const card = region?.firstElementChild;
+    const monaco = card?.querySelector('.monaco-editor');
+
+    if (!region || !card || !monaco || !descriptionId) {
+      return false;
+    }
+
+    const description = document.getElementById(descriptionId)?.textContent?.trim();
+    const bounds = region.getBoundingClientRect();
+    const cardBounds = card.getBoundingClientRect();
+    const styles = getComputedStyle(card);
+
+    return description === 'Single selected file'
+      && styles.borderTopWidth === '0px'
+      && styles.borderRadius === '0px'
+      && styles.padding === '0px'
+      && getComputedStyle(region).overflowY === 'hidden'
+      && region.scrollHeight === region.clientHeight
+      && cardBounds.top === bounds.top
+      && cardBounds.left === bounds.left
+      && cardBounds.right === bounds.right
+      && cardBounds.bottom === bounds.bottom
+      && monaco.getBoundingClientRect().bottom === bounds.bottom;
+  })).toBe(true);
+
+  await attachSafariScreenshot(info, screen, 'Full-height selected file');
+
+  await screen.swipe('up', { distance: 365, duration: 590, startX: 175, startY: 645 });
+  await expect.poll(() => page.evaluate(() => {
+    const region = document.querySelector(
+      '[role="region"][aria-label="Generated file details"]',
+    );
+    const viewport = window.visualViewport;
+    const monaco = region?.querySelector('.monaco-editor');
+    const lastProperty = [...(monaco?.querySelectorAll('.view-line') ?? [])]
+      .find((line) => line.textContent?.includes('lastEditedBy'));
+
+    if (!region || !viewport || !monaco || !lastProperty) {
+      return false;
+    }
+
+    const { bottom, top } = lastProperty.getBoundingClientRect();
+
+    const editorTop = monaco.getBoundingClientRect().top;
+
+    return region.scrollTop === 0 && top >= Math.max(editorTop, viewport.offsetTop)
+      && bottom <= viewport.offsetTop + viewport.height;
+  })).toBe(true);
 });

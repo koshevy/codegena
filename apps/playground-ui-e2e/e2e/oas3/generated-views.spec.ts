@@ -363,13 +363,7 @@ test('shows generated directories in graph and list views', async ({
   }).click();
   await expect(operationFile).toBeVisible();
 
-  const operationDeclaration = getGraphNode(
-    graphView,
-    'health/check-liveness/index.ts::HealthCheckLiveness',
-  );
-
-  await expect(operationDeclaration.getByRole('img', { name: 'Namespace' }))
-    .toBeVisible();
+  await expect(operationFile.getByText('Barrel file', { exact: true })).toBeVisible();
 
   await health.getByRole('button', { name: 'Collapse ./health directory' }).click();
   await expect(operationFile).toHaveCount(0);
@@ -395,10 +389,10 @@ test('shows generated directories in graph and list views', async ({
   await expect(operationItem).toBeVisible();
 
   await tree.getByRole('button', {
-    name: 'Expand health/check-liveness/index.ts',
+    name: 'Expand health/check-liveness/response-health-check-liveness.ts',
   }).click();
 
-  await expect(operationItem.locator('[data-node-id$="::HealthCheckLiveness"]'))
+  await expect(tree.getByText('ResponseHealthCheckLiveness', { exact: true }))
     .toBeVisible();
 });
 
@@ -662,55 +656,40 @@ test('lists files by source location without directory rows', async ({ page }) =
 
   expect(fileIds).toEqual([
     'index.ts',
-    'activity/index.ts',
     'activity/query-parameters-activity-get-api-requests.ts',
     'activity/response-activity-get-api-requests.ts',
     'activity/response-headers-activity-get-api-requests.ts',
-    'vaults/list-all/index.ts',
     'vaults/list-all/query-parameters-vaults-list-all.ts',
     'vaults/list-all/response-vaults-list-all.ts',
-    'vaults/get-details/index.ts',
     'vaults/get-details/path-parameters-vaults-get-details.ts',
     'vaults/get-details/response-vaults-get-details.ts',
-    'items/get-all/index.ts',
     'items/get-all/path-parameters-items-get-all.ts',
     'items/get-all/query-parameters-items-get-all.ts',
     'items/get-all/response-items-get-all.ts',
-    'items/create-new-item/index.ts',
     'items/create-new-item/path-parameters-items-create-new-item.ts',
     'items/create-new-item/request-items-create-new-item.ts',
     'items/create-new-item/response-items-create-new-item.ts',
-    'items/get-details-by-id/index.ts',
     'items/get-details-by-id/path-parameters-items-get-details-by-id.ts',
     'items/get-details-by-id/response-items-get-details-by-id.ts',
-    'items/update-item-details/index.ts',
     'items/update-item-details/path-parameters-items-update-item-details.ts',
     'items/update-item-details/request-items-update-item-details.ts',
     'items/update-item-details/response-items-update-item-details.ts',
-    'items/delete-item-by-id/index.ts',
     'items/delete-item-by-id/path-parameters-items-delete-item-by-id.ts',
     'items/delete-item-by-id/response-items-delete-item-by-id.ts',
-    'items/update-subset-attributes/index.ts',
     'items/update-subset-attributes/path-parameters-items-update-subset-attributes.ts',
     'items/update-subset-attributes/request-items-update-subset-attributes.ts',
     'items/update-subset-attributes/response-items-update-subset-attributes.ts',
-    'files/get-all-inside-item/index.ts',
     'files/get-all-inside-item/path-parameters-files-get-all-files-inside-item.ts',
     'files/get-all-inside-item/query-parameters-files-get-all-files-inside-item.ts',
     'files/get-all-inside-item/response-files-get-all-files-inside-item.ts',
-    'files/get-file-details/index.ts',
     'files/get-file-details/path-parameters-files-get-file-details.ts',
     'files/get-file-details/query-parameters-files-get-file-details.ts',
     'files/get-file-details/response-files-get-file-details.ts',
-    'files/get-content/index.ts',
     'files/get-content/path-parameters-files-get-content.ts',
     'files/get-content/response-files-get-content.ts',
     'files/get-content/response-headers-files-get-content.ts',
-    'health/check-liveness/index.ts',
     'health/check-liveness/response-health-check-liveness.ts',
-    'health/server-state-check/index.ts',
     'health/server-state-check/response-health-server-state-check.ts',
-    'metrics/index.ts',
     'metrics/response-metrics-query-server-metrics.ts',
     '_common/error-response.ts',
     '_common/file.ts',
@@ -731,8 +710,23 @@ test('lists files by source location without directory rows', async ({ page }) =
     'health/server-state-check/health-server-state-check-response.ts',
     'metrics/metrics-query-server-metrics-response.ts',
     '_common/index.ts',
+    'activity/index.ts',
+    'files/get-all-inside-item/index.ts',
+    'files/get-content/index.ts',
+    'files/get-file-details/index.ts',
+    'health/check-liveness/index.ts',
+    'health/server-state-check/index.ts',
     'items/_common/index.ts',
+    'items/create-new-item/index.ts',
+    'items/delete-item-by-id/index.ts',
+    'items/get-all/index.ts',
+    'items/get-details-by-id/index.ts',
+    'items/update-item-details/index.ts',
+    'items/update-subset-attributes/index.ts',
+    'metrics/index.ts',
     'vaults/_common/index.ts',
+    'vaults/get-details/index.ts',
+    'vaults/list-all/index.ts',
   ]);
   await expect(nestedFile.locator('.GeneratedFilesListFileItem__text'))
     .toHaveText('health/check-liveness/index.ts');
@@ -1342,11 +1336,14 @@ test('collapses graph and list directories from shared menus', async ({
   await page.getByRole('button', { name: 'List', exact: true }).click();
 
   const tree = page.getByRole('tree', { name: 'Generated files' });
-  const activityFile = tree.locator('[data-node-id="activity/index.ts"]');
+  const fileId = 'activity/query-parameters-activity-get-api-requests.ts';
+  const activityFile = tree.getByRole('treeitem', {
+    name: /query-parameters-activity-get-api-requests\.ts/,
+  });
 
   await tree.getByRole('button', { name: 'Expand ./activity' }).click();
   await expect(activityFile).toBeVisible();
-  await tree.getByRole('button', { name: 'Expand activity/index.ts' }).click();
+  await tree.getByRole('button', { name: `Expand ${fileId}` }).click();
 
   await header.click({ button: 'right' });
   await page.getByRole('menuitem', { name: 'Collapse all files' }).click();
@@ -1354,7 +1351,7 @@ test('collapses graph and list directories from shared menus', async ({
     .toHaveAttribute('aria-expanded', 'true');
   await expect(activityFile).toHaveAttribute('aria-expanded', 'false');
 
-  await tree.getByRole('button', { name: 'Expand activity/index.ts' }).click();
+  await tree.getByRole('button', { name: `Expand ${fileId}` }).click();
   await tree.getByRole('button', { name: 'Collapse ./activity' }).click();
 
   await header.click({ button: 'right' });
@@ -1631,11 +1628,11 @@ test('keeps equal insets around graph file declarations', async ({ page }) => {
 
   const graphView = page.locator('.react-flow');
   const health = getGraphNode(graphView, 'health');
-  const file = getGraphNode(graphView, 'health/check-liveness/index.ts');
-  const declaration = getGraphNode(
-    graphView,
-    'health/check-liveness/index.ts::HealthCheckLiveness',
-  );
+  const fileId = 'health/check-liveness/health-check-liveness-response.ts';
+  const declarationId = `${fileId}::HealthCheckLivenessResponse`;
+
+  const file = getGraphNode(graphView, fileId);
+  const declaration = getGraphNode(graphView, declarationId);
 
   await health.getByRole('button', { name: 'Expand ./health directory' }).click();
   await getGraphNode(graphView, 'health/check-liveness').getByRole('button', {
@@ -1643,11 +1640,9 @@ test('keeps equal insets around graph file declarations', async ({ page }) => {
   }).click();
   await expect(declaration).toBeVisible();
 
-  const insets = await file.evaluate((fileElement) => {
+  const insets = await file.evaluate((fileElement, id) => {
     const headerElement = fileElement.querySelector('.FileNode__header');
-    const declarationElement = document.querySelector(
-      '[data-id="health/check-liveness/index.ts::HealthCheckLiveness"]',
-    );
+    const declarationElement = document.querySelector(`[data-id="${id}"]`);
 
     if (!headerElement || !declarationElement) {
       throw new Error('The graph file needs a header and declaration.');
@@ -1672,7 +1667,7 @@ test('keeps equal insets around graph file declarations', async ({ page }) => {
         declarationBounds.top - headerBounds.bottom
       ) / scale,
     };
-  });
+  }, declarationId);
 
   expect(insets.right).toBeCloseTo(insets.left, 0);
   expect(insets.top).toBeCloseTo(insets.left, 0);
@@ -1685,7 +1680,7 @@ test('indents each generated-files list level by one rem', async ({ page }) => {
   await page.goto(getStoryUrl(storyId));
 
   const tree = page.getByRole('tree', { name: 'Generated files' });
-  const fileId = 'health/check-liveness/index.ts';
+  const fileId = 'health/check-liveness/health-check-liveness-response.ts';
 
   await tree.getByRole('button', { name: 'Expand ./health' }).click();
   await tree.getByRole('button', { name: 'Expand ./health/check-liveness' }).click();
@@ -1695,7 +1690,7 @@ test('indents each generated-files list level by one rem', async ({ page }) => {
     'health',
     'health/check-liveness',
     fileId,
-    `${fileId}::HealthCheckLiveness`,
+    `${fileId}::HealthCheckLivenessResponse`,
   ];
 
   const paddings = await Promise.all(ids.map(async (id) => (
@@ -1816,4 +1811,22 @@ test('layers active placement and import edges above inactive edges', async ({
   })).toHaveClass(/animated/);
 
   await expectActiveEdgesAboveInactive(graph);
+});
+
+test('shows a barrel caption without a second graph control', async ({ page }) => {
+  await page.goto(getStoryUrl('codegena-playground--directory-hierarchy'));
+  await page.getByRole('button', { name: 'Expand ./_common directory' }).click();
+
+  const barrel = page.getByRole('group', { name: '_common/index.ts generated file' });
+  const caption = barrel.getByText('Barrel file', { exact: true });
+  const entry = page.getByRole('group', { name: 'index.ts generated file', exact: true });
+
+  await expect(caption).toBeVisible();
+  await expect(caption).toHaveCSS('font-size', '16px');
+  await expect(caption).toHaveCSS('font-weight', '400');
+  await expect(caption).toHaveCSS('padding', '16px 20px');
+  await expect(barrel.getByRole('button')).toHaveCount(0);
+  await expect(entry.getByText('Barrel file')).toHaveCount(0);
+  await caption.click();
+  await expect(barrel).toHaveClass(/(?:^|\s)selected(?:\s|$)/);
 });

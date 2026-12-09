@@ -72,6 +72,48 @@ test('shows compact default suggestions without scrolling', async ({ page }) => 
   await expect(warning).toBeInViewport({ ratio: 1 });
 });
 
+async function getSuggestedAlignmentOffset(
+  heading: Locator,
+  icon: Locator,
+): Promise<number> {
+  await expect(heading).toBeVisible();
+  await expect(icon).toBeVisible();
+
+  const labelLeft = await heading.evaluate((element) => {
+    const label = document.createRange();
+
+    label.selectNodeContents(element);
+
+    return label.getBoundingClientRect().left;
+  });
+
+  const iconLeft = await icon.evaluate((element) => (
+    element.getBoundingClientRect().left
+  ));
+
+  return Math.abs(labelLeft - iconLeft);
+}
+
+test('aligns the Suggested heading with the item icons on desktop and mobile', async ({
+  page,
+}) => {
+  await page.goto(storyUrl);
+
+  const searchButton = page.getByRole('button', {
+    name: 'Search in files and directories',
+  });
+
+  const heading = page.getByText('Suggested', { exact: true });
+  const icon = page.getByRole('option').first().locator('.SearchSuggestionsItem__icon');
+
+  await searchButton.click();
+  expect(await getSuggestedAlignmentOffset(heading, icon)).toBeLessThan(1);
+  await page.setViewportSize({ height: 844, width: 390 });
+  await page.reload();
+  await searchButton.click();
+  expect(await getSuggestedAlignmentOffset(heading, icon)).toBeLessThan(1);
+});
+
 async function expectToStayMountedWhile(
   element: Locator,
   action: () => Promise<void>,
@@ -284,13 +326,14 @@ test('search keeps a matching suggestion enabled while typing', async ({
   }).click();
 
   const search = page.getByRole('combobox', { name: searchName });
+  const firstSuggestion = page.getByRole('option').first();
+  const declarationName = /^ApiRequest\b/;
+  const suggestion = page.getByRole('option', { name: declarationName });
 
-  await search.fill('Request item ap');
-
-  const suggestion = page.getByRole('option', {
-    name: /^ApiRequest\b/,
-  });
-
+  await search.fill('api');
+  await expect(firstSuggestion).toHaveAccessibleName(
+    /^TypeScript activity\/api-request\.ts/,
+  );
   await expect(suggestion).toBeVisible();
   await expect(suggestion).toHaveAttribute('aria-disabled', 'false');
 
@@ -310,7 +353,8 @@ test('search keeps a matching suggestion enabled while typing', async ({
     return { observer, state };
   });
 
-  await search.pressSequentially('i', { delay: 150 });
+  await search.pressSequentially('r');
+  await expect(firstSuggestion).toHaveAccessibleName(declarationName);
 
   const observedState = await monitor.evaluate(({ observer, state }) => {
     observer.disconnect();

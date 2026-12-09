@@ -107,7 +107,7 @@ test('list files and declarations navigate both code panels', async ({
     await expectSourceLine(page, 1, '{');
   });
 
-  await test.step('Activity operation file', async () => {
+  await test.step('activity barrel preserves the source position', async () => {
     await tree.getByRole('button', { name: 'Expand ./activity' }).click();
 
     const activityFile = tree.locator('[data-node-id="activity/index.ts"]');
@@ -120,7 +120,7 @@ test('list files and declarations navigate both code panels', async ({
     await expect(card).toBeInViewport();
     await expect(card).toHaveClass(/GeneratedFileDetailsFile__selected/);
     await expectGeneratedLine(card, 1, 'export type');
-    await expectSourceLine(page, 47, '"get": {');
+    await expectSourceLine(page, 1, '{');
   });
 
   await test.step('root document file', async () => {

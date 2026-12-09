@@ -48,6 +48,31 @@ export const CodegenaGraphViewStyles = styled(Paper)(({ theme }) => `
     fill: ${theme.palette.text.secondary};
   }
 
+  .${codegenaGraphViewClasses.canvas} .react-flow__attribution {
+    color: ${theme.palette.primary.main};
+  }
+
+  .${codegenaGraphViewClasses.canvas} .react-flow__attribution a {
+    color: inherit;
+  }
+
+  @media (hover: hover), (pointer: fine) {
+    .${codegenaGraphViewClasses.canvas} .react-flow__attribution {
+      background: transparent;
+      margin: 4px;
+      padding: 0;
+    }
+
+    .${codegenaGraphViewClasses.canvas} [aria-label='React Flow attribution'] {
+      border: 1px solid ${alpha(theme.palette.primary.main, 0.65)};
+      border-radius: ${theme.shape.borderRadius}px;
+      display: block;
+      font-size: 0.625rem;
+      line-height: 1.3;
+      padding: 1px 4px;
+    }
+  }
+
   @media (hover: none) and (pointer: coarse) {
     .${codegenaGraphViewClasses.canvas} .react-flow__attribution.bottom {
       background: transparent;

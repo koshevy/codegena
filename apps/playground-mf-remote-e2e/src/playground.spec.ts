@@ -1,7 +1,7 @@
 import { testWithBrowserDiagnostics as test } from '@codegena/util-e2e';
 import { expect } from '@playwright/test';
 
-test('shows the Codegena wordmark only in the desktop toolbar', async ({
+test('uses the landing favicon and links the desktop Codegena wordmark', async ({
   isMobile,
   page,
 }) => {
@@ -12,6 +12,21 @@ test('shows the Codegena wordmark only in the desktop toolbar', async ({
   await expect(toolbar).toBeVisible();
   await expect(toolbar.getByRole('img', { name: 'Codegena wordmark' }))
     .toBeVisible({ visible: !isMobile });
+
+  const favicon = '/assets/codegena-favicon.svg';
+
+  await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', favicon);
+  await expect(await page.request.get(favicon)).toBeOK();
+
+  const wordmark = toolbar.getByRole('link', { name: 'Codegena home' });
+
+  if (isMobile) {
+    await expect(wordmark).toHaveCount(0);
+    await expect(toolbar.getByRole('group', { name: 'Playground panel' })).toBeVisible();
+  }
+  else {
+    await expect(wordmark).toHaveAttribute('href', 'https://codegena.dev/');
+  }
 });
 
 test('loads a local specification and searches through the virtual API', async ({

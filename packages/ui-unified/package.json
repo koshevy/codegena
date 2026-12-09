@@ -10,6 +10,7 @@
   "module": "./index.esm.js",
   "types": "./index.d.ts",
   "files": [
+    "assets/codegena-favicon.svg",
     "**/*.js",
     "**/*.d.ts",
     "!**/*.tsbuildinfo"
@@ -80,6 +81,7 @@
       "types": "./icons.d.ts",
       "default": "./icons.esm.js"
     },
+    "./assets/codegena-favicon.svg": "./assets/codegena-favicon.svg",
     "./branding": {
       "types": "./branding.d.ts",
       "default": "./branding.esm.js"

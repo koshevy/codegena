@@ -1,15 +1,15 @@
 import { fontFamilies } from '@codegena/ui-theme';
+import { panelButtonSurface } from '@codegena/ui-unified/panels';
 import Button from '@mui/material/Button';
-import { alpha, styled } from '@mui/material/styles';
+import { alpha, css, styled } from '@mui/material/styles';
 
 // language=postcss
 export const SearchDrawerPeelTabStyles = styled(Button)(
-  ({ theme }) => `
+  ({ theme }) => css`
   & {
     border-radius: 0 0 0.5rem 0.5rem;
     box-shadow: ${theme.shadows[3]};
     color: ${theme.palette.text.primary};
-    font-size: ${theme.typography.body1};
     gap: ${theme.spacing(1)};
     line-height: 1.3;
     max-width: calc(100vw - 2rem);
@@ -60,13 +60,13 @@ export const SearchDrawerPeelTabStyles = styled(Button)(
   &:active {
     box-shadow: ${theme.shadows[3]};
     margin-top: -0.5rem;
-    zoom: 0.95;
+    zoom: 0.99;
   }
 
   &[data-compact='true'] {
-    border-radius: ${theme.shape.borderRadius}px;
+    ${panelButtonSurface({ theme })}
+    background: transparent;
     box-shadow: none;
-    color: ${theme.palette.text.primary};
     font-size: 0.875rem;
     gap: 0.375rem;
     margin-top: 0;
@@ -74,16 +74,6 @@ export const SearchDrawerPeelTabStyles = styled(Button)(
     min-width: 34px;
     padding: 0 0.5rem;
     zoom: 1;
-  }
-
-  &[data-compact='true']:not(:focus-visible) {
-    background: transparent;
-  }
-
-  @media (hover: hover) {
-    &[data-compact='true']:hover {
-      background: ${alpha(theme.palette.text.primary, 0.08)};
-    }
   }
 
   &[data-compact='true'] .MuiButton-startIcon {

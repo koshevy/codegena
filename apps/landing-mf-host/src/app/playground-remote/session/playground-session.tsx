@@ -39,9 +39,11 @@ export function PlaygroundSession(): ReactElement {
 
   const {
     handleCloseMenu,
+    handleHomeLink,
     handleOpenMenu,
     handleReturn,
     handleSelectExample,
+    homeHref,
     isMenuOpen,
   } = usePlaygroundNavigation();
 
@@ -103,6 +105,7 @@ export function PlaygroundSession(): ReactElement {
               appearance={{ mode, onModeChange: setMode }}
               hideHeaderGithubIcon
               hideHeaderThemeOptionsButton={hideHeaderThemeOptionsButton}
+              homeLink={{ href: homeHref, onClick: handleHomeLink }}
               onSandwichButtonClick={handleOpenMenu}
               specification={specification}
             />

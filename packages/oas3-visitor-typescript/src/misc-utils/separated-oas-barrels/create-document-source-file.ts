@@ -15,7 +15,11 @@ import {
 } from 'typescript';
 
 import type { BarrelPlan } from './barrel-plan';
+import { createAstToString } from '../../ast-utils/create-ast-to-string';
 import { createGroupSourceFile } from '../../ast-utils/create-group-source-file';
+import type {
+  TypescriptParserVisitorResult,
+} from '../../typescript-parser-visitor-result';
 import { getDistinctTagNamespaceNames } from '../../visitors/oas3/utils';
 import type { SeparatedGroupPlan } from '../plan-separated-groups';
 
@@ -78,7 +82,10 @@ function renderNamespaceMembers(directories: Map<string, Statement[]>): Statemen
 export function createDocumentSourceFile(
   { fileName, root, groupedItems }: SeparatedGroupPlan,
   barrels: Pick<BarrelPlan, 'fileName' | 'sourceGroups'>[],
-): SourceFile {
+): {
+  groupedItems: TypescriptParserVisitorResult[];
+  sourceFile: SourceFile;
+} {
   if (!isModuleDeclaration(root.ast)) {
     throw new Error('An OpenAPI document must have a root namespace.');
   }
@@ -198,7 +205,15 @@ export function createDocumentSourceFile(
   const ast = factory.updateModuleDeclaration(
     root.ast, root.ast.modifiers, root.ast.name, factory.createModuleBlock(statements),
   );
-  const items = groupedItems.map((item) => (item === root ? { ...item, ast } : item));
+  const renderedNamespace = {
+    ...root,
+    ast,
+    // The rendered namespace imports the barrels. Keep those links at file level.
+    dependencies: [],
+    toString: createAstToString(ast, fileName, root.transitiveNode),
+  };
+
+  const items = groupedItems.map((item) => (item === root ? renderedNamespace : item));
   const defaultNamespace = factory.createExportSpecifier(false, ast.name, 'default');
   const defaultExport = factory.createExportDeclaration(
     undefined,
@@ -206,5 +221,8 @@ export function createDocumentSourceFile(
     factory.createNamedExports([defaultNamespace]),
   );
 
-  return createGroupSourceFile(fileName, [...imports, defaultExport], items);
+  return {
+    groupedItems: items,
+    sourceFile: createGroupSourceFile(fileName, [...imports, defaultExport], items),
+  };
 }

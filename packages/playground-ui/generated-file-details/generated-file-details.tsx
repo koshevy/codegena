@@ -4,10 +4,12 @@ import clsx from 'clsx';
 import {
   type ReactElement,
   useCallback,
+  useId,
   useRef,
   useState,
 } from 'react';
 
+import { GeneratedFileDetailsFile } from './file';
 import type { GeneratedFileDetailsProps } from './generated-file-details.props';
 import {
   generatedFileDetailsClasses,
@@ -42,15 +44,12 @@ export function GeneratedFileDetails({
   scrollMode = 'element',
   sourceSchemaText,
 }: GeneratedFileDetailsProps): ReactElement {
+  const descriptionId = useId();
   const scrollHostRef = useRef<HTMLDivElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const [scrollElement, setScrollElement] = useState<HTMLDivElement | null>(null);
   const [hasVisibleWarning, setHasVisibleWarning] = useState(false);
   const virtualFilesRef = useRef<VirtualFilesHandle>(null);
-
-  useThemedScrollArea(scrollHostRef, rootRef, {
-    enabled: scrollMode === 'element',
-  });
 
   const setRootRef = useCallback((element: HTMLDivElement | null): void => {
     rootRef.current = element;
@@ -59,7 +58,6 @@ export function GeneratedFileDetails({
 
   const {
     declarationsByFileId,
-    editorHeights,
     hasToShowPlaceholder,
     hasToShowVirtualList,
     hasWarnings,
@@ -82,19 +80,40 @@ export function GeneratedFileDetails({
     virtualFilesRef.current?.scrollToWarnings();
   }, []);
 
-  const hasToShowHasWarningButton = hasWarnings && !hasVisibleWarning;
   const isWindowScroll = scrollMode === 'window';
+  const hasSingleSelectedFile = !showAllFiles && !isWindowScroll
+    && !hasWarnings && visibleDirectories.length === 0 && visibleFiles.length === 1;
+  const singleFile = hasSingleSelectedFile ? visibleFiles[0] : undefined;
+
+  useThemedScrollArea(scrollHostRef, rootRef, {
+    enabled: !isWindowScroll && !hasSingleSelectedFile,
+  });
+
+  const hasToShowHasWarningButton = hasWarnings && !hasVisibleWarning;
+  const hasToShowFileList = hasToShowVirtualList && !hasSingleSelectedFile;
+
+  const renderedSingleFile = singleFile && (
+    <GeneratedFileDetailsFile
+      declarations={declarationsByFileId.get(singleFile.id)}
+      file={singleFile}
+      fillsPanel
+      isOnlyFile
+      key={singleFile.id}
+      onNavigateToSource={onNavigateToSource}
+      selectedLine={selectedLineByFileId.get(singleFile.id)}
+    />
+  );
+
   const renderedPlaceholder = hasToShowPlaceholder && (
     <GeneratedFileDetailsPlaceholder onShowAllFiles={onShowAllFiles} />
   );
-  const renderedVirtualList = hasToShowVirtualList && (
+  const renderedVirtualList = hasToShowFileList && (
     <Box className={generatedFileDetailsClasses.files}>
       <VirtualFiles
         declarationsByFileId={declarationsByFileId}
         detailsOpen={detailsOpen}
         directories={visibleDirectories}
         focusRevision={focusRevision}
-        editorHeights={editorHeights}
         files={visibleFiles}
         focusedFileId={focusedFileId}
         focusedWarning={focusedWarning}
@@ -125,6 +144,15 @@ export function GeneratedFileDetails({
     />
   );
 
+  const renderedSingleFileDescription = hasSingleSelectedFile && (
+    <span
+      hidden
+      id={descriptionId}
+    >
+      Single selected file
+    </span>
+  );
+
   return (
     <GeneratedFileDetailsContainerStyles
       className={clsx({
@@ -134,18 +162,22 @@ export function GeneratedFileDetails({
       ref={scrollHostRef}
     >
       <GeneratedFileDetailsStyles
+        aria-describedby={hasSingleSelectedFile ? descriptionId : undefined}
         aria-label="Generated file details"
         className={clsx({
           [generatedFileDetailsClasses.root]: true,
+          [generatedFileDetailsClasses.singleFile]: hasSingleSelectedFile,
           [generatedFileDetailsClasses.windowScroll]: isWindowScroll,
         })}
         ref={setRootRef}
         role="region"
       >
         {renderedPlaceholder}
+        {renderedSingleFile}
         {renderedVirtualList}
       </GeneratedFileDetailsStyles>
       {renderedWarningShortcut}
+      {renderedSingleFileDescription}
     </GeneratedFileDetailsContainerStyles>
   );
 }

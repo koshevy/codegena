@@ -62,7 +62,7 @@ npm exec -- nx run cli-delivery-e2e:e2e --dontSkipTestsForWindows=true --testNam
   recovery, and errors for invalid CLI input. A single-line HTTP schema checks
   declaration and warning locations in the formatted web source. The web checks open the browser
   URL, fetch the graph, and interrupt `npx` and its child together. Both SIGINT
-  and SIGTERM must exit with code 0, print one farewell in normal mode, and
+  and SIGTERM must stop the HTTP server, print one farewell in normal mode, and
   leave stderr empty in silent mode. [Graph tests](src/graph.spec.ts)
 
 - **PUB-07** compares `convert` and `graph` output from local files, HTTP and HTTPS.

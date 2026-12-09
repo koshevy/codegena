@@ -395,7 +395,7 @@ test('Safari keeps Playground fixed while expanding two levels of the file tree'
   const expanded = await readPosition(page);
 
   expect(topLevelCount).toBeGreaterThanOrEqual(8);
-  expect(secondLevelCount).toBe(26);
+  expect(secondLevelCount).toBe(24);
   await info.attach('Playground with both levels of the file tree expanded', {
     body: await screen.screenshot(), contentType: 'image/png',
   });

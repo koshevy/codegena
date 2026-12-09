@@ -18,9 +18,10 @@ const HighlightGeneratedCodeEditor = lazy(async () => {
   return { default: Editor };
 });
 
-export function GeneratedCodeEditor(props: GeneratedCodeEditorProps): ReactElement {
-  const loadingContent = props.mode === 'minimal' ? props.loadingContent : undefined;
-
+export function GeneratedCodeEditor({
+  loadingContent,
+  ...props
+}: GeneratedCodeEditorProps): ReactElement {
   const renderedPending = (
     <Box sx={{ height: props.height, position: loadingContent ? 'relative' : undefined }}>
       {loadingContent}

@@ -1,10 +1,9 @@
 import Box from '@mui/material/Box';
 import { alpha, styled } from '@mui/material/styles';
 
-export const generatedFileEditorInsetRem = 0.8;
-
 export const generatedFileDetailsFileClasses = {
   root: 'GeneratedFileDetailsFile__root',
+  fillsPanel: 'GeneratedFileDetailsFile__fillsPanel',
   singleFile: 'GeneratedFileDetailsFile__singleFile',
   selected: 'GeneratedFileDetailsFile__selected',
 };
@@ -29,6 +28,14 @@ export const GeneratedFileDetailsFileStyles = styled(Box)(({ theme }) => `
 
   &.${generatedFileDetailsFileClasses.singleFile} {
     max-height: 100vh;
+  }
+
+  &.${generatedFileDetailsFileClasses.fillsPanel} {
+    border: 0;
+    border-radius: 0;
+    flex: 1 1 auto;
+    max-height: none;
+    min-height: 0;
   }
 
   &.${generatedFileDetailsFileClasses.selected} {

@@ -2,6 +2,7 @@ import {
   type PlaygroundAppearance,
   PlaygroundAppearanceProvider,
 } from '@codegena/playground-ui/appearance';
+import type { PlaygroundProps } from '@codegena/playground-ui/playground';
 import CssBaseline from '@mui/material/CssBaseline';
 import type { ReactElement } from 'react';
 
@@ -12,6 +13,7 @@ export interface PlaygroundViewProps {
   appearance: PlaygroundAppearance;
   hideHeaderGithubIcon?: boolean;
   hideHeaderThemeOptionsButton?: boolean;
+  homeLink?: PlaygroundProps['homeLink'];
   onSandwichButtonClick: () => void;
   specification: ConvertedSpecification;
 }
@@ -23,6 +25,7 @@ export function PlaygroundView({
   appearance,
   hideHeaderGithubIcon,
   hideHeaderThemeOptionsButton,
+  homeLink,
   onSandwichButtonClick,
   specification,
 }: PlaygroundViewProps): ReactElement {
@@ -32,6 +35,7 @@ export function PlaygroundView({
       <SpecificationPlayground
         hideHeaderGithubIcon={hideHeaderGithubIcon}
         hideHeaderThemeOptionsButton={hideHeaderThemeOptionsButton}
+        homeLink={homeLink}
         onSandwichButtonClick={onSandwichButtonClick}
         specification={specification}
       />

@@ -15,7 +15,7 @@ export const PanelHeaderStyles = styled(Box)(({ theme }) => `
     display: flex;
     flex-wrap: nowrap;
     gap: 1rem;
-    min-height: 45px;
+    min-height: 48px;
     padding: ${theme.spacing(1, 3)};
     z-index: 1;
   }

@@ -62,7 +62,7 @@ function readPosition(page: Page): Promise<ConversionPosition> {
   return page.evaluate(() => {
     const pending = document.querySelector('[data-playground-pending]');
     const message = pending?.querySelector('[role="status"] p');
-    const artwork = pending?.querySelector('svg[viewBox="0 0 640 640"]')?.parentElement;
+    const artwork = pending?.querySelector('[role="status"] svg');
     const cancel = pending?.querySelector('button');
 
     if (!message || !artwork || !cancel) {
@@ -77,26 +77,13 @@ function readPosition(page: Page): Promise<ConversionPosition> {
   });
 }
 
-function readIconAngle(page: Page): Promise<number | null> {
+function readVisibleGlyph(page: Page): Promise<number> {
   return page.evaluate(() => {
-    const mark = document.querySelector(
-      '[data-playground-pending] svg[viewBox="0 0 640 640"]',
+    const frames = document.querySelectorAll(
+      '[data-playground-pending] [role="status"] svg g',
     );
 
-    if (!mark) {
-      return null;
-    }
-
-    const { transform } = window.getComputedStyle(mark);
-
-    if (transform === 'none') {
-      return 0;
-    }
-
-    const { a, b } = new DOMMatrixReadOnly(transform);
-    const degrees = Math.round(Math.atan2(b, a) * 180 / Math.PI);
-
-    return (degrees + 360) % 360;
+    return [...frames].findIndex((frame) => getComputedStyle(frame).opacity === '1');
   });
 }
 
@@ -110,13 +97,16 @@ async function expectConversionProgress(
   let messageTime = performance.now();
   const before = await readPosition(page);
 
+  await expect.poll(() => readVisibleGlyph(page)).toBeGreaterThanOrEqual(0);
+
+  const firstGlyph = await readVisibleGlyph(page);
+
+  await expect.poll(async () => {
+    const glyph = await readVisibleGlyph(page);
+
+    return glyph >= 0 && glyph !== firstGlyph;
+  }).toBe(true);
   await capture('Playground conversion has started');
-  await expect.poll(() => readIconAngle(page), { timeout: 1700 }).toBe(60);
-
-  const firstTurn = performance.now();
-
-  await expect.poll(() => readIconAngle(page), { timeout: 1500 }).toBe(120);
-  expect(performance.now() - firstTurn).toBeGreaterThan(550);
 
   for (const [index, caption] of messages.slice(1).entries()) {
     await expect.poll(() => message.textContent(), {
@@ -147,7 +137,7 @@ async function expectConversionProgress(
   await expect.poll(() => message.textContent()).toBe(finalMessage);
 }
 
-test('iPhone Safari rotates the conversion artwork and advances its messages', async ({
+test('iPhone Safari cycles the branded artwork and advances its messages', async ({
   device, request, screen,
 }, info) => {
   const page = await openReturningSafariLanding(device, request);

@@ -180,6 +180,8 @@ test('Safari keeps Playground controls stationary and usable through swipes', as
 });
 
 const indexEditorLabel = 'Generated code editor for index.ts';
+// Match the list position in the original screenshot after testing the native gestures.
+const scrolledFileListScreenshotTop = 9432;
 
 async function openAllFilesAtIndex(page: Page, screen: Screen): Promise<void> {
   await openHeroPlayground(page, screen);
@@ -349,6 +351,38 @@ test('Safari file details stay steady and highlighted between short swipes', asy
   });
 
   expect(lostHighlight).toBe(false);
+  await page.evaluate((scrollTop) => {
+    const details = document.querySelector('.GeneratedFileDetails__root');
+
+    if (!details) {
+      throw new Error('The generated file list is missing.');
+    }
+
+    details.scrollTop = scrollTop;
+  }, scrolledFileListScreenshotTop);
+  await expect.poll(async () => {
+    const { list } = await readPositions(page);
+
+    return list;
+  }).toBe(scrolledFileListScreenshotTop);
+  await expect.poll(() => page.evaluate(() => {
+    const details = document.querySelector<HTMLElement>('.GeneratedFileDetails__root');
+
+    if (!details) {
+      return false;
+    }
+
+    const view = details.getBoundingClientRect();
+    const tokens = [...details.querySelectorAll('[data-token]')];
+
+    return tokens.some((token) => {
+      const bounds = token.getBoundingClientRect();
+
+      return bounds.bottom > view.top && bounds.top < view.bottom
+        && bounds.bottom > 0 && bounds.top < window.innerHeight;
+    });
+  })).toBe(true);
+
   await info.attach('09 - Scrolled file list retains its syntax colors', {
     body: await screen.screenshot(), contentType: 'image/png',
   });

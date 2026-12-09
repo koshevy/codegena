@@ -33,7 +33,6 @@ type SharedVirtualOptions = Pick<
 
 interface UseVirtualOptionsProps extends Pick<
   VirtualFilesProps,
-  | 'editorHeights'
   | 'directories'
   | 'files'
   | 'initialScrollSnapshot'
@@ -43,6 +42,7 @@ interface UseVirtualOptionsProps extends Pick<
   | 'scrollElement'
   | 'scrollMode'
 > {
+  editorHeights: ReadonlyMap<string, number>;
   listRef: RefObject<HTMLDivElement | null>;
 }
 

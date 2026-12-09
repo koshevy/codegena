@@ -1,6 +1,7 @@
-import { ThemeModeMenu, type ThemeMode } from '@codegena/ui-unified/menus';
+import {
+  type ThemeMode, ThemeModeMenu, ThemeModeMenuIcon,
+} from '@codegena/ui-unified/menus';
 import { HeaderIconButton } from '@codegena/ui-unified/panels';
-import { SunMoon } from 'lucide-react';
 import {
   type MouseEvent,
   type ReactElement,
@@ -33,12 +34,7 @@ export function PlaygroundPreferencesButton({
     <>
       <HeaderIconButton
         expanded={isExpanded}
-        icon={(
-          <SunMoon
-            aria-hidden
-            strokeWidth={2.75}
-          />
-        )}
+        icon={<ThemeModeMenuIcon />}
         label="Appearance preferences"
         onClick={handleOpen}
       />

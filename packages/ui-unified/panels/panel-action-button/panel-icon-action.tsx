@@ -1,32 +1,35 @@
-import IconButton from '@mui/material/IconButton';
 import Tooltip from '@mui/material/Tooltip';
 import type { LucideIcon } from 'lucide-react';
 import type { ReactElement } from 'react';
 
-interface GeneratedFileDetailsFileActionButtonProps {
+import { PanelActionButtonStyles } from './panel-action-button.styles';
+
+interface PanelIconActionProps {
   icon: LucideIcon;
+  iconSize?: number;
   label: string;
   onClick: () => void;
 }
 
-export function GeneratedFileDetailsFileActionButton({
+export function PanelIconAction({
   icon: Icon,
+  iconSize = 19,
   label,
   onClick,
-}: GeneratedFileDetailsFileActionButtonProps): ReactElement {
+}: PanelIconActionProps): ReactElement {
   return (
     <Tooltip title={label}>
-      <IconButton
+      <PanelActionButtonStyles
         aria-label={label}
         onClick={onClick}
         size="small"
       >
         <Icon
           aria-hidden
-          size={16}
+          size={iconSize}
           strokeWidth="1.5px"
         />
-      </IconButton>
+      </PanelActionButtonStyles>
     </Tooltip>
   );
 }

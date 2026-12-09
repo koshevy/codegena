@@ -1,9 +1,58 @@
-import type { GraphPayload, GraphPayloadEdge } from '@codegena/graph-core';
+import type {
+  GraphPayload,
+  GraphPayloadEdge,
+  GraphPayloadGroupNode,
+} from '@codegena/graph-core';
 
 import { comprehensiveGraph, geometryGraph } from '../__mocks__';
 import { createFlowNodes } from './create-flow-nodes';
 
 describe('createFlowNodes', () => {
+  it('marks reexport-only groups as barrels regardless of the filename', async () => {
+    const categories = [
+      { id: 'index-barrel.ts', text: 'export type { Geometry } from \'./geometry\';' },
+      {
+        id: 'namespace-barrel.ts',
+        text: '/* Generated */\nexport * as Geometry from \'./geometry\';',
+      },
+      {
+        id: 'compact-barrel.ts',
+        text: 'export/* Geometry */{Geometry}from\'./geometry\';',
+      },
+      { id: 'empty-exports.ts', text: 'export type {} from \'./geometry\';' },
+      { id: 'index.ts', text: '' },
+      { id: 'comments.ts', text: '// Exported types' },
+      { id: 'mixed.ts', text: 'export * from \'./geometry\';\nconst flag = true;' },
+      { id: 'setup.ts', text: 'import \'./geometry\';' },
+    ];
+
+    const files = categories.map(({ id, text }): GraphPayloadGroupNode => ({
+      data: {
+        fileName: id,
+        kind: 'group',
+        label: id,
+        programmingLanguage: 'TypeScript',
+        text,
+      },
+      id,
+      type: 'default',
+    }));
+
+    const nodes = await createFlowNodes({
+      ...geometryGraph,
+      nodes: [...geometryGraph.nodes, ...files],
+    });
+    const barrels = nodes.filter(({ data }) => data['isBarrel'] === true);
+
+    expect(barrels.map(({ id }) => id)).toEqual([
+      'index-barrel.ts',
+      'namespace-barrel.ts',
+      'compact-barrel.ts',
+      'empty-exports.ts',
+    ]);
+    expect(barrels[0]?.initialHeight).toBe(100);
+  });
+
   it('hides directory descendants until the directory is expanded', async () => {
     const files = geometryGraph.nodes.filter(({ data }) => data.kind === 'group');
     const rootDirectory = {

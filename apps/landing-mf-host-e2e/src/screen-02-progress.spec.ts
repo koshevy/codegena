@@ -205,7 +205,9 @@ async function checkDollyHandoff(
   if (label === 'Simplest pet store') {
     await expect(overlay.getByRole('status', { name: 'Specification is converting' }))
       .toBeVisible();
-    await expect(overlay.page()).toHaveScreenshot('02-06-dolly-complete.png');
+    await expect(overlay.page()).toHaveScreenshot('02-06-dolly-complete.png', {
+      animations: 'disabled',
+    });
   }
 }
 

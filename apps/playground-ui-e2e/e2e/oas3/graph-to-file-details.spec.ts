@@ -71,7 +71,7 @@ test('graph declarations reveal their file and generated source lines', async ({
     await expectSourceLine(page, 1, '{');
   });
 
-  await test.step('activity operation file', async () => {
+  await test.step('activity barrel preserves the source position', async () => {
     await getGraphNode(graph, 'activity').getByRole('button', {
       name: 'Expand ./activity directory',
     }).click();
@@ -83,7 +83,7 @@ test('graph declarations reveal their file and generated source lines', async ({
     await expect(card).toBeInViewport();
     await expect(card).toHaveClass(/GeneratedFileDetailsFile__selected/);
     await expectGeneratedLine(card, 1, 'export type');
-    await expectSourceLine(page, 47, '"get": {');
+    await expectSourceLine(page, 1, '{');
   });
 
   await test.step('root document file', async () => {

@@ -1,6 +1,8 @@
-import { alpha, styled } from '@mui/material/styles';
+import { alpha, css, styled } from '@mui/material/styles';
 import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
+
+import { panelButtonSurface } from '../panel-button-surface';
 
 // language=postcss
 export const PanelHeaderToolbarItemStyles = styled(ToggleButton)(() => `
@@ -12,16 +14,18 @@ export const PanelHeaderToolbarItemStyles = styled(ToggleButton)(() => `
 `);
 
 // language=postcss
-export const PanelHeaderToolbarStyles = styled(ToggleButtonGroup)(({ theme }) => `
+export const PanelHeaderToolbarStyles = styled(ToggleButtonGroup)(({ theme }) => css`
   & {
-    border: 1px solid ${theme.palette.divider};
+    background-color: ${alpha(theme.palette.divider, 0.85)};
+    border: 0;
+    border-radius: ${theme.shape.borderRadius + 2}px;
     gap: 2px;
     padding: 2px;
 
     > .MuiToggleButton-root {
       border: 0;
-      border-radius: 4px;
-      color: ${theme.palette.text.primary};
+      ${panelButtonSurface({ theme })}
+      background-color: transparent;
       height: 34px;
       margin: 0;
       padding: 0;
@@ -32,10 +36,10 @@ export const PanelHeaderToolbarStyles = styled(ToggleButtonGroup)(({ theme }) =>
       color: inherit;
     }
 
-    > .MuiToggleButton-root:hover,
     > .MuiToggleButton-root.Mui-selected,
     > .MuiToggleButton-root.Mui-selected:hover {
-      background: ${alpha(theme.palette.text.primary, 0.1)};
+      background-color: ${theme.palette.background.paper};
+      box-shadow: ${theme.shadows[2]};
       color: ${theme.palette.text.primary};
     }
   }

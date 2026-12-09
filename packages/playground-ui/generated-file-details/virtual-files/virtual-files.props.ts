@@ -13,7 +13,6 @@ export interface VirtualFilesProps {
   detailsOpen: boolean;
   directories: GraphPayloadDirectoryNode[];
   focusRevision: number;
-  editorHeights: ReadonlyMap<string, number>;
   files: GraphPayloadGroupNode[];
   focusedWarning?: GraphPayloadLog;
   focusedFileId?: string;

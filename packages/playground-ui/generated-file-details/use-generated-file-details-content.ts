@@ -11,7 +11,6 @@ import { useMemo } from 'react';
 import {
   getGeneratedDeclarationsByFileId,
 } from './get-generated-declarations-by-file-id';
-import { useFileEditorHeights } from './use-file-editor-heights';
 import { useVisibleDirectories } from './use-visible-directories';
 import { useVisibleFiles } from './use-visible-files';
 import { useUniqueWarningLogs, useWarningLogs } from './warning-logs';
@@ -29,7 +28,6 @@ interface GeneratedFileDetailsContentOptions {
 
 interface GeneratedFileDetailsContent {
   declarationsByFileId: ReadonlyMap<string, GraphPayloadItemNode[]>;
-  editorHeights: ReadonlyMap<string, number>;
   hasToShowPlaceholder: boolean;
   hasToShowVirtualList: boolean;
   hasWarnings: boolean;
@@ -70,7 +68,6 @@ export function useGeneratedFileDetailsContent({
     showAllFiles,
   );
 
-  const editorHeights = useFileEditorHeights(visibleFiles);
   const visibleDirectories = useVisibleDirectories(
     graph.nodes,
     explicitSelectedNodeIds,
@@ -124,7 +121,6 @@ export function useGeneratedFileDetailsContent({
 
   return {
     declarationsByFileId,
-    editorHeights,
     hasToShowPlaceholder,
     hasToShowVirtualList,
     hasWarnings,

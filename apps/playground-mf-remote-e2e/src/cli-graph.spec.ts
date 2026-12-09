@@ -1,22 +1,18 @@
 import { testWithBrowserDiagnostics as test } from '@codegena/util-e2e';
 import { workspaceRoot } from '@nx/devkit';
-import { expect } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
+import { createServer } from 'node:http';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 
-test('opens the CLI graph and searches its declarations after reload', async ({
-  page,
-}, testInfo) => {
-  const schema = testInfo.outputPath('parcel.json');
-
-  await writeFile(schema, JSON.stringify({
-    title: 'ParcelTracking', type: 'object',
-    properties: { trackingId: { type: 'string' } },
-  }));
-
+async function withCliGraph(
+  page: Page,
+  schema: string,
+  verifyGraph: (diagnostics: string[]) => Promise<void>,
+): Promise<void> {
   // Playwright owns the browser. Deny OS launches to exercise the manual URL.
   const networkPermission = process.allowedNodeEnvironmentFlags.has('--allow-net')
     ? ['--allow-net']
@@ -35,7 +31,6 @@ test('opens the CLI graph and searches its declarations after reload', async ({
   const lines = createInterface({ input: cli.stderr });
   const ready = Promise.withResolvers<string>();
   const diagnostics: string[] = [];
-  const conversions: string[] = [];
 
   lines.on('line', (line: string) => {
     diagnostics.push(line);
@@ -46,6 +41,39 @@ test('opens the CLI graph and searches its declarations after reload', async ({
   });
   lines.once('close', () => ready.reject(new Error(diagnostics.join('\n'))));
 
+  try {
+    await page.goto(await ready.promise);
+    await verifyGraph(diagnostics);
+  }
+  finally {
+    try {
+      await page.close();
+    }
+    finally {
+      cli.kill('SIGTERM');
+      await closed;
+    }
+  }
+}
+
+async function openGeneratedCode(page: Page, isMobile: boolean): Promise<void> {
+  if (isMobile) {
+    await page.getByRole('button', { name: 'TypeScript', exact: true }).click();
+  }
+}
+
+test('opens the CLI graph and searches its declarations after reload', async ({
+  page,
+  isMobile,
+}, testInfo) => {
+  const schema = testInfo.outputPath('parcel.json');
+  const conversions: string[] = [];
+
+  await writeFile(schema, JSON.stringify({
+    title: 'ParcelTracking', type: 'object',
+    properties: { trackingId: { type: 'string' } },
+  }));
+
   page.on('request', (request) => {
     const url = new URL(request.url());
 
@@ -55,7 +83,7 @@ test('opens the CLI graph and searches its declarations after reload', async ({
   });
 
   async function expectFormattedSource(): Promise<void> {
-    if (testInfo.project.use.isMobile) {
+    if (isMobile) {
       await page.getByRole('button', { name: 'JSON Schema', exact: true }).click();
     }
 
@@ -87,14 +115,7 @@ test('opens the CLI graph and searches its declarations after reload', async ({
     await declaration.click();
   }
 
-  async function openGeneratedCode(): Promise<void> {
-    if (testInfo.project.use.isMobile) {
-      await page.getByRole('button', { name: 'TypeScript', exact: true }).click();
-    }
-  }
-
-  try {
-    await page.goto(await ready.promise);
+  await withCliGraph(page, schema, async (diagnostics) => {
     await expect.poll(() => diagnostics).toContain(
       'Could not open a browser. Open the URL above manually.',
     );
@@ -103,7 +124,7 @@ test('opens the CLI graph and searches its declarations after reload', async ({
     await page.reload();
     await findDeclaration('isParcelTracking');
 
-    await openGeneratedCode();
+    await openGeneratedCode(page, isMobile);
 
     const glyph = page.getByRole('button', {
       name: 'Reveal isParcelTracking in source schema at line 1',
@@ -115,14 +136,78 @@ test('opens the CLI graph and searches its declarations after reload', async ({
       .toHaveText('1');
 
     expect(conversions).toEqual([]);
+  });
+});
+
+test('opens Glide jobs from the CLI graph as a barrel file', async ({
+  page,
+  isMobile,
+}) => {
+  const specification = await readFile(
+    require.resolve('@codegena/oas3-example-specs/oas3-glide.json'),
+  );
+
+  const server = createServer((_request, response) => {
+    response.setHeader('content-type', 'application/json');
+    response.end(specification);
+  });
+
+  await once(server.listen(0, '127.0.0.1'), 'listening');
+
+  const address = server.address();
+
+  if (!address || typeof address === 'string') {
+    throw new Error('The Glide specification server did not bind to a TCP port.');
+  }
+
+  const url = `http://127.0.0.1:${address.port}/swagger.json`;
+
+  try {
+    await withCliGraph(page, url, async () => {
+      await page.getByRole('button', { name: 'Expand ./jobs directory', exact: true })
+        .click();
+
+      const barrel = page.getByRole('group', {
+        name: 'jobs/index.ts generated file',
+        exact: true,
+      });
+      const caption = barrel.getByText('Barrel file', { exact: true });
+
+      await expect(caption).toBeVisible();
+      await expect(page.getByRole('group', {
+        name: 'GetJobsJobId declaration',
+        exact: true,
+      })).toHaveCount(0);
+      await caption.click();
+
+      await openGeneratedCode(page, isMobile);
+
+      const code = page.getByRole('region', {
+        name: 'Generated code editor for jobs/index.ts',
+        exact: true,
+      });
+
+      await expect(code).toContainText(
+        'export type { ResponseGetJobsJobId } from \'./response-get-jobs-job-id\';',
+      );
+      await expect(code).toContainText(
+        'export type { PathParametersGetJobsJobId }'
+        + ' from \'./path-parameters-get-jobs-job-id\';',
+      );
+
+      const validatorName = 'isPathParametersGetJobsJobId';
+
+      await page.getByRole('button', { name: 'Search in files and directories' }).click();
+      await page.getByRole('combobox').fill(validatorName);
+      await expect(page.getByRole('option', {
+        name: validatorName,
+      })).toBeVisible();
+    });
   }
   finally {
-    try {
-      await page.close();
-    }
-    finally {
-      cli.kill('SIGTERM');
-      await closed;
-    }
+    const closed = once(server, 'close');
+
+    server.close();
+    await closed;
   }
 });

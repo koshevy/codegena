@@ -34,7 +34,6 @@ export function PlaygroundGeneratedFileDetailsDirectoryNotice({
     >
       <PlaygroundGeneratedFileDetailsDirectoryNoticeStyles
         aria-label="Reveal nested directories in file details"
-        color="warning"
         onClick={onClick}
         size="small"
       >

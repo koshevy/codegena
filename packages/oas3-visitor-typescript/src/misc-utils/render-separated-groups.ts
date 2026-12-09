@@ -45,15 +45,24 @@ export async function renderSeparatedGroups(
       sourceGroups: [group],
     })),
   ];
-  const renderedGroups: RenderedGroup[] = await Promise.all(groups.map(async (plan) => {
+
+  async function renderGroup(plan: SeparatedGroupPlan): Promise<RenderedGroup> {
     const { root, groupedItems, fileName } = plan;
     const barrel = barrelsByFile.get(fileName);
-    let sourceFile: SourceFile;
 
     if (plan === document) {
-      sourceFile = createDocumentSourceFile(plan, documentSources);
+      const renderedDocument = createDocumentSourceFile(plan, documentSources);
+
+      return {
+        ...renderedDocument,
+        fileName,
+        toString: createAstToString(renderedDocument.sourceFile, fileName),
+      };
     }
-    else if (barrel) {
+
+    let sourceFile: SourceFile;
+
+    if (barrel) {
       sourceFile = createBarrelSourceFile(barrel, fileName);
     }
     else {
@@ -76,11 +85,13 @@ export async function renderSeparatedGroups(
 
     return {
       fileName,
-      groupedItems,
+      groupedItems: barrel ? [] : groupedItems,
       sourceFile,
       toString: createAstToString(sourceFile, fileName),
     };
-  }));
+  }
+
+  const renderedGroups = await Promise.all(groups.map((plan) => renderGroup(plan)));
 
   const renderedNames = new Set(renderedGroups.map(({ fileName }) => fileName));
   const newBarrels = barrels.filter(({ fileName }) => !renderedNames.has(fileName));
@@ -100,7 +111,7 @@ export async function renderSeparatedGroups(
 
   const renderedByFile = new Map(renderedGroups.map((group) => [group.fileName, group]));
 
-  for (const group of renderedGroups) {
+  renderedGroups.forEach((group) => {
     const barrel = barrelsByFile.get(group.fileName);
     const sources = group.fileName === document?.fileName
       ? documentSources
@@ -111,7 +122,7 @@ export async function renderSeparatedGroups(
         renderedByFile.get(fileName) ?? []
       ));
     }
-  }
+  });
 
   return renderedGroups;
 }

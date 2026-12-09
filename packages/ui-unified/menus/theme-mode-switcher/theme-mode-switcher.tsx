@@ -1,10 +1,13 @@
 import Tooltip from '@mui/material/Tooltip';
-import { SunMoon } from 'lucide-react';
 import type { ReactElement } from 'react';
 
 import { ThemeModeSwitcherStyles } from './theme-mode-switcher.styles';
 import { useThemeMenuAnchor } from './use-theme-menu-anchor';
-import { type ThemeMode, ThemeModeMenu } from '../theme-mode-menu';
+import {
+  type ThemeMode,
+  ThemeModeMenu,
+  ThemeModeMenuIcon,
+} from '../theme-mode-menu';
 
 interface ThemeModeSwitcherProps {
   mode: ThemeMode;
@@ -32,11 +35,7 @@ export function ThemeModeSwitcher({
       aria-label={label}
       onClick={handleOpen}
     >
-      <SunMoon
-        aria-hidden
-        size={20}
-        strokeWidth={1.5}
-      />
+      <ThemeModeMenuIcon />
     </ThemeModeSwitcherStyles>
   );
 

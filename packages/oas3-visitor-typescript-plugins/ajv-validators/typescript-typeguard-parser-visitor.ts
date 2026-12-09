@@ -1,5 +1,7 @@
 import type {
-  StructureTransitiveNode, TransitiveNode,
+  EntrypointRecordTransitiveNode,
+  StructureTransitiveNode,
+  TransitiveNode,
 } from '@codegena/oas3-core/transitive-node';
 import type {
   ProgrammingLanguageInfo,
@@ -71,14 +73,10 @@ export class TypescriptTypeguardParserVisitor implements
     groups.forEach((group) => group.groupedItems.forEach((type) => {
       const { transitiveNode } = type;
 
-      if (transitiveNode.type === 'entrypointRecord') {
-        const { pathParameters, queryParameters, request } = transitiveNode;
-
-        [pathParameters, queryParameters, request?.headers].forEach((parameters) => {
-          if (parameters?.properties) {
-            this.parameterGroups.add(parameters.properties);
-          }
-        });
+      if (transitiveNode.type === 'openApiDocument') {
+        transitiveNode.entrypoints.forEach((entrypoint) => (
+          this.registerOperationParameters(entrypoint)
+        ));
       }
 
       this.declarations.set(declarationKey(transitiveNode), {
@@ -204,6 +202,18 @@ export class TypescriptTypeguardParserVisitor implements
     }
 
     return groups;
+  }
+
+  private registerOperationParameters({
+    pathParameters,
+    queryParameters,
+    request,
+  }: EntrypointRecordTransitiveNode): void {
+    [pathParameters, queryParameters, request?.headers].forEach((parameters) => {
+      if (parameters?.properties) {
+        this.parameterGroups.add(parameters.properties);
+      }
+    });
   }
 
   private renderGuardFile(

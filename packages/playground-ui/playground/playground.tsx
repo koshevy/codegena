@@ -29,6 +29,7 @@ import { usePlaygroundDetailsFileSelection }
 import { usePlaygroundDetailsScope } from './use-playground-details-scope';
 import { usePlaygroundGeneratedOutputActions }
   from './use-playground-generated-output-actions';
+import { usePlaygroundMobileNavigation } from './use-playground-mobile-navigation';
 import { usePlaygroundPanelLayout } from './use-playground-panel-layout';
 
 export function Playground({
@@ -38,6 +39,7 @@ export function Playground({
   graph,
   hideHeaderGithubIcon = false,
   hideHeaderThemeOptionsButton = false,
+  homeLink,
   notificationProvider: NotificationProvider,
   onSandwichButtonClick,
   persistenceKey = defaultPlaygroundPersistenceKey,
@@ -123,20 +125,14 @@ export function Playground({
     showBothPanels,
   });
 
-  const handleMobileSearch = useCallback<typeof handleGraphSearchSelect>((item) => {
-    handleGraphSearchSelect(item);
-    if (item.kind === 'spec-snippet') {
-      setMobilePanel('source');
-    }
-    else if (item.kind !== 'warning') {
-      setMobilePanel('navigate');
-    }
-  }, [handleGraphSearchSelect]);
-
-  const handleMobileSource = useCallback<typeof handleNavigateToSource>((...args) => {
-    handleNavigateToSource(...args);
-    setMobilePanel('source');
-  }, [handleNavigateToSource]);
+  const {
+    handleMobileSearch,
+    handleMobileSource,
+  } = usePlaygroundMobileNavigation(
+    handleGraphSearchSelect,
+    handleNavigateToSource,
+    setMobilePanel,
+  );
 
   const {
     handleGeneratedWarningClick,
@@ -271,6 +267,7 @@ export function Playground({
           colorMode={mode}
           hideHeaderGithubIcon={hideHeaderGithubIcon}
           hideHeaderThemeOptionsButton={hideHeaderThemeOptionsButton}
+          homeLink={homeLink}
           mobilePanel={activeMobilePanel}
           onChangeColorMode={handleModeChange}
           onMobilePanelChange={setMobilePanel}

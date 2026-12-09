@@ -66,6 +66,7 @@
 | ✅ Implemented | 🟡 P1 | 02.06 — Read opaque dark-secondary text on translucent contrasting surfaces in the description, demo buttons, and bottom progress labels. The pointer stays above the buttons, and the documentation link is absent only in Unified UI. |
 | ✅ Implemented | 🟡 P1 | 02.06 — Choose each Unified UI demo; the button list zooms toward the chosen button's center while the section copy slides and fades away, then the full-screen overlay appears. Cancel the pending conversion and verify that the landing scene returns to its original scale. |
 | ✅ Implemented | 🔴 P0 | 02.06 — Open the Petstore, 1Password, and GitHub examples through Module Federation. Each converts its selected same-origin specification through PWA, shows matching declarations in search, and opens its explicit specification URL. Escape closes search while keeping Playground open; Return to landing in the navigation menu returns to the existing section. |
+| ✅ Implemented | 🟡 P1 | 02.06 — Click the embedded Playground wordmark and return to the same landing scroll position. |
 | ✅ Implemented | 🔴 P0 | 02.06 — Select the root namespace and a nested declaration in the embedded graph. Both code panels reveal the related lines. Check the active generated line against the declaration by name. Show all and closing/reopening details preserve navigation without native resize errors. |
 | ✅ Implemented | 🔴 P0 | 02.06 — Expand/collapse a directory in List, select its declaration, and reveal a root warning. Both editors navigate, selection survives collapsing the directory, and the warning source can expand and collapse. F8 opens Monaco’s warning viewer inside the overlay. |
 | ✅ Implemented | 🔴 P0 | 02.06 — Close the appearance menu with Escape, select a search result, open and close the source symbol picker, and return to landing. Open Petstore next and confirm the previous example's declarations do not leak into search. |
@@ -88,7 +89,7 @@
   while Docs passes underneath it, including as a cancelled swipe retracts.
   A longer swipe still opens the menu.
 - **Implemented · P1 — SAFARI-PLAYGROUND-CONVERSION-MESSAGES:** Start Playground
-  from the hero and hold conversion. Check the hexagon turns and all 12 captions
+  from the hero and hold conversion. Check the Codegena glyphs cycle and all 12 captions
   advance in order every six seconds while the artwork and Cancel stay fixed. The
   final caption holds until conversion is cancelled. Capture key loading frames.
 - **Implemented · P1 — SAFARI-EMBEDDED-MENU-TRANSITION:** Open Playground's menu
@@ -142,6 +143,7 @@
   Swipe through its code, then past the end to scroll the outer file list.
 - **Implemented · P1 — SAFARI-FILE-LIST-SCROLL:** Scroll the file list in three
   short steps. Verify that it settles between swipes and retains syntax colors.
+  Restore the same list scroll position for the screenshot.
 - **Implemented · P1 — SAFARI-GENERATED-WARNINGS:** Tap a warning from the file or
   declaration in Navigate. Generated file details shows the selected warning.
 - **Implemented · P1 — PEEL-SWIPE:** Pan from the right edge of an expanded
@@ -163,6 +165,10 @@
   has no hide button and a long press shows no tooltip.
   Check that the source editor and file list reach behind Safari’s toolbar,
   while the warning button ends above the translucent strip.
+- **Implemented · P1 — PLAYGROUND-SINGLE-FILE:** Select a warning-free file
+  from the 1Password tree and open TypeScript in Show selected. Check that the
+  borderless editor fills the details panel and capture it in Safari. Swipe
+  inside Monaco and reveal the last property above the Safari toolbar.
 - **Implemented · P1 — PLAYGROUND-LOADING-TOOLBAR:** Hold the conversion request.
   Check that its placeholder fills behind Safari’s toolbar and Cancel conversion
   clears it. Release conversion and confirm Playground opens.

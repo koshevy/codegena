@@ -27,6 +27,9 @@ export default async function createLandingConfig(
   const isProduction = !env['RSPACK_SERVE'];
   const mode = isProduction ? 'production' : 'development';
   const configRequire = createRequire(__filename);
+  const faviconPath = configRequire.resolve(
+    '@codegena/ui-unified/assets/codegena-favicon.svg',
+  );
   const resetStylesPath = configRequire.resolve('@codegena/ui-theme/assets/reset.css');
 
   const warmupOptions = {
@@ -80,6 +83,10 @@ export default async function createLandingConfig(
       new NxReactRspackPlugin({ reactRefresh: !isProduction }),
       new CopyRspackPlugin({
         patterns: [
+          {
+            from: faviconPath,
+            to: 'assets/codegena-favicon.svg',
+          },
           {
             from: dirname(resetStylesPath),
             to: 'assets/ui-theme',

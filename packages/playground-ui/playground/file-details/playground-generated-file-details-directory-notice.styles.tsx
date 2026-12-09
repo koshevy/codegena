@@ -1,9 +1,9 @@
-import IconButton from '@mui/material/IconButton';
+import { PanelActionButton } from '@codegena/ui-unified/panels';
 import { styled } from '@mui/material/styles';
 
 // language=postcss
 export const PlaygroundGeneratedFileDetailsDirectoryNoticeStyles = styled(
-  IconButton,
+  PanelActionButton,
 )(() => `
   & .MuiBadge-badge {
     border: none;

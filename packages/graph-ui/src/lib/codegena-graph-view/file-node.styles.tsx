@@ -3,6 +3,8 @@ import { alpha, styled } from '@mui/material/styles';
 
 export const fileNodeClasses = {
   root: 'FileNode__root',
+  barrel: 'FileNode__barrel',
+  barrelFile: 'FileNode__barrelFile',
   header: 'FileNode__header',
   text: 'FileNode__text',
   name: 'FileNode__name',
@@ -19,6 +21,11 @@ export const FileNodeStyles = styled(Box)(({ theme }) => `
     overflow: hidden;
     width: 100%;
     cursor: pointer;
+  }
+
+  &.${fileNodeClasses.barrelFile} {
+    display: flex;
+    flex-direction: column;
   }
 
   & .react-flow__handle {
@@ -41,6 +48,22 @@ export const FileNodeStyles = styled(Box)(({ theme }) => `
     padding: ${theme.spacing(1.5, 3)};
   }
 
+  .${fileNodeClasses.barrel} {
+    align-items: center;
+    color: ${theme.palette.text.primary};
+    display: flex;
+    flex: 1;
+    font-size: 1rem;
+    font-weight: ${theme.typography.fontWeightRegular};
+    gap: ${theme.spacing(2)};
+    justify-content: center;
+    padding: ${theme.spacing(4, 5)};
+
+    svg {
+      color: ${theme.palette.primary.main};
+    }
+  }
+
   .${fileNodeClasses.text} {
     width: 100%;
   }
@@ -48,7 +71,7 @@ export const FileNodeStyles = styled(Box)(({ theme }) => `
   .${fileNodeClasses.name} {
     display: block;
     font-weight: bold;
-    font-size: .9rem;
+    font-size: 0.9rem;
     max-width: calc(100% - 2rem);
     color: ${theme.palette.text.primary};
     overflow: hidden;
@@ -73,7 +96,7 @@ export const FileNodeStyles = styled(Box)(({ theme }) => `
       color: ${theme.palette.background.paper};
     }
 
-    svg {
+    .${fileNodeClasses.header} svg {
       color: ${theme.palette.background.paper};
     }
   }

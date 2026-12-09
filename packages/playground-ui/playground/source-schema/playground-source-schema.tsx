@@ -5,13 +5,17 @@ import type {
 } from '@codegena/graph-core';
 import { useCopyTextWithNotification } from '@codegena/playground-ui/clipboard';
 import { JsonEditor } from '@codegena/playground-ui/json-editor';
-import { PanelBody, PanelHeader, PanelToggle } from '@codegena/ui-unified/panels';
+import {
+  PanelBody,
+  PanelHeader,
+  PanelIconAction,
+  PanelToggle,
+} from '@codegena/ui-unified/panels';
 import type { OnMount } from '@monaco-editor/react';
 import Typography from '@mui/material/Typography';
-import { Braces } from 'lucide-react';
+import { Braces, Copy } from 'lucide-react';
 import { type ReactElement, useCallback, useRef, useState } from 'react';
 
-import { PlaygroundSourceSchemaCopyButton } from './playground-source-schema-copy-button';
 import {
   PlaygroundSourceSchemaBodyStyles,
   playgroundSourceSchemaClasses,
@@ -99,7 +103,11 @@ export function PlaygroundSourceSchema({
             >
               JSON
             </Typography>
-            <PlaygroundSourceSchemaCopyButton onClick={handleCopySchema} />
+            <PanelIconAction
+              icon={Copy}
+              label="Copy whole schema"
+              onClick={handleCopySchema}
+            />
             {renderedPanelToggle}
           </>
         )}

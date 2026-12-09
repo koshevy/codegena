@@ -5,15 +5,12 @@ import type {
 } from '@codegena/graph-core';
 import { useCopyTextWithNotification } from '@codegena/playground-ui/clipboard';
 import { downloadTextFile } from '@codegena/playground-ui/download-files';
-import {
-  type CodeEditorGlyph,
-  GeneratedCodeEditor,
-} from '@codegena/ui-unified/code-editor';
 import { FileDetailsHeader } from '@codegena/ui-unified/files';
 import {
   ProgrammingLanguageIcon,
   resolveProgrammingLanguage,
 } from '@codegena/ui-unified/icons';
+import { PanelIconAction } from '@codegena/ui-unified/panels';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import clsx from 'clsx';
 import { Copy, Download } from 'lucide-react';
@@ -22,29 +19,24 @@ import {
   type MouseEvent,
   type Ref,
   useCallback,
-  useMemo,
 } from 'react';
 
-import { GeneratedFileDeclarationGlyph } from './generated-file-declaration-glyph';
-import {
-  GeneratedFileDetailsFileActionButton,
-} from './generated-file-details-file-action-button';
+import { GeneratedFileDetailsEditor } from './generated-file-details-editor';
 import {
   generatedFileDetailsFileClasses,
   GeneratedFileDetailsFileStyles,
-  generatedFileEditorInsetRem,
 } from './generated-file-details-file.styles';
-import { EditorSkeleton } from '../../editor-skeleton';
 
 const emptyDeclarations: GraphPayloadItemNode[] = [];
 
 interface GeneratedFileDetailsFileProps {
   declarations?: GraphPayloadItemNode[];
-  editorHeight: number;
+  editorHeight?: number;
+  fillsPanel?: boolean;
   file: GraphPayloadGroupNode;
   isOnlyFile: boolean;
-  isScrolling: boolean;
-  isSelected: boolean;
+  isScrolling?: boolean;
+  isSelected?: boolean;
   onNavigateToSource?: (
     location: GraphPayloadSourceLocation,
     generatedDeclarationId?: string,
@@ -56,11 +48,12 @@ interface GeneratedFileDetailsFileProps {
 
 export function GeneratedFileDetailsFile({
   declarations = emptyDeclarations,
-  editorHeight,
+  editorHeight = 32,
+  fillsPanel = false,
   file,
   isOnlyFile,
-  isScrolling,
-  isSelected,
+  isScrolling = false,
+  isSelected = false,
   onNavigateToSource,
   onSelectFile,
   ref,
@@ -69,29 +62,8 @@ export function GeneratedFileDetailsFile({
   const programmingLanguage = file.data.programmingLanguage ?? 'TypeScript';
   const copyText = useCopyTextWithNotification();
   const usesTouchScrolling = useMediaQuery('(hover: none) and (pointer: coarse)');
-
-  const glyphs = useMemo<CodeEditorGlyph[]>(() => (
-    declarations.flatMap((item): CodeEditorGlyph[] => {
-      const { line } = item.data;
-
-      if (line === undefined) {
-        return [];
-      }
-
-      return [{
-        content: (
-          <GeneratedFileDeclarationGlyph
-            item={item}
-            onNavigateToSource={onNavigateToSource}
-          />
-        ),
-        line,
-      }];
-    })
-  ), [
-    declarations,
-    onNavigateToSource,
-  ]);
+  const usesNativeEditor = usesTouchScrolling && !fillsPanel;
+  const needsScrollInset = usesTouchScrolling && fillsPanel;
 
   const handleCopyFile = useCallback((): void => {
     void copyText({
@@ -125,48 +97,30 @@ export function GeneratedFileDetailsFile({
 
   const renderedActions = (
     <>
-      <GeneratedFileDetailsFileActionButton
+      <PanelIconAction
         icon={Copy}
         label={`Copy ${file.data.fileName}`}
+        iconSize={16}
         onClick={handleCopyFile}
       />
-      <GeneratedFileDetailsFileActionButton
+      <PanelIconAction
         icon={Download}
         label={`Download ${file.data.fileName}`}
+        iconSize={16}
         onClick={handleDownloadFile}
       />
     </>
   );
 
-  const editorProps = {
-    ariaLabel: `Generated code editor for ${file.data.fileName}`,
-    glyphs,
-    height: `calc(${editorHeight}px + ${generatedFileEditorInsetRem}rem)`,
-    selectedLine,
-    syntaxReady: usesTouchScrolling || !isScrolling,
-    value: file.data.text,
-  };
-
-  const renderedNativeEditor = (
-    <GeneratedCodeEditor
-      {...editorProps}
-      loadingContent={<EditorSkeleton label={`Loading ${file.data.fileName}`} />}
-      mode="minimal"
-    />
-  );
-
-  const renderedEditor = usesTouchScrolling
-    ? renderedNativeEditor
-    : <GeneratedCodeEditor {...editorProps} />;
-
   return (
     <GeneratedFileDetailsFileStyles
       className={clsx({
         [generatedFileDetailsFileClasses.root]: true,
+        [generatedFileDetailsFileClasses.fillsPanel]: fillsPanel,
         [generatedFileDetailsFileClasses.singleFile]: isOnlyFile,
         [generatedFileDetailsFileClasses.selected]: isSelected,
       })}
-      data-native-editor={usesTouchScrolling || undefined}
+      data-native-editor={usesNativeEditor || undefined}
       ref={ref}
     >
       <FileDetailsHeader
@@ -182,7 +136,17 @@ export function GeneratedFileDetailsFile({
         onSelect={onSelectFile ? handleSelectFile : undefined}
         tooltipTitle={file.data.fileName}
       />
-      {renderedEditor}
+      <GeneratedFileDetailsEditor
+        declarations={declarations}
+        editorHeight={editorHeight}
+        file={file}
+        fillsPanel={fillsPanel}
+        isScrolling={isScrolling}
+        onNavigateToSource={onNavigateToSource}
+        selectedLine={selectedLine}
+        needsScrollInset={needsScrollInset}
+        usesNativeEditor={usesNativeEditor}
+      />
     </GeneratedFileDetailsFileStyles>
   );
 }

@@ -48,8 +48,8 @@ stories together. Consumers supply their own data and actions.
   not derive them from a graph or schema. The generic severity card stays in
   the UI kit; Playground UI owns warning content and actions. Graph selection
   stays with Graph UI.
-- **🪧 Branding:** `branding` owns the wordmark, contact presentation, and
-  shared footer. Consumers supply links, their router's link component, and
+- **🪧 Branding:** `branding` owns the wordmark, favicon, contact presentation,
+  and shared footer. Consumers supply links, their router's link component, and
   optional footer content. Application navigation stays with the application.
 - **📚 Stories:** Shared controls **MUST** show their meaningful display states
   in co-located stories. Composed browser paths stay in the consumer's E2E

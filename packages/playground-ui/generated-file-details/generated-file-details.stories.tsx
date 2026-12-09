@@ -149,6 +149,13 @@ export const Empty: StoryObj<typeof GeneratedFileDetails> = {
 
 export const OneFile: StoryObj<typeof GeneratedFileDetails> = {
   args: { selectedNodeIds: ['account.ts::Account'] },
+  decorators: [(Story) => (
+    <Box
+      sx={{ display: 'flex', height: 520 }}
+    >
+      <Story />
+    </Box>
+  )],
   loaders: () => loadFileGraph('account.schema.jsonc'),
 };
 

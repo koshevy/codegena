@@ -8,12 +8,12 @@ interface FullGeneratedCodeEditorProps extends MonacoGeneratedCodeEditorProps {
 }
 
 interface MinimalGeneratedCodeEditorProps extends HighlightGeneratedCodeEditorProps {
-  loadingContent?: ReactNode;
   mode: 'minimal';
 }
 
 /**
  * Configures the read-only view of a generated TypeScript file.
  */
-export type GeneratedCodeEditorProps
-  = FullGeneratedCodeEditorProps | MinimalGeneratedCodeEditorProps;
+export type GeneratedCodeEditorProps = (
+  FullGeneratedCodeEditorProps | MinimalGeneratedCodeEditorProps
+) & { loadingContent?: ReactNode };

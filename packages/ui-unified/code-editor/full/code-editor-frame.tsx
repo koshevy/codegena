@@ -14,6 +14,7 @@ import { CodeEditorContextMenu } from './code-editor-context-menu';
 import { codeEditorClasses, CodeEditorStyles } from './code-editor.styles';
 
 interface CodeEditorFrameProps {
+  ariaLabel?: string;
   children: ReactNode;
   editorRef: RefObject<Parameters<OnMount>[0] | null>;
   height: number | string;
@@ -22,6 +23,7 @@ interface CodeEditorFrameProps {
 }
 
 export function CodeEditorFrame({
+  ariaLabel,
   children,
   editorRef,
   height,
@@ -46,10 +48,12 @@ export function CodeEditorFrame({
   return (
     <CodeEditorStyles
       aria-busy={isPending}
+      aria-label={ariaLabel}
       className={clsx({
         [codeEditorClasses.pending]: isPending,
       })}
       onContextMenu={handleContextMenu}
+      role={ariaLabel ? 'region' : undefined}
       sx={{ height, minHeight: 0, overflow: 'hidden' }}
     >
       {children}

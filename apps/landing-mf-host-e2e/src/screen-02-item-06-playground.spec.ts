@@ -114,3 +114,28 @@ examples.forEach(({ label, query, result, specUrl, title }) => {
     expectNoDiagnostics();
   });
 });
+
+test('02.06 — the Playground wordmark restores the landing position', {
+  tag: '@desktop-menu',
+}, async ({
+  page,
+}) => {
+  await page.goto('/?testingMode=true');
+  await scrollSecondScreenTo(page, 15.5 / 17);
+
+  const url = page.url();
+  const scrollY = await page.evaluate(() => window.scrollY);
+  const { label } = examples[0];
+  const button = getExampleButton(page, label);
+  const overlay = page.getByRole('dialog', { name: label + ' demo' });
+  const home = overlay.getByRole('link', { name: 'Codegena home' });
+
+  await button.click();
+  await expect(home).toHaveAttribute('href', '/?testingMode=true');
+  await home.click();
+
+  await expect(page).toHaveURL(url);
+  await expect(overlay).toHaveCount(0);
+  await expect(button).toBeVisible();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(scrollY);
+});

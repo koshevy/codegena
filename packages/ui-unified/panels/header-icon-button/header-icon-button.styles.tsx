@@ -1,35 +1,29 @@
+import type { SerializedStyles } from '@emotion/react';
 import IconButton from '@mui/material/IconButton';
-import { alpha, styled, type Theme } from '@mui/material/styles';
+import { css, styled, type Theme } from '@mui/material/styles';
+
+import { panelButtonSurface } from '../panel-button-surface';
 
 // language=postcss
-function getHeaderIconButtonCss(theme: Theme): string {
-  return `
+const headerIconButton = ({ theme }: { theme: Theme }): SerializedStyles => css`
   & {
     align-items: center;
-    border-radius: ${theme.shape.borderRadius}px;
-    color: ${theme.palette.text.primary};
     display: inline-flex;
     height: 38px;
     justify-content: center;
     text-decoration: none;
-    transition: background 150ms ease, color 150ms ease, transform 150ms ease;
+    transition: background-color 150ms ease, transform 150ms ease;
     width: 38px;
   }
 
-  &:hover,
-  &[aria-expanded='true'] {
-    background: ${alpha(theme.palette.primary.main, 0.08)};
-    color: ${theme.palette.primary.main};
+  &[aria-expanded='true'],
+  &[aria-expanded='true']:hover {
+    background-color: ${theme.palette.background.paper};
+    box-shadow: ${theme.shadows[2]};
   }
 
   &:active {
     transform: scale(0.94);
-  }
-
-  &.Mui-focusVisible,
-  &:focus-visible {
-    outline: 2px solid ${theme.palette.secondary.main};
-    outline-offset: 2px;
   }
 
   & svg {
@@ -37,12 +31,13 @@ function getHeaderIconButtonCss(theme: Theme): string {
     width: 21px;
   }
 `;
-}
 
-export const HeaderIconButtonStyles = styled(IconButton)(({ theme }) => (
-  getHeaderIconButtonCss(theme)
-));
+export const HeaderIconButtonStyles = styled(IconButton)(
+  panelButtonSurface,
+  headerIconButton,
+);
 
-export const HeaderIconLinkStyles = styled('a')(({ theme }) => (
-  getHeaderIconButtonCss(theme)
-));
+export const HeaderIconLinkStyles = styled('a')(
+  panelButtonSurface,
+  headerIconButton,
+);

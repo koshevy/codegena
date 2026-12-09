@@ -16,6 +16,12 @@ const config: StorybookConfig = {
   ],
   staticDirs: [
     {
+      from: fileURLToPath(import.meta.resolve(
+        '@codegena/ui-unified/assets/codegena-favicon.svg',
+      )),
+      to: '/assets/codegena-favicon.svg',
+    },
+    {
       from: '../src/lib/__fixtures__',
       to: '/fixtures',
     },

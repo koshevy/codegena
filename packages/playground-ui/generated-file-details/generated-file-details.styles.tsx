@@ -4,6 +4,7 @@ import { alpha, styled } from '@mui/material/styles';
 export const generatedFileDetailsClasses = {
   container: 'GeneratedFileDetails__container',
   root: 'GeneratedFileDetails__root',
+  singleFile: 'GeneratedFileDetails__singleFile',
   windowScroll: 'GeneratedFileDetails__windowScroll',
   files: 'GeneratedFileDetails__files',
 };
@@ -75,6 +76,14 @@ export const GeneratedFileDetailsStyles = styled('div')(({ theme }) => `
   &.${generatedFileDetailsClasses.windowScroll} {
     height: auto;
     overflow: visible;
+  }
+
+  &.${generatedFileDetailsClasses.singleFile} {
+    overflow: hidden;
+
+    &::after {
+      content: none;
+    }
   }
 
   & .${generatedFileDetailsClasses.files} {

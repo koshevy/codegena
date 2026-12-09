@@ -6,7 +6,7 @@ import type { ThemeMode } from '@codegena/ui-unified/menus';
 import { HeaderIconButton } from '@codegena/ui-unified/panels';
 import Box from '@mui/material/Box';
 import { Menu } from 'lucide-react';
-import { type ReactElement, useMemo } from 'react';
+import { type ComponentProps, type ReactElement, useMemo } from 'react';
 
 import {
   type PlaygroundMobilePanel,
@@ -21,6 +21,7 @@ interface PlaygroundTopbarProps {
   colorMode: ThemeMode;
   hideHeaderGithubIcon: boolean;
   hideHeaderThemeOptionsButton: boolean;
+  homeLink?: Pick<ComponentProps<'a'>, 'href' | 'onClick'>;
   mobilePanel?: PlaygroundMobilePanel;
   onChangeColorMode: (mode: ThemeMode) => void;
   onMobilePanelChange: (panel: PlaygroundMobilePanel) => void;
@@ -32,6 +33,7 @@ export function PlaygroundTopbar({
   colorMode,
   hideHeaderGithubIcon,
   hideHeaderThemeOptionsButton,
+  homeLink,
   mobilePanel,
   onChangeColorMode,
   onMobilePanelChange,
@@ -75,7 +77,17 @@ export function PlaygroundTopbar({
       value={mobilePanel}
     />
   );
-  const renderedLogo = !isCompact && <CodegenaWordmark isAnimated={false} />;
+
+  const renderedLogo = !isCompact && (
+    <a
+      aria-label="Codegena home"
+      href="https://codegena.dev/"
+      {...homeLink}
+    >
+      <CodegenaWordmark isAnimated={false} />
+    </a>
+  );
+
   const renderedSearch = (
     <GraphSearch
       compact={isCompact}

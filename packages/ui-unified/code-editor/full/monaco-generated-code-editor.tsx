@@ -3,6 +3,7 @@ import { useTheme } from '@mui/material/styles';
 import * as monaco from 'monaco-editor/esm/vs/editor/editor.main.js';
 import {
   type ReactElement,
+  type RefObject,
   useEffect,
   useRef,
   useState,
@@ -15,6 +16,7 @@ import { defineCodegenaMonacoTheme } from './monaco-setup';
 import { useGeneratedCodeSyntaxReady } from './use-generated-code-syntax-ready';
 import { useOverviewCursorVisibility } from './use-overview-cursor-visibility';
 import type { CodeEditorGlyph } from '../code-editor-glyph';
+import { useCodeEditorScrollInset } from '../use-code-editor-scroll-inset';
 
 const emptyGlyphs: CodeEditorGlyph[] = [];
 
@@ -26,6 +28,7 @@ export interface MonacoGeneratedCodeEditorProps {
    * Hide the overview cursor marker while retaining other editor decorations.
    */
   isOverviewCursorHidden?: boolean;
+  scrollInsetRef?: RefObject<HTMLElement | null>;
   selectedLine?: number;
   syntaxReady: boolean;
   value: string;
@@ -36,6 +39,7 @@ export function MonacoGeneratedCodeEditor({
   glyphs = emptyGlyphs,
   height,
   isOverviewCursorHidden = false,
+  scrollInsetRef,
   selectedLine,
   syntaxReady,
   value,
@@ -51,6 +55,7 @@ export function MonacoGeneratedCodeEditor({
   ));
 
   useOverviewCursorVisibility(editor, isOverviewCursorHidden);
+  useCodeEditorScrollInset(editor, scrollInsetRef);
 
   const { isReady: isSyntaxReady } = useGeneratedCodeSyntaxReady(
     editor,
@@ -125,6 +130,7 @@ export function MonacoGeneratedCodeEditor({
 
   return (
     <CodeEditorFrame
+      ariaLabel={ariaLabel}
       editorRef={editorRef}
       height={height}
       isPending={!isSyntaxReady}

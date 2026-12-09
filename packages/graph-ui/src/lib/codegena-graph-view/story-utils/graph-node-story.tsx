@@ -1,6 +1,5 @@
 import type {
   GraphPayloadDirectoryNodeData,
-  GraphPayloadGroupNodeData,
   GraphPayloadItemNodeData,
 } from '@codegena/graph-core';
 import Box from '@mui/material/Box';
@@ -16,15 +15,17 @@ import { type ReactElement, useCallback, useState } from 'react';
 
 import { DatatypeNode } from '../datatype-node';
 import { DirectoryNode } from '../directory-node';
+import type { FileFlowNodeData } from '../file-flow-node-data';
 import { FileNode } from '../file-node';
 import { getDirectoryNodeWidth } from '../get-directory-node-width';
 
 interface GraphNodeStoryProps {
   data: (
     (GraphPayloadDirectoryNodeData & { description: string })
-    | GraphPayloadGroupNodeData
+    | FileFlowNodeData
     | GraphPayloadItemNodeData
   );
+  fileHeight?: number;
   initiallyExpanded?: boolean;
   onToggleDirectory?: (id: string) => void;
 }
@@ -57,6 +58,7 @@ export const GraphNodeStoryStyles = styled(Box)(({ theme }) => `
 
 export function GraphNodeStory({
   data,
+  fileHeight,
   initiallyExpanded = false,
   onToggleDirectory,
 }: GraphNodeStoryProps): ReactElement {
@@ -67,6 +69,10 @@ export function GraphNodeStory({
     setIsExpanded((current) => !current);
     onToggleDirectory?.(id);
   }, [onToggleDirectory]);
+
+  const fileStyle = data.kind === 'group'
+    ? { ...nodeStyles.group, height: fileHeight ?? nodeStyles.group.height }
+    : nodeStyles.item;
 
   const nodes: Node[] = [{
     data: {
@@ -80,7 +86,7 @@ export function GraphNodeStory({
     position: { x: 0, y: 0 },
     style: data.kind === 'directory'
       ? { height: 64, width: getDirectoryNodeWidth(data.label, data.description) }
-      : nodeStyles[data.kind],
+      : fileStyle,
     type: nodeTypesByKind[data.kind],
   }];
 

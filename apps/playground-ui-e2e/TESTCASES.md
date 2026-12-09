@@ -96,6 +96,8 @@ This group owns the selected/all scope, file reveal, and the virtualized generat
 | DETAIL-18 | Shift-selecting a second declaration in the same file activates the declaration just clicked in its generated editor, even when graph order lists that declaration first. | ✅ Implemented | 🟡 P1 |
 | DETAIL-19 | Revealing a generated file places its card 0.5rem below the details viewport edge. | ✅ Implemented | 🟡 P1 |
 | DETAIL-20 | In Show all, clicking a generated-file card's icon or title selects and reveals its file in the active graph or tree view; Shift-click adds it to the selection and reveals distant files. In Show selected, the icon and title are static. | ✅ Implemented | 🟡 P1 |
+| DETAIL-21 | One warning-free selected file fills the details panel with a borderless Monaco editor. Capture the full-height view and restore the scrolling list with Show all. | ✅ Implemented | 🟡 P1 |
+| DETAIL-22 | On desktop, both generated file cards display the shared loading shimmer while Monaco loads, then show their editors. | ✅ Implemented | 🟡 P1 |
 
 ### Warnings and clipboard — [`warnings.spec.ts`](e2e/json-schema/warnings.spec.ts)
 
@@ -144,6 +146,8 @@ This group covers column lifecycle, layout persistence, and menus that control t
 | LAYOUT-06 | Non-editor product surfaces suppress the native browser menu and do not select text unintentionally. | 📝 Planned | 🟢 P2 |
 | LAYOUT-07 | Fresh preferences default to alphabetical sorting and System appearance; changing both choices persists them across reload. | ✅ Implemented | 🟡 P1 |
 | LAYOUT-08 | Hiding, restoring, and dragging the source panel keep graph nodes at the same screen position and preserve graph zoom. | ✅ Implemented | 🔴 P0 |
+| LAYOUT-09 | The warning story uses the shared Codegena favicon. Its three panel headers align, and the copy button shares the view toggle hover surface and foreground. React Flow has a transparent outlined attribution badge. | ✅ Implemented | 🟡 P1 |
+| LAYOUT-10 | The desktop conversion placeholder cycles the branded glyphs and advances its status message. The dark mobile placeholder keeps the first glyph visible when reduced motion is enabled. | ✅ Implemented | 🟡 P1 |
 
 ## OAS3 graphs — [`e2e/oas3/`](e2e/oas3/)
 
@@ -186,7 +190,7 @@ navigation paths.
 | OAS3-SEARCH-07 | A visit in one open tab updates the default suggestions in another tab for the same specification. | ✅ Implemented | 🟡 P1 |
 | OAS3-SEARCH-08 | A declaration selected directly in the graph becomes a recent default suggestion. | ✅ Implemented | 🟡 P1 |
 | OAS3-SEARCH-09 | Typing a matching phrase at a 150 ms cadence keeps the suggestion list open; consecutive unmatched characters keep the empty state visible. | ✅ Implemented | 🟡 P1 |
-| OAS3-SEARCH-10 | While a matching query is extended, an existing suggestion stays visible and enabled instead of briefly fading before the next results arrive. | ✅ Implemented | 🟡 P1 |
+| OAS3-SEARCH-10 | Refining the 1Password query from `api` to `apir` moves `ApiRequest` to the first result while keeping the matching suggestion mounted and enabled. | ✅ Implemented | 🟡 P1 |
 | OAS3-SEARCH-11 | A single Shift press leaves search closed; pressing Shift again quickly opens the drawer and focuses its search field from another page control. | ✅ Implemented | 🟡 P1 |
 | OAS3-SEARCH-12 | Searching for `TCode` shows a multiline generated-code excerpt; choosing its first excerpt result selects the same `TCode extends` line in file details. | ✅ Implemented | 🔴 P0 |
 | OAS3-SEARCH-13 | In the GitHub story, broad `copilot` search includes directories, declarations, and files within 100 results and explains when matches are omitted; refining to `CopilotSeatDetails` shows its declaration and generated file. | ✅ Implemented | 🔴 P0 |
@@ -195,6 +199,7 @@ navigation paths.
 | OAS3-SEARCH-16 | End and Enter navigate through the long virtual suggestion list with an active, visible option and open the chosen result. | ✅ Implemented | 🟡 P1 |
 | OAS3-SEARCH-17 | Opening search on the 1Password story shows all ten default suggestions, including its warning, without scrolling at a 720px viewport height. | ✅ Implemented | 🟡 P1 |
 | OAS3-SEARCH-18 | Open search, close it, reload the story, and search for `ApiRequest`. Default and matching suggestions remain available without page errors or console warnings/errors. | ✅ Implemented | 🔴 P0 |
+| OAS3-SEARCH-19 | The Suggested heading shares the suggestion icon inset on desktop and mobile. | ✅ Implemented | 🟡 P1 |
 
 The 1Password stories generate their graphs from the 1Password Connect OpenAPI
 fixture. The GitHub search cases use the GitHub REST API fixture. The directory
@@ -219,7 +224,7 @@ so each test starts from its current generated directories and files.
 | OAS3-VIEW-13 | After expanding Items and each direct subdirectory, collapsing Items animates its card back into the graph viewport without changing its settled zoom. | ✅ Implemented | 🟡 P1 |
 | OAS3-VIEW-15 | Select the graph root, then hold Shift while clicking a nested generated file. The intervening directories become implicit selections and every placement edge between them activates; the search drawer stays closed. | ✅ Implemented | 🟡 P1 |
 | OAS3-VIEW-16 | Explicitly selecting one or several graph directories implicitly selects their direct child directories and files, without selecting grandchildren of an implicit directory. | ✅ Implemented | 🟡 P1 |
-| OAS3-VIEW-18 | By source file and line lists files directly with their full paths. Generated common barrels follow the files with source locations. By filename restores the directory tree and shows each basename. | ✅ Implemented | 🟡 P1 |
+| OAS3-VIEW-18 | By source file and line lists files directly with their full paths. Barrels without source declarations follow the files with source locations. By filename restores the directory tree and shows each basename. | ✅ Implemented | 🟡 P1 |
 | OAS3-VIEW-19 | Selecting a collapsed tree directory expands it, uses the file selection color, and implicitly selects direct children; a second row click or Space deselects, while Space on an implicit child selects that child. Its expand button changes expansion only. | ✅ Implemented | 🟡 P1 |
 | OAS3-VIEW-20 | Selecting a directory shows its direct child directories before generated files in details, with left-aligned card contents; clicking a directory card makes it the only explicit selection and reveals its direct child files. | ✅ Implemented | 🟡 P1 |
 | OAS3-VIEW-21 | Selecting a nested directory from details expands its collapsed tree ancestors and reveals its selected row. Directory cards are absent in Show all. | ✅ Implemented | 🟡 P1 |
@@ -237,6 +242,7 @@ so each test starts from its current generated directories and files.
 | OAS3-VIEW-33 | Clicking a graph declaration glyph selects its node and opens both source-schema and generated-file details panels, even after they were manually hidden. | ✅ Implemented | 🟡 P1 |
 | OAS3-VIEW-34 | Clicking a declaration or warning icon in Graph and List preserves an already selected declaration and its containing file; clicking the icon on an unselected declaration selects it and still reveals the related source, code, or warning. | ✅ Implemented | 🔴 P0 |
 | OAS3-VIEW-35 | A constrained generated-files list shows directory counts above 20vw, hides them below 20vw, and keeps directory names readable at both widths. | ✅ Implemented | 🟡 P1 |
+| OAS3-VIEW-36 | Expand the common graph directory, select its barrel by clicking the static caption, and keep the root namespace entry point unlabeled. | ✅ Implemented | 🟡 P1 |
 
 ### Generated file details — [`generated-file-details.spec.ts`](e2e/oas3/generated-file-details.spec.ts)
 

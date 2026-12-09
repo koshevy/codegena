@@ -27,8 +27,15 @@ export const VirtualSearchSuggestionsListbox = forwardRef<
   HTMLUListElement,
   HTMLAttributes<HTMLElement>
 >(function VirtualSearchSuggestionsListboxInner({ children, ...props }, forwardedRef) {
-  const rows = Children.toArray(children).filter(isSuggestionRow);
+  const rows: SuggestionRow[] = [];
   const listboxRef = useRef<HTMLUListElement>(null);
+
+  // Preserve option keys when result groups change position.
+  Children.forEach(children, (child) => {
+    if (isSuggestionRow(child)) {
+      rows.push(child);
+    }
+  });
 
   const setListboxRef = useCallback((element: HTMLUListElement | null): void => {
     listboxRef.current = element;

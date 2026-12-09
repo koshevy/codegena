@@ -1,7 +1,7 @@
 import { measureElement, type VirtualizerOptions } from '@tanstack/react-virtual';
 import { useCallback, useRef, useState } from 'react';
 
-import { generatedFileEditorInsetRem } from '../file/generated-file-details-file.styles';
+import { generatedFileEditorInsetRem } from '../generated-file-editor-inset-rem';
 
 export interface NativeFileDimensions {
   frameHeight: number;

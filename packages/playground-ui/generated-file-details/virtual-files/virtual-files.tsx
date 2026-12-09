@@ -11,6 +11,7 @@ import {
   useRef,
 } from 'react';
 
+import { useFileEditorHeights } from './use-file-editor-heights';
 import { useReportWarningVisibility } from './use-report-warning-visibility';
 import { useVirtualOptions } from './use-virtual-options';
 import { useVirtualRowReveal } from './use-virtual-row-reveal';
@@ -24,7 +25,6 @@ export const VirtualFiles = forwardRef<VirtualFilesHandle, VirtualFilesProps>(
     detailsOpen,
     directories,
     focusRevision,
-    editorHeights,
     files,
     focusedFileId,
     focusedWarning,
@@ -46,6 +46,7 @@ export const VirtualFiles = forwardRef<VirtualFilesHandle, VirtualFilesProps>(
     sourceSchemaText,
   }: VirtualFilesProps, ref): ReactElement {
     const listRef = useRef<HTMLDivElement>(null);
+    const editorHeights = useFileEditorHeights(files);
 
     const getScrollElement = useCallback((): HTMLDivElement | null => (
       scrollElement

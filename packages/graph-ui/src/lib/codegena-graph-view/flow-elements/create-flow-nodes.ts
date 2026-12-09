@@ -3,21 +3,16 @@ import type {
   GraphPayloadDirectoryNode,
   GraphPayloadDirectoryNodeData,
   GraphPayloadGroupNode,
-  GraphPayloadGroupNodeData,
   GraphPayloadItemNode,
-  GraphPayloadItemNodeData,
 } from '@codegena/graph-core';
 import type { Node } from '@xyflow/react';
 
 import { getDirectoryNodeDescription } from '../get-directory-node-description';
 import { getDirectoryNodeWidth } from '../get-directory-node-width';
-import { createItemNodes, datatypeNodeHeight } from './create-item-nodes';
 import { getVisibleGraphNodes } from './get-visible-graph-nodes';
 import { layoutGraphContainers } from './layout-graph-containers';
+import { mapGroupToFile } from './map-group-to-file';
 
-const fileWidth = 360;
-const emptyFileHeight = 80;
-const fileBottomPadding = 16;
 const directoryHeight = 64;
 
 /**
@@ -39,32 +34,7 @@ export async function createFlowNodes(
 
   const groupedNodes = visibleNodes
     .filter((node): node is GraphPayloadGroupNode => node.data.kind === 'group')
-    .map((group): {
-      file: Node<GraphPayloadGroupNodeData>;
-      items: Node<GraphPayloadItemNodeData>[];
-    } => {
-      const items = createItemNodes(itemsByGroup.get(group.id) ?? []);
-      const lastItem = items.at(-1);
-
-      const height = lastItem
-        ? lastItem.position.y + datatypeNodeHeight + fileBottomPadding
-        : emptyFileHeight;
-
-      return {
-        file: {
-          data: group.data,
-          id: group.id,
-          ariaLabel: `${group.data.fileName} generated file`,
-          draggable: false,
-          initialHeight: height,
-          initialWidth: fileWidth,
-          position: { x: 0, y: 0 },
-          style: { height, width: fileWidth },
-          type: 'file',
-        },
-        items,
-      };
-    });
+    .map((group) => mapGroupToFile(group, itemsByGroup.get(group.id) ?? []));
 
   const files = groupedNodes.map(({ file }) => file);
   const childrenByDirectory = Map.groupBy(

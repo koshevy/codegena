@@ -1,5 +1,5 @@
 import { getStoryUrl } from '@codegena/util-e2e';
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from '@playwright/test';
 import { strFromU8, unzipSync } from 'fflate';
 import { readFile } from 'node:fs/promises';
 
@@ -738,4 +738,123 @@ test('follows a streamed file when already at the end', async ({ page }) => {
   await expect(details.getByRole('group', {
     name: 'Details header for zzz-streamed-0.ts',
   })).toBeVisible();
+});
+
+test.describe('Generated editor loading', () => {
+  test.use({ serviceWorkers: 'block' });
+
+  test('desktop file cards shimmer until their editor loads', async ({ page }) => {
+    const releaseEditor = Promise.withResolvers<void>();
+
+    const editorPath = /\/(?:code-editor\/full\/index\.ts|assets\/full-[\w-]+\.js)$/;
+
+    await page.route(({ pathname }) => editorPath.test(pathname), async (route) => {
+      await releaseEditor.promise;
+      await route.continue();
+    });
+
+    const account = page.getByRole('status', { name: 'Loading account.ts' });
+    const status = page.getByRole('status', { name: 'Loading status.ts' });
+
+    try {
+      await page.goto(getStoryUrl(`${detailsStoryIdPrefix}all-files`), {
+        waitUntil: 'domcontentloaded',
+      });
+      await expect(account).toBeVisible();
+      await expect(status).toBeVisible();
+    }
+    finally {
+      releaseEditor.resolve();
+    }
+
+    await expect(account).toHaveCount(0);
+    await expect(status).toHaveCount(0);
+
+    const accountEditor = page.getByRole('region', {
+      name: 'Generated code editor for account.ts',
+    });
+    const statusEditor = page.getByRole('region', {
+      name: 'Generated code editor for status.ts',
+    });
+
+    await expect(accountEditor).toHaveAttribute('aria-busy', 'false');
+    await expect(statusEditor).toHaveAttribute('aria-busy', 'false');
+  });
+});
+
+async function openSingleSelectedFile(page: Page): Promise<Locator> {
+  await page.goto(getStoryUrl('codegena-playground--light'));
+  await page.getByRole('button', { name: 'Show details' }).click();
+  await page.getByRole('button', { name: 'Show all' }).click();
+  await page.getByRole('button', { name: 'List', exact: true }).click();
+
+  const tree = page.getByRole('tree', { name: 'Generated files' });
+  const details = page.getByRole('region', { name: 'Generated file details' });
+  const selected = page.getByRole('button', { name: 'Show selected' });
+
+  await tree.getByRole('treeitem', { name: /account\.ts/ }).click();
+  await selected.click();
+  await expect(details).toHaveAccessibleDescription('Single selected file');
+  await expect(details.getByRole('region', {
+    name: 'Generated code editor for account.ts',
+  })).toHaveAttribute('aria-busy', 'false');
+
+  return details;
+}
+
+test('one selected file fills the details panel without panel scrolling', async ({
+  page,
+}, info) => {
+  const details = await openSingleSelectedFile(page);
+  const card = details.locator('.GeneratedFileDetailsFile__root');
+
+  await expect(details).toHaveCSS('overflow-y', 'hidden');
+  await expect(card).toHaveCSS('border-top-width', '0px');
+  await expect(card).toHaveCSS('border-radius', '0px');
+  await expect(card).toHaveCSS('padding', '0px');
+  await expect.poll(() => details.evaluate((element) => {
+    const fileCard = element.firstElementChild;
+
+    if (!fileCard) {
+      return false;
+    }
+
+    const bounds = element.getBoundingClientRect();
+    const cardBounds = fileCard.getBoundingClientRect();
+    const monaco = fileCard.querySelector('.monaco-editor');
+
+    return cardBounds.top === bounds.top
+      && cardBounds.left === bounds.left
+      && cardBounds.right === bounds.right
+      && cardBounds.bottom === bounds.bottom
+      && monaco?.getBoundingClientRect().bottom === bounds.bottom
+      && element.scrollHeight === element.clientHeight;
+  })).toBe(true);
+
+  await info.attach('Full-height selected file on desktop', {
+    body: await details.screenshot({ animations: 'disabled' }),
+    contentType: 'image/png',
+  });
+  await page.getByRole('tree', { name: 'Generated files' })
+    .getByRole('treeitem', { name: /status\.ts/ }).click();
+  await expect(details).toHaveAccessibleDescription('Single selected file');
+
+  const statusEditor = details.getByRole('textbox', {
+    name: 'Generated code editor for status.ts',
+  });
+
+  await expect(statusEditor).toBeAttached();
+  await page.getByRole('button', { name: 'Show all' }).click();
+  await expect(details).toHaveCSS('overflow-y', 'auto');
+});
+
+test('one selected file matches the macOS screenshot', {
+  tag: '@macos-screenshot',
+}, async ({ page }) => {
+  const details = await openSingleSelectedFile(page);
+
+  await expect(details).toHaveScreenshot([
+    'generated-file-details',
+    'full-height-selected-file.png',
+  ]);
 });

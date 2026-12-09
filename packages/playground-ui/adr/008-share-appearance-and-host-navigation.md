@@ -27,6 +27,10 @@ without changing the surrounding application.
   Playground renders the named button when this callback is supplied. The
   host owns the menu's contents, lifetime, and actions, and **MAY** omit
   the GitHub header link with `hideHeaderGithubIcon`.
+- **🏠 The Playground wordmark** links to
+  `https://codegena.dev/`. An embedding application **MAY** supply a
+  `homeLink` with its own destination and click handler. The landing uses
+  its router and carries the current query string back to the home page.
 - **📦 Lazy loading:** The appearance entrypoint **MUST NOT** load graph views
   or Monaco. Applications can apply the correct theme before loading them.
 

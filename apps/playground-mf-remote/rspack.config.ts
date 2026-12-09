@@ -9,6 +9,7 @@ import { NxReactRspackPlugin } from '@nx/rspack/react-plugin.js';
 import type { Configuration } from '@rspack/core';
 import MonacoWebpackPlugin from 'monaco-editor-webpack-plugin';
 import { randomUUID } from 'node:crypto';
+import { createRequire } from 'node:module';
 import { join } from 'node:path';
 
 import { browserServicesConfig } from './browser-services.config';
@@ -23,6 +24,10 @@ export default async function createRemoteConfig(
     ?? randomUUID();
   const isProduction = !env['RSPACK_SERVE'];
   const mode = isProduction ? 'production' : 'development';
+  const configRequire = createRequire(__filename);
+  const faviconPath = configRequire.resolve(
+    '@codegena/ui-unified/assets/codegena-favicon.svg',
+  );
 
   const application: Configuration = {
     name: 'playground',
@@ -69,6 +74,10 @@ export default async function createRemoteConfig(
       new NxReactRspackPlugin({ reactRefresh: !isProduction }),
       new CopyRspackPlugin({
         patterns: [
+          {
+            from: faviconPath,
+            to: 'assets/codegena-favicon.svg',
+          },
           {
             from: join(__dirname, '../../dist/apps/playground-mf-remote-services'),
             to: '.',

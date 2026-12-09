@@ -34,6 +34,9 @@ journey, then update its status after verification.
 - **BRAND-02 · Implemented · P1:** The GitHub icon is a named repository link
   with a tooltip on keyboard focus.
 
+- **BRAND-03 · Implemented · P1:** The preloader follows the selected size
+  and glyph interval, cycles through CODEGENA, then starts again at C.
+
 ## Feedback
 
 | ID | User-visible case | Status | Priority |
@@ -55,7 +58,7 @@ journey, then update its status after verification.
 | EDITOR-08 | The minimal editor highlights editable JSON with no Monaco network requests or workers. Light and dark modes preserve the same typography and padding. | ✅ Implemented | 🟡 P1 |
 | SCROLL-01 | The themed area has vertical and horizontal overflow and responds to wheel scrolling. | ✅ Implemented | 🟢 P2 |
 | SCROLL-02 | Scroll a themed area on a phone with its themed scrollbar initialized. | ✅ Implemented | 🟡 P1 |
-| TOOLBAR-01 | Compare the selected and unselected toolbar buttons. They share a thin outer outline, compact size, and foreground color. | ✅ Implemented | 🟡 P1 |
+| TOOLBAR-01 | Compare the selected and unselected toolbar buttons. A borderless group contains compact buttons with a shared foreground. The selected surface stays raised on hover, and an unselected button gains a translucent surface. | ✅ Implemented | 🟡 P1 |
 
 ## Under construction
 

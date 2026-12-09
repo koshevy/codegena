@@ -1,4 +1,3 @@
-import type { GraphPayloadGroupNodeData } from '@codegena/graph-core';
 import {
   ProgrammingLanguageIcon,
   resolveProgrammingLanguage,
@@ -12,25 +11,47 @@ import {
   type NodeProps,
   Position,
 } from '@xyflow/react';
+import clsx from 'clsx';
+import { FileOutput } from 'lucide-react';
 import type { ReactElement } from 'react';
 
+import type { FileFlowNodeData } from './file-flow-node-data';
 import { fileNodeClasses, FileNodeStyles } from './file-node.styles';
 import { useConnectedHandleVisibility } from './flow-elements';
 
-type FileFlowNode = Node<GraphPayloadGroupNodeData, 'file'>;
+type FileFlowNode = Node<FileFlowNodeData, 'file'>;
 
 export function FileNode({
   data: {
     fileName,
     hideUnconnectedHandles,
+    isBarrel,
     programmingLanguage = 'TypeScript',
   },
 }: NodeProps<FileFlowNode>): ReactElement {
   const connectionStyles = useConnectedHandleVisibility(hideUnconnectedHandles);
 
+  const renderedBarrel = isBarrel && (
+    <Typography
+      className={fileNodeClasses.barrel}
+      component="div"
+      variant="body1"
+    >
+      <FileOutput
+        aria-hidden
+        size="1.5rem"
+        strokeWidth={1.5}
+      />
+      Barrel file
+    </Typography>
+  );
+
   return (
     <FileNodeStyles
-      className={fileNodeClasses.root}
+      className={clsx({
+        [fileNodeClasses.root]: true,
+        [fileNodeClasses.barrelFile]: isBarrel,
+      })}
     >
       <Handle
         type="target"
@@ -63,6 +84,7 @@ export function FileNode({
           </Box>
         </Box>
       </Tooltip>
+      {renderedBarrel}
       <Handle
         type="source"
         position={Position.Right}

@@ -638,16 +638,11 @@ export namespace UsersGetContextForUser {
 
     expect(filesByName).toEqual({
       CommerceApi: 'generated/index.ts',
-      GetHealth: 'generated/get-health/index.ts',
       ResponseGetHealth: 'generated/get-health/response-get-health.ts',
-      GetReport: 'generated/analytics/index.ts',
       ResponseGetReport: 'generated/analytics/response-get-report.ts',
       Report: 'generated/analytics/report.ts',
-      GetCatalog: 'generated/catalog/get/index.ts',
       ResponseGetCatalog: 'generated/catalog/get/response-get-catalog.ts',
-      ListItems: 'generated/catalog/list-items/index.ts',
       ResponseListItems: 'generated/catalog/list-items/response-list-items.ts',
-      GetItem: 'generated/catalog/get-item/index.ts',
       ResponseGetItem: 'generated/catalog/get-item/response-get-item.ts',
       ItemError: 'generated/catalog/get-item/item-error.ts',
       Item: 'generated/catalog/_common/item.ts',
@@ -655,6 +650,14 @@ export namespace UsersGetContextForUser {
       SharedMetadata: 'generated/_common/shared-metadata.ts',
       SharedCode: 'generated/_common/shared-code.ts',
     });
+
+    expect(groups.map(({ fileName }) => fileName)).toEqual(expect.arrayContaining([
+      'generated/get-health/index.ts',
+      'generated/analytics/index.ts',
+      'generated/catalog/get/index.ts',
+      'generated/catalog/list-items/index.ts',
+      'generated/catalog/get-item/index.ts',
+    ]));
 
     expect(transformedPaths).toContain('catalog/get-item/index.ts');
     expect(transformedPaths).toContain('catalog/get/index.ts');
@@ -681,23 +684,19 @@ export interface Item {
       srcFilePath: operationBreadcrumbsFixturePath,
     });
 
-    const fileByName = Object.fromEntries(groups.flatMap(({
-      fileName,
-      groupedItems,
-    }) => (
-      groupedItems.flatMap(({ identifierName }) => (
-        identifierName ? [[identifierName, fileName]] : []
-      ))
-    )));
+    expect(groups.map(({ fileName }) => fileName)).toEqual(expect.arrayContaining([
+      'actions/delete-artifact/index.ts',
+      'actions/delete-request/index.ts',
+      'actions/delete/index.ts',
+      'health/by-cluster-id/index.ts',
+      'health/status/index.ts',
+    ]));
 
-    expect(fileByName).toMatchObject({
-      ActionsDeleteArtifact: 'actions/delete-artifact/index.ts',
-      ActionsDeleteRequest: 'actions/delete-request/index.ts',
-      DeleteArtifact: 'actions/delete/index.ts',
-      Artifact: 'actions/_common/artifact.ts',
-      GetHealthClusterId: 'health/by-cluster-id/index.ts',
-      GetHealthStatus: 'health/status/index.ts',
-    });
+    const artifactGroup = groups.find(({ groupedItems }) => (
+      groupedItems.some(({ identifierName }) => identifierName === 'Artifact')
+    ));
+
+    expect(artifactGroup?.fileName).toBe('actions/_common/artifact.ts');
   });
 
   it('uses a custom common directory name at the shared scope', async () => {
@@ -743,13 +742,14 @@ export interface Item {
 
     expect(Object.fromEntries(fileEntries)).toEqual({
       ActivityApi: 'index.ts',
-      ListEvents: 'activity/index.ts',
       ResponseListEvents: 'activity/response-list-events.ts',
       Event: 'activity/event.ts',
       Actor: 'activity/actor.ts',
       CommitCommentEvent: 'activity/commit-comment-event.ts',
       ForkEvent: 'activity/fork-event.ts',
     });
+
+    expect(groups.map(({ fileName }) => fileName)).toContain('activity/index.ts');
 
     const eventGroup = groups.find(({ groupedItems }) => (
       groupedItems.some(({ identifierName }) => (
@@ -784,11 +784,12 @@ export interface Event {
 
     expect(filesByName).toEqual({
       ActivityApi: 'index.ts',
-      ActivityGetApiRequests: 'activity/index.ts',
       ResponseActivityGetApiRequests: 'activity/response-activity-get-api-requests.ts',
       ActivityGetApiRequestsResponse: 'activity/activity-get-api-requests-response.ts',
       ApiRequest: 'activity/api-request.ts',
     });
+
+    expect(groups.map(({ fileName }) => fileName)).toContain('activity/index.ts');
 
     const responseGroup = groups.find(({ groupedItems }) => (
       groupedItems.some(({ identifierName }) => (
@@ -882,6 +883,10 @@ export type ActivityGetApiRequestsResponse = ApiRequest[];`);
     ));
 
     expect(documentGroup?.fileName).toBe('index.ts');
+    expect(documentGroup?.groupedItems[0]?.dependencies).toEqual([]);
+    expect(await documentGroup?.groupedItems[0]?.toString()).toContain(
+      'export type ResponseInventoryGetItem',
+    );
     expect(groups.find(({ fileName }) => (
       fileName === 'catalog/_common/item.ts'
     ))).toBeDefined();
@@ -896,9 +901,19 @@ export type ActivityGetApiRequestsResponse = ApiRequest[];`);
     : unknown;`,
     );
 
-    expect(await groups.find(({ fileName }) => (
+    const operationBarrel = groups.find(({ fileName }) => (
       fileName === 'catalog/get-item/index.ts'
-    ))?.toString()).toBe(`export type { ResponseInventoryGetItem } from './response-inventory-get-item';
+    ));
+
+    expect(operationBarrel?.groupedItems).toEqual([]);
+    expect(operationBarrel?.relatedGroups?.map(({ fileName }) => fileName)).toEqual([
+      'catalog/get-item/response-inventory-get-item.ts',
+      'catalog/get-item/response-headers-inventory-get-item.ts',
+      'catalog/get-item/problem.ts',
+      'catalog/get-item/query-parameters-inventory-get-item.ts',
+      'catalog/get-item/path-parameters-inventory-get-item.ts',
+    ]);
+    expect(await operationBarrel?.toString()).toBe(`export type { ResponseInventoryGetItem } from './response-inventory-get-item';
 export type { ResponseHeadersInventoryGetItem } from './response-headers-inventory-get-item';
 export type { Problem } from './problem';
 export type { QueryParametersInventoryGetItem } from './query-parameters-inventory-get-item';
