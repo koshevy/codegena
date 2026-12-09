@@ -1,3 +1,4 @@
+import { CountBadge } from '@codegena/ui-unified/counts';
 import Box from '@mui/material/Box';
 import Chip from '@mui/material/Chip';
 import Stack from '@mui/material/Stack';
@@ -46,17 +47,13 @@ export function CodegenaGraphViewHeader({
       <Stack
         className={codegenaGraphViewHeaderClasses.legend}
       >
-        <Chip
-          icon={<Files size={14} />}
+        <CountBadge
+          icon={Files}
           label={fileLabel}
-          size="small"
-          variant="outlined"
         />
-        <Chip
-          icon={<Braces size={14} />}
+        <CountBadge
+          icon={Braces}
           label={datatypeLabel}
-          size="small"
-          variant="outlined"
         />
         <Chip
           color="primary"

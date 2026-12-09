@@ -1,1 +1,1 @@
-export { EditorSkeleton } from './editor-skeleton';
+export { EditorSkeleton } from '@codegena/ui-unified/code-editor';

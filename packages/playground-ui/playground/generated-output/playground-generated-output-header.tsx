@@ -11,12 +11,12 @@ import Stack from '@mui/material/Stack';
 import type { ReactElement } from 'react';
 
 import { EdgeTypeLegend } from './edge-type-legend';
-import { GeneratedOutputCounts } from './generated-output-counts';
 import {
   PlaygroundGeneratedOutputSortToolbar,
 } from './playground-generated-output-sort-toolbar';
 import { useContextMenuItems } from './use-context-menu-items';
 import { useToolbarButtons } from './use-toolbar-buttons';
+import { GeneratedOutputCounts } from '../generated-output-counts';
 
 export interface PlaygroundGeneratedOutputHeaderProps {
   canCollapseDirectories: boolean;
@@ -85,8 +85,8 @@ export function PlaygroundGeneratedOutputHeader({
   const toolbarButtons = useToolbarButtons();
 
   const hasToShowSortToolbar = generatedView === 'list';
-  const hasToShowDirectoryCount = generatedView === 'graph'
-    || sortMode === 'filename';
+  const hasToShowDirectoryCount = generatedView === 'graph' || sortMode === 'filename';
+  const shownDirectoryCount = hasToShowDirectoryCount ? directoryCount : undefined;
   const hasToShowSourceToggle = hasSidePanels && !sourceOpen;
   const hasVisibleEdgeLegend = generatedView === 'graph'
     && visibleEdgeRelations.length > 0;
@@ -114,9 +114,8 @@ export function PlaygroundGeneratedOutputHeader({
       spacing={1}
     >
       <GeneratedOutputCounts
-        directoryCount={directoryCount}
+        directoryCount={shownDirectoryCount}
         fileCount={fileCount}
-        showDirectoryCount={hasToShowDirectoryCount}
       />
       {renderedEdgeLegend}
     </Stack>

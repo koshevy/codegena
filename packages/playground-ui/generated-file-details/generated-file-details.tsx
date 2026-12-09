@@ -37,6 +37,7 @@ export function GeneratedFileDetails({
   onSelectDirectory,
   onScrollSnapshotChange,
   onShowAllFiles,
+  renderHeader,
   scrollAnchor = 'start',
   selectedGeneratedLine,
   selectedNodeIds,
@@ -92,6 +93,7 @@ export function GeneratedFileDetails({
   const hasToShowHasWarningButton = hasWarnings && !hasVisibleWarning;
   const hasToShowFileList = hasToShowVirtualList && !hasSingleSelectedFile;
 
+  const renderedHeader = renderHeader?.(visibleFiles.length, visibleDirectories.length);
   const renderedSingleFile = singleFile && (
     <GeneratedFileDetailsFile
       declarations={declarationsByFileId.get(singleFile.id)}
@@ -153,7 +155,7 @@ export function GeneratedFileDetails({
     </span>
   );
 
-  return (
+  const renderedDetails = (
     <GeneratedFileDetailsContainerStyles
       className={clsx({
         [generatedFileDetailsClasses.container]: true,
@@ -179,5 +181,12 @@ export function GeneratedFileDetails({
       {renderedWarningShortcut}
       {renderedSingleFileDescription}
     </GeneratedFileDetailsContainerStyles>
+  );
+
+  return (
+    <>
+      {renderedHeader}
+      {renderedDetails}
+    </>
   );
 }

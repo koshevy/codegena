@@ -5,16 +5,11 @@ import type {
 } from '@codegena/graph-core';
 import { GeneratedFileDetails } from '@codegena/playground-ui/generated-file-details';
 import type { GeneratedFileDetailsScope } from '@codegena/playground-ui/preferences';
-import { PanelHeader, PanelHeaderToolbar } from '@codegena/ui-unified/panels';
-import { FileCodeCorner } from 'lucide-react';
-import { type ReactElement, useCallback, useMemo } from 'react';
+import { type ReactElement, useCallback } from 'react';
 
-import { DownloadAllButton, useDownloadAllArchive } from './download-all-button';
 import {
-  PlaygroundGeneratedFileDetailsDirectoryNotice,
-} from './playground-generated-file-details-directory-notice';
-import { useContextMenuItems } from './use-context-menu-items';
-import { useToolbarButtons } from './use-toolbar-buttons';
+  PlaygroundGeneratedFileDetailsHeader,
+} from './playground-generated-file-details-header';
 
 interface PlaygroundGeneratedFileDetailsProps {
   detailsOpen: boolean;
@@ -58,86 +53,51 @@ export function PlaygroundGeneratedFileDetails({
   selectedNodeIds,
   sourceSchemaText,
 }: PlaygroundGeneratedFileDetailsProps): ReactElement {
-  const contextMenuItems = useContextMenuItems(onHide);
-  const toolbarButtons = useToolbarButtons();
-  const { isPending, onDownload } = useDownloadAllArchive(graph);
   const hasToShowAllFiles = scope === 'all';
-  const hasHiddenNestedDirectories = useMemo(() => {
-    if (!hasToShowAllFiles) {
-      return false;
-    }
-
-    const selectedIds = new Set(explicitSelectedNodeIds);
-
-    return graph.nodes.some((node) => (
-      node.data.kind === 'directory'
-      && node.parentId !== undefined
-      && selectedIds.has(node.parentId)
-    ));
-  }, [
-    explicitSelectedNodeIds,
-    graph.nodes,
-    hasToShowAllFiles,
-  ]);
-
-  const handleShowSelected = useCallback((): void => {
-    onScopeChange('selected');
-  }, [onScopeChange]);
 
   const handleShowAll = useCallback((): void => {
     onScopeChange('all');
   }, [onScopeChange]);
 
-  const renderedDirectoryNotice = hasHiddenNestedDirectories && (
-    <PlaygroundGeneratedFileDetailsDirectoryNotice
-      onClick={handleShowSelected}
+  const renderHeader = useCallback((
+    fileCount: number,
+    directoryCount: number,
+  ): ReactElement => (
+    <PlaygroundGeneratedFileDetailsHeader
+      directoryCount={directoryCount}
+      explicitSelectedNodeIds={explicitSelectedNodeIds}
+      fileCount={fileCount}
+      graph={graph}
+      onHide={onHide}
+      onScopeChange={onScopeChange}
+      scope={scope}
     />
-  );
+  ), [
+    explicitSelectedNodeIds,
+    graph,
+    onHide,
+    onScopeChange,
+    scope,
+  ]);
 
   return (
-    <>
-      <PanelHeader
-        contextMenuItems={contextMenuItems}
-        actions={(
-          <>
-            {renderedDirectoryNotice}
-            <DownloadAllButton
-              isPending={isPending}
-              onClick={onDownload}
-            />
-            <PanelHeaderToolbar
-              ariaLabel="Generated file details scope"
-              onChange={onScopeChange}
-              options={toolbarButtons}
-              value={scope}
-            />
-          </>
-        )}
-        icon={(
-          <FileCodeCorner
-            aria-hidden
-            size={18}
-          />
-        )}
-        title="Generated file details"
-      />
-      <GeneratedFileDetails
-        detailsOpen={detailsOpen}
-        explicitSelectedNodeIds={explicitSelectedNodeIds}
-        focusRevision={focusRevision}
-        focusedWarning={focusedWarning}
-        focusedFileId={focusedFileId}
-        graph={graph}
-        highlightFocusedWarning={highlightFocusedWarning}
-        onNavigateToSource={onNavigateToSource}
-        onSelectDirectory={onSelectDirectory}
-        onSelectFile={onSelectFile}
-        onShowAllFiles={handleShowAll}
-        selectedGeneratedLine={selectedGeneratedLine}
-        selectedNodeIds={selectedNodeIds}
-        showAllFiles={hasToShowAllFiles}
-        sourceSchemaText={sourceSchemaText}
-      />
-    </>
+    <GeneratedFileDetails
+      detailsOpen={detailsOpen}
+      explicitSelectedNodeIds={explicitSelectedNodeIds}
+      focusRevision={focusRevision}
+      focusedWarning={focusedWarning}
+      focusedFileId={focusedFileId}
+      graph={graph}
+      highlightFocusedWarning={highlightFocusedWarning}
+      onNavigateToSource={onNavigateToSource}
+      onSelectDirectory={onSelectDirectory}
+      onSelectFile={onSelectFile}
+      onShowAllFiles={handleShowAll}
+      renderHeader={renderHeader}
+      selectedGeneratedLine={selectedGeneratedLine}
+      selectedNodeIds={selectedNodeIds}
+      showAllFiles={hasToShowAllFiles}
+      sourceSchemaText={sourceSchemaText}
+    />
   );
 }

@@ -5,6 +5,7 @@ import type {
 } from '@codegena/graph-core';
 import {
   type CodeEditorGlyph,
+  EditorSkeleton,
   GeneratedCodeEditor,
 } from '@codegena/ui-unified/code-editor';
 import { type ReactElement, useMemo, useRef } from 'react';
@@ -14,7 +15,6 @@ import {
   GeneratedFileDetailsEditorStyles,
   GeneratedFileDetailsScrollInset,
 } from './generated-file-details-editor.styles';
-import { EditorSkeleton } from '../../editor-skeleton';
 import { generatedFileEditorInsetRem } from '../generated-file-editor-inset-rem';
 
 interface GeneratedFileDetailsEditorProps {

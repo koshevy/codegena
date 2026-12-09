@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react';
 
-import { EditorSkeleton } from '../../editor-skeleton';
+import { EditorSkeleton } from './editor-skeleton';
 
 const meta: Meta<typeof EditorSkeleton> = {
-  args: { label: 'Source editor is loading' },
+  args: { label: 'Code editor is loading' },
   component: EditorSkeleton,
-  title: 'Codegena/Playground/Source editor loading',
+  title: 'Codegena/Unified UI/Code Editor/Editor Skeleton',
 };
 
 export default meta;

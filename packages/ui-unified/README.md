@@ -21,9 +21,9 @@ these secondary entrypoints:
 | `@codegena/ui-unified/docs` | Themed article callouts, tabs, and inline code |
 | `@codegena/ui-unified/feedback` | Severity cards and labels, plus show/hide controls |
 | `@codegena/ui-unified/files` | File and directory detail headers |
-| `@codegena/ui-unified/counts` | Compact nested-item counts |
+| `@codegena/ui-unified/counts` | Outlined count badges and compact nested-item counts |
 | `@codegena/ui-unified/scrolling` | Themed scroll areas, scrollbar colors, and reveal highlights |
-| `@codegena/ui-unified/code-editor` | Editable and read-only editors with a configurable `mode` |
+| `@codegena/ui-unified/code-editor` | Editable and read-only editors with a configurable `mode` and an editor loading skeleton |
 | `@codegena/ui-unified/code-editor-minimal` | Highlighted code and native text input for apps that use only minimal mode |
 | `@codegena/ui-unified/monaco-bootstrap` | Local Monaco initialization for application bootstrap or lazy routes |
 | `@codegena/ui-unified/monaco-webpack` | Build-only options for local JSON and editor workers and selected editor features |

@@ -5,6 +5,82 @@ const storyUrl = getStoryUrl(
   'codegena-playground--one-password-connect-with-persistence',
 );
 
+test('counts files and directories shown in Generated file details', async ({
+  page,
+}) => {
+  await page.setViewportSize({ height: 1000, width: 1728 });
+  await page.goto(storyUrl);
+  await page.getByRole('button', { name: 'List', exact: true }).click();
+  await page.getByRole('button', { name: 'Show details' }).click();
+
+  const header = page.getByRole('group', { name: 'Generated file details header' });
+  const tree = page.getByRole('tree', { name: 'Generated files' });
+  const counts = header.getByRole('status');
+
+  const health = tree.getByRole('treeitem', {
+    name: /^(?:Expand|Collapse) \.\/health health\b/,
+  });
+
+  const indexFile = tree.getByRole('treeitem', {
+    name: /^(?:Expand|Collapse) index\.ts\b/,
+  });
+  const indexLabel = indexFile.getByText('index.ts', { exact: true });
+
+  const twoDirectories = header.getByRole('status', {
+    exact: true,
+    name: '2 generated directories shown in Generated file details',
+  });
+
+  const oneFile = header.getByRole('status', {
+    exact: true,
+    name: '1 generated file shown in Generated file details',
+  });
+
+  const fourFiles = header.getByRole('status', {
+    exact: true,
+    name: '4 generated files shown in Generated file details',
+  });
+
+  const allFiles = header.getByRole('status', {
+    exact: true,
+    name: '72 generated files shown in Generated file details',
+  });
+
+  await expect(counts).toHaveCount(0);
+
+  await health.click();
+  await expect(twoDirectories).toBeInViewport();
+  await expect(twoDirectories).toHaveText('2');
+  await expect(counts).toHaveCount(1);
+
+  await indexLabel.click({ modifiers: ['Shift'] });
+  await expect(twoDirectories).toHaveText('2');
+  await expect(oneFile).toBeInViewport();
+  await expect(oneFile).toHaveText('1');
+
+  await indexLabel.click();
+  await expect(page.getByRole('group', {
+    name: 'Details header for index.ts',
+  })).toBeVisible();
+  await expect(counts).toHaveCount(0);
+
+  await tree.getByRole('button', { exact: true, name: 'Expand ./metrics' }).click();
+
+  const metricsResponse = tree.getByRole('treeitem', {
+    name: /^Expand metrics\/metrics-query-server-metrics-response\.ts\b/,
+  });
+
+  await metricsResponse.getByText('metrics-query-server-metrics-response.ts', {
+    exact: true,
+  }).click({ modifiers: ['Shift'] });
+  await expect(fourFiles).toHaveText('4');
+  await expect(counts).toHaveCount(1);
+
+  await header.getByRole('button', { name: 'Show all' }).click();
+  await expect(allFiles).toHaveText('72');
+  await expect(counts).toHaveCount(1);
+});
+
 async function expectCenteredDeclaration(
   graphView: Locator,
   fileId: string,

@@ -3,6 +3,7 @@ import type {
   GraphPayloadLog,
   GraphPayloadSourceLocation,
 } from '@codegena/graph-core';
+import type { ReactNode } from 'react';
 
 import type { VirtualFilesScrollSnapshot } from './virtual-files';
 
@@ -23,6 +24,10 @@ export interface GeneratedFileDetailsProps {
   onSelectDirectory?: (directoryId: string) => void;
   onScrollSnapshotChange?: (snapshot: VirtualFilesScrollSnapshot) => void;
   onShowAllFiles?: () => void;
+  /**
+   * Renders a header with the counts for the current scope.
+   */
+  renderHeader?: (fileCount: number, directoryCount: number) => ReactNode;
   scrollAnchor?: 'start' | 'end';
   selectedGeneratedLine?: number;
   selectedNodeIds: string[];

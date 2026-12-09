@@ -32,6 +32,7 @@
     "converting-placeholder/**/*.tsx",
     "download-files/**/*.ts",
     "download-files/**/*.tsx",
+    "editor-skeleton/index.ts",
     "generated-file-details/**/*.ts",
     "generated-file-details/**/*.tsx",
     "generated-files-list/**/*.ts",

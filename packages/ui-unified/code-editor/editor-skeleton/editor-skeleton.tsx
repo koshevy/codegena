@@ -1,9 +1,7 @@
 import Skeleton from '@mui/material/Skeleton';
 import type { ReactElement } from 'react';
 
-import {
-  EditorSkeletonStyles,
-} from './editor-skeleton.styles';
+import { EditorSkeletonStyles } from './editor-skeleton.styles';
 
 const lines = [
   { line: 1, width: '42%' },

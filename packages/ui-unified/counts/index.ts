@@ -1,3 +1,4 @@
+export { CountBadge, type CountBadgeProps } from './count-badge';
 export {
   NestedItemsCount,
   type NestedItemCount,

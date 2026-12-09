@@ -250,6 +250,8 @@ so each test starts from its current generated directories and files.
 | --- | --- | --- | --- |
 | OAS3-DETAIL-01 | In Show all, generated-code glyphs for `_common/error-response.ts` and `items/update-subset-attributes/patch.ts` reveal their source lines, explicitly select and center the matching declarations, and implicitly select their files, including when a directory is collapsed. | ✅ Implemented | 🔴 P0 |
 | OAS3-DETAIL-02 | In Show all, newly appearing generated editors keep their pending colors until TypeScript colors are rendered; editors already colored do not return to pending while scrolling. | ✅ Implemented | 🔴 P0 |
+| OAS3-DETAIL-03 | The details header counts the files and directories shown for the current selection or Show all. Zero-count badges are hidden, and a single file without directories shows no badges. | ✅ Implemented | 🟡 P1 |
+| OAS3-DETAIL-04 | On a narrow mobile viewport, swiping the header reveals the count while both scope controls stay visible. See [mobile-generated-details.spec.ts](e2e/oas3/mobile-generated-details.spec.ts). | ✅ Implemented | 🟡 P1 |
 
 ### Graph-to-details navigation — [`graph-to-file-details.spec.ts`](e2e/oas3/graph-to-file-details.spec.ts)
 

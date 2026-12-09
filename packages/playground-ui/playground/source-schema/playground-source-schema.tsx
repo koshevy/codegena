@@ -5,6 +5,7 @@ import type {
 } from '@codegena/graph-core';
 import { useCopyTextWithNotification } from '@codegena/playground-ui/clipboard';
 import { JsonEditor } from '@codegena/playground-ui/json-editor';
+import { EditorSkeleton } from '@codegena/ui-unified/code-editor';
 import {
   PanelBody,
   PanelHeader,
@@ -22,7 +23,6 @@ import {
 } from './playground-source-schema.styles';
 import { useContextMenuItems } from './use-context-menu-items';
 import { useSourceSchemaScrollInset } from './use-source-schema-scroll-inset';
-import { EditorSkeleton } from '../../editor-skeleton';
 
 interface PlaygroundSourceSchemaProps {
   graph: GraphPayload;
