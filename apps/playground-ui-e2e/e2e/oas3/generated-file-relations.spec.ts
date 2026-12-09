@@ -41,7 +41,8 @@ test('reveals every related file through collapsed directories', async ({ page }
 
   await relations.hover();
   await expect(page.getByRole('tooltip', {
-    name: '4 files linked by imports or re-exports. Click to explore.',
+    exact: true,
+    name: '4 files linked by imports or re-exports',
   })).toBeVisible();
 
   await relations.click();

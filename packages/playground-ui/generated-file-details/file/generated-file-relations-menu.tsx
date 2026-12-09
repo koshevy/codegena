@@ -66,7 +66,7 @@ export function GeneratedFileRelationsMenu({
   const relationLabel = count === 1 ? 'relation' : 'relations';
   const badgeLabel = `Explore ${count} external ${relationLabel} for ${fileName}`;
 
-  const tooltipTitle = `${describeRelations(relations, count)}. Click to explore.`;
+  const tooltipTitle = describeRelations(relations, count);
 
   const renderedMenu = hasMenu && (
     <ContextMenu

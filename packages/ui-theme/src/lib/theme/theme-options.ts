@@ -1,4 +1,5 @@
 import { ThemeOptions } from '@mui/material/styles';
+import { tooltipClasses } from '@mui/material/Tooltip';
 import {
   alpha,
   blend,
@@ -156,9 +157,15 @@ export const defaultThemeOptions: ThemeOptions = {
             0.8,
           ),
           borderRadius: 3,
+          boxSizing: 'border-box',
           fontSize: theme.typography.caption.fontSize,
-          lineHeight: 1.6,
+          lineHeight: theme.typography.caption.lineHeight,
+          maxWidth: `min(32rem, calc(100vw - ${theme.spacing(4)}))`,
           userSelect: 'none',
+          wordBreak: 'break-all',
+          [`.${tooltipClasses.popper}[data-popper-placement] &`]: {
+            margin: theme.spacing(1),
+          },
         }),
         popper: {
           pointerEvents: 'none',

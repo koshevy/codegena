@@ -1121,6 +1121,37 @@ test('names graph directories in themed path tooltips', async ({ page }) => {
     .toBeVisible();
 });
 
+test('shows a long graph file path on one line when it fits', async ({ page }) => {
+  await page.goto(getStoryUrl('codegena-playground--directory-hierarchy'));
+  await page.getByRole('button', { name: 'Graph', exact: true }).click();
+
+  const graph = page.locator('.react-flow');
+  const directory = 'files/get-all-inside-item';
+
+  await expandGraphDirectory(graph, 'files');
+  await expandGraphDirectory(graph, directory);
+  await page.getByRole('button', { name: 'Fit View' }).click();
+
+  const path = `${directory}/query-parameters-files-get-all-files-inside-item.ts`;
+  const tooltipTitle = `File ./${path}`;
+  const title = graph.getByRole('heading', { exact: true, name: `File ${path}` });
+  const tooltip = page.getByRole('tooltip', { exact: true, name: tooltipTitle })
+    .getByText(tooltipTitle, { exact: true });
+
+  await title.hover();
+  await expect(tooltip).toBeInViewport({ ratio: 1 });
+
+  const textLineCount = await tooltip.evaluate((element) => {
+    const text = document.createRange();
+
+    text.selectNodeContents(element);
+
+    return text.getClientRects().length;
+  });
+
+  expect(textLineCount).toBe(1);
+});
+
 test('reveals a graph node in either details scope or its specification', async ({
   page,
 }) => {

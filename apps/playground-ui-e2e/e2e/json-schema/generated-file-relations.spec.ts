@@ -85,7 +85,8 @@ test('Explore with all related files switches to Show selected', async ({ page }
     name: `Explore 2 external relations for ${origin}`,
   }).hover();
   await expect(page.getByRole('tooltip', {
-    name: '2 related files. Click to explore.',
+    exact: true,
+    name: '2 related files',
   })).toBeVisible();
 
   await chooseFileRelations(page, 'Explore with all 2 related files');
@@ -111,12 +112,35 @@ test('explores imports directly when there are no references', async ({ page }) 
     exact: true,
     name: `Explore 2 external relations for ${importedFile}`,
   });
+  const tooltipTitle = '2 files linked by imports or re-exports';
+  const tooltip = page.getByRole('tooltip', { exact: true, name: tooltipTitle })
+    .getByText(tooltipTitle, { exact: true });
 
   await expect(relations).not.toHaveAttribute('aria-haspopup', 'menu');
   await relations.hover();
-  await expect(page.getByRole('tooltip', {
-    name: '2 files linked by imports or re-exports. Click to explore.',
-  })).toBeVisible();
+  await expect(tooltip).toBeVisible();
+  await expect.poll(async () => {
+    const [badgeBounds, tooltipBounds] = await Promise.all([
+      relations.boundingBox(),
+      tooltip.boundingBox(),
+    ]);
+
+    if (!badgeBounds || !tooltipBounds) {
+      return;
+    }
+
+    return Math.round(badgeBounds.y - tooltipBounds.y - tooltipBounds.height);
+  }).toBe(4);
+
+  const textLineCount = await tooltip.evaluate((element) => {
+    const text = document.createRange();
+
+    text.selectNodeContents(element);
+
+    return text.getClientRects().length;
+  });
+
+  expect(textLineCount).toBe(1);
 
   await relations.press('Enter');
   await expect(details.getByRole('heading', { level: 6 })).toHaveText([
