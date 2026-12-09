@@ -16,6 +16,7 @@ packages:
     stage: act-stager
     publish: release-maintainer
   'oapi3codegen': *staged_package
+  'oas3ts': *staged_package
 
 web:
   enable: true
