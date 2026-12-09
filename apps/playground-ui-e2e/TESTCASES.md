@@ -100,7 +100,9 @@ This group owns the selected/all scope, file reveal, and the virtualized generat
 | DETAIL-22 | On desktop, both generated file cards display the shared loading shimmer while Monaco loads, then show their editors. | ✅ Implemented | 🟡 P1 |
 | DETAIL-23 | The keyboard can choose between two npm re-exports on one line. The glyph and both choices use the ScanBox icon. Following a scoped package subpath selects the line and opens the npm package page in a new tab. See [generated-file-references.spec.ts](e2e/json-schema/generated-file-references.spec.ts). | ✅ Implemented | 🟡 P1 |
 | DETAIL-24 | On mobile, following an import selects its line and reveals the referenced file while keeping the origin visible. See [mobile-generated-file-references.spec.ts](e2e/json-schema/mobile-generated-file-references.spec.ts). | ✅ Implemented | 🟡 P1 |
-| DETAIL-25 | In Show all, following a local import keeps filename order and adds only the target to the selection. See [generated-file-references.spec.ts](e2e/json-schema/generated-file-references.spec.ts). | ✅ Implemented | 🟡 P1 |
+| DETAIL-25 | Following a local import switches to Show selected and adds only the target. Reopening an already selected target restores the same scope. Package links preserve Show all. See [generated-file-references.spec.ts](e2e/json-schema/generated-file-references.spec.ts). | ✅ Implemented | 🟡 P1 |
+| DETAIL-26 | The file relations badge adds files directly for one relation category. When both categories exist, its menu adds all related files, references, or imports and retains the previous selection. Exploring files switches the panel to Show selected. The tooltip describes connected files without implying a direction. Escape closes the menu and returns focus to the badge. See [generated-file-relations.spec.ts](e2e/json-schema/generated-file-relations.spec.ts). | ✅ Implemented | 🟡 P1 |
+| DETAIL-27 | Tapping the mobile relations badge adds the linked file and switches Generated file details to Show selected. See [mobile-generated-file-references.spec.ts](e2e/json-schema/mobile-generated-file-references.spec.ts). | ✅ Implemented | 🟡 P1 |
 
 ### Warnings and clipboard — [`warnings.spec.ts`](e2e/json-schema/warnings.spec.ts)
 
@@ -259,6 +261,7 @@ so each test starts from its current generated directories and files.
 | OAS3-DETAIL-05 | Following an import or type re-export adds its file to the existing selection like a Shift-click. Graph and List reveal the file. Following the same reference again keeps all selected files. See [generated-file-references.spec.ts](e2e/oas3/generated-file-references.spec.ts). | ✅ Implemented | 🟡 P1 |
 | OAS3-DETAIL-06 | Following a parent-relative import in List expands the target's collapsed directory, selects the import line, and keeps the origin and target selected. See [generated-file-references.spec.ts](e2e/oas3/generated-file-references.spec.ts). | ✅ Implemented | 🟡 P1 |
 | OAS3-DETAIL-07 | A configured directory entry name changes the destination opened by an import of that directory. See [generated-file-references.spec.ts](e2e/oas3/generated-file-references.spec.ts). | ✅ Implemented | 🟡 P1 |
+| OAS3-DETAIL-08 | Exploring file relations opens every related file’s ancestor directories in List and Graph. Exploring again reopens collapsed paths in both views. Each related graph node retains explicit selection. See [generated-file-relations.spec.ts](e2e/oas3/generated-file-relations.spec.ts). | ✅ Implemented | 🟡 P1 |
 
 ### Graph-to-details navigation — [`graph-to-file-details.spec.ts`](e2e/oas3/graph-to-file-details.spec.ts)
 

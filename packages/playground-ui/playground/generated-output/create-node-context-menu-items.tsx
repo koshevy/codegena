@@ -1,10 +1,9 @@
 import type {
   GraphPayload,
   GraphPayloadLog,
-  GraphPayloadNode,
   GraphNodeContextActions,
 } from '@codegena/graph-core';
-import { getWarningLog } from '@codegena/playground-ui/graph-utils';
+import { getFileId, getWarningLog } from '@codegena/playground-ui/graph-utils';
 import type { ContextMenuItem } from '@codegena/ui-unified/menus';
 import {
   FileSearch,
@@ -29,18 +28,6 @@ interface NodeContextMenuOptions {
   onShowInDetails: (nodeId: string, scope: 'all' | 'selected') => void;
   selectedNodeIds: string[];
   sourceOpen: boolean;
-}
-
-function getFileId(node?: GraphPayloadNode): string | undefined {
-  if (node?.data.kind === 'item') {
-    return node.parentId;
-  }
-
-  if (node?.data.kind === 'group') {
-    return node.id;
-  }
-
-  return undefined;
 }
 
 export function createNodeContextMenuItems({

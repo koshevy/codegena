@@ -58,6 +58,7 @@ interface PlaygroundNavigationOptions {
   onLogVisited: (log: GraphPayloadLog) => void;
   onNodeVisited: (node: GraphPayloadNode) => void;
   preferences: Pick<PlaygroundPreferences, 'detailsScope' | 'sortMode'>;
+  setDetailsScope?: (scope: PlaygroundPreferences['detailsScope']) => void;
   showBothPanels: () => void;
   showDetailsPanel: () => void;
   showSourcePanel: () => void;
@@ -70,6 +71,7 @@ export function usePlaygroundNavigation({
   onLogVisited,
   onNodeVisited,
   preferences: { detailsScope, sortMode },
+  setDetailsScope,
   showBothPanels,
   showDetailsPanel,
   showSourcePanel,
@@ -100,13 +102,15 @@ export function usePlaygroundNavigation({
   const handleSelectFileFromDetails = usePlaygroundDetailsFileSelection({
     explicitSelectedNodeIds: state.explicitSelectedNodeIds,
     graph,
-    onSelectChange: handleGeneratedSelectionChange,
+    onSelectChange: handleSelectChange,
+    shouldRevealFile: detailsScope === 'all',
   });
 
   const handleExternalReferenceClick = useExternalReferenceNavigation(
     graph,
     state,
     handleSelectFileFromDetails,
+    setDetailsScope,
   );
 
   const handleRevealNode = useRevealNode({

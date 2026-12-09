@@ -26,9 +26,14 @@ import {
   generatedFileDetailsFileClasses,
   GeneratedFileDetailsFileStyles,
 } from './generated-file-details-file.styles';
+import { GeneratedFileRelationsMenu } from './generated-file-relations-menu';
 import type {
   GeneratedFileExternalReferenceHandler,
 } from '../generated-file-reference-selection';
+import type {
+  GeneratedFileRelatedSelectionHandler,
+} from '../generated-file-related-selection-handler';
+import type { GeneratedFileRelations } from '../get-generated-file-relations';
 
 const emptyDeclarations: GraphPayloadItemNode[] = [];
 
@@ -46,7 +51,9 @@ interface GeneratedFileDetailsFileProps {
     generatedDeclarationId?: string,
   ) => void;
   onSelectFile?: (fileId: string, isShiftSelection: boolean) => void;
+  onSelectRelatedFiles?: GeneratedFileRelatedSelectionHandler;
   ref?: Ref<HTMLDivElement>;
+  relations?: GeneratedFileRelations;
   selectedLine?: number;
 }
 
@@ -61,7 +68,9 @@ export function GeneratedFileDetailsFile({
   onExternalReferenceClick,
   onNavigateToSource,
   onSelectFile,
+  onSelectRelatedFiles,
   ref,
+  relations,
   selectedLine,
 }: GeneratedFileDetailsFileProps): ReactElement {
   const programmingLanguage = file.data.programmingLanguage ?? 'TypeScript';
@@ -100,8 +109,20 @@ export function GeneratedFileDetailsFile({
 
   const selectFileLabel = `Toggle selection of ${file.data.fileName} in generated output`;
 
+  const canExploreRelations = relations && onSelectRelatedFiles;
+
+  const renderedRelations = canExploreRelations && (
+    <GeneratedFileRelationsMenu
+      fileId={file.id}
+      fileName={file.data.fileName}
+      onSelectRelatedFiles={onSelectRelatedFiles}
+      relations={relations}
+    />
+  );
+
   const renderedActions = (
     <>
+      {renderedRelations}
       <PanelIconAction
         icon={Copy}
         label={`Copy ${file.data.fileName}`}

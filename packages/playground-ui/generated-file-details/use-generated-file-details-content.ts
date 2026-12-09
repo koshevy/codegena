@@ -14,6 +14,10 @@ import type {
 import {
   getGeneratedDeclarationsByFileId,
 } from './get-generated-declarations-by-file-id';
+import {
+  type GeneratedFileRelations,
+  getGeneratedFileRelations,
+} from './get-generated-file-relations';
 import { useVisibleDirectories } from './use-visible-directories';
 import { useVisibleFiles } from './use-visible-files';
 import { useUniqueWarningLogs, useWarningLogs } from './warning-logs';
@@ -35,6 +39,7 @@ interface GeneratedFileDetailsContent {
   hasToShowPlaceholder: boolean;
   hasToShowVirtualList: boolean;
   hasWarnings: boolean;
+  relationsByFileId: ReadonlyMap<string, GeneratedFileRelations>;
   scrollBehavior: ScrollBehavior;
   selectedLineByFileId: ReadonlyMap<string, number>;
   selectedFileIds: ReadonlySet<string>;
@@ -87,6 +92,13 @@ export function useGeneratedFileDetailsContent({
     graph.nodes.map((node): [string, GraphPayloadNode] => [node.id, node]),
   ), [graph.nodes]);
 
+  const relationsByFileId = useMemo(() => (
+    getGeneratedFileRelations(graph.edges, nodesById)
+  ), [
+    graph.edges,
+    nodesById,
+  ]);
+
   const selectedLineByFileId = useMemo(() => {
     const selectedLines = new Map(explicitSelectedNodeIds.flatMap((id) => (
       mapSelectedNodeToGeneratedLine(nodesById.get(id), selectedGeneratedLine)
@@ -134,6 +146,7 @@ export function useGeneratedFileDetailsContent({
     hasToShowPlaceholder,
     hasToShowVirtualList,
     hasWarnings,
+    relationsByFileId,
     scrollBehavior,
     selectedLineByFileId,
     selectedFileIds,

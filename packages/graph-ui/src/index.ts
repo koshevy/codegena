@@ -1,6 +1,7 @@
 export {
   CodegenaGraphView,
   deselectSelectedNode,
+  getAncestorDirectoryIds,
   getGraphSelectionState,
   getVisibleGraphNodes,
   getSelectedNodeIds,

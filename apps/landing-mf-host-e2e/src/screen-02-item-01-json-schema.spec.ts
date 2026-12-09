@@ -1,3 +1,4 @@
+import { swipeTouch } from '@codegena/util-e2e';
 import { type Locator, type Page } from '@playwright/test';
 import assert from 'node:assert/strict';
 
@@ -7,7 +8,6 @@ import {
   scrollLandingTo,
   scrollSecondScreenTo,
   scrollToFirstJsonExample,
-  swipeTouch,
   waitForGeneratedCodeIllustration,
   waitForLandingScrollbar,
 } from './landing-journey';

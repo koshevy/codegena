@@ -7,43 +7,52 @@ import {
 } from './context-menu-entry.styles';
 import type { ContextMenuItem } from './context-menu.props';
 
-interface ContextMenuEntryProps {
-  item: ContextMenuItem;
+type ContextMenuEntryProps = ContextMenuItem & {
+  autoFocus?: boolean;
   onClose: () => void;
-}
+  tabIndex?: number;
+};
 
 export function ContextMenuEntry({
-  item,
+  autoFocus,
+  disabled,
+  icon,
+  label,
   onClose,
+  onSelect,
+  selected,
+  tabIndex,
+  type,
 }: ContextMenuEntryProps): ReactElement {
-  const isChoice = item.type === 'choice';
-  const isSelectedChoice = isChoice && item.selected;
-  const ariaChecked = isChoice ? item.selected : undefined;
+  const isChoice = type === 'choice';
+  const ariaChecked = isChoice ? selected : undefined;
   const role = isChoice ? 'menuitemradio' : undefined;
 
   const handleSelect = useCallback((event: MouseEvent<HTMLElement>): void => {
     onClose();
-    item.onSelect(event);
+    onSelect(event);
   }, [
-    item,
     onClose,
+    onSelect,
   ]);
 
   return (
     <ContextMenuEntryStyles
       aria-checked={ariaChecked}
-      disabled={item.disabled}
+      autoFocus={autoFocus}
+      disabled={disabled}
       onClick={handleSelect}
       role={role}
-      selected={isSelectedChoice}
+      selected={selected}
+      tabIndex={tabIndex}
     >
       <Box
         className={contextMenuEntryClasses.icon}
         component="span"
       >
-        {item.icon}
+        {icon}
       </Box>
-      {item.label}
+      {label}
     </ContextMenuEntryStyles>
   );
 }

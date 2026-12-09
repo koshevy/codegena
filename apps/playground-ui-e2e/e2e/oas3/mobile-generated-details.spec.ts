@@ -1,4 +1,4 @@
-import { getStoryUrl, mobileChromiumProject } from '@codegena/util-e2e';
+import { getStoryUrl, mobileChromiumProject, swipeTouch } from '@codegena/util-e2e';
 import { expect, test } from '@playwright/test';
 
 test.use(mobileChromiumProject.use);
@@ -32,14 +32,8 @@ test('mobile file details keeps the count and scope controls reachable', async (
 
     return { x: x + width / 2, y: y + height / 2 };
   });
-  const touch = await page.context().newCDPSession(page);
 
-  await touch.send('Input.synthesizeScrollGesture', {
-    ...start,
-    gestureSourceType: 'touch',
-    xDistance: -100,
-  });
-  await touch.detach();
+  await swipeTouch(page, start, { x: -100, y: 0 });
 
   await expect(fileCount).toBeInViewport({ ratio: 1 });
   await expect(showAll).toBeInViewport({ ratio: 1 });

@@ -13,6 +13,7 @@ const maximumBulkActionNodeCount = 1000;
 export function PlaygroundGeneratedOutput({
   detailsOpen,
   detailsScope,
+  expansion,
   generatedView,
   graph,
   hasSidePanels,
@@ -30,12 +31,15 @@ export function PlaygroundGeneratedOutput({
   sortMode,
   sourceOpen,
 }: PlaygroundGeneratedOutputProps): ReactElement {
-  const [expandedFileIds, setExpandedFileIds] = useState<string[]>([]);
+  const {
+    expandedDirectoryIds,
+    expandedFileIds,
+    setExpandedDirectoryIds,
+    setExpandedFileIds,
+  } = expansion;
+
   // A bulk action can repeat without changing the graph's directory IDs.
   const [fitViewRevision, setFitViewRevision] = useState(0);
-  const [expandedDirectoryIds, setExpandedDirectoryIds] = useState<Set<string>>(
-    () => new Set(['.']),
-  );
   const [visibleEdgeRelations, setVisibleEdgeRelations] = useState<
     GraphPayloadEdgeRelation[]
   >([]);
@@ -93,23 +97,37 @@ export function PlaygroundGeneratedOutput({
     setExpandedFileIds((current) => current.filter((id) => (
       !directoryIds.has(id)
     )));
-  }, [directoryIds]);
+  }, [
+    directoryIds,
+    setExpandedDirectoryIds,
+    setExpandedFileIds,
+  ]);
 
   const expandAllDirectories = useCallback((): void => {
     setFitViewRevision((current) => current + 1);
     setExpandedDirectoryIds(new Set(['.', ...directoryIds]));
     setExpandedFileIds((current) => [...new Set([...current, ...directoryIds])]);
-  }, [directoryIds]);
+  }, [
+    directoryIds,
+    setExpandedDirectoryIds,
+    setExpandedFileIds,
+  ]);
 
   const collapseAllFiles = useCallback((): void => {
     setExpandedFileIds((current) => current.filter((id) => (
       !fileGroupIds.has(id)
     )));
-  }, [fileGroupIds]);
+  }, [
+    fileGroupIds,
+    setExpandedFileIds,
+  ]);
 
   const expandAllFiles = useCallback((): void => {
     setExpandedFileIds((current) => [...new Set([...current, ...expandableFileIds])]);
-  }, [expandableFileIds]);
+  }, [
+    expandableFileIds,
+    setExpandedFileIds,
+  ]);
 
   const expandedFileIdSet = new Set(expandedFileIds);
 

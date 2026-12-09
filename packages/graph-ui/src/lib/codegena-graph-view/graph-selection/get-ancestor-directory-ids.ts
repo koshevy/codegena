@@ -1,30 +1,36 @@
 import type { GraphPayload, GraphPayloadNode } from '@codegena/graph-core';
 
 /**
- * Returns directory ancestors from the root down to a graph node.
+ * Returns the unique ancestor directories of the given nodes, with parents first.
  */
 export function getAncestorDirectoryIds(
   graph: GraphPayload,
-  nodeId: string,
+  nodeIds: readonly string[],
 ): string[] {
   const nodesById = new Map(graph.nodes.map((node) => [node.id, node]));
+  const directoryIds = new Set<string>();
 
-  const collect = (node: GraphPayloadNode | undefined): string[] => {
-    if (!node || !('parentId' in node) || !node.parentId) {
-      return [];
+  function collectAncestors(node?: GraphPayloadNode): void {
+    const parentId = node?.parentId;
+
+    if (!parentId || directoryIds.has(parentId)) {
+      return;
     }
 
-    const parent = nodesById.get(node.parentId);
+    const parent = nodesById.get(parentId);
 
     if (!parent) {
-      return [];
+      return;
     }
 
-    return [
-      ...collect(parent),
-      ...(parent.data.kind === 'directory' ? [parent.id] : []),
-    ];
-  };
+    collectAncestors(parent);
 
-  return collect(nodesById.get(nodeId));
+    if (parent.data.kind === 'directory') {
+      directoryIds.add(parentId);
+    }
+  }
+
+  nodeIds.forEach((id) => collectAncestors(nodesById.get(id)));
+
+  return [...directoryIds];
 }

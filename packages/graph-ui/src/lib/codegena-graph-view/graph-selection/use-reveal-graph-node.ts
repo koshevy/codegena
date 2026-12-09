@@ -52,7 +52,7 @@ export function useRevealGraphNode(
       return;
     }
 
-    const collapsedDirectoryIds = getAncestorDirectoryIds(graph, nodeId)
+    const collapsedDirectoryIds = getAncestorDirectoryIds(graph, [nodeId])
       .filter((id) => !expandedDirectoryIds.has(id));
 
     if (collapsedDirectoryIds.length > 0) {

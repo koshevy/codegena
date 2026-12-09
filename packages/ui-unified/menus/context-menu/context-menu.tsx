@@ -4,6 +4,7 @@ import type { MouseEvent, ReactElement } from 'react';
 import { ContextMenuEntry } from './context-menu-entry';
 import type { ContextMenuProps } from './context-menu.props';
 import { contextMenuClasses, ContextMenuStyles } from './context-menu.styles';
+import { useContextMenuDismissal } from './use-context-menu-dismissal';
 
 function stopContextMenu(event: MouseEvent<HTMLElement>): void {
   event.preventDefault();
@@ -22,6 +23,11 @@ export function ContextMenu({
   position,
   transformOrigin,
 }: ContextMenuProps): ReactElement {
+  const {
+    dismissMenu,
+    restoreAnchorFocus,
+  } = useContextMenuDismissal(anchor ?? null, onClose, !disableRestoreFocus);
+
   const anchorReference = position === undefined ? 'anchorEl' : 'anchorPosition';
   const isOpen = !!anchor || !!position;
   const renderedHeader = header && (
@@ -41,17 +47,20 @@ export function ContextMenu({
       anchorReference={anchorReference}
       disableEnforceFocus={disableEnforceFocus}
       disableRestoreFocus={disableRestoreFocus}
-      MenuListProps={{ 'aria-label': ariaLabel }}
-      onClose={onClose}
+      MenuListProps={{
+        'aria-label': ariaLabel,
+        'subheader': renderedHeader,
+      }}
+      onClose={dismissMenu}
       onContextMenu={stopContextMenu}
+      onTransitionExited={restoreAnchorFocus}
       open={isOpen}
       transformOrigin={transformOrigin}
     >
-      {renderedHeader}
       {items.map((item) => (
         <ContextMenuEntry
-          item={item}
           key={item.id}
+          {...item}
           onClose={onClose}
         />
       ))}

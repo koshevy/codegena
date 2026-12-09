@@ -2,6 +2,7 @@ import type { GraphPayload } from '@codegena/graph-core';
 import type {
   GeneratedFileExternalReferenceHandler,
 } from '@codegena/playground-ui/generated-file-details';
+import type { GeneratedFileDetailsScope } from '@codegena/playground-ui/preferences';
 import {
   getNpmPackageName,
   isRelativeModuleSpecifier,
@@ -22,8 +23,13 @@ export function useExternalReferenceNavigation(
     setReferenceSelection,
   }: Pick<PlaygroundNavigationState, 'selectedNodeIds' | 'setReferenceSelection'>,
   handleSelectFileFromDetails: ReturnType<typeof usePlaygroundDetailsFileSelection>,
+  setDetailsScope?: (scope: GeneratedFileDetailsScope) => void,
 ): GeneratedFileExternalReferenceHandler {
   const resolution = useContext(FileReferenceResolutionContext);
+
+  const showSelectedFiles = useCallback((): void => {
+    setDetailsScope?.('selected');
+  }, [setDetailsScope]);
 
   return useCallback((fromFileId, { line, moduleSpecifier }): void => {
     const isRelative = isRelativeModuleSpecifier(moduleSpecifier);
@@ -32,11 +38,15 @@ export function useExternalReferenceNavigation(
       ? findLocalFileReference(graph.nodes, fromFileId, moduleSpecifier, resolution)
       : undefined;
 
-    const shouldSelectFile = file && file.id !== fromFileId
-      && !selectedNodeIds.includes(file.id);
+    const canFollowFile = file && file.id !== fromFileId;
 
-    if (shouldSelectFile) {
-      handleSelectFileFromDetails(file.id, true);
+    if (canFollowFile) {
+      if (selectedNodeIds.includes(file.id)) {
+        showSelectedFiles();
+      }
+      else {
+        handleSelectFileFromDetails(file.id, true, undefined, showSelectedFiles);
+      }
     }
 
     setReferenceSelection({ fileId: fromFileId, line });
@@ -58,5 +68,6 @@ export function useExternalReferenceNavigation(
     resolution,
     selectedNodeIds,
     setReferenceSelection,
+    showSelectedFiles,
   ]);
 }

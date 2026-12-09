@@ -1,10 +1,10 @@
+import { swipeTouch } from '@codegena/util-e2e';
 import { type Locator, type Page } from '@playwright/test';
 
 import { expect, test } from '../fixtures';
 import {
   observeLandingDiagnostics,
   scrollSecondScreenTo,
-  swipeTouch,
   waitForPlaygroundIllustration,
 } from './landing-journey';
 

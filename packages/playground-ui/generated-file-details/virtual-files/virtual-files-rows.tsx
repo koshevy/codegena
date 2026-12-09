@@ -13,6 +13,10 @@ import type { VirtualFilesVirtualizer } from './virtual-files-virtualizer';
 import type {
   GeneratedFileExternalReferenceHandler,
 } from '../generated-file-reference-selection';
+import type {
+  GeneratedFileRelatedSelectionHandler,
+} from '../generated-file-related-selection-handler';
+import type { GeneratedFileRelations } from '../get-generated-file-relations';
 
 interface VirtualFilesRowsProps {
   declarationsByFileId: ReadonlyMap<string, GraphPayloadItemNode[]>;
@@ -28,7 +32,9 @@ interface VirtualFilesRowsProps {
     generatedDeclarationId?: string,
   ) => void;
   onSelectFile?: (fileId: string, isShiftSelection: boolean) => void;
+  onSelectRelatedFiles?: GeneratedFileRelatedSelectionHandler;
   onSelectDirectory?: (directoryId: string) => void;
+  relationsByFileId: ReadonlyMap<string, GeneratedFileRelations>;
   scrollMargin: number;
   selectedLineByFileId: ReadonlyMap<string, number>;
   selectedFileIds: ReadonlySet<string>;
@@ -68,7 +74,9 @@ export function VirtualFilesRows({
   onHighlightStart,
   onNavigateToSource,
   onSelectFile,
+  onSelectRelatedFiles,
   onSelectDirectory,
+  relationsByFileId,
   scrollMargin,
   selectedLineByFileId,
   selectedFileIds,
@@ -128,7 +136,9 @@ export function VirtualFilesRows({
             onHighlightStart={onHighlightStart}
             onNavigateToSource={onNavigateToSource}
             onSelectFile={showAllFiles ? onSelectFile : undefined}
+            onSelectRelatedFiles={onSelectRelatedFiles}
             onSelectDirectory={onSelectDirectory}
+            relations={file ? relationsByFileId.get(file.id) : undefined}
             rowKind={rowKind}
             scrollMargin={scrollMargin}
             selectedLine={file ? selectedLineByFileId.get(file.id) : undefined}

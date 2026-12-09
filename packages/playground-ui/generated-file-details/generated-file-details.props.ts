@@ -9,6 +9,9 @@ import type {
   GeneratedFileExternalReferenceHandler,
   GeneratedFileReferenceSelection,
 } from './generated-file-reference-selection';
+import type {
+  GeneratedFileRelatedSelectionHandler,
+} from './generated-file-related-selection-handler';
 import type { VirtualFilesScrollSnapshot } from './virtual-files';
 
 export interface GeneratedFileDetailsProps {
@@ -26,6 +29,7 @@ export interface GeneratedFileDetailsProps {
     generatedDeclarationId?: string,
   ) => void;
   onSelectFile?: (fileId: string, isShiftSelection: boolean) => void;
+  onSelectRelatedFiles?: GeneratedFileRelatedSelectionHandler;
   onSelectDirectory?: (directoryId: string) => void;
   onScrollSnapshotChange?: (snapshot: VirtualFilesScrollSnapshot) => void;
   onShowAllFiles?: () => void;

@@ -44,6 +44,7 @@ export function useSelectChange({
   selectedNodeId?: string,
   shouldRevealFile?: boolean,
   explicitIds?: string[],
+  onCommit?: () => void,
 ) => void {
   const {
     hasOpenedPanelsOnSelectionRef,
@@ -65,6 +66,7 @@ export function useSelectChange({
     selectedNodeId,
     shouldRevealFile = false,
     explicitIds = ids,
+    onCommit,
   ): void => {
     const warningFocusAtSelection = latestWarningFocusRef.current;
     const selectedNode = graph.nodes.find(({ id }) => id === selectedNodeId);
@@ -96,6 +98,7 @@ export function useSelectChange({
       setImplicitSelectedNodeIds(retainedFileIds);
       setFocusedWarning(newerWarningFocus);
       setFocusedFileId(undefined);
+      onCommit?.();
 
       if (!newerWarningFocus) {
         latestWarningFocusRef.current = undefined;

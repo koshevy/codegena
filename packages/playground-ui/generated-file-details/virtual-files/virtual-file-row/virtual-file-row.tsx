@@ -17,6 +17,10 @@ import { GeneratedFileDetailsFile } from '../../file';
 import type {
   GeneratedFileExternalReferenceHandler,
 } from '../../generated-file-reference-selection';
+import type {
+  GeneratedFileRelatedSelectionHandler,
+} from '../../generated-file-related-selection-handler';
+import type { GeneratedFileRelations } from '../../get-generated-file-relations';
 
 export type VirtualFileRowKind = 'file' | 'directory' | 'warnings-header' | 'warning';
 
@@ -41,7 +45,9 @@ interface VirtualFileRowProps {
     generatedDeclarationId?: string,
   ) => void;
   onSelectFile?: (fileId: string, isShiftSelection: boolean) => void;
+  onSelectRelatedFiles?: GeneratedFileRelatedSelectionHandler;
   onSelectDirectory?: (directoryId: string) => void;
+  relations?: GeneratedFileRelations;
   rowKind: VirtualFileRowKind;
   scrollMargin: number;
   selectedLine?: number;
@@ -67,7 +73,9 @@ export const VirtualFileRow = memo(function VirtualFileRowInner({
   onHighlightStart,
   onNavigateToSource,
   onSelectFile,
+  onSelectRelatedFiles,
   onSelectDirectory,
+  relations,
   rowKind,
   scrollMargin,
   selectedLine,
@@ -87,6 +95,8 @@ export const VirtualFileRow = memo(function VirtualFileRowInner({
       onExternalReferenceClick={onExternalReferenceClick}
       onNavigateToSource={onNavigateToSource}
       onSelectFile={onSelectFile}
+      onSelectRelatedFiles={onSelectRelatedFiles}
+      relations={relations}
       selectedLine={selectedLine}
     />
   );

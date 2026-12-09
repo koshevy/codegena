@@ -2,7 +2,7 @@ import Tooltip from '@mui/material/Tooltip';
 import type { ReactElement } from 'react';
 
 import { ThemeModeSwitcherStyles } from './theme-mode-switcher.styles';
-import { useThemeMenuAnchor } from './use-theme-menu-anchor';
+import { useMenuAnchor } from '../context-menu';
 import {
   type ThemeMode,
   ThemeModeMenu,
@@ -24,7 +24,7 @@ export function ThemeModeSwitcher({
     anchor,
     handleClose,
     handleOpen,
-  } = useThemeMenuAnchor();
+  } = useMenuAnchor();
 
   const label = `Theme: ${themeLabels[mode]}`;
 

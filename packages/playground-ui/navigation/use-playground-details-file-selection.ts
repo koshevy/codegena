@@ -5,46 +5,58 @@ import {
 } from '@codegena/graph-core';
 import { useCallback } from 'react';
 
+import type { useSelectChange } from './use-select-change';
+
 interface PlaygroundDetailsFileSelectionOptions {
   explicitSelectedNodeIds: string[];
   graph: GraphPayload;
-  onSelectChange: (
-    ids: string[],
-    selectedNodeId?: string,
-    isShiftSelection?: boolean,
-    explicitSelectionCount?: number,
-    explicitSelectedNodeIds?: string[],
-  ) => void;
+  onSelectChange: ReturnType<typeof useSelectChange>;
+  shouldRevealFile: boolean;
 }
 
 export function usePlaygroundDetailsFileSelection({
   explicitSelectedNodeIds,
   graph,
   onSelectChange,
+  shouldRevealFile,
 }: PlaygroundDetailsFileSelectionOptions): (
   fileId: string,
   isShiftSelection: boolean,
+  relatedFileIds?: readonly string[],
+  onCommit?: () => void,
 ) => void {
-  return useCallback((fileId, isShiftSelection): void => {
-    const explicitIds = toggleSelectedNode(
-      graph,
-      new Set(explicitSelectedNodeIds),
-      fileId,
-      isShiftSelection,
-    );
+  return useCallback((fileId, isShiftSelection, relatedFileIds, onCommit): void => {
+    const explicitIds = relatedFileIds
+      ? new Set([...explicitSelectedNodeIds, fileId, ...relatedFileIds])
+      : toggleSelectedNode(
+          graph,
+          new Set(explicitSelectedNodeIds),
+          fileId,
+          isShiftSelection,
+        );
+
+    const isUnchangedBatch = relatedFileIds
+      && explicitIds.size === explicitSelectedNodeIds.length;
+
+    if (isUnchangedBatch) {
+      onCommit?.();
+
+      return;
+    }
 
     const activeIds = getGraphSelectionState(graph, explicitIds).activeNodeIds;
 
     onSelectChange(
       [...activeIds],
       explicitIds.has(fileId) ? fileId : undefined,
-      isShiftSelection,
-      explicitIds.size,
+      shouldRevealFile,
       [...explicitIds],
+      onCommit,
     );
   }, [
     explicitSelectedNodeIds,
     graph,
     onSelectChange,
+    shouldRevealFile,
   ]);
 }

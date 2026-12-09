@@ -6,6 +6,7 @@ export type { GraphNodeContextActions } from './graph-interactions';
 export { getVisibleGraphNodes } from './flow-elements';
 export {
   deselectSelectedNode,
+  getAncestorDirectoryIds,
   getGraphSelectionState,
   getSelectedNodeIds,
   toggleSelectedNode,

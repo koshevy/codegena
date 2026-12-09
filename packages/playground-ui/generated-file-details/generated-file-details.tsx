@@ -35,6 +35,7 @@ export function GeneratedFileDetails({
   onExternalReferenceClick,
   onNavigateToSource,
   onSelectFile,
+  onSelectRelatedFiles,
   onSelectDirectory,
   onScrollSnapshotChange,
   onShowAllFiles,
@@ -64,6 +65,7 @@ export function GeneratedFileDetails({
     hasToShowPlaceholder,
     hasToShowVirtualList,
     hasWarnings,
+    relationsByFileId,
     scrollBehavior,
     selectedLineByFileId,
     selectedFileIds,
@@ -107,6 +109,8 @@ export function GeneratedFileDetails({
       key={singleFile.id}
       onExternalReferenceClick={onExternalReferenceClick}
       onNavigateToSource={onNavigateToSource}
+      onSelectRelatedFiles={onSelectRelatedFiles}
+      relations={relationsByFileId.get(singleFile.id)}
       selectedLine={selectedLineByFileId.get(singleFile.id)}
     />
   );
@@ -131,10 +135,12 @@ export function GeneratedFileDetails({
         onExternalReferenceClick={onExternalReferenceClick}
         onNavigateToSource={onNavigateToSource}
         onSelectFile={onSelectFile}
+        onSelectRelatedFiles={onSelectRelatedFiles}
         onSelectDirectory={onSelectDirectory}
         onScrollSnapshotChange={onScrollSnapshotChange}
         onWarningVisibilityChange={setHasVisibleWarning}
         ref={virtualFilesRef}
+        relationsByFileId={relationsByFileId}
         scrollAnchor={scrollAnchor}
         scrollBehavior={scrollBehavior}
         scrollElement={scrollElement}

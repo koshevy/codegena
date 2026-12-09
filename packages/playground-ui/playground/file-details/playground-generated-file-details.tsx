@@ -7,6 +7,7 @@ import {
   GeneratedFileDetails,
   type GeneratedFileExternalReferenceHandler,
   type GeneratedFileReferenceSelection,
+  type GeneratedFileRelatedSelectionHandler,
 } from '@codegena/playground-ui/generated-file-details';
 import type { GeneratedFileDetailsScope } from '@codegena/playground-ui/preferences';
 import { type ReactElement, useCallback } from 'react';
@@ -32,6 +33,7 @@ interface PlaygroundGeneratedFileDetailsProps {
   ) => void;
   onSelectDirectory: (directoryId: string) => void;
   onSelectFile: (fileId: string, isShiftSelection: boolean) => void;
+  onSelectRelatedFiles: GeneratedFileRelatedSelectionHandler;
   referenceSelection?: GeneratedFileReferenceSelection;
   onHide?: () => void;
   onScopeChange: (scope: GeneratedFileDetailsScope) => void;
@@ -53,6 +55,7 @@ export function PlaygroundGeneratedFileDetails({
   onNavigateToSource,
   onSelectDirectory,
   onSelectFile,
+  onSelectRelatedFiles,
   referenceSelection,
   onHide,
   onScopeChange,
@@ -101,6 +104,7 @@ export function PlaygroundGeneratedFileDetails({
       onNavigateToSource={onNavigateToSource}
       onSelectDirectory={onSelectDirectory}
       onSelectFile={onSelectFile}
+      onSelectRelatedFiles={onSelectRelatedFiles}
       onShowAllFiles={handleShowAll}
       referenceSelection={referenceSelection}
       renderHeader={renderHeader}

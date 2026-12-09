@@ -1,5 +1,5 @@
 import { collectBrowserDiagnostics } from '@codegena/util-e2e';
-import { type CDPSession, expect, type Locator, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 import { getMobileFeatureProgress } from '../mobile-feature-progress';
 
@@ -165,51 +165,4 @@ export async function waitForGeneratedCodeIllustration(page: Page): Promise<void
   });
 
   await expect(illustration).toHaveCSS('transform', 'none');
-}
-
-interface ViewportPoint {
-  x: number;
-  y: number;
-}
-
-async function dispatchTouchSwipe(
-  session: CDPSession,
-  start: ViewportPoint,
-  delta: ViewportPoint,
-): Promise<void> {
-  await session.send('Input.dispatchTouchEvent', {
-    type: 'touchStart',
-    touchPoints: [start],
-  });
-
-  for (const progress of [0.25, 0.5, 0.75, 1]) {
-    await session.send('Input.dispatchTouchEvent', {
-      type: 'touchMove',
-      touchPoints: [{
-        x: start.x + delta.x * progress,
-        y: start.y + delta.y * progress,
-      }],
-    });
-  }
-
-  await session.send('Input.dispatchTouchEvent', {
-    type: 'touchEnd',
-    touchPoints: [],
-  });
-}
-
-/** Sends the touch moves that Chromium can omit from synthesized scroll gestures. */
-export async function swipeTouch(
-  page: Page,
-  start: ViewportPoint,
-  delta: ViewportPoint,
-): Promise<void> {
-  const session = await page.context().newCDPSession(page);
-
-  try {
-    await dispatchTouchSwipe(session, start, delta);
-  }
-  finally {
-    await session.detach();
-  }
 }

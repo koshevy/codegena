@@ -111,6 +111,7 @@ export function Playground({
     onLogVisited: graphSearch.onLogVisited,
     onNodeVisited: graphSearch.onNodeVisited,
     preferences,
+    setDetailsScope,
     showBothPanels,
     showDetailsPanel: hasSidePanels ? showDetailsPanel : handleShowMobileDetails,
     showSourcePanel,
@@ -136,7 +137,9 @@ export function Playground({
   );
 
   const {
+    expansion,
     handleGeneratedWarningClick,
+    handleSelectRelatedFiles,
     revealDeclarationFromGlyph,
     revealDetails,
     revealInSpecification,
@@ -144,6 +147,7 @@ export function Playground({
     graph,
     onNavigateToSource: handleNavigateToSource,
     onSelectChange: handleSelectChange,
+    onSelectFileFromDetails: handleSelectFileFromDetails,
     onShowWarnings: handleShowWarnings,
     setDetailsScope,
     showBothPanels,
@@ -201,6 +205,7 @@ export function Playground({
     >
       <PlaygroundGeneratedOutput
         detailsOpen={detailsOpen}
+        expansion={expansion}
         generatedView={preferences.generatedView}
         graph={graph}
         hasSidePanels={hasSidePanels}
@@ -236,6 +241,7 @@ export function Playground({
         onNavigateToSource={hasSidePanels ? handleNavigateToSource : handleMobileSource}
         onSelectDirectory={handleSelectDirectory}
         onSelectFile={handleSelectFileFromDetails}
+        onSelectRelatedFiles={handleSelectRelatedFiles}
         onHide={hasSidePanels ? toggleDetailsPanel : undefined}
         onScopeChange={setDetailsScope}
         referenceSelection={referenceSelection}

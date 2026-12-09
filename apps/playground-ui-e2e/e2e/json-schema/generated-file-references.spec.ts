@@ -65,27 +65,20 @@ test('opens the package root for re-exports on the same line', async ({
   await expect(details.locator('.active-line-number')).toHaveText('6');
 });
 
-test('adds only the target when following an import from Show all', async ({
+test('switches to Show selected when following a local import', async ({
   context, page,
 }) => {
   await page.goto(getStoryUrl('codegena-playground--module-references'));
   await page.getByRole('button', { exact: true, name: 'Show details' }).click();
-  await page.getByRole('button', { exact: true, name: 'Show all' }).click();
+
+  const showAll = page.getByRole('button', { exact: true, name: 'Show all' });
+  const showSelected = page.getByRole('button', { exact: true, name: 'Show selected' });
+
+  await showAll.click();
 
   const details = page.getByRole('region', { name: 'Generated file details' });
   const fileNames = details.getByRole('heading', { level: 6 });
 
-  const localImport = details.getByRole('button', {
-    exact: true,
-    name: 'Explore file ./status',
-  });
-
-  await expect(localImport.locator('svg.lucide-file-input')).toBeVisible();
-  await localImport.hover();
-  await expect(page.getByRole('tooltip', { name: 'Explore file ./status' }))
-    .toBeVisible();
-  await localImport.click();
-  await expect(fileNames).toHaveText(['account.ts', 'status.ts']);
   await details.getByRole('button', {
     name: /^Explore module references on line/,
   }).click();
@@ -106,11 +99,24 @@ test('adds only the target when following an import from Show all', async ({
 
   await expect(packagePage).toHaveURL('https://www.npmjs.com/package/ajv');
   await packagePage.close();
+  await expect(showAll).toHaveAttribute('aria-pressed', 'true');
   await expect(fileNames).toHaveText(['account.ts', 'status.ts']);
 
-  await page.getByRole('button', { exact: true, name: 'Show selected' }).click();
-  await expect(details.getByRole('heading', { exact: true, name: 'status.ts' }))
+  const localImport = details.getByRole('button', {
+    exact: true,
+    name: 'Explore file ./status',
+  });
+
+  await expect(localImport.locator('svg.lucide-file-input')).toBeVisible();
+  await localImport.hover();
+  await expect(page.getByRole('tooltip', { name: 'Explore file ./status' }))
     .toBeVisible();
-  await expect(details.getByRole('heading', { exact: true, name: 'account.ts' }))
-    .toHaveCount(0);
+  await localImport.click();
+  await expect(showSelected).toHaveAttribute('aria-pressed', 'true');
+  await expect(fileNames).toHaveText(['status.ts']);
+
+  await showAll.click();
+  await localImport.click();
+  await expect(showSelected).toHaveAttribute('aria-pressed', 'true');
+  await expect(fileNames).toHaveText(['status.ts']);
 });

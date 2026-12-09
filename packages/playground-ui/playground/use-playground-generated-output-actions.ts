@@ -4,7 +4,16 @@ import {
   type GraphPayloadSourceLocation,
   getGraphSelectionState,
 } from '@codegena/graph-core';
+import type {
+  GeneratedFileRelatedSelectionHandler,
+} from '@codegena/playground-ui/generated-file-details';
+import type { usePlaygroundNavigation } from '@codegena/playground-ui/navigation';
 import { useCallback } from 'react';
+
+import type { GeneratedOutputExpansion } from './generated-output';
+import {
+  usePlaygroundGeneratedOutputExpansion,
+} from './use-playground-generated-output-expansion';
 
 interface GeneratedOutputActionsOptions {
   graph: GraphPayload;
@@ -18,6 +27,9 @@ interface GeneratedOutputActionsOptions {
     shouldRevealFile?: boolean,
     explicitIds?: string[],
   ) => void;
+  onSelectFileFromDetails: ReturnType<
+    typeof usePlaygroundNavigation
+  >['handleSelectFileFromDetails'];
   onShowWarnings: (log: GraphPayloadLog) => void;
   setDetailsScope: (scope: 'all' | 'selected') => void;
   showBothPanels: () => void;
@@ -28,12 +40,15 @@ export function usePlaygroundGeneratedOutputActions({
   graph,
   onNavigateToSource,
   onSelectChange,
+  onSelectFileFromDetails,
   onShowWarnings,
   setDetailsScope,
   showBothPanels,
   showDetailsPanel,
 }: GeneratedOutputActionsOptions): {
+  expansion: GeneratedOutputExpansion;
   handleGeneratedWarningClick: (log: GraphPayloadLog) => void;
+  handleSelectRelatedFiles: GeneratedFileRelatedSelectionHandler;
   revealDeclarationFromGlyph: (
     nodeId: string,
     wasExplicitlySelected: boolean,
@@ -41,6 +56,25 @@ export function usePlaygroundGeneratedOutputActions({
   revealDetails: (nodeId: string, scope: 'all' | 'selected') => void;
   revealInSpecification: (nodeId: string) => void;
 } {
+  const {
+    expansion,
+    expandFilePaths,
+  } = usePlaygroundGeneratedOutputExpansion(graph);
+
+  const handleSelectRelatedFiles = useCallback<GeneratedFileRelatedSelectionHandler>((
+    fileId,
+    relatedFileIds,
+  ): void => {
+    onSelectFileFromDetails(fileId, true, relatedFileIds, () => {
+      expandFilePaths([fileId, ...relatedFileIds]);
+      setDetailsScope('selected');
+    });
+  }, [
+    expandFilePaths,
+    onSelectFileFromDetails,
+    setDetailsScope,
+  ]);
+
   const handleGeneratedWarningClick = useCallback((log: GraphPayloadLog): void => {
     setDetailsScope('selected');
     onShowWarnings(log);
@@ -101,7 +135,9 @@ export function usePlaygroundGeneratedOutputActions({
   ]);
 
   return {
+    expansion,
     handleGeneratedWarningClick,
+    handleSelectRelatedFiles,
     revealDeclarationFromGlyph,
     revealDetails,
     revealInSpecification,

@@ -34,9 +34,11 @@ export const VirtualFiles = forwardRef<VirtualFilesHandle, VirtualFilesProps>(
     onExternalReferenceClick,
     onNavigateToSource,
     onSelectFile,
+    onSelectRelatedFiles,
     onSelectDirectory,
     onScrollSnapshotChange,
     onWarningVisibilityChange,
+    relationsByFileId,
     selectedFileIds,
     scrollAnchor,
     scrollBehavior,
@@ -153,7 +155,9 @@ export const VirtualFiles = forwardRef<VirtualFilesHandle, VirtualFilesProps>(
           onHighlightStart={onHighlightStart}
           onNavigateToSource={onNavigateToSource}
           onSelectFile={onSelectFile}
+          onSelectRelatedFiles={onSelectRelatedFiles}
           onSelectDirectory={onSelectDirectory}
+          relationsByFileId={relationsByFileId}
           scrollMargin={scrollMargin}
           selectedLineByFileId={selectedLineByFileId}
           selectedFileIds={selectedFileIds}

@@ -1,10 +1,19 @@
 import type { GraphPayload, GraphPayloadLog } from '@codegena/graph-core';
 import type { GeneratedFileSortMode, GeneratedView }
   from '@codegena/playground-ui/preferences';
+import type { Dispatch, SetStateAction } from 'react';
+
+export interface GeneratedOutputExpansion {
+  expandedDirectoryIds: Set<string>;
+  expandedFileIds: string[];
+  setExpandedDirectoryIds: Dispatch<SetStateAction<Set<string>>>;
+  setExpandedFileIds: Dispatch<SetStateAction<string[]>>;
+}
 
 export interface PlaygroundGeneratedOutputProps {
   detailsOpen: boolean;
   detailsScope: 'all' | 'selected';
+  expansion: GeneratedOutputExpansion;
   generatedView: GeneratedView;
   graph: GraphPayload;
   hasSidePanels: boolean;
