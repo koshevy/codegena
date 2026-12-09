@@ -98,6 +98,9 @@ This group owns the selected/all scope, file reveal, and the virtualized generat
 | DETAIL-20 | In Show all, clicking a generated-file card's icon or title selects and reveals its file in the active graph or tree view; Shift-click adds it to the selection and reveals distant files. In Show selected, the icon and title are static. | ✅ Implemented | 🟡 P1 |
 | DETAIL-21 | One warning-free selected file fills the details panel with a borderless Monaco editor. Capture the full-height view and restore the scrolling list with Show all. | ✅ Implemented | 🟡 P1 |
 | DETAIL-22 | On desktop, both generated file cards display the shared loading shimmer while Monaco loads, then show their editors. | ✅ Implemented | 🟡 P1 |
+| DETAIL-23 | The keyboard can choose between two npm re-exports on one line. The glyph and both choices use the ScanBox icon. Following a scoped package subpath selects the line and opens the npm package page in a new tab. See [generated-file-references.spec.ts](e2e/json-schema/generated-file-references.spec.ts). | ✅ Implemented | 🟡 P1 |
+| DETAIL-24 | On mobile, following an import selects its line and reveals the referenced file while keeping the origin visible. See [mobile-generated-file-references.spec.ts](e2e/json-schema/mobile-generated-file-references.spec.ts). | ✅ Implemented | 🟡 P1 |
+| DETAIL-25 | In Show all, following a local import keeps filename order and adds only the target to the selection. See [generated-file-references.spec.ts](e2e/json-schema/generated-file-references.spec.ts). | ✅ Implemented | 🟡 P1 |
 
 ### Warnings and clipboard — [`warnings.spec.ts`](e2e/json-schema/warnings.spec.ts)
 
@@ -162,9 +165,10 @@ This group covers column lifecycle, layout persistence, and menus that control t
 | ID | Test case | Status | Priority |
 | --- | --- | --- | --- |
 | OAS3-LARGE-01 | While the GitHub story initializes, the open source editor and graph show loading skeletons; both disappear when their real views are ready. | ✅ Implemented | 🟡 P1 |
-| OAS3-LARGE-02 | The GitHub file list remains scrollable across its 5257 files, while bulk Expand/Collapse actions for files and directories are disabled above 1000 total entries. | ✅ Implemented | 🔴 P0 |
+| OAS3-LARGE-02 | The GitHub file list remains scrollable across its 5257 files, while bulk Expand/Collapse actions for files and directories are disabled above 1000 total entries. Shift-deselecting the visible file keeps the viewport in place and retains the offscreen selection. | ✅ Implemented | 🔴 P0 |
 | OAS3-LARGE-03 | Pressing Enter on a large-tree row's Expand button opens its children without selecting the row. | ✅ Implemented | 🟡 P1 |
 | OAS3-LARGE-04 | After selecting `apps` and scrolling the GitHub file tree, selecting `code-scanning` keeps that directory selected and within the visible list area. | ✅ Implemented | 🔴 P0 |
+| OAS3-LARGE-05 | The GitHub token check barrel remains selectable in the virtual list and has neither an expand button nor an expanded state. | ✅ Implemented | 🟡 P1 |
 
 ### Source schema editor — [`source-editor.spec.ts`](e2e/oas3/source-editor.spec.ts)
 
@@ -250,8 +254,11 @@ so each test starts from its current generated directories and files.
 | --- | --- | --- | --- |
 | OAS3-DETAIL-01 | In Show all, generated-code glyphs for `_common/error-response.ts` and `items/update-subset-attributes/patch.ts` reveal their source lines, explicitly select and center the matching declarations, and implicitly select their files, including when a directory is collapsed. | ✅ Implemented | 🔴 P0 |
 | OAS3-DETAIL-02 | In Show all, newly appearing generated editors keep their pending colors until TypeScript colors are rendered; editors already colored do not return to pending while scrolling. | ✅ Implemented | 🔴 P0 |
-| OAS3-DETAIL-03 | The details header counts the files and directories shown for the current selection or Show all. Zero-count badges are hidden, and a single file without directories shows no badges. | ✅ Implemented | 🟡 P1 |
+| OAS3-DETAIL-03 | The details header counts the files and directories shown for the current selection or Show all. Count tooltips say “generated files total” or “generated directories total.” Zero-count badges are hidden, and a single file without directories shows no badges. | ✅ Implemented | 🟡 P1 |
 | OAS3-DETAIL-04 | On a narrow mobile viewport, swiping the header reveals the count while both scope controls stay visible. See [mobile-generated-details.spec.ts](e2e/oas3/mobile-generated-details.spec.ts). | ✅ Implemented | 🟡 P1 |
+| OAS3-DETAIL-05 | Following an import or type re-export adds its file to the existing selection like a Shift-click. Graph and List reveal the file. Following the same reference again keeps all selected files. See [generated-file-references.spec.ts](e2e/oas3/generated-file-references.spec.ts). | ✅ Implemented | 🟡 P1 |
+| OAS3-DETAIL-06 | Following a parent-relative import in List expands the target's collapsed directory, selects the import line, and keeps the origin and target selected. See [generated-file-references.spec.ts](e2e/oas3/generated-file-references.spec.ts). | ✅ Implemented | 🟡 P1 |
+| OAS3-DETAIL-07 | A configured directory entry name changes the destination opened by an import of that directory. See [generated-file-references.spec.ts](e2e/oas3/generated-file-references.spec.ts). | ✅ Implemented | 🟡 P1 |
 
 ### Graph-to-details navigation — [`graph-to-file-details.spec.ts`](e2e/oas3/graph-to-file-details.spec.ts)
 
@@ -270,10 +277,12 @@ These cases adapt the 1Password navigation journey to the generated-files list. 
 | ID | Test case | Status | Priority |
 | --- | --- | --- | --- |
 | OAS3-LIST-01 | In List mode, expanding and collapsing Activity and Items changes descendant visibility without selecting their directory rows; selecting a collapsed directory expands it. | ✅ Implemented | 🟡 P1 |
-| OAS3-LIST-02 | Selecting the root namespace declaration, Activity operation file, root file, and `ApiRequest` declaration in the central list reveals the corresponding generated file and line in the right panel and source line in the left panel. | ✅ Implemented | 🔴 P0 |
+| OAS3-LIST-02 | Selecting the root namespace declaration, Activity barrel, root file, and `ApiRequest` declaration reveals the corresponding generated file and source line. The Activity barrel has no expand button or expanded state. | ✅ Implemented | 🔴 P0 |
 | OAS3-LIST-03 | Expanding Items and its common directory, then selecting that directory, reveals its direct child files in details while keeping the selected directory visible in the central list. | ✅ Implemented | 🟡 P1 |
 | OAS3-LIST-04 | Starting in Show all, the root declaration's warning icon switches details to Show selected, reveals the warning, and hides the floating warnings shortcut while that warning is visible. | ✅ Implemented | 🔴 P0 |
 | OAS3-LIST-05 | On mobile, tap the `index.ts` warning. Reveal it in Generated file details and retain the file selection on return to Navigate. | ✅ Implemented | 🔴 P0 |
+| OAS3-LIST-06 | Sorting by source and Shift-deselecting a visible file keeps the list in place while another selected file remains offscreen. | ✅ Implemented | 🔴 P0 |
+| OAS3-LIST-07 | Selecting a barrel keeps Collapse all files disabled until a file with declarations is expanded. | ✅ Implemented | 🔴 P0 |
 
 ## Implementation order
 

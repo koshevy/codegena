@@ -23,6 +23,7 @@ export function useRevealNode({
     setFocusedWarning,
     setFocusRevision,
     setImplicitSelectedNodeIds,
+    setReferenceSelection,
     setSelectedGeneratedLine,
     setSelectedNodeIds,
   } = state;
@@ -38,6 +39,7 @@ export function useRevealNode({
     setSelectedNodeIds([nodeId]);
     setExplicitSelectedNodeIds([nodeId]);
     setImplicitSelectedNodeIds([]);
+    setReferenceSelection(undefined);
     setSelectedGeneratedLine(undefined);
     latestWarningFocusRef.current = undefined;
     setFocusedWarning(undefined);
@@ -56,6 +58,7 @@ export function useRevealNode({
     setFocusedWarning,
     setFocusRevision,
     setImplicitSelectedNodeIds,
+    setReferenceSelection,
     setSelectedGeneratedLine,
     setSelectedNodeIds,
     showDetailsPanel,

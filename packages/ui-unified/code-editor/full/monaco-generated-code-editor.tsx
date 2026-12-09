@@ -22,12 +22,13 @@ const emptyGlyphs: CodeEditorGlyph[] = [];
 
 export interface MonacoGeneratedCodeEditorProps {
   ariaLabel: string;
-  glyphs?: CodeEditorGlyph[];
+  glyphs?: readonly CodeEditorGlyph[];
   height: number | string;
   /**
    * Hide the overview cursor marker while retaining other editor decorations.
    */
   isOverviewCursorHidden?: boolean;
+  lineSelectionRevision?: number;
   scrollInsetRef?: RefObject<HTMLElement | null>;
   selectedLine?: number;
   syntaxReady: boolean;
@@ -39,6 +40,7 @@ export function MonacoGeneratedCodeEditor({
   glyphs = emptyGlyphs,
   height,
   isOverviewCursorHidden = false,
+  lineSelectionRevision,
   scrollInsetRef,
   selectedLine,
   syntaxReady,
@@ -115,6 +117,7 @@ export function MonacoGeneratedCodeEditor({
     mountedEditor.revealPositionInCenter(position);
   }, [
     editor,
+    lineSelectionRevision,
     selectedLine,
   ]);
 

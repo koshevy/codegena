@@ -7,6 +7,9 @@ import type {
 } from '@codegena/graph-core';
 
 import type { VirtualFilesScrollSnapshot } from './virtual-files.types';
+import type {
+  GeneratedFileExternalReferenceHandler,
+} from '../generated-file-reference-selection';
 
 export interface VirtualFilesProps {
   declarationsByFileId: ReadonlyMap<string, GraphPayloadItemNode[]>;
@@ -19,6 +22,7 @@ export interface VirtualFilesProps {
   highlightFocusedWarning: boolean;
   initialScrollSnapshot?: VirtualFilesScrollSnapshot;
   logs: GraphPayloadLog[];
+  onExternalReferenceClick?: GeneratedFileExternalReferenceHandler;
   onNavigateToSource?: (
     location: GraphPayloadSourceLocation,
     generatedDeclarationId?: string,

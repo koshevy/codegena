@@ -192,6 +192,7 @@
     }
   },
   "dependencies": {
+    "@babel/parser": "7.29.14",
     "@tanstack/highlight": "1.2.12"
   }
 }

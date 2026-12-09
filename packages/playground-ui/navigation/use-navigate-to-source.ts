@@ -33,12 +33,14 @@ export function useNavigateToSource({
     setFocusedWarning,
     setImplicitSelectedNodeIds,
     setNavigationTarget,
+    setReferenceSelection,
     setSelectedGeneratedLine,
     setSelectedNodeIds,
   } = state;
 
   return useCallback((location, generatedDeclarationId, generatedLine): void => {
     setNavigationTarget({ ...location });
+    setReferenceSelection(undefined);
 
     const declaration = generatedDeclarationId
       ? graph.nodes.find(({ id }) => id === generatedDeclarationId)
@@ -70,6 +72,7 @@ export function useNavigateToSource({
     setFocusedWarning,
     setImplicitSelectedNodeIds,
     setNavigationTarget,
+    setReferenceSelection,
     setSelectedGeneratedLine,
     setSelectedNodeIds,
     showSourcePanel,

@@ -43,7 +43,7 @@ test('shows editor and graph loading skeletons during the large conversion', asy
     .toBeHidden();
 });
 
-test('keeps the large file list scrollable and disables bulk expansion', async ({
+test('keeps the large file list scrollable and selection stable', async ({
   page,
 }) => {
   test.setTimeout(120_000);
@@ -75,19 +75,34 @@ test('keeps the large file list scrollable and disables bulk expansion', async (
 
   await expect(tree).toBeVisible();
 
-  const firstFileBeforeScroll = await tree.getByRole('treeitem').first().innerText();
+  const root = tree.locator('[data-node-id="index.ts"]').getByRole('treeitem');
+  const details = page.getByRole('region', { name: 'Generated file details' });
+
+  await root.click();
+  await expect(details.getByRole('heading', { exact: true, name: 'index.ts' }))
+    .toBeVisible();
 
   await tree.hover();
   await page.mouse.wheel(0, 50_000);
+  await expect(root).toHaveCount(0);
 
-  await expect.poll(async () => (
-    tree.getByRole('treeitem').first().innerText()
-  )).not.toBe(firstFileBeforeScroll);
+  const fileId = await tree.getByRole('treeitem').nth(8).evaluate((row) => (
+    row.closest<HTMLElement>('[data-node-id]')?.dataset['nodeId']
+  ));
+  const scrolledFile = tree.locator(`[data-node-id="${fileId}"]`).getByRole('treeitem');
 
-  const scrolledFile = tree.getByRole('treeitem').nth(8);
-
-  await scrolledFile.click();
+  await scrolledFile.click({ modifiers: ['Shift'] });
   await expect(scrolledFile).toHaveAttribute('aria-selected', 'true');
+  await expect(details.getByRole('heading', { exact: true, name: fileId })).toBeVisible();
+
+  await scrolledFile.click({ modifiers: ['Shift'] });
+  await expect(details.getByRole('heading', { exact: true, name: fileId }))
+    .toHaveCount(0);
+  await expect(scrolledFile).toHaveAttribute('aria-selected', 'false');
+  await expect(scrolledFile).toBeInViewport();
+  await expect(root).toHaveCount(0);
+  await expect(details.getByRole('heading', { exact: true, name: 'index.ts' }))
+    .toBeVisible();
 });
 
 test('expands a large-tree row with the keyboard without selecting it', async ({
@@ -111,6 +126,33 @@ test('expands a large-tree row with the keyboard without selecting it', async ({
 
   await expect(firstRow).toHaveAttribute('aria-expanded', 'true');
   await expect(firstRow).toHaveAttribute('aria-selected', 'false');
+});
+
+test('selects a virtual file leaf without an expand control', async ({ page }) => {
+  test.setTimeout(120_000);
+
+  await page.goto(storyUrl);
+  await expect(page.getByRole('status', {
+    name: '5257 generated files in this specification',
+  })).toBeVisible({ timeout: 90_000 });
+  await page.getByRole('button', { name: 'List', exact: true }).click();
+
+  const tree = page.getByRole('tree', { name: 'Generated files' });
+
+  await tree.getByRole('button', { name: 'Expand ./apps', exact: true }).click();
+  await tree.getByRole('button', { name: 'Expand ./apps/check-token', exact: true })
+    .click();
+
+  const barrel = tree.locator('[data-node-id="apps/check-token/index.ts"]')
+    .getByRole('treeitem');
+
+  await expect(barrel).toBeVisible();
+  await expect(barrel.getByRole('button', {
+    name: /^(Expand|Collapse) apps\/check-token\/index\.ts$/,
+  })).toHaveCount(0);
+  await expect(barrel).not.toHaveAttribute('aria-expanded', /./);
+  await barrel.getByText('index.ts', { exact: true }).click();
+  await expect(barrel).toHaveAttribute('aria-selected', 'true');
 });
 
 test('keeps a newly selected directory visible after scrolling the large tree', async ({

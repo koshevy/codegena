@@ -5,7 +5,7 @@ const storyUrl = getStoryUrl(
   'codegena-playground--one-password-connect-with-persistence',
 );
 
-test('counts files and directories shown in Generated file details', async ({
+test('shows file and directory totals in Generated file details', async ({
   page,
 }) => {
   await page.setViewportSize({ height: 1000, width: 1728 });
@@ -28,22 +28,22 @@ test('counts files and directories shown in Generated file details', async ({
 
   const twoDirectories = header.getByRole('status', {
     exact: true,
-    name: '2 generated directories shown in Generated file details',
+    name: '2 generated directories total',
   });
 
   const oneFile = header.getByRole('status', {
     exact: true,
-    name: '1 generated file shown in Generated file details',
+    name: '1 generated file total',
   });
 
   const fourFiles = header.getByRole('status', {
     exact: true,
-    name: '4 generated files shown in Generated file details',
+    name: '4 generated files total',
   });
 
   const allFiles = header.getByRole('status', {
     exact: true,
-    name: '72 generated files shown in Generated file details',
+    name: '72 generated files total',
   });
 
   await expect(counts).toHaveCount(0);
@@ -79,6 +79,10 @@ test('counts files and directories shown in Generated file details', async ({
   await header.getByRole('button', { name: 'Show all' }).click();
   await expect(allFiles).toHaveText('72');
   await expect(counts).toHaveCount(1);
+
+  await allFiles.hover();
+  await expect(page.getByRole('tooltip', { name: '72 generated files total' }))
+    .toBeVisible();
 });
 
 async function expectCenteredDeclaration(

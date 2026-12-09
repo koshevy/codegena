@@ -5,11 +5,11 @@ import { type MouseEvent, type ReactElement, useCallback } from 'react';
 
 import type { VirtualDirectoryRow } from './flatten-visible-tree';
 import {
+  GeneratedFilesListExpandButtonStyles,
+} from '../expand-control';
+import {
   generatedFilesListDirectoryItemClasses,
 } from '../items/generated-files-list-directory-item.styles';
-import {
-  GeneratedFilesListExpandButtonStyles,
-} from '../items/generated-files-list-expand-button.styles';
 
 interface VirtualDirectoryRowLabelProps {
   isExpanded: boolean;

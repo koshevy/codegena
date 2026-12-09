@@ -5357,11 +5357,19 @@ export interface ApiRequest {
   },
   {
     "fileName": "activity/index.ts",
-    "source": "export type { ResponseActivityGetApiRequests } from './response-activity-get-api-requests';
-export type { ResponseHeadersActivityGetApiRequests } from './response-headers-activity-get-api-requests';
-export type { ActivityGetApiRequestsResponse } from './activity-get-api-requests-response';
+    "source": "export type {
+  ResponseActivityGetApiRequests,
+} from './response-activity-get-api-requests';
+export type {
+  ResponseHeadersActivityGetApiRequests,
+} from './response-headers-activity-get-api-requests';
+export type {
+  ActivityGetApiRequestsResponse,
+} from './activity-get-api-requests-response';
 export type { ApiRequest } from './api-request';
-export type { QueryParametersActivityGetApiRequests } from './query-parameters-activity-get-api-requests';",
+export type {
+  QueryParametersActivityGetApiRequests,
+} from './query-parameters-activity-get-api-requests';",
   },
   {
     "fileName": "activity/query-parameters-activity-get-api-requests.ts",
@@ -5407,10 +5415,18 @@ export type FilesGetAllFilesInsideItemResponse = File[];",
   },
   {
     "fileName": "files/get-all-inside-item/index.ts",
-    "source": "export type { ResponseFilesGetAllFilesInsideItem } from './response-files-get-all-files-inside-item';
-export type { FilesGetAllFilesInsideItemResponse } from './files-get-all-files-inside-item-response';
-export type { QueryParametersFilesGetAllFilesInsideItem } from './query-parameters-files-get-all-files-inside-item';
-export type { PathParametersFilesGetAllFilesInsideItem } from './path-parameters-files-get-all-files-inside-item';",
+    "source": "export type {
+  ResponseFilesGetAllFilesInsideItem,
+} from './response-files-get-all-files-inside-item';
+export type {
+  FilesGetAllFilesInsideItemResponse,
+} from './files-get-all-files-inside-item-response';
+export type {
+  QueryParametersFilesGetAllFilesInsideItem,
+} from './query-parameters-files-get-all-files-inside-item';
+export type {
+  PathParametersFilesGetAllFilesInsideItem,
+} from './path-parameters-files-get-all-files-inside-item';",
   },
   {
     "fileName": "files/get-all-inside-item/path-parameters-files-get-all-files-inside-item.ts",
@@ -5460,7 +5476,9 @@ export type ResponseFilesGetAllFilesInsideItem<
   {
     "fileName": "files/get-content/index.ts",
     "source": "export type { ResponseFilesGetContent } from './response-files-get-content';
-export type { ResponseHeadersFilesGetContent } from './response-headers-files-get-content';
+export type {
+  ResponseHeadersFilesGetContent,
+} from './response-headers-files-get-content';
 export type { FilesGetContentResponse } from './files-get-content-response';
 export type { PathParametersFilesGetContent } from './path-parameters-files-get-content';",
   },
@@ -5509,8 +5527,12 @@ export type ResponseFilesGetContent<
   {
     "fileName": "files/get-file-details/index.ts",
     "source": "export type { ResponseFilesGetFileDetails } from './response-files-get-file-details';
-export type { QueryParametersFilesGetFileDetails } from './query-parameters-files-get-file-details';
-export type { PathParametersFilesGetFileDetails } from './path-parameters-files-get-file-details';",
+export type {
+  QueryParametersFilesGetFileDetails,
+} from './query-parameters-files-get-file-details';
+export type {
+  PathParametersFilesGetFileDetails,
+} from './path-parameters-files-get-file-details';",
   },
   {
     "fileName": "files/get-file-details/path-parameters-files-get-file-details.ts",
@@ -5593,8 +5615,12 @@ export interface HealthServerStateCheckResponse {
   },
   {
     "fileName": "health/server-state-check/index.ts",
-    "source": "export type { ResponseHealthServerStateCheck } from './response-health-server-state-check';
-export type { HealthServerStateCheckResponse } from './health-server-state-check-response';
+    "source": "export type {
+  ResponseHealthServerStateCheck,
+} from './response-health-server-state-check';
+export type {
+  HealthServerStateCheckResponse,
+} from './health-server-state-check-response';
 export type { ServiceDependency } from './service-dependency';",
   },
   {
@@ -5984,7 +6010,9 @@ export type { Item } from './item';",
     "fileName": "items/create-new-item/index.ts",
     "source": "export type { ResponseItemsCreateNewItem } from './response-items-create-new-item';
 export type { RequestItemsCreateNewItem } from './request-items-create-new-item';
-export type { PathParametersItemsCreateNewItem } from './path-parameters-items-create-new-item';",
+export type {
+  PathParametersItemsCreateNewItem,
+} from './path-parameters-items-create-new-item';",
   },
   {
     "fileName": "items/create-new-item/path-parameters-items-create-new-item.ts",
@@ -6033,7 +6061,9 @@ export type ResponseItemsCreateNewItem<
   {
     "fileName": "items/delete-item-by-id/index.ts",
     "source": "export type { ResponseItemsDeleteItemById } from './response-items-delete-item-by-id';
-export type { PathParametersItemsDeleteItemById } from './path-parameters-items-delete-item-by-id';",
+export type {
+  PathParametersItemsDeleteItemById,
+} from './path-parameters-items-delete-item-by-id';",
   },
   {
     "fileName": "items/delete-item-by-id/path-parameters-items-delete-item-by-id.ts",
@@ -6113,7 +6143,9 @@ export type ResponseItemsGetAll<
   {
     "fileName": "items/get-details-by-id/index.ts",
     "source": "export type { ResponseItemsGetDetailsById } from './response-items-get-details-by-id';
-export type { PathParametersItemsGetDetailsById } from './path-parameters-items-get-details-by-id';",
+export type {
+  PathParametersItemsGetDetailsById,
+} from './path-parameters-items-get-details-by-id';",
   },
   {
     "fileName": "items/get-details-by-id/path-parameters-items-get-details-by-id.ts",
@@ -6150,9 +6182,13 @@ export type ResponseItemsGetDetailsById<
   },
   {
     "fileName": "items/update-item-details/index.ts",
-    "source": "export type { ResponseItemsUpdateItemDetails } from './response-items-update-item-details';
+    "source": "export type {
+  ResponseItemsUpdateItemDetails,
+} from './response-items-update-item-details';
 export type { RequestItemsUpdateItemDetails } from './request-items-update-item-details';
-export type { PathParametersItemsUpdateItemDetails } from './path-parameters-items-update-item-details';",
+export type {
+  PathParametersItemsUpdateItemDetails,
+} from './path-parameters-items-update-item-details';",
   },
   {
     "fileName": "items/update-item-details/path-parameters-items-update-item-details.ts",
@@ -6201,10 +6237,16 @@ export type ResponseItemsUpdateItemDetails<
   },
   {
     "fileName": "items/update-subset-attributes/index.ts",
-    "source": "export type { ResponseItemsUpdateSubsetAttributes } from './response-items-update-subset-attributes';
-export type { RequestItemsUpdateSubsetAttributes } from './request-items-update-subset-attributes';
+    "source": "export type {
+  ResponseItemsUpdateSubsetAttributes,
+} from './response-items-update-subset-attributes';
+export type {
+  RequestItemsUpdateSubsetAttributes,
+} from './request-items-update-subset-attributes';
 export type { Patch } from './patch';
-export type { PathParametersItemsUpdateSubsetAttributes } from './path-parameters-items-update-subset-attributes';",
+export type {
+  PathParametersItemsUpdateSubsetAttributes,
+} from './path-parameters-items-update-subset-attributes';",
   },
   {
     "fileName": "items/update-subset-attributes/patch.ts",
@@ -6261,8 +6303,12 @@ export type ResponseItemsUpdateSubsetAttributes<
   },
   {
     "fileName": "metrics/index.ts",
-    "source": "export type { ResponseMetricsQueryServerMetrics } from './response-metrics-query-server-metrics';
-export type { MetricsQueryServerMetricsResponse } from './metrics-query-server-metrics-response';",
+    "source": "export type {
+  ResponseMetricsQueryServerMetrics,
+} from './response-metrics-query-server-metrics';
+export type {
+  MetricsQueryServerMetricsResponse,
+} from './metrics-query-server-metrics-response';",
   },
   {
     "fileName": "metrics/metrics-query-server-metrics-response.ts",
@@ -6313,7 +6359,9 @@ export type ResponseMetricsQueryServerMetrics<
   {
     "fileName": "vaults/get-details/index.ts",
     "source": "export type { ResponseVaultsGetDetails } from './response-vaults-get-details';
-export type { PathParametersVaultsGetDetails } from './path-parameters-vaults-get-details';",
+export type {
+  PathParametersVaultsGetDetails,
+} from './path-parameters-vaults-get-details';",
   },
   {
     "fileName": "vaults/get-details/path-parameters-vaults-get-details.ts",

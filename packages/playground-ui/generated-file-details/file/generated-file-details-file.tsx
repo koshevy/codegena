@@ -26,6 +26,9 @@ import {
   generatedFileDetailsFileClasses,
   GeneratedFileDetailsFileStyles,
 } from './generated-file-details-file.styles';
+import type {
+  GeneratedFileExternalReferenceHandler,
+} from '../generated-file-reference-selection';
 
 const emptyDeclarations: GraphPayloadItemNode[] = [];
 
@@ -37,6 +40,7 @@ interface GeneratedFileDetailsFileProps {
   isOnlyFile: boolean;
   isScrolling?: boolean;
   isSelected?: boolean;
+  onExternalReferenceClick?: GeneratedFileExternalReferenceHandler;
   onNavigateToSource?: (
     location: GraphPayloadSourceLocation,
     generatedDeclarationId?: string,
@@ -54,6 +58,7 @@ export function GeneratedFileDetailsFile({
   isOnlyFile,
   isScrolling = false,
   isSelected = false,
+  onExternalReferenceClick,
   onNavigateToSource,
   onSelectFile,
   ref,
@@ -143,6 +148,7 @@ export function GeneratedFileDetailsFile({
         fillsPanel={fillsPanel}
         isScrolling={isScrolling}
         onNavigateToSource={onNavigateToSource}
+        onExternalReferenceClick={onExternalReferenceClick}
         selectedLine={selectedLine}
         needsScrollInset={needsScrollInset}
         usesNativeEditor={usesNativeEditor}

@@ -1,12 +1,19 @@
 import { convertFixtureToGraph } from '@codegena/graph-core/testing-utils';
 import { NotistackNotificationProvider } from '@codegena/notification-ui-notistack';
 import { TypescriptParserVisitor } from '@codegena/oas3-visitor-typescript';
+import {
+  defaultFileReferenceResolution,
+  FileReferenceResolutionContext,
+} from '@codegena/playground-ui/navigation';
 import type { Meta, StoryObj } from '@storybook/react';
 import type { ReactElement, ReactNode } from 'react';
 import { fn } from 'storybook/test';
 
 import { Playground } from './playground';
-import { WorkerConvertedFixtureStory } from '../.storybook/story-utils';
+import {
+  loadModuleReferenceStory,
+  WorkerConvertedFixtureStory,
+} from '../.storybook/story-utils';
 
 function LimitedNotificationProvider({
   children,
@@ -75,6 +82,26 @@ export const DirectoryHierarchy: StoryObj<typeof Playground> = {
   loaders: () => convertFixtureToGraph(
     'oas3-onepassword-connect.json', [new TypescriptParserVisitor()],
   ),
+};
+
+const customDirectoryReferenceResolution = {
+  ...defaultFileReferenceResolution,
+  directoryEntryName: 'health-check-liveness-response',
+};
+
+export const CustomDirectoryReferences: StoryObj<typeof Playground> = {
+  args: { defaultGeneratedView: 'list' },
+  decorators: [(Story) => (
+    <FileReferenceResolutionContext.Provider value={customDirectoryReferenceResolution}>
+      <Story />
+    </FileReferenceResolutionContext.Provider>
+  )],
+  loaders: DirectoryHierarchy.loaders,
+};
+
+export const ModuleReferences: StoryObj<typeof Playground> = {
+  args: { defaultGeneratedView: 'list' },
+  loaders: loadModuleReferenceStory,
 };
 
 export const ComprehensiveWithNotificationOverflow: StoryObj<typeof Playground> = {

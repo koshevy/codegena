@@ -8,6 +8,9 @@ import type {
 } from '@codegena/graph-core';
 import { useMemo } from 'react';
 
+import type {
+  GeneratedFileReferenceSelection,
+} from './generated-file-reference-selection';
 import {
   getGeneratedDeclarationsByFileId,
 } from './get-generated-declarations-by-file-id';
@@ -21,6 +24,7 @@ interface GeneratedFileDetailsContentOptions {
   explicitSelectedNodeIds: string[];
   focusedWarning?: GraphPayloadLog;
   graph: GraphPayload;
+  referenceSelection?: GeneratedFileReferenceSelection;
   selectedGeneratedLine?: number;
   selectedNodeIds: string[];
   showAllFiles: boolean;
@@ -40,20 +44,21 @@ interface GeneratedFileDetailsContent {
 }
 
 function mapSelectedNodeToGeneratedLine(
-  node: GraphPayloadNode,
+  node: GraphPayloadNode | undefined,
   selectedGeneratedLine?: number,
 ): Array<[string, number]> {
-  if (node.data.kind === 'item' && node.parentId) {
+  if (node?.data.kind === 'item' && node.parentId) {
     return [[node.parentId, selectedGeneratedLine ?? node.data.line ?? 1]];
   }
 
-  return node.data.kind === 'group' ? [[node.id, 1]] : [];
+  return node?.data.kind === 'group' ? [[node.id, 1]] : [];
 }
 
 export function useGeneratedFileDetailsContent({
   explicitSelectedNodeIds,
   focusedWarning,
   graph,
+  referenceSelection,
   selectedGeneratedLine,
   selectedNodeIds,
   showAllFiles,
@@ -83,17 +88,22 @@ export function useGeneratedFileDetailsContent({
   ), [graph.nodes]);
 
   const selectedLineByFileId = useMemo(() => {
-    return new Map(explicitSelectedNodeIds
-      .map((id) => nodesById.get(id))
-      .filter((node): node is GraphPayloadNode => node !== undefined)
-      .flatMap((node) => mapSelectedNodeToGeneratedLine(
-        node,
-        selectedGeneratedLine,
-      )));
+    const selectedLines = new Map(explicitSelectedNodeIds.flatMap((id) => (
+      mapSelectedNodeToGeneratedLine(nodesById.get(id), selectedGeneratedLine)
+    )));
+
+    if (referenceSelection) {
+      const { fileId, line } = referenceSelection;
+
+      selectedLines.set(fileId, line);
+    }
+
+    return selectedLines;
   }, [
     explicitSelectedNodeIds,
     nodesById,
     selectedGeneratedLine,
+    referenceSelection,
   ]);
 
   const warningLogs = useWarningLogs(

@@ -1,4 +1,6 @@
 import type { GraphPayloadLog, GraphPayloadSourceLocation } from '@codegena/graph-core';
+import type { GeneratedFileReferenceSelection }
+  from '@codegena/playground-ui/generated-file-details';
 import {
   type Dispatch,
   type RefObject,
@@ -17,6 +19,7 @@ export interface PlaygroundNavigationState {
   implicitSelectedNodeIds: string[];
   latestWarningFocusRef: RefObject<GraphPayloadLog | undefined>;
   navigationTarget: GraphPayloadSourceLocation | undefined;
+  referenceSelection: GeneratedFileReferenceSelection | undefined;
   selectedGeneratedLine: number | undefined;
   selectedNodeIds: string[];
   setExplicitSelectedNodeIds: Dispatch<SetStateAction<string[]>>;
@@ -27,6 +30,9 @@ export interface PlaygroundNavigationState {
   setImplicitSelectedNodeIds: Dispatch<SetStateAction<string[]>>;
   setNavigationTarget: Dispatch<SetStateAction<
     GraphPayloadSourceLocation | undefined
+  >>;
+  setReferenceSelection: Dispatch<SetStateAction<
+    GeneratedFileReferenceSelection | undefined
   >>;
   setSelectedGeneratedLine: Dispatch<SetStateAction<number | undefined>>;
   setSelectedNodeIds: Dispatch<SetStateAction<string[]>>;
@@ -41,6 +47,11 @@ export function usePlaygroundNavigationState(
   const [explicitSelectedNodeIds, setExplicitSelectedNodeIds] = useState<string[]>([]);
   const [implicitSelectedNodeIds, setImplicitSelectedNodeIds] = useState<string[]>([]);
   const [navigationTarget, setNavigationTarget] = useState<GraphPayloadSourceLocation>();
+
+  const [referenceSelection, setReferenceSelection] = (
+    useState<GeneratedFileReferenceSelection>()
+  );
+
   const [selectedGeneratedLine, setSelectedGeneratedLine] = useState<number>();
   const [focusedWarning, setFocusedWarning] = useState<GraphPayloadLog>();
   const [focusedFileId, setFocusedFileId] = useState<string>();
@@ -60,6 +71,7 @@ export function usePlaygroundNavigationState(
     implicitSelectedNodeIds,
     latestWarningFocusRef,
     navigationTarget,
+    referenceSelection,
     selectedGeneratedLine,
     selectedNodeIds,
     setExplicitSelectedNodeIds,
@@ -69,6 +81,7 @@ export function usePlaygroundNavigationState(
     setHighlightFocusedWarning,
     setImplicitSelectedNodeIds,
     setNavigationTarget,
+    setReferenceSelection,
     setSelectedGeneratedLine,
     setSelectedNodeIds,
   };

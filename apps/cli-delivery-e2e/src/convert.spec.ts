@@ -136,7 +136,9 @@ describe('oas3ts convert', () => {
 
       expect(root.stdout).toContain(`export namespace ${namespace}`);
       expect(file.stdout).toContain(`export type { Response${operation} } from `);
-      expect(file.stdout).toContain(`export type { PathParameters${operation} } from `);
+      expect(file.stdout).toMatch(new RegExp(
+        String.raw`export type \{\s*PathParameters${operation},?\s*\} from `,
+      ));
       expect(file.stdout).not.toContain('export namespace');
     });
 

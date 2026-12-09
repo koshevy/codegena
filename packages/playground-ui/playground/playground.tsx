@@ -24,9 +24,6 @@ import { playgroundClasses, PlaygroundStyles } from './playground.styles';
 import { PlaygroundSourceSchema } from './source-schema';
 import { usePlaygroundDetailsDirectorySelection }
   from './use-playground-details-directory-selection';
-import { usePlaygroundDetailsFileSelection }
-  from './use-playground-details-file-selection';
-import { usePlaygroundDetailsScope } from './use-playground-details-scope';
 import { usePlaygroundGeneratedOutputActions }
   from './use-playground-generated-output-actions';
 import { usePlaygroundMobileNavigation } from './use-playground-mobile-navigation';
@@ -66,10 +63,15 @@ export function Playground({
     defaultThemeMode,
   );
 
-  const { mode, onModeChange: handleModeChange, theme } = usePlaygroundAppearance(
+  const {
+    mode,
+    onModeChange: handleModeChange,
+    theme,
+  } = usePlaygroundAppearance(
     preferences.themeMode,
     setThemeMode,
   );
+
   const {
     detailsOpen,
     handleDetailsResize,
@@ -86,17 +88,21 @@ export function Playground({
 
   const {
     explicitSelectedNodeIds,
-    focusRevision,
-    focusedWarning,
     focusedFileId,
+    focusedWarning,
+    focusRevision,
+    handleExternalReferenceClick,
+    handleGeneratedSelectionChange,
     handleNavigateToSource,
     handleRevealNode,
     handleRevealWarning,
     handleSelectChange,
+    handleSelectFileFromDetails,
     handleShowWarnings,
     highlightFocusedWarning,
     implicitSelectedNodeIds,
     navigationTarget,
+    referenceSelection,
     selectedGeneratedLine,
     selectedNodeIds,
   } = usePlaygroundNavigation({
@@ -104,17 +110,12 @@ export function Playground({
     hasRestoredLayout: initial.restored,
     onLogVisited: graphSearch.onLogVisited,
     onNodeVisited: graphSearch.onNodeVisited,
+    preferences,
     showBothPanels,
     showDetailsPanel: hasSidePanels ? showDetailsPanel : handleShowMobileDetails,
     showSourcePanel,
-    sortMode: preferences.sortMode,
     sourceOpen,
   });
-
-  const handleGeneratedSelectionChange = usePlaygroundDetailsScope(
-    handleSelectChange,
-    preferences.detailsScope,
-  );
 
   const handleGraphSearchSelect = usePlaygroundGraphSearchSelection({
     graph,
@@ -163,12 +164,6 @@ export function Playground({
     onGeneratedViewChange: setGeneratedView,
     onToggleSource: toggleSourcePanel,
     sourceOpen,
-  });
-
-  const handleSelectFileFromDetails = usePlaygroundDetailsFileSelection({
-    explicitSelectedNodeIds,
-    graph,
-    onSelectChange: handleGeneratedSelectionChange,
   });
 
   const isNavigateHidden = !hasSidePanels && mobilePanel !== 'navigate';
@@ -237,11 +232,13 @@ export function Playground({
         focusedFileId={focusedFileId}
         highlightFocusedWarning={highlightFocusedWarning}
         graph={graph}
+        onExternalReferenceClick={handleExternalReferenceClick}
         onNavigateToSource={hasSidePanels ? handleNavigateToSource : handleMobileSource}
         onSelectDirectory={handleSelectDirectory}
         onSelectFile={handleSelectFileFromDetails}
         onHide={hasSidePanels ? toggleDetailsPanel : undefined}
         onScopeChange={setDetailsScope}
+        referenceSelection={referenceSelection}
         scope={preferences.detailsScope}
         selectedGeneratedLine={selectedGeneratedLine}
         selectedNodeIds={selectedNodeIds}

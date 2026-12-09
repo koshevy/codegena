@@ -66,7 +66,7 @@ export function PlaygroundGeneratedFileDetailsHeader({
     <GeneratedOutputCounts
       directoryCount={directoryCount || undefined}
       fileCount={fileCount || undefined}
-      labelSuffix="shown in Generated file details"
+      labelSuffix="total"
     />
   );
 

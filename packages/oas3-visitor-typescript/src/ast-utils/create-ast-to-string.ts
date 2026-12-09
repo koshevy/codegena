@@ -17,7 +17,7 @@ import {
 } from 'typescript';
 
 import { createPrinterCached } from './create-printer-cached';
-import { wrapLongImportDeclarations } from './wrap-long-import-declarations';
+import { wrapLongNamedImportsAndExports } from './wrap-long-named-imports-and-exports';
 import { getPrettierOptions } from '../../prettier-options/prettier-options';
 import { enrichTypescriptNode } from '../misc-utils/enrich-typescript-node';
 
@@ -70,7 +70,7 @@ export function createAstToString(
       const prettierOptions = await getPrettierOptions();
       const formattedFile = await format(printedFile, prettierOptions);
 
-      return wrapLongImportDeclarations(
+      return wrapLongNamedImportsAndExports(
         formattedFile.trimEnd(),
         prettierOptions.printWidth,
       );

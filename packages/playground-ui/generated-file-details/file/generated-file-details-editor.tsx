@@ -4,11 +4,12 @@ import type {
   GraphPayloadSourceLocation,
 } from '@codegena/graph-core';
 import {
+  type CodeEditorExternalReference,
   type CodeEditorGlyph,
   EditorSkeleton,
   GeneratedCodeEditor,
 } from '@codegena/ui-unified/code-editor';
-import { type ReactElement, useMemo, useRef } from 'react';
+import { type ReactElement, useCallback, useMemo, useRef } from 'react';
 
 import { GeneratedFileDeclarationGlyph } from './generated-file-declaration-glyph';
 import {
@@ -16,6 +17,9 @@ import {
   GeneratedFileDetailsScrollInset,
 } from './generated-file-details-editor.styles';
 import { generatedFileEditorInsetRem } from '../generated-file-editor-inset-rem';
+import type {
+  GeneratedFileExternalReferenceHandler,
+} from '../generated-file-reference-selection';
 
 interface GeneratedFileDetailsEditorProps {
   declarations: GraphPayloadItemNode[];
@@ -23,6 +27,7 @@ interface GeneratedFileDetailsEditorProps {
   file: GraphPayloadGroupNode;
   fillsPanel: boolean;
   isScrolling: boolean;
+  onExternalReferenceClick?: GeneratedFileExternalReferenceHandler;
   onNavigateToSource?: (
     location: GraphPayloadSourceLocation,
     generatedDeclarationId?: string,
@@ -38,12 +43,26 @@ export function GeneratedFileDetailsEditor({
   file,
   fillsPanel,
   isScrolling,
+  onExternalReferenceClick,
   onNavigateToSource,
   selectedLine,
   needsScrollInset,
   usesNativeEditor,
 }: GeneratedFileDetailsEditorProps): ReactElement {
   const scrollInsetRef = useRef<HTMLDivElement>(null);
+
+  const handleExternalReferenceClick = useCallback((
+    reference: CodeEditorExternalReference,
+  ): void => {
+    onExternalReferenceClick?.(file.id, reference);
+  }, [
+    file.id,
+    onExternalReferenceClick,
+  ]);
+
+  const referenceClickHandler = onExternalReferenceClick
+    ? handleExternalReferenceClick
+    : undefined;
 
   const glyphs = useMemo<CodeEditorGlyph[]>(() => (
     declarations.flatMap((item): CodeEditorGlyph[] => {
@@ -88,6 +107,7 @@ export function GeneratedFileDetailsEditor({
       glyphs={glyphs}
       height={height}
       loadingContent={<EditorSkeleton label={loadingLabel} />}
+      onExternalReferenceClick={referenceClickHandler}
       selectedLine={selectedLine}
       syntaxReady={usesNativeEditor || !isScrolling}
       value={file.data.text}

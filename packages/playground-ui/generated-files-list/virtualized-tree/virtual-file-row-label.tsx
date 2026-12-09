@@ -11,7 +11,8 @@ import { type MouseEvent, type ReactElement, useCallback } from 'react';
 import type { VirtualFileRow } from './flatten-visible-tree';
 import {
   GeneratedFilesListExpandButtonStyles,
-} from '../items/generated-files-list-expand-button.styles';
+  GeneratedFilesListExpandSpacerStyles,
+} from '../expand-control';
 import {
   generatedFilesListFileItemClasses,
 } from '../items/generated-files-list-file-item.styles';
@@ -44,7 +45,10 @@ export function VirtualFileRowLabel({
   const handleToggle = useCallback((event: MouseEvent<HTMLButtonElement>): void => {
     event.stopPropagation();
     onToggle(group.id);
-  }, [group.id, onToggle]);
+  }, [
+    group.id,
+    onToggle,
+  ]);
 
   const handleWarningClick = useCallback((event: MouseEvent<HTMLButtonElement>): void => {
     event.stopPropagation();
@@ -52,14 +56,28 @@ export function VirtualFileRowLabel({
     if (warning) {
       onWarningClick(group.id, warning);
     }
-  }, [group.id, onWarningClick, warning]);
+  }, [
+    group.id,
+    onWarningClick,
+    warning,
+  ]);
 
   const ExpandIcon = isExpanded ? ChevronDown : ChevronRight;
-  const renderedExpandIcon = (
-    <ExpandIcon
-      aria-hidden
-      size="1.1rem"
-    />
+  const renderedExpandButton = items.length > 0 && (
+    <GeneratedFilesListExpandButtonStyles
+      aria-label={`${isExpanded ? 'Collapse' : 'Expand'} ${fileName}`}
+      onClick={handleToggle}
+      size="small"
+    >
+      <ExpandIcon
+        aria-hidden
+        size="1.1rem"
+      />
+    </GeneratedFilesListExpandButtonStyles>
+  );
+
+  const renderedExpandControl = renderedExpandButton || (
+    <GeneratedFilesListExpandSpacerStyles aria-hidden />
   );
 
   const renderedCount = items.length > 1 && (
@@ -80,13 +98,7 @@ export function VirtualFileRowLabel({
 
   return (
     <>
-      <GeneratedFilesListExpandButtonStyles
-        aria-label={`${isExpanded ? 'Collapse' : 'Expand'} ${fileName}`}
-        onClick={handleToggle}
-        size="small"
-      >
-        {renderedExpandIcon}
-      </GeneratedFilesListExpandButtonStyles>
+      {renderedExpandControl}
       <span className={generatedFilesListFileItemClasses.row}>
         <span className={generatedFilesListFileItemClasses.icon}>
           <ProgrammingLanguageIcon

@@ -14,6 +14,7 @@ export const CodeEditorGlyphButtonStyles = styled('button')(({ theme }) => `
     color: ${theme.palette.secondary.main};
     cursor: pointer;
     display: flex;
+    gap: ${theme.spacing(0.5)};
     justify-content: center;
     margin-left: ${theme.spacing(1)};
     padding: 0;

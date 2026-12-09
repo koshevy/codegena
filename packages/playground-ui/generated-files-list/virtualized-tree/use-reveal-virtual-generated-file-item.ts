@@ -2,6 +2,7 @@ import type { ReactVirtualizer } from '@tanstack/react-virtual';
 import { useCallback, useEffect, useRef } from 'react';
 
 import { getVirtualTreeRowId, type VirtualTreeRow } from './flatten-visible-tree';
+import { getFileTreeRevealId } from '../reveal';
 
 interface RevealVirtualGeneratedFileItemOptions {
   defaultSelectedNodeIds: string[];
@@ -17,30 +18,29 @@ export function useRevealVirtualGeneratedFileItem({
   virtualizer,
 }: RevealVirtualGeneratedFileItemOptions): (nodeId: string) => void {
   const previousSelectedIdsRef = useRef(defaultSelectedNodeIds);
-  const locallySelectedIdRef = useRef<string | null>(null);
+  const locallyChangedNodeIdRef = useRef<string | null>(null);
   const pendingRevealIdRef = useRef<string | null>(null);
 
   const markLocallySelected = useCallback((nodeId: string): void => {
-    locallySelectedIdRef.current = nodeId;
+    locallyChangedNodeIdRef.current = nodeId;
     pendingRevealIdRef.current = null;
   }, []);
 
   useEffect(() => {
-    const previousIds = previousSelectedIdsRef.current;
-    const newlySelectedId = defaultSelectedNodeIds.find((id) => (
-      !previousIds.includes(id)
-    ));
-
-    const selectedId = newlySelectedId
-      ?? (defaultSelectedNodeIds.length === 1 ? defaultSelectedNodeIds[0] : null);
+    pendingRevealIdRef.current = isActive
+      ? getFileTreeRevealId(
+          previousSelectedIdsRef.current,
+          defaultSelectedNodeIds,
+          locallyChangedNodeIdRef.current,
+        )
+      : null;
 
     previousSelectedIdsRef.current = defaultSelectedNodeIds;
-    pendingRevealIdRef.current = isActive
-      && selectedId !== locallySelectedIdRef.current
-      ? selectedId
-      : null;
-    locallySelectedIdRef.current = null;
-  }, [defaultSelectedNodeIds, isActive]);
+    locallyChangedNodeIdRef.current = null;
+  }, [
+    defaultSelectedNodeIds,
+    isActive,
+  ]);
 
   useEffect(() => {
     const selectedId = pendingRevealIdRef.current;
@@ -55,7 +55,12 @@ export function useRevealVirtualGeneratedFileItem({
       virtualizer.scrollToIndex(index, { align: 'auto' });
       pendingRevealIdRef.current = null;
     }
-  }, [defaultSelectedNodeIds, isActive, rows, virtualizer]);
+  }, [
+    defaultSelectedNodeIds,
+    isActive,
+    rows,
+    virtualizer,
+  ]);
 
   return markLocallySelected;
 }

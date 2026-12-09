@@ -78,6 +78,71 @@ test('expands list directories independently of their selection', async ({
   await expect(common).toBeVisible();
 });
 
+test('selects a barrel without expanding a file', async ({ page }) => {
+  const tree = await openList(page);
+
+  await tree.getByRole('button', { exact: true, name: 'Expand ./activity' }).click();
+
+  const barrel = tree.getByRole('treeitem', {
+    exact: true,
+    name: 'TypeScript index.ts',
+  });
+
+  await barrel.click();
+  await expect(barrel).toHaveAttribute('aria-checked', 'true');
+  await expect(getFileCard(page, 'activity/index.ts')).toBeVisible();
+
+  const header = page.getByRole('group', { name: 'Generated output header' });
+
+  await header.click({ button: 'right' });
+  await expect(page.getByRole('menuitem', { name: 'Collapse all files' }))
+    .toBeDisabled();
+  await page.getByRole('menuitem', { name: 'Expand all files' }).click();
+  await expect(tree.getByText('ApiRequest', { exact: true })).toBeVisible();
+
+  await header.click({ button: 'right' });
+  await expect(page.getByRole('menuitem', { name: 'Collapse all files' }))
+    .toBeEnabled();
+});
+
+test('keeps the list in place when Shift-deselecting a visible file', async ({
+  page,
+}) => {
+  const tree = await openList(page);
+
+  await page.getByRole('button', { name: 'By source file and line' }).click();
+
+  const rootFile = tree.locator('[data-node-id="index.ts"]');
+  const barrelFileName = 'metrics/index.ts';
+  const barrel = tree.getByRole('treeitem', {
+    exact: true,
+    name: `TypeScript ${barrelFileName}`,
+  });
+
+  await rootFile.getByText('index.ts', { exact: true }).click();
+  await expect(getFileCard(page, 'index.ts')).toBeVisible();
+
+  await barrel.scrollIntoViewIfNeeded();
+  await barrel.click({ modifiers: ['Shift'] });
+  await expect(getFileCard(page, barrelFileName)).toBeVisible();
+  await expect(rootFile).not.toBeInViewport();
+
+  const topBeforeDeselect = await barrel.evaluate((row) => (
+    row.getBoundingClientRect().top
+  ));
+
+  await barrel.click({ modifiers: ['Shift'] });
+  await expect(getFileCard(page, barrelFileName)).toHaveCount(0);
+  await expect(rootFile).toHaveAttribute('aria-checked', 'true');
+  await expect(barrel).toBeInViewport();
+
+  const topAfterDeselect = await barrel.evaluate((row) => (
+    row.getBoundingClientRect().top
+  ));
+
+  expect(topAfterDeselect).toBeCloseTo(topBeforeDeselect, 0);
+});
+
 test('list files and declarations navigate both code panels', async ({
   page,
 }) => {
@@ -112,7 +177,12 @@ test('list files and declarations navigate both code panels', async ({
 
     const activityFile = tree.locator('[data-node-id="activity/index.ts"]');
 
-    await activityFile.getByText('index.ts', { exact: true }).click();
+    await expect(activityFile.getByRole('button', {
+      name: /^(Expand|Collapse) activity\/index\.ts$/,
+    })).toHaveCount(0);
+    await expect(activityFile).not.toHaveAttribute('aria-expanded', /./);
+
+    await activityFile.click({ position: { x: 26, y: 16 } });
     await expect(activityFile).toHaveAttribute('aria-checked', 'true');
 
     const card = getFileCard(page, 'activity/index.ts');

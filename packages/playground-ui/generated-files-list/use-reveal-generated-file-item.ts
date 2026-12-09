@@ -10,22 +10,24 @@ import {
   useRef,
 } from 'react';
 
+import { getFileTreeRevealId } from './reveal';
+
 interface RevealGeneratedFileItemOptions {
+  expandableFileIds: ReadonlySet<string>;
   expandedItems: string[];
   graphNodes: GraphPayloadNode[];
   isActive: boolean;
-  locallySelectedNodeIdRef: RefObject<string | null>;
+  locallyChangedNodeIdRef: RefObject<string | null>;
   selectedNodeIds: string[];
   setExpandedItems: Dispatch<SetStateAction<string[]>>;
 }
 
 function getExpandableParentIds(
   nodes: GraphPayloadNode[],
-  selectedNodeId: string,
+  selectedNode: GraphPayloadNode,
+  expandableFileIds: ReadonlySet<string>,
 ): string[] {
-  const selectedNode = nodes.find(({ id }) => id === selectedNodeId);
-
-  if (selectedNode?.data.kind === 'directory') {
+  if (selectedNode.data.kind === 'directory') {
     if (selectedNode.id === '.') {
       return [];
     }
@@ -35,13 +37,11 @@ function getExpandableParentIds(
     return parents.map((_, index) => parents.slice(0, index + 1).join('/'));
   }
 
-  const groupId = selectedNode?.data.kind === 'item'
-    ? selectedNode.parentId
-    : selectedNodeId;
-
-  const group = nodes.find((node): node is GraphPayloadGroupNode => (
-    node.data.kind === 'group' && node.id === groupId
-  ));
+  const group = 'type' in selectedNode && selectedNode.type === 'default'
+    ? selectedNode
+    : nodes.find((node): node is GraphPayloadGroupNode => (
+        node.data.kind === 'group' && node.id === selectedNode.parentId
+      ));
 
   if (!group) {
     return [];
@@ -52,14 +52,15 @@ function getExpandableParentIds(
     directoryParts.slice(0, index + 1).join('/')
   ));
 
-  return [...directories, group.id];
+  return expandableFileIds.has(group.id) ? [...directories, group.id] : directories;
 }
 
 export function useRevealGeneratedFileItem({
+  expandableFileIds,
   expandedItems,
   graphNodes,
   isActive,
-  locallySelectedNodeIdRef,
+  locallyChangedNodeIdRef,
   selectedNodeIds,
   setExpandedItems,
 }: RevealGeneratedFileItemOptions): RefObject<HTMLDivElement | null> {
@@ -68,25 +69,19 @@ export function useRevealGeneratedFileItem({
   const previousSelectedNodeIdsRef = useRef(selectedNodeIds);
 
   useEffect(() => {
-    const previousSelectedNodeIds = previousSelectedNodeIdsRef.current;
-    const newlySelectedNodeId = selectedNodeIds.find((id) => (
-      !previousSelectedNodeIds.includes(id)
-    ));
-
-    const selectedNodeId = newlySelectedNodeId
-      ?? (selectedNodeIds.length === 1 ? selectedNodeIds[0] : null);
+    pendingRevealIdRef.current = isActive
+      ? getFileTreeRevealId(
+          previousSelectedNodeIdsRef.current,
+          selectedNodeIds,
+          locallyChangedNodeIdRef.current,
+        )
+      : null;
 
     previousSelectedNodeIdsRef.current = selectedNodeIds;
-
-    const isLocalSelection = selectedNodeId === locallySelectedNodeIdRef.current;
-
-    pendingRevealIdRef.current = isActive && !isLocalSelection
-      ? selectedNodeId
-      : null;
-    locallySelectedNodeIdRef.current = null;
+    locallyChangedNodeIdRef.current = null;
   }, [
     isActive,
-    locallySelectedNodeIdRef,
+    locallyChangedNodeIdRef,
     selectedNodeIds,
   ]);
 
@@ -97,26 +92,18 @@ export function useRevealGeneratedFileItem({
       return;
     }
 
-    const parents = getExpandableParentIds(graphNodes, selectedNodeId);
+    const node = graphNodes.find(({ id }) => id === selectedNodeId);
 
-    if (parents.length === 0) {
+    if (!node) {
       return;
     }
 
-    setExpandedItems((current) => [
-      ...new Set([...current, ...parents]),
-    ]);
-  }, [
-    graphNodes,
-    isActive,
-    selectedNodeIds,
-    setExpandedItems,
-  ]);
+    const parentIds = getExpandableParentIds(graphNodes, node, expandableFileIds);
+    const hasCollapsedParents = parentIds.some((id) => !expandedItems.includes(id));
 
-  useEffect(() => {
-    const selectedNodeId = pendingRevealIdRef.current;
+    if (hasCollapsedParents) {
+      setExpandedItems((current) => [...new Set([...current, ...parentIds])]);
 
-    if (!isActive || !selectedNodeId) {
       return;
     }
 
@@ -127,15 +114,7 @@ export function useRevealGeneratedFileItem({
       item.dataset['nodeId'] === selectedNodeId
     ));
 
-    const node = graphNodes.find(({ id }) => id === selectedNodeId);
-
-    const parentsToExpand = getExpandableParentIds(graphNodes, selectedNodeId);
-
-    if (parentsToExpand.some((id) => !expandedItems.includes(id))) {
-      return;
-    }
-
-    const parent = node?.data.kind === 'item'
+    const parent = !target && node.data.kind === 'item'
       ? availableItems.find((item) => item.dataset['nodeId'] === node.parentId)
       : undefined;
 
@@ -150,10 +129,12 @@ export function useRevealGeneratedFileItem({
     row?.scrollIntoView({ block: 'nearest' });
     pendingRevealIdRef.current = null;
   }, [
+    expandableFileIds,
     expandedItems,
     graphNodes,
     isActive,
     selectedNodeIds,
+    setExpandedItems,
   ]);
 
   return rootRef;

@@ -1,14 +1,16 @@
 import IconButton from '@mui/material/IconButton';
 import { alpha, styled } from '@mui/material/styles';
 
+const expandControlWidth = '1.4rem';
+
 // language=postcss
 export const GeneratedFilesListExpandButtonStyles = styled(IconButton)(({ theme }) => `
   & {
     color: ${theme.palette.text.secondary};
-    flex: 0 0 1.4rem;
+    flex: 0 0 ${expandControlWidth};
     height: 1.4rem;
     padding: 0;
-    width: 1.4rem;
+    width: ${expandControlWidth};
   }
 
   &:hover {
@@ -23,5 +25,14 @@ export const GeneratedFilesListExpandButtonStyles = styled(IconButton)(({ theme 
 
   & svg {
     font-size: 1.1rem;
+  }
+`);
+
+// language=postcss
+export const GeneratedFilesListExpandSpacerStyles = styled('span')(() => `
+  & {
+    flex: 0 0 ${expandControlWidth};
+    pointer-events: none;
+    width: ${expandControlWidth};
   }
 `);

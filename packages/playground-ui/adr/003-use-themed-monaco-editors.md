@@ -26,6 +26,11 @@ The source editor needs editable JSON, line navigation, and declaration/warning 
 - **⚙️ Worker bootstrap:** The [`monaco-workers` entrypoint](../../ui-unified/monaco-workers/) configures local JSON and editor workers before Vite hosts mount an editor. Generated TypeScript uses Monaco's syntax tokenizer.
   - Monaco keeps JSON syntax errors, but suppresses schema validation and schema requests. Codegena provides source warnings through its own markers, avoiding unrelated meta-schema diagnostics.
 - **📍 Native gutter:** Monaco's compact line numbers and glyph margin host source and generated declaration markers. A generated marker uses the declaration's line in its output file and opens its source location directly; when several declarations share a generated line, the first owns that marker. JetBrains Mono and shared [scrollbar tokens](../../ui-unified/scrolling/scrollbar-theme.ts) align editor typography and square handles with the rest of the UI; Monaco retains its own track and scrolling.
+  Generated TypeScript editors parse module statements on demand and render
+  import and re-export controls in the gutter. A line with multiple actions opens
+  a keyboard-accessible chooser. Following a reference selects its line and
+  passes the module specifier and relation to Playground. The mobile editor
+  uses the same controls.
 - **🔎 Warning hover:** Codegena's marker hover uses the theme's body font and soft shadow while source code keeps JetBrains Mono. Its width fits the editor column. Monaco has no per-marker option to remove its problem/quick-fix footer, so the JSON editor scopes a small CSS override to Codegena warning links.
 - **⌨️ Bounded controls:** The editable JSON source keeps folding, Go to Symbol, and its Copy/Paste menu. Generated TypeScript keeps syntax coloring, folding, and Copy, but disables language-service diagnostics, navigation, completions, and hint UI. Mounting output editors must not rebuild source syntax.
 - **🔗 Local references:** F12 on a source `$ref` resolves JSON Pointers and named anchors within the current JSONC model. Parse the model on demand and cache by version; external references need a source-model registry and remain outside this editor's navigation scope.

@@ -16,4 +16,9 @@ passing `mode` and `onModeChange` to share their theme with Playground.
 Supply `onSandwichButtonClick` to Playground to show a host-navigation button
 after GitHub. Without these integrations, Playground keeps its saved preferences.
 
+Use `FileReferenceResolutionContext` from `@codegena/playground-ui/navigation`
+to configure local imports and re-exports in generated code. Start with
+`defaultFileReferenceResolution` and override `extensions`,
+`extensionAliases`, or `directoryEntryName` in the provider's value.
+
 The package's [architecture decisions](adr/README.md) explain its layout, navigation, editor, and diagnostics contracts.

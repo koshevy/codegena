@@ -34,6 +34,15 @@ Graph, tree, source glyphs, and file details all refer to the same declarations.
   - The file list and graph use the same selection rules from `graph-core`.
     Graph rendering and layout stay in `graph-ui`.
   - Details sorts files alphabetically and may show selected or all files.
+  - A generated import or re-export resolves relative to its file's path.
+    The editor sends an event to Playground. Playground adds a new target
+    through the same selection rule as a Shift-click on a file node and
+    passes the selection to Graph, List, and Details.
+    Package references open the npm package page in a new tab.
+    Local lookup checks the exact path, configured extension substitutions,
+    extensionless file candidates, then directory entry files.
+    Hosts can override the lookup options through
+    [FileReferenceResolutionContext](../navigation/file-reference-resolution-context.ts).
   - Selection changes preserve the chosen Show all or Show selected scope. In Show all, selecting a file scrolls to its card.
   - In Show all, a file card's icon and title select and reveal the file in the active graph or tree; Shift adds it to the selection. They are static in Show selected.
   - Selecting a directory in Show all scrolls to its first direct child file in alphabetical order.

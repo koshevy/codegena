@@ -31,6 +31,7 @@ export const VirtualFiles = forwardRef<VirtualFilesHandle, VirtualFilesProps>(
     highlightFocusedWarning,
     initialScrollSnapshot,
     logs,
+    onExternalReferenceClick,
     onNavigateToSource,
     onSelectFile,
     onSelectDirectory,
@@ -148,6 +149,7 @@ export const VirtualFiles = forwardRef<VirtualFilesHandle, VirtualFilesProps>(
           files={files}
           highlightedRow={highlightedRow}
           logs={logs}
+          onExternalReferenceClick={onExternalReferenceClick}
           onHighlightStart={onHighlightStart}
           onNavigateToSource={onNavigateToSource}
           onSelectFile={onSelectFile}

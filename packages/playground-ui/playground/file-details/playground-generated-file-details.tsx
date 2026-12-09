@@ -3,7 +3,11 @@ import type {
   GraphPayloadLog,
   GraphPayloadSourceLocation,
 } from '@codegena/graph-core';
-import { GeneratedFileDetails } from '@codegena/playground-ui/generated-file-details';
+import {
+  GeneratedFileDetails,
+  type GeneratedFileExternalReferenceHandler,
+  type GeneratedFileReferenceSelection,
+} from '@codegena/playground-ui/generated-file-details';
 import type { GeneratedFileDetailsScope } from '@codegena/playground-ui/preferences';
 import { type ReactElement, useCallback } from 'react';
 
@@ -20,6 +24,7 @@ interface PlaygroundGeneratedFileDetailsProps {
   // todo: GraphPayload is redundant for this level.
   //       Move handle of download button clickto higher level.
   graph: GraphPayload;
+  onExternalReferenceClick: GeneratedFileExternalReferenceHandler;
   highlightFocusedWarning: boolean;
   onNavigateToSource: (
     location: GraphPayloadSourceLocation,
@@ -27,6 +32,7 @@ interface PlaygroundGeneratedFileDetailsProps {
   ) => void;
   onSelectDirectory: (directoryId: string) => void;
   onSelectFile: (fileId: string, isShiftSelection: boolean) => void;
+  referenceSelection?: GeneratedFileReferenceSelection;
   onHide?: () => void;
   onScopeChange: (scope: GeneratedFileDetailsScope) => void;
   scope: GeneratedFileDetailsScope;
@@ -42,10 +48,12 @@ export function PlaygroundGeneratedFileDetails({
   focusedWarning,
   focusedFileId,
   graph,
+  onExternalReferenceClick,
   highlightFocusedWarning,
   onNavigateToSource,
   onSelectDirectory,
   onSelectFile,
+  referenceSelection,
   onHide,
   onScopeChange,
   scope,
@@ -89,10 +97,12 @@ export function PlaygroundGeneratedFileDetails({
       focusedFileId={focusedFileId}
       graph={graph}
       highlightFocusedWarning={highlightFocusedWarning}
+      onExternalReferenceClick={onExternalReferenceClick}
       onNavigateToSource={onNavigateToSource}
       onSelectDirectory={onSelectDirectory}
       onSelectFile={onSelectFile}
       onShowAllFiles={handleShowAll}
+      referenceSelection={referenceSelection}
       renderHeader={renderHeader}
       selectedGeneratedLine={selectedGeneratedLine}
       selectedNodeIds={selectedNodeIds}

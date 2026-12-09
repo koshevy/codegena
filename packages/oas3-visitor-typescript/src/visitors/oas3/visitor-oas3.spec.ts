@@ -914,10 +914,16 @@ export type ActivityGetApiRequestsResponse = ApiRequest[];`);
       'catalog/get-item/path-parameters-inventory-get-item.ts',
     ]);
     expect(await operationBarrel?.toString()).toBe(`export type { ResponseInventoryGetItem } from './response-inventory-get-item';
-export type { ResponseHeadersInventoryGetItem } from './response-headers-inventory-get-item';
+export type {
+  ResponseHeadersInventoryGetItem,
+} from './response-headers-inventory-get-item';
 export type { Problem } from './problem';
-export type { QueryParametersInventoryGetItem } from './query-parameters-inventory-get-item';
-export type { PathParametersInventoryGetItem } from './path-parameters-inventory-get-item';`);
+export type {
+  QueryParametersInventoryGetItem,
+} from './query-parameters-inventory-get-item';
+export type {
+  PathParametersInventoryGetItem,
+} from './path-parameters-inventory-get-item';`);
 
     const outputDirectory = mkdtempSync(join(tmpdir(), 'codegena-oas3-'));
 

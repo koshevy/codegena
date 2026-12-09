@@ -5,6 +5,7 @@ import {
   type GraphNodeContextActions,
   toggleSelectedNode,
 } from '@codegena/graph-core';
+import { getFileIdsWithDeclarations } from '@codegena/playground-ui/graph-utils';
 import {
   type MouseEvent,
   type RefObject,
@@ -68,28 +69,30 @@ export function useGeneratedFilesListSelection({
   const expandedItems = expandedFileIds ?? localExpandedItems;
   const wasActiveRef = useRef(isActive);
   const previousDefaultSelectionRef = useRef(new Set(defaultSelectedNodeIds));
-  const locallySelectedNodeIdRef = useRef<string | null>(null);
-  const isExpansionControlled = expandedFileIds !== undefined;
+  const locallyChangedNodeIdRef = useRef<string | null>(null);
+
+  const expandableFileIds = useMemo(() => (
+    getFileIdsWithDeclarations(graph.nodes)
+  ), [graph.nodes]);
 
   const setExpandedItems = useCallback((update: SetStateAction<string[]>): void => {
-    const currentItems = expandedItems;
-    const nextItems = typeof update === 'function' ? update(currentItems) : update;
+    const nextItems = typeof update === 'function' ? update(expandedItems) : update;
 
-    const isUnchanged = nextItems.length === currentItems.length
-      && nextItems.every((id, index) => id === currentItems[index]);
+    const isUnchanged = nextItems.length === expandedItems.length
+      && nextItems.every((id, index) => id === expandedItems[index]);
 
     if (isUnchanged) {
       return;
     }
 
-    if (!isExpansionControlled) {
+    if (expandedFileIds === undefined) {
       setLocalExpandedItems(nextItems);
     }
 
     onExpandedFileIdsChange?.(nextItems);
   }, [
+    expandedFileIds,
     expandedItems,
-    isExpansionControlled,
     onExpandedFileIdsChange,
   ]);
 
@@ -119,10 +122,11 @@ export function useGeneratedFilesListSelection({
   ]);
 
   const rootRef = useRevealGeneratedFileItem({
+    expandableFileIds,
     expandedItems,
     graphNodes: graph.nodes,
     isActive,
-    locallySelectedNodeIdRef,
+    locallyChangedNodeIdRef,
     selectedNodeIds: defaultSelectedNodeIds,
     setExpandedItems,
   });
@@ -145,32 +149,28 @@ export function useGeneratedFilesListSelection({
     selectedNodeId?: string,
     isShiftSelection = false,
   ): void => {
-    locallySelectedNodeIdRef.current = selectedNodeId ?? null;
+    locallyChangedNodeIdRef.current = selectedNodeId ?? null;
     setExplicitSelectedIds(nextIds);
 
     if (selectedNodeId && nextIds.has(selectedNodeId)) {
-      const selectedNode = graph.nodes.find(({ id }) => id === selectedNodeId);
+      const canExpandSelectedNode = expandableFileIds.has(selectedNodeId)
+        || graph.nodes.find(({ id }) => id === selectedNodeId)?.data.kind === 'directory';
 
-      if (selectedNode?.data.kind === 'group'
-        || selectedNode?.data.kind === 'directory') {
-        setExpandedItems((current) => (
-          current.includes(selectedNodeId)
-            ? current
-            : [...current, selectedNodeId]
-        ));
+      if (canExpandSelectedNode && !expandedItems.includes(selectedNodeId)) {
+        setExpandedItems([...expandedItems, selectedNodeId]);
       }
     }
 
     onSelectChange?.(
       [...getGraphSelectionState(graph, nextIds).activeNodeIds],
-      selectedNodeId && nextIds.has(selectedNodeId)
-        ? selectedNodeId
-        : undefined,
+      selectedNodeId && nextIds.has(selectedNodeId) ? selectedNodeId : undefined,
       isShiftSelection,
       nextIds.size,
       [...nextIds],
     );
   }, [
+    expandableFileIds,
+    expandedItems,
     graph,
     onSelectChange,
     setExpandedItems,

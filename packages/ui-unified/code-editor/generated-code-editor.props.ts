@@ -1,9 +1,12 @@
 import type { ReactNode } from 'react';
 
+import type { CodeEditorExternalReference } from './external-references';
 import type { MonacoGeneratedCodeEditorProps } from './full';
 import type { HighlightGeneratedCodeEditorProps } from './minimal';
 
-interface FullGeneratedCodeEditorProps extends MonacoGeneratedCodeEditorProps {
+interface FullGeneratedCodeEditorProps extends Omit<
+  MonacoGeneratedCodeEditorProps, 'lineSelectionRevision'
+> {
   mode?: 'full';
 }
 
@@ -16,4 +19,7 @@ interface MinimalGeneratedCodeEditorProps extends HighlightGeneratedCodeEditorPr
  */
 export type GeneratedCodeEditorProps = (
   FullGeneratedCodeEditorProps | MinimalGeneratedCodeEditorProps
-) & { loadingContent?: ReactNode };
+) & {
+  loadingContent?: ReactNode;
+  onExternalReferenceClick?: (reference: CodeEditorExternalReference) => void;
+};

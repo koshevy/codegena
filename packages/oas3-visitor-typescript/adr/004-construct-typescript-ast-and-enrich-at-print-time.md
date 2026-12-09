@@ -19,7 +19,7 @@ The generator needs syntax, imports, names, exports, and documentation. Enrichin
 - **🖨️ Individual output:** [`createAstToString`](../src/ast-utils/create-ast-to-string.ts) returns a promise-based text renderer. It **MUST** enrich non-inline declarations before printing. Inline types **MUST NOT** gain a top-level export or comment. Intermediate visitor output is intentionally unformatted.
 - **📄 Whole files:** [`createGroupSourceFile`](../src/ast-utils/create-group-source-file.ts) assembles imports and declarations and documents each source node once per file. The source node used for annotations is retained when a visitor renders through a different transitive node.
 - **🏷️ Properties:** The [structure visitor](../src/visitors/structure/extract-property-signatures.ts) attaches TSDoc to annotated property signatures, including members of inline object types. Its member comments and final declaration comments use the same [`addTransitiveNodeComment`](../src/misc-utils/add-transitive-node-comment.ts) helper and [`createTsDocComment`](../src/misc-utils/create-ts-doc-comment.ts) formatter.
-- **✨ Final formatting:** A complete source file **MUST** go through Prettier 3 with `prettier-plugin-jsdoc` once, after imports and exports have been assembled. Prettier keeps single-specifier imports on one line even beyond `printWidth`; the final renderer wraps those imports and, when needed, moves a long module path below `from`.
+- **✨ Final formatting:** A complete source file **MUST** go through Prettier 3 with `prettier-plugin-jsdoc` once, after imports and exports have been assembled. The final renderer wraps named imports and re-exports that Prettier leaves beyond `printWidth`. It moves the module path below `from` when needed.
   The library and the AJV validators addon load the same options from
   [`@codegena/oas3-visitor-typescript/prettier-options`](../prettier-options/index.ts).
 - **📝 Annotation boundary:** [`createTsDocComment`](../src/misc-utils/create-ts-doc-comment.ts) builds title, description, deprecation, private remarks, and examples for declarations and properties.
@@ -42,7 +42,7 @@ AST remains available in public result groups. Rendered text is a view of that A
 
 - [ ] [Visitor](../src/typescript-parser-visitor.spec.ts) and [comment](../src/misc-utils/create-ts-doc-comment.spec.ts) tests cover inline/named boundaries and inheritance.
 - [ ] [Property signatures](../src/visitors/structure/extract-property-signatures.spec.ts) tests cover annotations on interface and inline-object members.
-- [ ] [Renderer](../src/ast-utils/create-ast-to-string.spec.ts) tests cover final import width.
+- [ ] [Renderer](../src/ast-utils/create-ast-to-string.spec.ts) tests cover final import and re-export width.
 - [ ] [Full-output tests](../src/json-schema-to-typescript.spec.ts) verify formatted groups with imports, exports, and source comments.
 
 The [declaration-group decision](../../../adr/003-represent-output-as-declaration-groups.md) owns the shared grouping contract.

@@ -9,7 +9,7 @@ import {
 } from './generated-files-list-directory-item.styles';
 import {
   GeneratedFilesListExpandButtonStyles,
-} from './generated-files-list-expand-button.styles';
+} from '../expand-control';
 import { stopPropagation } from './stop-propagation';
 
 interface GeneratedFilesListDirectoryItemProps {

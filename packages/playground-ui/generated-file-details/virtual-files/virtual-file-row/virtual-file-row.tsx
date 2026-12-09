@@ -14,6 +14,9 @@ import { memo, type ReactElement, type Ref } from 'react';
 import { VirtualFileRowStyles } from './virtual-file-row.styles';
 import { GeneratedFileDetailsDirectory } from '../../directory';
 import { GeneratedFileDetailsFile } from '../../file';
+import type {
+  GeneratedFileExternalReferenceHandler,
+} from '../../generated-file-reference-selection';
 
 export type VirtualFileRowKind = 'file' | 'directory' | 'warnings-header' | 'warning';
 
@@ -31,6 +34,7 @@ interface VirtualFileRowProps {
   log?: GraphPayloadLog;
   logs: GraphPayloadLog[];
   measureElement: Ref<HTMLDivElement>;
+  onExternalReferenceClick?: GeneratedFileExternalReferenceHandler;
   onHighlightStart: () => void;
   onNavigateToSource?: (
     location: GraphPayloadSourceLocation,
@@ -59,6 +63,7 @@ export const VirtualFileRow = memo(function VirtualFileRowInner({
   log,
   logs,
   measureElement,
+  onExternalReferenceClick,
   onHighlightStart,
   onNavigateToSource,
   onSelectFile,
@@ -70,6 +75,7 @@ export const VirtualFileRow = memo(function VirtualFileRowInner({
   start,
 }: VirtualFileRowProps): ReactElement {
   const isWarningsHeader = rowKind === 'warnings-header';
+
   const renderedFile = file && (
     <GeneratedFileDetailsFile
       declarations={declarations}
@@ -78,23 +84,27 @@ export const VirtualFileRow = memo(function VirtualFileRowInner({
       isOnlyFile={isOnlyFile}
       isScrolling={isScrolling}
       isSelected={isSelected}
+      onExternalReferenceClick={onExternalReferenceClick}
       onNavigateToSource={onNavigateToSource}
       onSelectFile={onSelectFile}
       selectedLine={selectedLine}
     />
   );
+
   const renderedDirectory = directory && (
     <GeneratedFileDetailsDirectory
       directory={directory}
       onSelect={onSelectDirectory}
     />
   );
+
   const renderedWarningsHeader = isWarningsHeader && (
     <WarningsListHeader
       logs={logs}
       sourceSchemaText={sourceSchemaText}
     />
   );
+
   const renderedWarning = log && (
     <WarningDetailed
       log={log}
@@ -102,6 +112,7 @@ export const VirtualFileRow = memo(function VirtualFileRowInner({
       sourceSchemaText={sourceSchemaText}
     />
   );
+
   const renderedHighlight = isHighlighted && (
     <Box
       className={revealHighlightClass}

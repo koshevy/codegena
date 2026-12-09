@@ -55,6 +55,7 @@ export function useSelectChange({
     setFocusRevision,
     setImplicitSelectedNodeIds,
     setNavigationTarget,
+    setReferenceSelection,
     setSelectedGeneratedLine,
     setSelectedNodeIds,
   } = state;
@@ -67,6 +68,8 @@ export function useSelectChange({
   ): void => {
     const warningFocusAtSelection = latestWarningFocusRef.current;
     const selectedNode = graph.nodes.find(({ id }) => id === selectedNodeId);
+
+    setReferenceSelection(undefined);
 
     if (selectedNode) {
       onNodeVisited(selectedNode);
@@ -136,6 +139,7 @@ export function useSelectChange({
     setFocusRevision,
     setImplicitSelectedNodeIds,
     setNavigationTarget,
+    setReferenceSelection,
     setSelectedGeneratedLine,
     setSelectedNodeIds,
     showBothPanels,

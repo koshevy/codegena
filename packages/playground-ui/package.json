@@ -69,7 +69,8 @@
     "@codegena/notification-ui-core": "*",
     "@codegena/ui-theme": "*",
     "@codegena/ui-unified": "*",
-    "fflate": "^0.8.3"
+    "fflate": "^0.8.3",
+    "pathe": "^2.0.3"
   },
   "devDependencies": {
     "@codegena/infr-nx": "*",

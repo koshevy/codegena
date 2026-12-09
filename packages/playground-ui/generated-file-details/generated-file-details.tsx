@@ -32,11 +32,13 @@ export function GeneratedFileDetails({
   graph,
   highlightFocusedWarning = false,
   initialScrollSnapshot,
+  onExternalReferenceClick,
   onNavigateToSource,
   onSelectFile,
   onSelectDirectory,
   onScrollSnapshotChange,
   onShowAllFiles,
+  referenceSelection,
   renderHeader,
   scrollAnchor = 'start',
   selectedGeneratedLine,
@@ -72,6 +74,7 @@ export function GeneratedFileDetails({
     explicitSelectedNodeIds,
     focusedWarning,
     graph,
+    referenceSelection,
     selectedGeneratedLine,
     selectedNodeIds,
     showAllFiles,
@@ -94,6 +97,7 @@ export function GeneratedFileDetails({
   const hasToShowFileList = hasToShowVirtualList && !hasSingleSelectedFile;
 
   const renderedHeader = renderHeader?.(visibleFiles.length, visibleDirectories.length);
+
   const renderedSingleFile = singleFile && (
     <GeneratedFileDetailsFile
       declarations={declarationsByFileId.get(singleFile.id)}
@@ -101,6 +105,7 @@ export function GeneratedFileDetails({
       fillsPanel
       isOnlyFile
       key={singleFile.id}
+      onExternalReferenceClick={onExternalReferenceClick}
       onNavigateToSource={onNavigateToSource}
       selectedLine={selectedLineByFileId.get(singleFile.id)}
     />
@@ -109,6 +114,7 @@ export function GeneratedFileDetails({
   const renderedPlaceholder = hasToShowPlaceholder && (
     <GeneratedFileDetailsPlaceholder onShowAllFiles={onShowAllFiles} />
   );
+
   const renderedVirtualList = hasToShowFileList && (
     <Box className={generatedFileDetailsClasses.files}>
       <VirtualFiles
@@ -122,6 +128,7 @@ export function GeneratedFileDetails({
         highlightFocusedWarning={highlightFocusedWarning}
         initialScrollSnapshot={initialScrollSnapshot}
         logs={uniqueWarningLogs}
+        onExternalReferenceClick={onExternalReferenceClick}
         onNavigateToSource={onNavigateToSource}
         onSelectFile={onSelectFile}
         onSelectDirectory={onSelectDirectory}
@@ -139,6 +146,7 @@ export function GeneratedFileDetails({
       />
     </Box>
   );
+
   const renderedWarningShortcut = hasToShowHasWarningButton && (
     <GeneratedFileDetailsWarningShortcut
       isWindowScroll={isWindowScroll}

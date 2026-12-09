@@ -1,5 +1,6 @@
 import type { GraphPayloadEdgeRelation } from '@codegena/graph-core';
 import { getVisibleGraphNodes } from '@codegena/graph-ui';
+import { getFileIdsWithDeclarations } from '@codegena/playground-ui/graph-utils';
 import { PanelBody } from '@codegena/ui-unified/panels';
 import { type ReactElement, useCallback, useMemo, useState } from 'react';
 
@@ -58,6 +59,11 @@ export function PlaygroundGeneratedOutput({
     .filter(({ data }) => data.kind === 'group')
     .map(({ id }) => id)), [graph.nodes]);
 
+  const expandableFileIds = useMemo(
+    () => getFileIdsWithDeclarations(graph.nodes),
+    [graph.nodes],
+  );
+
   const nodeCounts = {
     directoryCount: directoryIds.size,
     fileCount: fileGroupIds.size,
@@ -102,21 +108,24 @@ export function PlaygroundGeneratedOutput({
   }, [fileGroupIds]);
 
   const expandAllFiles = useCallback((): void => {
-    setExpandedFileIds((current) => [...new Set([...current, ...fileGroupIds])]);
-  }, [fileGroupIds]);
+    setExpandedFileIds((current) => [...new Set([...current, ...expandableFileIds])]);
+  }, [expandableFileIds]);
 
   const expandedFileIdSet = new Set(expandedFileIds);
-  const visibleExpandableListNodes = sortMode === 'filename'
-    ? visibleListNodes.filter(({ data }) => data.kind === 'group')
-    : graph.nodes.filter(({ data }) => data.kind === 'group');
+
+  const visibleFileNodes = (
+    sortMode === 'filename' ? visibleListNodes : graph.nodes
+  ).filter(({ data }) => data.kind === 'group');
   const hasCollapsedFiles = canRunBulkActions
-    && visibleExpandableListNodes.some(({ id }) => (
-      !expandedFileIdSet.has(id)
+    && visibleFileNodes.some(({ id }) => (
+      expandableFileIds.has(id) && !expandedFileIdSet.has(id)
     ));
+
   const hasExpandedFiles = canRunBulkActions
-    && visibleExpandableListNodes.some(({ id }) => (
+    && visibleFileNodes.some(({ id }) => (
       expandedFileIdSet.has(id)
     ));
+
   const hasSelection = selectedNodeIds.length > 0;
   const canShowDirectoryActions = generatedView === 'graph'
     || sortMode === 'filename';

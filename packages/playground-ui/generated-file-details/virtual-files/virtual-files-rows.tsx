@@ -10,6 +10,9 @@ import type { ReactElement } from 'react';
 
 import { VirtualFileRow, type VirtualFileRowKind } from './virtual-file-row';
 import type { VirtualFilesVirtualizer } from './virtual-files-virtualizer';
+import type {
+  GeneratedFileExternalReferenceHandler,
+} from '../generated-file-reference-selection';
 
 interface VirtualFilesRowsProps {
   declarationsByFileId: ReadonlyMap<string, GraphPayloadItemNode[]>;
@@ -18,6 +21,7 @@ interface VirtualFilesRowsProps {
   files: GraphPayloadGroupNode[];
   highlightedRow?: { index: number; version: number };
   logs: GraphPayloadLog[];
+  onExternalReferenceClick?: GeneratedFileExternalReferenceHandler;
   onHighlightStart: () => void;
   onNavigateToSource?: (
     location: GraphPayloadSourceLocation,
@@ -60,6 +64,7 @@ export function VirtualFilesRows({
   files,
   highlightedRow,
   logs,
+  onExternalReferenceClick,
   onHighlightStart,
   onNavigateToSource,
   onSelectFile,
@@ -119,6 +124,7 @@ export function VirtualFilesRows({
             log={log}
             logs={logs}
             measureElement={virtualizer.measureElement}
+            onExternalReferenceClick={onExternalReferenceClick}
             onHighlightStart={onHighlightStart}
             onNavigateToSource={onNavigateToSource}
             onSelectFile={showAllFiles ? onSelectFile : undefined}

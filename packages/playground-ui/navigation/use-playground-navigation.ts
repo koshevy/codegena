@@ -4,9 +4,18 @@ import type {
   GraphPayloadNode,
   GraphPayloadSourceLocation,
 } from '@codegena/graph-core';
-import type { GeneratedFileSortMode } from '@codegena/playground-ui/preferences';
+import type {
+  GeneratedFileExternalReferenceHandler,
+  GeneratedFileReferenceSelection,
+} from '@codegena/playground-ui/generated-file-details';
+import type { PlaygroundPreferences } from '@codegena/playground-ui/preferences';
 
+import { useExternalReferenceNavigation } from './use-external-reference-navigation';
 import { useNavigateToSource } from './use-navigate-to-source';
+import {
+  usePlaygroundDetailsFileSelection,
+} from './use-playground-details-file-selection';
+import { usePlaygroundDetailsScope } from './use-playground-details-scope';
 import { usePlaygroundNavigationState } from './use-playground-navigation-state';
 import { useRevealNode } from './use-reveal-node';
 import { useRevealWarning } from './use-reveal-warning';
@@ -18,6 +27,8 @@ interface PlaygroundNavigation {
   focusRevision: number;
   focusedWarning?: GraphPayloadLog;
   focusedFileId?: string;
+  handleExternalReferenceClick: GeneratedFileExternalReferenceHandler;
+  handleGeneratedSelectionChange: ReturnType<typeof usePlaygroundDetailsScope>;
   handleNavigateToSource: (
     location: GraphPayloadSourceLocation,
     generatedDeclarationId?: string,
@@ -31,10 +42,12 @@ interface PlaygroundNavigation {
     shouldRevealFile?: boolean,
     explicitIds?: string[],
   ) => void;
+  handleSelectFileFromDetails: ReturnType<typeof usePlaygroundDetailsFileSelection>;
   handleShowWarnings: (log: GraphPayloadLog) => void;
   highlightFocusedWarning: boolean;
   implicitSelectedNodeIds: string[];
   navigationTarget?: GraphPayloadSourceLocation;
+  referenceSelection?: GeneratedFileReferenceSelection;
   selectedGeneratedLine?: number;
   selectedNodeIds: string[];
 }
@@ -44,10 +57,10 @@ interface PlaygroundNavigationOptions {
   hasRestoredLayout: boolean;
   onLogVisited: (log: GraphPayloadLog) => void;
   onNodeVisited: (node: GraphPayloadNode) => void;
+  preferences: Pick<PlaygroundPreferences, 'detailsScope' | 'sortMode'>;
   showBothPanels: () => void;
   showDetailsPanel: () => void;
   showSourcePanel: () => void;
-  sortMode: GeneratedFileSortMode;
   sourceOpen: boolean;
 }
 
@@ -56,10 +69,10 @@ export function usePlaygroundNavigation({
   hasRestoredLayout,
   onLogVisited,
   onNodeVisited,
+  preferences: { detailsScope, sortMode },
   showBothPanels,
   showDetailsPanel,
   showSourcePanel,
-  sortMode,
   sourceOpen,
 }: PlaygroundNavigationOptions): PlaygroundNavigation {
   const state = usePlaygroundNavigationState(hasRestoredLayout);
@@ -79,6 +92,22 @@ export function usePlaygroundNavigation({
     sortMode,
     state,
   });
+
+  const handleGeneratedSelectionChange = usePlaygroundDetailsScope(
+    handleSelectChange, detailsScope,
+  );
+
+  const handleSelectFileFromDetails = usePlaygroundDetailsFileSelection({
+    explicitSelectedNodeIds: state.explicitSelectedNodeIds,
+    graph,
+    onSelectChange: handleGeneratedSelectionChange,
+  });
+
+  const handleExternalReferenceClick = useExternalReferenceNavigation(
+    graph,
+    state,
+    handleSelectFileFromDetails,
+  );
 
   const handleRevealNode = useRevealNode({
     graph,
@@ -104,14 +133,18 @@ export function usePlaygroundNavigation({
     focusRevision: state.focusRevision,
     focusedWarning: state.focusedWarning,
     focusedFileId: state.focusedFileId,
+    handleExternalReferenceClick,
+    handleGeneratedSelectionChange,
     handleNavigateToSource,
     handleRevealNode,
     handleRevealWarning,
     handleSelectChange,
+    handleSelectFileFromDetails,
     handleShowWarnings,
     highlightFocusedWarning: state.highlightFocusedWarning,
     implicitSelectedNodeIds: state.implicitSelectedNodeIds,
     navigationTarget: state.navigationTarget,
+    referenceSelection: state.referenceSelection,
     selectedGeneratedLine: state.selectedGeneratedLine,
     selectedNodeIds: state.selectedNodeIds,
   };

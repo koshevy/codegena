@@ -853,6 +853,9 @@ test('one selected file matches the macOS screenshot', {
 }, async ({ page }) => {
   const details = await openSingleSelectedFile(page);
 
+  await expect(details.getByRole('button', {
+    name: 'Explore file ./status',
+  })).toBeVisible();
   await expect(details).toHaveScreenshot([
     'generated-file-details',
     'full-height-selected-file.png',

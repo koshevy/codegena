@@ -18,7 +18,8 @@ import {
 import { GeneratedFilesListDatatypeItem } from './generated-files-list-datatype-item';
 import {
   GeneratedFilesListExpandButtonStyles,
-} from './generated-files-list-expand-button.styles';
+  GeneratedFilesListExpandSpacerStyles,
+} from '../expand-control';
 import {
   generatedFilesListFileItemClasses,
   GeneratedFilesListFileItemStyles,
@@ -66,6 +67,19 @@ export function GeneratedFilesListFileItem({
     ? fileName
     : fileName.split('/').at(-1);
 
+  const canExpand = items.length > 0;
+  const iconContainer = canExpand
+    ? GeneratedFilesListExpandButtonStyles
+    : GeneratedFilesListExpandSpacerStyles;
+
+  const iconContainerProps = canExpand
+    ? {
+        'aria-label': expandLabel,
+        'onClick': stopPropagation,
+        'onKeyDown': stopPropagation,
+      }
+    : { 'aria-hidden': true };
+
   const hasMultipleDataTypes = items.length > 1;
   const renderedCount = hasMultipleDataTypes && (
     <NestedItemsCount
@@ -112,14 +126,10 @@ export function GeneratedFilesListFileItem({
       itemId={group.id}
       label={renderedLabel}
       slotProps={{
-        iconContainer: {
-          'aria-label': expandLabel,
-          'onClick': stopPropagation,
-          'onKeyDown': stopPropagation,
-        },
+        iconContainer: iconContainerProps,
         groupTransition: { timeout: 0 },
       }}
-      slots={{ iconContainer: GeneratedFilesListExpandButtonStyles }}
+      slots={{ iconContainer }}
     >
       {items.map((item) => (
         <GeneratedFilesListDatatypeItem

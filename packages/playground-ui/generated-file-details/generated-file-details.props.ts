@@ -5,6 +5,10 @@ import type {
 } from '@codegena/graph-core';
 import type { ReactNode } from 'react';
 
+import type {
+  GeneratedFileExternalReferenceHandler,
+  GeneratedFileReferenceSelection,
+} from './generated-file-reference-selection';
 import type { VirtualFilesScrollSnapshot } from './virtual-files';
 
 export interface GeneratedFileDetailsProps {
@@ -16,6 +20,7 @@ export interface GeneratedFileDetailsProps {
   graph: GraphPayload;
   highlightFocusedWarning?: boolean;
   initialScrollSnapshot?: VirtualFilesScrollSnapshot;
+  onExternalReferenceClick?: GeneratedFileExternalReferenceHandler;
   onNavigateToSource?: (
     location: GraphPayloadSourceLocation,
     generatedDeclarationId?: string,
@@ -24,6 +29,7 @@ export interface GeneratedFileDetailsProps {
   onSelectDirectory?: (directoryId: string) => void;
   onScrollSnapshotChange?: (snapshot: VirtualFilesScrollSnapshot) => void;
   onShowAllFiles?: () => void;
+  referenceSelection?: GeneratedFileReferenceSelection;
   /**
    * Renders a header with the counts for the current scope.
    */

@@ -11,6 +11,9 @@ import { VirtualDeclarationRowLabel } from './virtual-declaration-row-label';
 import { VirtualDirectoryRowLabel } from './virtual-directory-row-label';
 import { VirtualFileRowLabel } from './virtual-file-row-label';
 import { virtualGeneratedFilesTreeClasses } from './virtual-generated-files-tree.styles';
+import {
+  GeneratedFilesListExpandSpacerStyles,
+} from '../expand-control';
 
 interface VirtualGeneratedFilesTreeRowProps {
   contextMenuNodeId?: string;
@@ -43,6 +46,9 @@ export function VirtualGeneratedFilesTreeRow({
 }: VirtualGeneratedFilesTreeRowProps): ReactElement {
   const nodeId = getVirtualTreeRowId(row);
 
+  const canExpand = row.kind === 'directory'
+    || (row.kind === 'file' && row.entry.items.length > 0);
+
   const handleClick = useCallback((event: MouseEvent<HTMLElement>): void => {
     onSelect(event, nodeId);
   }, [nodeId, onSelect]);
@@ -71,10 +77,7 @@ export function VirtualGeneratedFilesTreeRow({
 
   const renderedDeclarationLabel = row.kind === 'declaration' && (
     <>
-      <span
-        aria-hidden
-        style={{ flex: '0 0 1.4rem' }}
-      />
+      <GeneratedFilesListExpandSpacerStyles aria-hidden />
       <VirtualDeclarationRowLabel
         onWarningClick={onWarningClick}
         row={row}
@@ -92,7 +95,7 @@ export function VirtualGeneratedFilesTreeRow({
       style={{ transform: `translateY(${start}px)` }}
     >
       <div
-        aria-expanded={row.kind === 'declaration' ? undefined : isExpanded}
+        aria-expanded={canExpand ? isExpanded : undefined}
         aria-level={row.depth + 1}
         aria-selected={isSelected}
         className={virtualGeneratedFilesTreeClasses.content}

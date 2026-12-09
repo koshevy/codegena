@@ -16,7 +16,7 @@ test('mobile file details keeps the count and scope controls reachable', async (
 
   const fileCount = header.getByRole('status', {
     exact: true,
-    name: '72 generated files shown in Generated file details',
+    name: '72 generated files total',
   });
 
   await showAll.tap();
