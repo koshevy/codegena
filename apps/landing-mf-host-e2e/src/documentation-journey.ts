@@ -1,4 +1,51 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
+
+export async function measureSidebarExpansionOverlap(button: Locator): Promise<number> {
+  const measurement = await button.evaluateHandle((toggle) => {
+    const category = toggle.closest('li');
+    const lastItem = category?.nextElementSibling;
+    const nextSection = category?.parentElement?.parentElement?.nextElementSibling;
+
+    if (!category || !lastItem || !nextSection) {
+      throw new Error('Expected a category followed by another item and section.');
+    }
+
+    const overlap = new Promise<number>((resolve) => {
+      toggle.addEventListener('click', () => {
+        let maximumOverlap = 0;
+
+        const sample = (): void => {
+          const bottom = lastItem.getBoundingClientRect().bottom;
+          const top = nextSection.getBoundingClientRect().top;
+
+          maximumOverlap = Math.max(maximumOverlap, bottom - top);
+
+          const submenu = category.querySelector<HTMLUListElement>(':scope > ul');
+
+          if (submenu?.style.height === 'auto') {
+            resolve(maximumOverlap);
+          }
+          else {
+            requestAnimationFrame(sample);
+          }
+        };
+
+        requestAnimationFrame(sample);
+      }, { once: true });
+    });
+
+    return { overlap };
+  });
+
+  try {
+    await button.click();
+
+    return await measurement.evaluate(({ overlap }) => overlap);
+  }
+  finally {
+    await measurement.dispose();
+  }
+}
 
 export async function openDocumentationNavigation(
   page: Page,

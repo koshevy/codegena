@@ -17,7 +17,7 @@ test('DOCS-09 — documentation applies its layout styles on direct entry', asyn
   await page.goto('/docs');
   await expect(page.getByRole('heading', {
     level: 1,
-    name: 'Get started',
+    name: 'Codegena documentation',
     exact: true,
   })).toBeVisible();
 
@@ -60,7 +60,7 @@ test('DOCS-11 — mobile menu consumes Back before navigation @mobile-peel', asy
   const footer = page.getByRole('contentinfo', { name: 'Site footer' });
 
   await footer.getByRole('link', { name: 'Core features', exact: true }).click();
-  await expect(page).toHaveURL(/\/docs\/core-features$/);
+  await expect(page).toHaveURL(/\/docs\/overview\/core-features$/);
 
   const toggle = page.getByRole('navigation', { name: 'Main', exact: true })
     .getByRole('button', { name: 'Toggle navigation bar' });
@@ -69,10 +69,10 @@ test('DOCS-11 — mobile menu consumes Back before navigation @mobile-peel', asy
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
   await page.goBack();
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-  await expect(page).toHaveURL(/\/docs\/core-features$/);
+  await expect(page).toHaveURL(/\/docs\/overview\/core-features$/);
   await page.goBack();
   await expect(page).toHaveURL(/\/docs$/);
-  await expect(page.getByRole('heading', { name: 'Get started', level: 1 }))
+  await expect(page.getByRole('heading', { name: 'Codegena documentation', level: 1 }))
     .toBeVisible();
   expectNoDiagnostics();
 });
@@ -104,7 +104,7 @@ test('DOCS-00 — the startup line stays visible during the docs download', asyn
     await opening;
     await expect(page.getByRole('heading', {
       level: 1,
-      name: 'Get started',
+      name: 'Codegena documentation',
       exact: true,
     })).toBeVisible();
     await expect(preloader).toBeHidden();
@@ -114,6 +114,31 @@ test('DOCS-00 — the startup line stays visible during the docs download', asyn
     resume.resolve();
     await opening;
   }
+});
+
+test('DOCS-20 — a failed docs download offers a usable recovery page', async ({
+  page,
+}) => {
+  const article = '/docs/overview/core-features';
+  const remoteEntry = '**/documentation-remote/remoteEntry.js*';
+
+  await page.route(remoteEntry, (route) => route.abort('failed'));
+  await page.goto(article);
+
+  await expect(page.getByRole('heading', { name: 'Couldn’t open this page' }))
+    .toBeVisible();
+  await expect(page.getByRole('main')).not.toContainText(/remoteEntry|RUNTIME-008/);
+  await expect(page.getByRole('link', { name: 'Return to landing', exact: true }))
+    .toHaveAttribute('href', '/');
+
+  const expectNoDiagnostics = observeLandingDiagnostics(page);
+
+  await page.unroute(remoteEntry);
+  await page.getByRole('button', { name: 'Reload page', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Core features', level: 1 }))
+    .toBeVisible();
+  await expect(page).toHaveURL(article);
+  expectNoDiagnostics();
 });
 
 test('DOCS-01 — documentation deep links reload and preserve browser history', async ({
@@ -128,7 +153,7 @@ test('DOCS-01 — documentation deep links reload and preserve browser history',
     remoteRequests.push(requestUrl.pathname);
   });
 
-  await page.goto('/docs/core-features');
+  await page.goto('/docs/overview/core-features');
   await expect(page.getByRole('heading', {
     level: 1,
     name: 'Core features',
@@ -140,15 +165,18 @@ test('DOCS-01 — documentation deep links reload and preserve browser history',
 
   const footer = page.getByRole('contentinfo', { name: 'Site footer' });
   const extend = footer.getByRole('link', { name: 'Extend', exact: true });
+  const pluginUrl = '/docs/guide/extend-and-contributing/create-own-plugin';
+  const pluginHeading = page.getByRole('heading', {
+    level: 1, name: 'Create own plugin', exact: true,
+  });
 
-  await expect(extend).toHaveAttribute('href', '/docs/extend');
+  await expect(extend).toHaveAttribute('href', pluginUrl);
   await extend.click();
-  await expect(page).toHaveURL(/\/docs\/extend$/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Extend', exact: true }))
-    .toBeVisible();
+  await expect(page).toHaveURL(pluginUrl);
+  await expect(pluginHeading).toBeVisible();
 
   await page.goBack();
-  await expect(page).toHaveURL(/\/docs\/core-features$/);
+  await expect(page).toHaveURL(/\/docs\/overview\/core-features$/);
   await expect(page.getByRole('heading', {
     level: 1,
     name: 'Core features',
@@ -157,9 +185,8 @@ test('DOCS-01 — documentation deep links reload and preserve browser history',
 
   await page.goForward();
   await page.reload();
-  await expect(page).toHaveURL(/\/docs\/extend$/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Extend', exact: true }))
-    .toBeVisible();
+  await expect(page).toHaveURL(pluginUrl);
+  await expect(pluginHeading).toBeVisible();
   expectNoDiagnostics();
 });
 
@@ -190,10 +217,14 @@ test('DOCS-02 — the desktop header opens documentation @desktop-menu', async (
   await docs.click();
   await expect(page.getByRole('heading', {
     level: 1,
-    name: 'Get started',
+    name: 'Codegena documentation',
     exact: true,
   })).toBeVisible();
   await expect(page).toHaveURL(/\/docs\/?$/);
+
+  await page.getByRole('article').getByRole('link', { name: 'Get started', exact: true })
+    .click();
+  await expect(page).toHaveURL('/docs/guide/get-started');
 
   const docsHeader = page.getByRole('navigation', { name: 'Main', exact: true });
 
@@ -241,7 +272,7 @@ test('DOCS-03 — landing footer and overlay menu open documentation', async ({
   await footerDocs.click();
   await expect(page.getByRole('heading', {
     level: 1,
-    name: 'Get started',
+    name: 'Codegena documentation',
     exact: true,
   })).toBeVisible();
   await expect(page).toHaveURL(/\/docs\/?$/);
@@ -260,7 +291,7 @@ test('DOCS-03 — landing footer and overlay menu open documentation', async ({
   await menuDocs.click();
   await expect(page.getByRole('heading', {
     level: 1,
-    name: 'Get started',
+    name: 'Codegena documentation',
     exact: true,
   })).toBeVisible();
   await expect(page).toHaveURL(/\/docs\/?$/);
@@ -292,7 +323,7 @@ test('DOCS-04 — the embedded Playground menu opens the independent docs route'
   await expect(page).toHaveURL(/\/docs\/?$/);
   await expect(page.getByRole('heading', {
     level: 1,
-    name: 'Get started',
+    name: 'Codegena documentation',
     exact: true,
   })).toBeVisible();
   await expect(page.getByRole('dialog', { name: 'Simplest pet store demo' }))
@@ -413,15 +444,15 @@ test('DOCS-08 — article history preserves the landing terminal styles', async 
   await page.getByRole('button', { name: 'Open navigation menu' }).click();
   await page.getByRole('navigation', { name: 'Navigation drawer' })
     .getByRole('link', { name: 'Docs', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Get started', level: 1 }))
+  await expect(page.getByRole('heading', { name: 'Codegena documentation', level: 1 }))
     .toBeVisible();
 
   const footer = page.getByRole('contentinfo', { name: 'Site footer' });
 
   await footer.getByRole('link', { name: 'Core features', exact: true }).click();
-  await expect(page).toHaveURL(/\/docs\/core-features$/);
+  await expect(page).toHaveURL(/\/docs\/overview\/core-features$/);
   await page.goBack();
-  await expect(page.getByRole('heading', { name: 'Get started', level: 1 }))
+  await expect(page.getByRole('heading', { name: 'Codegena documentation', level: 1 }))
     .toBeVisible();
   await page.goBack();
   await expect(page).toHaveURL(/\/\?testingMode=true$/);
@@ -431,7 +462,7 @@ test('DOCS-08 — article history preserves the landing terminal styles', async 
   await expect(greeting).toHaveCSS('padding', '0px');
   await expect(greeting).toHaveCSS('border-radius', '0px');
   await page.goForward();
-  await expect(page.getByRole('heading', { name: 'Get started', level: 1 }))
+  await expect(page.getByRole('heading', { name: 'Codegena documentation', level: 1 }))
     .toBeVisible();
   expect(await page.evaluate(() => performance.timeOrigin)).toBe(sessionStart);
   expectNoDiagnostics();

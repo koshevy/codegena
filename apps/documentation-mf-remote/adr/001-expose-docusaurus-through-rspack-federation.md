@@ -39,6 +39,10 @@ decision-makers: Codegena project maintainers
   reads it and supplies the matching `ui-theme` instance to MUI. Infima
   variables derive from that same theme. An embedding host MAY supply an
   explicit appearance value and change handler; those become the shared owner.
+  Documentation and landing share the window scrollbar. Tall desktop sidebars
+  follow page scrolling to pin either edge within the documentation columns.
+  Sidebar categories organize the article sources while legacy URLs keep
+  resolving to the corresponding articles.
   Docusaurus's experimental CSS-layer polyfill is disabled because its added
   ID specificity overrides runtime Emotion styles. Other v4 flags stay enabled.
 - **🧱 CSS ownership:** Build-time PostCSS wraps visual styles in native

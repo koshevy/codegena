@@ -26,12 +26,13 @@ Webpack.
 
 Register `documentation_mf_remote` with your federation host, pointing its
 entry at the deployed `remoteEntry.js`. Mount it on `/docs/*` and serve the
-host HTML for article URLs. For a request to `/docs/core-features`, load the
-module, preload the article without the `/docs` prefix, and pass the basename:
+host HTML for article URLs. For a request to `/docs/overview/core-features`,
+load the module, preload the article without the `/docs` prefix, and pass
+the basename:
 
 ```tsx
 const documentation = await loadRemote('documentation_mf_remote/App');
-await documentation.initializeDocumentation('/core-features');
+await documentation.initializeDocumentation('/overview/core-features');
 
 const Documentation = documentation.default;
 
@@ -55,12 +56,15 @@ Its build includes the documentation assets; a second server is not required.
 
 ## Edit content
 
-- `docs/*.mdx`: Roadmap and status, Get started, Core features, Extend,
+- `docs/`: Article folders follow Overview, Guide, Quality, and Project info.
+- Articles include Roadmap and status, Get started, Core features, Extend,
   Contribute, Security, Personal data privacy, FAQ, About, and Contacts.
 - The Get started article renders a MUI callout and interactive Docusaurus
   tabs alongside their JSX source examples.
 - `blog/*.mdx`: dated posts; `blog/authors.yml` holds author information.
-- `sidebars.ts`: documentation order.
+- `sidebars.ts`: documentation order and article status labels.
+- `sidebar-icons/`: local third-party artwork for the Guide.
+- `legacy-article-paths.ts`: compatibility routes for moved articles.
 - `src/theme/`: Codegena adapters for the navbar, footer, code blocks, and
   Docusaurus theme provider.
 

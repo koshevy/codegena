@@ -28,6 +28,13 @@ function scopeDocumentRule(rule) {
  * Imports and named assets remain global; visual rules follow the owned wrapper.
  */
 function wrapDocumentationCss(root, { AtRule }) {
+  const source = root.source?.input.file ?? '';
+  const scrollbarCss = /[/\\]overlayscrollbars[/\\]styles[/\\]overlayscrollbars\.css$/;
+
+  if (scrollbarCss.test(source)) {
+    return;
+  }
+
   const scope = new AtRule({
     name: 'scope',
     // An attribute selector stays global when css-loader processes CSS Modules.

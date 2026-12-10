@@ -1,6 +1,7 @@
 import type { ThemeConfig } from '@docusaurus/preset-classic';
 import type { Config } from '@docusaurus/types';
 
+import { legacyArticlePaths } from './legacy-article-paths';
 import { configureDocumentationRspack } from './rspack.config.mjs';
 import { scopeDocumentationCss } from './scope-documentation-css.mjs';
 
@@ -35,11 +36,20 @@ const config: Config = {
         blogDescription: 'Codegena development notes',
         showReadingTime: true,
       },
+      sitemap: { ignorePatterns: Object.keys(legacyArticlePaths) },
     }],
   ],
   plugins: [
     (context) => ({
       name: 'codegena-documentation-federation',
+      contentLoaded: ({ actions: { addRoute } }) => {
+        Object.entries(legacyArticlePaths).forEach(([path, destination]) => addRoute({
+          path,
+          component: '@site/src/navigation/legacy-article-redirect',
+          exact: true,
+          props: { destination },
+        }));
+      },
       configurePostCss: (options) => {
         options.plugins.push(scopeDocumentationCss);
 

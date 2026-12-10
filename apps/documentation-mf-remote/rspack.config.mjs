@@ -26,14 +26,18 @@ function getDevelopmentPort() {
 }
 
 export function configureDocumentationRspack(config, isServer, siteDir, currentBundler) {
+  const { publicPath: standalonePublicPath } = config.output;
   const extension = createDocumentationRspackConfig(siteDir, isServer, currentBundler);
 
   Object.assign(config, merge(config, extension));
 
   config.plugins?.forEach((plugin) => {
-    if (plugin instanceof HtmlWebpackPlugin) {
-      plugin.options.excludeChunks = ['documentation_mf_remote'];
+    if (!(plugin instanceof HtmlWebpackPlugin)) {
+      return;
     }
+
+    plugin.options.excludeChunks = ['documentation_mf_remote'];
+    plugin.options.publicPath = standalonePublicPath;
   });
 }
 
@@ -44,6 +48,13 @@ export function createDocumentationRspackConfig(siteDir, isServer, currentBundle
       '@theme/Root': resolve(siteDir, 'src/dev-mode/index.ts'),
       '@theme/CodeBlock': resolve(siteDir, 'src/theme/code-block.tsx'),
       '@theme/CodeInline': resolve(siteDir, 'src/theme/code-inline.tsx'),
+      '@theme/DocBreadcrumbs/Items/Home': resolve(
+        siteDir,
+        'src/theme/home-breadcrumb.tsx',
+      ),
+      '@theme/DocItem/Paginator': resolve(siteDir, 'src/theme/doc-item-paginator.tsx'),
+      '@theme/DocSidebar/Desktop': resolve(siteDir, 'src/theme/desktop-sidebar.tsx'),
+      '@theme/DocSidebarItem': resolve(siteDir, 'src/theme/doc-sidebar-item.tsx'),
       '@theme/PaginatorNavLink': resolve(siteDir, 'src/theme/paginator-nav-link.tsx'),
       '@theme/Footer': resolve(siteDir, 'src/theme/footer.tsx'),
       '@theme/Navbar/Logo': resolve(siteDir, 'src/theme/navbar-logo.tsx'),

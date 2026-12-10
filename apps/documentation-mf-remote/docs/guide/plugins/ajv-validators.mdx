@@ -1,0 +1,7 @@
+---
+title: AJV validators
+---
+
+AJV validates values at runtime against JSON Schema. A validator plugin can generate checks from the same specification used for the TypeScript declarations. For example, a caller can validate a response body before reading fields from it.
+
+For applications with a strict Content Security Policy, compile validators before deployment. [AJV's standalone validation code](https://ajv.js.org/standalone.html) can run without compiling schemas in the browser.

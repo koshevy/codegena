@@ -1,0 +1,21 @@
+---
+title: Mocks extractor
+---
+
+OpenAPI and JSON Schema documents often already contain the values a team
+needs for mock responses, examples, and tests. Mocks extractor is intended to
+turn those values into reusable fixtures with a record of where they came
+from.
+
+## What to extract
+
+- Read examples from parameters and request or response media types.
+- Follow references to shared examples and schemas.
+- Keep each example associated with its operation, and with the status code
+  and content type where applicable.
+
+For example, a `GET /pets/{petId}` operation can provide a successful pet
+response and a separate not-found response. A consumer can use both fixtures
+without copying them out of the specification.
+
+> **Status · Soon**

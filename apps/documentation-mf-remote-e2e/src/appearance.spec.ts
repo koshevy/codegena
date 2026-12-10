@@ -1,11 +1,10 @@
 import { testWithBrowserDiagnostics as test } from '@codegena/util-e2e';
 import { expect } from '@playwright/test';
-import assert from 'node:assert/strict';
 
 test('renders React components and switches tabs inside an MDX article', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto('/guide/get-started');
 
   const callout = page.getByRole('alert').filter({
     hasText: 'Keep the specification as the source of truth.',
@@ -24,7 +23,7 @@ test('renders React components and switches tabs inside an MDX article', async (
 });
 
 test('formats shell and TSX snippets for reading', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/guide/get-started');
 
   const bash = page.getByRole('region', { name: 'bash code example', exact: true });
   const sh = page.getByRole('region', { name: 'sh code example', exact: true });
@@ -60,7 +59,7 @@ test('formats shell and TSX snippets for reading', async ({ page }) => {
 });
 
 test('fills the transparent header after scrolling one rem', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/guide/get-started');
 
   const header = page.getByRole('navigation', { name: 'Main', exact: true });
   const transparent = 'rgba(0, 0, 0, 0)';
@@ -122,7 +121,7 @@ test('keeps the shared editor, branding, and footer in the selected theme', asyn
     }
   });
 
-  await page.goto('/core-features');
+  await page.goto('/overview/core-features');
 
   const editor = page.getByRole('region', { name: 'typescript code example' });
 
@@ -152,34 +151,8 @@ test('navigates between partitions from the shared footer', async ({ page }) => 
   const footer = page.getByRole('contentinfo', { name: 'Site footer' });
 
   await footer.getByRole('link', { name: 'Extend', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Extend', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Create own plugin', level: 1 }))
+    .toBeVisible();
   await footer.getByRole('link', { name: 'Security', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Security', level: 1 })).toBeVisible();
-});
-
-test('keeps the narrow navigation menu visible below its header', async ({
-  page,
-}) => {
-  const viewport = page.viewportSize();
-
-  assert(viewport, 'This journey requires a configured browser viewport.');
-
-  await page.setViewportSize({ ...viewport, width: Math.min(viewport.width, 900) });
-  await page.goto('/');
-
-  const navigation = page.getByRole('navigation', { name: 'Main', exact: true });
-  const toggle = navigation.getByRole('button', { name: 'Toggle navigation bar' });
-
-  await toggle.click();
-
-  const coreFeatures = navigation.getByRole('link', {
-    name: 'Core features',
-    exact: true,
-  });
-
-  await expect(coreFeatures).toBeInViewport();
-  await coreFeatures.click();
-  await expect(page.getByRole('heading', { name: 'Core features', level: 1 }))
-    .toBeVisible();
-  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
 });

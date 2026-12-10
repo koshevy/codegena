@@ -5,13 +5,17 @@ import {
 } from '@codegena/ui-unified/branding';
 import Box from '@mui/material/Box';
 import { alpha, styled } from '@mui/material/styles';
+import { ChevronUp } from 'lucide-static';
+
+import { getDocumentationContentsCss } from './documentation-contents.styles';
 
 // language=postcss
 export const DocumentationThemeStyles = styled(Box)(({ theme }) => `
   & {
+    --documentation-article-font-size: 0.9375rem;
     --documentation-max-width: 1376px;
     --ifm-color-primary: ${theme.palette.info.dark};
-    --ifm-breadcrumb-color-active: ${theme.palette.info.dark};
+    --ifm-breadcrumb-color-active: var(--ifm-font-color-base);
     --ifm-link-color: ${theme.palette.info.dark};
     --ifm-menu-color-active: ${theme.palette.info.dark};
     --ifm-background-color: ${theme.palette.background.default};
@@ -66,6 +70,20 @@ export const DocumentationThemeStyles = styled(Box)(({ theme }) => `
     color: ${theme.palette.info.dark};
   }
 
+  & .theme-doc-markdown {
+    font-size: var(--documentation-article-font-size);
+    font-weight: 400;
+    line-height: 1.6;
+  }
+
+  & .theme-doc-breadcrumbs:not(:has(.breadcrumbs__item--active)) {
+    display: none;
+  }
+
+  & .theme-doc-breadcrumbs .breadcrumbs__item--active {
+    --ifm-breadcrumb-item-background-active: transparent;
+  }
+
   & .main-wrapper {
     margin-inline: auto;
     max-width: var(--documentation-max-width);
@@ -73,36 +91,120 @@ export const DocumentationThemeStyles = styled(Box)(({ theme }) => `
   }
 
   & .theme-doc-sidebar-container {
-    border-right: 0;
+    border-inline-end: 0;
   }
 
-  & [aria-label='Docs sidebar'] {
-    padding-right: 1rem;
+  & .theme-doc-sidebar-container > div {
+    height: auto;
+    max-height: none;
+    top: var(--documentation-sidebar-offset, 0);
   }
 
-  & .table-of-contents__link {
-    font-size: ${theme.typography.body1.fontSize};
+  & .theme-doc-sidebar-container .menu {
+    overflow: visible;
+    padding-block-end: 0;
+    padding-inline-end: 1rem;
+    scrollbar-gutter: auto;
   }
 
-  & .pagination-nav__link.MuiButton-root {
-    display: block;
-    letter-spacing: normal;
-    padding: var(--ifm-global-spacing);
-    text-transform: none;
+  & .theme-doc-toc-desktop .table-of-contents__left-border {
+    border-inline-start: 0;
   }
 
-  & .pagination-nav__label {
-    color: ${theme.palette.text.primary};
+  & .theme-doc-sidebar-menu {
+    padding-bottom: 2rem;
+  }
+
+  & .theme-doc-sidebar-item-category-level-1:not(:first-of-type) {
+    border-top: 1px solid ${theme.palette.divider};
+    margin-top: 0.85rem;
+    padding-top: 0.85rem;
+  }
+
+  & .theme-doc-sidebar-item-category-level-1:has(
+    > .menu__list-item-collapsible > .menu__link:not([href], [role='button'])
+  ) > .menu__list {
+    min-block-size: max-content;
+  }
+
+  & .menu__list-item-collapsible:has(> .menu__link:not([href], [role='button'])):hover {
+    background-color: transparent;
+  }
+
+  & .theme-doc-sidebar-item-category-level-1
+    > .menu__list-item-collapsible
+    > .menu__link {
+    background-color: transparent;
+    color: ${theme.palette.text.secondary};
+    cursor: default;
+    font-size: 0.75rem;
+    font-weight: ${theme.typography.fontWeightBold};
+    text-transform: uppercase;
+  }
+
+  & .theme-doc-sidebar-item-category-level-2 > .menu__list {
+    padding-inline-start: 2.25rem;
+  }
+
+  & .menu__link--sublist-caret::after,
+  & .menu__caret::before,
+  & .theme-doc-toc-mobile > button::after {
+    --ifm-menu-link-sublist-icon: url("data:image/svg+xml,${encodeURIComponent(
+      ChevronUp.replace('currentColor', theme.palette.text.secondary),
+    )}");
+    --ifm-menu-link-sublist-icon-filter: none;
+
+    background-repeat: no-repeat;
+    background-size: 1rem;
+  }
+
+  & .menu__link[style*='--documentation-sidebar-icon']::before {
+    content: '';
+    flex: 0 0 1rem;
+    height: 1rem;
+    margin-inline-end: 0.6rem;
+    width: 1rem;
+  }
+
+  & .menu__link[style*='--documentation-sidebar-icon']:not([data-brand-icon])::before {
+    background-color: currentcolor;
+    mask: var(--documentation-sidebar-icon) center / contain no-repeat;
+  }
+
+  & .menu__link[data-brand-icon]::before {
+    background: var(--documentation-sidebar-icon) center / contain no-repeat;
+  }
+
+  & .documentation-sidebar-planned > .menu__link {
+    align-items: start;
+    color: ${theme.palette.text.secondary};
+    column-gap: 0.6rem;
+    display: grid;
+    grid-template-columns: 1rem minmax(0, 1fr);
+  }
+
+  & .documentation-sidebar-planned > .menu__link::before {
+    margin-inline-end: 0;
+    margin-top: 0.15rem;
+  }
+
+  & .documentation-sidebar-planned > .menu__link::after {
+    content: attr(data-roadmap-status);
+    font-size: 0.8333em;
+    grid-column: 2;
+  }
+
+  & .theme-doc-sidebar-item-link > .menu__link {
+    font-size: calc(var(--documentation-article-font-size) * 0.875);
     font-weight: 400;
+    line-height: 1.25;
   }
 
-  & .pagination-nav__link--prev .pagination-nav__label::before {
-    content: '« ' / '';
+  & .theme-doc-sidebar-item-link > .menu__link--active {
+    font-weight: 600;
   }
 
-  & .pagination-nav__link--next .pagination-nav__label::after {
-    content: ' »' / '';
-  }
+  ${getDocumentationContentsCss(theme)}
 
   & .navbar__brand {
     margin-left: 0;

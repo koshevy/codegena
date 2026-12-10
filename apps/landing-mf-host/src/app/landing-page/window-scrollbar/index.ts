@@ -1,1 +1,1 @@
-export { WindowScrollbar } from './window-scrollbar';
+export { WindowScrollbar } from '@codegena/ui-unified/scrolling';

@@ -1,16 +1,27 @@
-import { GradientButton } from '@codegena/ui-unified/buttons';
 import Link from '@docusaurus/core/lib/client/exports/Link';
 import type OriginalLink from '@docusaurus/theme-classic/lib/theme/PaginatorNavLink';
 import { clsx } from 'clsx';
 import type { ReactElement } from 'react';
 
+import { PaginatorNavLinkStyles } from './paginator-nav-link.styles';
+
 export default function PaginatorNavLink({
+  accessibleLabel,
+  category,
   isNext,
   permalink,
   title,
-}: Parameters<typeof OriginalLink>[0]): ReactElement {
+}: Parameters<typeof OriginalLink>[0] & {
+  accessibleLabel?: string;
+  category?: string;
+}): ReactElement {
+  const renderedCategoryLabel = category
+    ? <div className="pagination-nav__sublabel">{category}</div>
+    : null;
+
   return (
-    <GradientButton
+    <PaginatorNavLinkStyles
+      aria-label={accessibleLabel}
       className={clsx('pagination-nav__link', {
         'pagination-nav__link--next': isNext,
         'pagination-nav__link--prev': !isNext,
@@ -19,7 +30,8 @@ export default function PaginatorNavLink({
       to={permalink}
       variant="outlined"
     >
+      {renderedCategoryLabel}
       <span className="pagination-nav__label">{title}</span>
-    </GradientButton>
+    </PaginatorNavLinkStyles>
   );
 }

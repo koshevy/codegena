@@ -55,7 +55,7 @@ themes.forEach(({ colorScheme, label }) => {
 
     await toggle.click();
     await coreFeatures.click();
-    await expect(page).toHaveURL('/docs/core-features');
+    await expect(page).toHaveURL('/docs/overview/core-features');
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
 
     await toggle.click();

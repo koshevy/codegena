@@ -1,7 +1,7 @@
 import type { FeatureTraits } from '../feature-story';
 
 export const dataEngineTraits: FeatureTraits = {
-  documentationHref: '/docs/core-features#graph-and-search',
+  documentationHref: '/docs/overview/core-features#graph-and-search',
   description: [
     'Codegena stores generated files, directories, declarations, source',
     'locations, and their relationships in its own graph format.',

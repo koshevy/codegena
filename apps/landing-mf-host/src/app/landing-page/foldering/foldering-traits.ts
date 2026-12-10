@@ -1,7 +1,7 @@
 import type { FeatureTraits } from '../feature-story';
 
 export const folderingTraits: FeatureTraits = {
-  documentationHref: '/docs/core-features#generated-output',
+  documentationHref: '/docs/overview/core-features#generated-output',
   description: [
     'Real-world APIs can yield thousands of declarations: GitHub’s API has',
     'more than 5,000. Codegena groups generated files by their names,',

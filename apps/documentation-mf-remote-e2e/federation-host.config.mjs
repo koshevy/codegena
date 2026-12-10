@@ -13,7 +13,7 @@ export default {
       import.meta.dirname,
       '../../dist/apps/documentation-mf-remote-e2e/host',
     ),
-    publicPath: 'auto',
+    publicPath: '/',
     uniqueName: 'documentation_test_host',
     clean: true,
   },

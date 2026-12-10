@@ -204,11 +204,11 @@ The desktop dolly case captures the full-screen handoff while conversion waits.
 
 - **Implemented · P0 — DOCS-00:** Hold the Nx-configured remote download, check the HTML
   preloader, then display documentation and dismiss the line.
-- **Implemented · P0 — DOCS-01:** Open `/docs/core-features` directly, follow
+- **Implemented · P0 — DOCS-01:** Open `/docs/overview/core-features` directly, follow
   an article link, use Back/Forward, and reload the article at its browser URL.
-- **Implemented · P0 — DOCS-02:** Open Docs through the desktop header.
-  The docs header is transparent at the top and shares the landing header’s
-  surface, height, and shadow after scrolling.
+- **Implemented · P0 — DOCS-02:** Open the docs home through the desktop header
+  and follow Get started. The docs header is transparent at the top and shares
+  the landing header’s surface, height, and shadow after scrolling.
 - **Implemented · P0 — DOCS-03:** Confirm landing does not fetch remote entries
   until navigation requests one. Open Docs through the footer and landing menu
   on desktop and iPhone 15.
@@ -244,6 +244,19 @@ The desktop dolly case captures the full-screen handoff while conversion waits.
   and light themes at narrow desktop and mobile widths. Its drawer and backdrop
   fill the viewport. Dismiss it through the backdrop or close button, navigate
   to an article, and switch to the main menu without clipping its links.
+
+- **Implemented · P1 — DOCS-17:** Check that the sidebar pins at the top
+  when compact. Expand Plugins and Tools, then scroll the page until the
+  sidebar pins at its lower edge and Blog becomes visible. Resize the viewport
+  while it is bottom-pinned, then scroll back up
+  until the sidebar pins at the top while the page continues scrolling.
+  Check the bottom padding and static section titles.
+- **Implemented · P1 — DOCS-18:** Expand Plugins for the first time on
+  Promising areas and check that the list never overlaps the Quality section.
+- **Implemented · P1 — DOCS-19:** Follow an article heading from the desktop
+  contents menu, then scroll to the next heading and check that the highlight moves.
+- **Implemented · P0 — DOCS-20:** Fail the documentation remote download,
+  verify the recovery placeholder, and reload the same article successfully.
 
 Every documentation journey checks browser diagnostics. The desktop-only header
 case follows the existing `@desktop-menu` convention; other cases run on both devices.

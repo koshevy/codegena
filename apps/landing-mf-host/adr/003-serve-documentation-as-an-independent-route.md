@@ -27,7 +27,8 @@ decision-makers: Codegena project maintainers
 - **⏳ First paint:** Host HTML links to the shared UI theme reset so the
   background and loading line can render before scripts. The first committed
   route or route error removes the startup class. The router still owns
-  pending states for later navigation.
+  pending states for later navigation. Route errors use the host recovery
+  screen and write diagnostics to the browser console.
 - **💾 Files:** Startup registers the build-specific PWA worker after the first
   route commits. Ordinary browsing can use the file cache before a feature
   needs to connect a companion. See the

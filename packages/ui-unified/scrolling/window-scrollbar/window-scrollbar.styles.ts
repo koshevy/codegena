@@ -1,8 +1,6 @@
-import {
-  createScrollbarColors,
-  scrollbarSize,
-} from '@codegena/ui-unified/scrolling';
 import { type CSSObject, type Theme } from '@mui/material/styles';
+
+import { createScrollbarColors, scrollbarSize } from '../scrollbar-theme';
 
 /**
  * Themes only the document overlay; editor and inner scrollbars keep their owners.

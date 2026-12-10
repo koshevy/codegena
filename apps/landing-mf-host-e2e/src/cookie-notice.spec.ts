@@ -2,13 +2,13 @@ import { expect, test } from '../fixtures';
 import { observeLandingDiagnostics, scrollLandingTo } from './landing-journey';
 
 const documentationPages = [
-  { path: '/docs', title: 'Get started' },
+  { path: '/docs', title: 'Codegena documentation' },
   { path: '/docs/roadmap-and-status', title: 'Roadmap and status' },
   { path: '/docs/core-features', title: 'Core features' },
-  { path: '/docs/extend', title: 'Extend' },
-  { path: '/docs/contribute', title: 'Contribute' },
+  { path: '/docs/extend', title: 'Create own plugin' },
+  { path: '/docs/contribute', title: 'Contribute to the Codegena' },
   { path: '/docs/security', title: 'Security' },
-  { path: '/docs/personal-data-privacy', title: 'Personal data privacy' },
+  { path: '/docs/quality/personal-data-privacy', title: 'Personal data privacy' },
   { path: '/docs/faq', title: 'FAQ' },
   { path: '/docs/about', title: 'About' },
   { path: '/docs/contacts', title: 'Contacts' },
@@ -40,7 +40,7 @@ test('01.25 — decline analytics on the first visit and reload', async ({ page 
       includeHidden: true,
     })).toHaveCount(0);
     await expect(notice.getByRole('link', { name: 'Privacy policy' }))
-      .toHaveAttribute('href', '/docs/personal-data-privacy');
+      .toHaveAttribute('href', '/docs/quality/personal-data-privacy');
 
     const repository = notice.getByRole('link', { name: 'repository' });
 
@@ -124,7 +124,7 @@ for (const action of ['Accept all', 'Disable analytics']) {
       .toBeVisible();
     await expect(notice).toBeHidden();
 
-    await page.goto('/docs/personal-data-privacy');
+    await page.goto('/docs/quality/personal-data-privacy');
     await expect(page.getByRole('heading', { level: 1, name: 'Personal data privacy' }))
       .toBeVisible();
     await expect(notice).toBeHidden();

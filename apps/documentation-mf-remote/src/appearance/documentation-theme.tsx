@@ -1,4 +1,5 @@
 import { CodegenaDarkTheme, CodegenaLightTheme } from '@codegena/ui-theme';
+import { WindowScrollbar } from '@codegena/ui-unified/scrolling';
 import CssBaseline from '@mui/material/CssBaseline';
 import { ThemeProvider } from '@mui/material/styles';
 import type { ReactElement, ReactNode } from 'react';
@@ -18,6 +19,7 @@ export function DocumentationTheme({ children }: { children: ReactNode }): React
   return (
     <ThemeProvider theme={theme}>
       <CssBaseline />
+      <WindowScrollbar />
       <DocumentationThemeStyles
         className={documentationRootClassName}
         data-header-scrolled={isHeaderScrolled}

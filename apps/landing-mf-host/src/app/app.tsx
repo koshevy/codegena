@@ -9,10 +9,17 @@ interface AppProps {
   devModeEnv: DevModeEnv;
 }
 
+function reportRouteError(error: unknown): void {
+  console.error('Unable to open this page.', error);
+}
+
 export function App({ router, devModeEnv }: AppProps): ReactElement {
   return (
     <AppProviders devModeEnv={devModeEnv}>
-      <RouterProvider router={router} />
+      <RouterProvider
+        onError={reportRouteError}
+        router={router}
+      />
     </AppProviders>
   );
 }

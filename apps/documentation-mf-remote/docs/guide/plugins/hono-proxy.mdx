@@ -1,0 +1,17 @@
+---
+title: Hono proxy
+---
+
+The proposed Hono proxy would turn selected OpenAPI operations into forwarding
+routes. A project could expose a smaller API surface while retaining the
+upstream paths, methods, and response types described in the specification.
+
+## What the application configures
+
+The application would choose which operations to expose and provide the
+upstream origin, credentials, and forwarding rules. For instance, it could
+expose a read-only public catalog while keeping administrative operations
+private. Route generation would use the specification, while deployment
+policy would belong to the proxy application.
+
+> **Status · Under consideration**

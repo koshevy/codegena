@@ -6,7 +6,7 @@ test('mounts the exposed App and uses browser URLs for article navigation', asyn
 }) => {
   await page.goto('http://127.0.0.1:8114');
   await expect(page.getByRole('heading', {
-    name: 'Get started',
+    name: 'Codegena documentation',
     level: 1,
   })).toBeVisible();
 
@@ -17,7 +17,7 @@ test('mounts the exposed App and uses browser URLs for article navigation', asyn
     name: 'Core features',
     level: 1,
   })).toBeVisible();
-  await expect(page).toHaveURL('http://127.0.0.1:8114/core-features');
+  await expect(page).toHaveURL('http://127.0.0.1:8114/overview/core-features');
 
   await page.reload();
   await expect(page.getByRole('heading', {

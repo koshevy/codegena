@@ -7,6 +7,7 @@ import { type ReactElement, useId, useLayoutEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 
 import { RouteErrorStyles } from './route-error.styles';
+import { HostLink } from '../navigation';
 
 function reloadPage(): void {
   window.location.reload();
@@ -51,6 +52,7 @@ export function RouteError(): ReactElement {
             Reload page
           </Button>
           <Button
+            component={HostLink}
             href={`/${search}`}
             variant="outlined"
           >

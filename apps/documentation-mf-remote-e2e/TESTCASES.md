@@ -3,13 +3,23 @@
 Run `npm exec -- nx run documentation-mf-remote-e2e:e2e`.
 Use headless desktop Chrome and iPhone 15 with isolated contexts and no retries.
 
-- **Implemented · P0 — Documentation navigation:** Open Roadmap and status, Get started,
-  About, Contacts, then visit
-  Core features, Extend, Contribute, Security, Personal data privacy, FAQ, and
-  Blog. Each destination has its own heading and working navigation.
-- **Implemented · P0 — Narrow navigation:** Open the documentation menu at
-  narrow desktop and mobile widths. Article links remain visible below the
-  header; choosing one opens that article and closes the menu.
+- **Implemented · P0 — Documentation home:** Open the root page and follow Get started.
+  Check that an old Generate TypeScript bookmark redirects without a hydration
+  error in the prebuilt docs.
+- **Implemented · P0 — Documentation navigation:** Open articles in Overview, Guide,
+  Quality, and Project info. Verify that the old Core features bookmark still opens
+  the article at its new URL.
+- **Implemented · P0 — Desktop sidebar:** Expand and collapse Tools from the
+  keyboard, then open Playground standalone. Check the active article link.
+- **Implemented · P0 — Breadcrumbs:** Open Create own plugin and read its ordered
+  trail. Check that the current item uses the same text color as its parent.
+  Follow Home and use browser Back to restore the original article URL and trail.
+- **Implemented · P0 — Article pagination:** Follow Previous to UI Playground,
+  return to TypeScript library, and follow Next into Extend and contributing.
+  The link labels identify each destination's category.
+- **Implemented · P0 — Narrow navigation:** At narrow desktop and mobile widths,
+  open the docs menu and navigate to CLI, AJV validators, and Plugin for Codex.
+  Selecting an article closes the menu.
 - **Implemented · P0 — Shared appearance:** Switch between light and dark themes.
   The page, shared code editor, logo, and footer follow the selected mode.
 - **Implemented · P0 — Local code editor:** Open a code example and verify readable,

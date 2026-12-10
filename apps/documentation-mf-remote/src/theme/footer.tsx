@@ -7,19 +7,19 @@ import { useHostLink } from '../navigation';
 
 const navigation = [
   { href: '/roadmap-and-status', label: 'Roadmap and status' },
-  { href: '/', label: 'Get started' },
-  { href: '/core-features', label: 'Core features' },
-  { href: '/extend', label: 'Extend' },
-  { href: '/contribute', label: 'Contribute' },
-  { href: '/faq', label: 'FAQ' },
+  { href: '/guide/get-started', label: 'Get started' },
+  { href: '/overview/core-features', label: 'Core features' },
+  { href: '/guide/extend-and-contributing/create-own-plugin', label: 'Extend' },
+  { href: '/guide/extend-and-contributing/contribute', label: 'Contribute' },
+  { href: '/overview/faq', label: 'FAQ' },
   { href: '/blog', label: 'Blog' },
   { href: '/about', label: 'About' },
   { href: '/contacts', label: 'Contacts' },
 ];
 
 const policies = [
-  { href: '/security', label: 'Security' },
-  { href: '/personal-data-privacy', label: 'Personal data privacy' },
+  { href: '/quality/security', label: 'Security' },
+  { href: '/quality/personal-data-privacy', label: 'Personal data privacy' },
 ];
 
 export default function Footer(): ReactElement {

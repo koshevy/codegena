@@ -222,7 +222,7 @@ test('01.18 — restore a saved position after the feature bundle loads', async 
   await page.goto('/?testingMode=true');
   await scrollLandingTo(page, featureScrollTop);
   await page.goto('/docs');
-  await expect(page.getByRole('heading', { name: 'Get started', level: 1 }))
+  await expect(page.getByRole('heading', { name: 'Codegena documentation', level: 1 }))
     .toBeVisible();
 
   const resume = Promise.withResolvers<void>();

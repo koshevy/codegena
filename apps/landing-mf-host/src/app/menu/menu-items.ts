@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 
 export const repositoryHref = 'https://github.com/koshevy/codegena';
-export const privacyPolicyHref = '/docs/personal-data-privacy';
+export const privacyPolicyHref = '/docs/quality/personal-data-privacy';
 
 export const menuItems = [
   { href: '/docs', icon: BookOpen, label: 'Docs' },
@@ -27,9 +27,12 @@ export const menuItems = [
   { href: '/playground', icon: HockeyStick, label: 'Playground' },
 ] as const;
 
-export const menuAction = { href: '/docs', label: 'Get started' } as const;
+export const menuAction = {
+  href: '/docs/guide/get-started',
+  label: 'Get started',
+} as const;
 
 export const policyItems = [
-  { href: '/docs/security', label: 'Security' },
+  { href: '/docs/quality/security', label: 'Security' },
   { href: privacyPolicyHref, label: 'Personal data privacy' },
 ] as const;
