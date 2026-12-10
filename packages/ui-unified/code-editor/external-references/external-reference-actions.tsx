@@ -20,12 +20,14 @@ import { CodeEditorGlyphButtonStyles } from '../code-editor-glyph-button.styles'
 
 interface ExternalReferenceActionsProps {
   declaration: ReactNode;
+  getReferencePath?: (moduleSpecifier: string) => string | undefined;
   onReferenceClick: (reference: CodeEditorExternalReference) => void;
   references: LocatedExternalReference[];
 }
 
 export function ExternalReferenceActions({
   declaration,
+  getReferencePath,
   onReferenceClick,
   references,
 }: ExternalReferenceActionsProps): ReactElement {
@@ -51,6 +53,7 @@ export function ExternalReferenceActions({
   const renderedActions = references.map((reference) => (
     <ExternalReferenceButton
       key={reference.column}
+      getReferencePath={getReferencePath}
       onReferenceClick={onReferenceClick}
       reference={reference}
       showLabel

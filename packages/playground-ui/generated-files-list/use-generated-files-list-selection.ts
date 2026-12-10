@@ -28,10 +28,7 @@ interface GeneratedFilesListSelection {
   expandedItems: string[];
   handleItemClick: (event: MouseEvent, itemId: string) => void;
   getContextActions: (nodeId: string) => GraphNodeContextActions;
-  handleSelectedItemsChange: (
-    event: SyntheticEvent | null,
-    ids: string[],
-  ) => void;
+  handleSelectedItemsChange: (event: SyntheticEvent | null, ids: string[]) => void;
   handleWarningClick: (nodeId: string, log: GraphPayloadLog) => void;
   rootRef: RefObject<HTMLDivElement | null>;
   selectedNodeIds: Set<string>;
@@ -47,6 +44,7 @@ interface GeneratedFilesListSelectionOptions {
   onExpandedFileIdsChange?: GeneratedFilesListProps['onExpandedFileIdsChange'];
   onSelectChange?: GeneratedFilesListProps['onSelectChange'];
   onWarningClick?: GeneratedFilesListProps['onWarningClick'];
+  referenceSelection?: GeneratedFilesListProps['referenceSelection'];
 }
 
 const emptyImplicitSelectedNodeIds: string[] = [];
@@ -60,6 +58,7 @@ export function useGeneratedFilesListSelection({
   onExpandedFileIdsChange,
   onSelectChange,
   onWarningClick,
+  referenceSelection,
 }: GeneratedFilesListSelectionOptions): GeneratedFilesListSelection {
   const [explicitSelectedIds, setExplicitSelectedIds] = useState<Set<string>>(
     () => new Set(defaultSelectedNodeIds),
@@ -127,6 +126,7 @@ export function useGeneratedFilesListSelection({
     graphNodes: graph.nodes,
     isActive,
     locallyChangedNodeIdRef,
+    referenceSelection,
     selectedNodeIds: defaultSelectedNodeIds,
     setExpandedItems,
   });

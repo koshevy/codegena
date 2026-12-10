@@ -9,7 +9,7 @@ test('adds and reveals a local import in the mobile editor', async ({ page }) =>
   await page.getByRole('button', { exact: true, name: 'TypeScript' }).tap();
 
   const details = page.getByRole('region', { name: 'Generated file details' });
-  const glyphName = 'Explore file ./status.js';
+  const glyphName = 'Explore file /status.js';
   const referenceLine = details.locator('[data-line][data-active]').filter({
     has: page.getByRole('button', { exact: true, name: glyphName }),
   });

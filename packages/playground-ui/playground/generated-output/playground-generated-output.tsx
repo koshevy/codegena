@@ -27,6 +27,7 @@ export function PlaygroundGeneratedOutput({
   onSortModeChange,
   onToggleDetails,
   onWarningClick,
+  referenceSelection,
   selectedNodeIds,
   sortMode,
   sourceOpen,
@@ -226,6 +227,7 @@ export function PlaygroundGeneratedOutput({
           onShowInDetails={onShowInDetails}
           onVisibleEdgeRelationsChange={handleVisibleEdgeRelationsChange}
           onWarningClick={onWarningClick}
+          referenceSelection={referenceSelection}
           selectedNodeIds={selectedNodeIds}
           sortMode={sortMode}
           sourceOpen={sourceOpen}

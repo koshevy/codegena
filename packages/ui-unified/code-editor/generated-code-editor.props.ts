@@ -20,6 +20,7 @@ interface MinimalGeneratedCodeEditorProps extends HighlightGeneratedCodeEditorPr
 export type GeneratedCodeEditorProps = (
   FullGeneratedCodeEditorProps | MinimalGeneratedCodeEditorProps
 ) & {
+  getReferencePath?: (moduleSpecifier: string) => string | undefined;
   loadingContent?: ReactNode;
   onExternalReferenceClick?: (reference: CodeEditorExternalReference) => void;
 };

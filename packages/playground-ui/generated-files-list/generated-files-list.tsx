@@ -36,6 +36,7 @@ export function GeneratedFilesList({
   onNodeContextMenu,
   onExpandedFileIdsChange,
   onWarningClick,
+  referenceSelection,
   sortMode = 'filename',
   title,
 }: GeneratedFilesListProps): ReactElement {
@@ -58,6 +59,7 @@ export function GeneratedFilesList({
     onExpandedFileIdsChange,
     onSelectChange,
     onWarningClick,
+    referenceSelection,
   });
 
   const fileGroups = useGeneratedFilesTree(graph.nodes, sortMode);
@@ -141,6 +143,7 @@ export function GeneratedFilesList({
       onSelect={handleItemClick}
       onToggle={handleToggleItem}
       onWarningClick={handleWarningClick}
+      referenceSelection={referenceSelection}
       rootRef={rootRef}
       selectedNodeIds={selectedNodeIds}
       shouldShowFullFilePath={shouldShowFullFilePath}

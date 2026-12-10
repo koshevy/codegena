@@ -104,12 +104,12 @@ test('switches to Show selected when following a local import', async ({
 
   const localImport = details.getByRole('button', {
     exact: true,
-    name: 'Explore file ./status',
+    name: 'Explore file /status',
   });
 
   await expect(localImport.locator('svg.lucide-file-input')).toBeVisible();
   await localImport.hover();
-  await expect(page.getByRole('tooltip', { name: 'Explore file ./status' }))
+  await expect(page.getByRole('tooltip', { name: 'Explore file /status' }))
     .toBeVisible();
   await localImport.click();
   await expect(showSelected).toHaveAttribute('aria-pressed', 'true');

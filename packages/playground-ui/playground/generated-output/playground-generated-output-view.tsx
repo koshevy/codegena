@@ -52,6 +52,7 @@ export const PlaygroundGeneratedOutputView = memo(function GeneratedOutputView({
   onExpandAllDirectories,
   onDeclarationGlyphClick,
   onWarningClick,
+  referenceSelection,
   selectedNodeIds,
   sortMode,
   sourceOpen,
@@ -177,6 +178,7 @@ export const PlaygroundGeneratedOutputView = memo(function GeneratedOutputView({
           onExpandedFileIdsChange={onExpandedFileIdsChange}
           onNodeContextMenu={handleNodeContextMenu}
           onWarningClick={onWarningClick}
+          referenceSelection={referenceSelection}
           sortMode={sortMode}
         />
       </Box>

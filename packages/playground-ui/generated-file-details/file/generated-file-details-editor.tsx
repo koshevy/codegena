@@ -3,6 +3,7 @@ import type {
   GraphPayloadItemNode,
   GraphPayloadSourceLocation,
 } from '@codegena/graph-core';
+import { getRootRelativeFileReference } from '@codegena/playground-ui/graph-utils';
 import {
   type CodeEditorExternalReference,
   type CodeEditorGlyph,
@@ -64,6 +65,16 @@ export function GeneratedFileDetailsEditor({
     ? handleExternalReferenceClick
     : undefined;
 
+  const getReferencePath = useCallback((moduleSpecifier: string): string | undefined => {
+    const path = getRootRelativeFileReference(file.data.fileName, moduleSpecifier);
+
+    if (path === undefined) {
+      return;
+    }
+
+    return path === '.' ? '/' : `/${path}`;
+  }, [file.data.fileName]);
+
   const glyphs = useMemo<CodeEditorGlyph[]>(() => (
     declarations.flatMap((item): CodeEditorGlyph[] => {
       const { line } = item.data;
@@ -104,6 +115,7 @@ export function GeneratedFileDetailsEditor({
     <GeneratedCodeEditor
       {...editorMode}
       ariaLabel={editorLabel}
+      getReferencePath={getReferencePath}
       glyphs={glyphs}
       height={height}
       loadingContent={<EditorSkeleton label={loadingLabel} />}

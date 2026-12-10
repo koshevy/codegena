@@ -38,6 +38,9 @@ Graph, tree, source glyphs, and file details all refer to the same declarations.
     The editor sends an event to Playground. Playground adds a new target
     through the same selection rule as a Shift-click on a file node and
     passes the selection to Graph, List, and Details.
+    Local reference labels show the path from the generated root. Both List
+    and Details scroll to the target even when it is already selected. When a
+    reference is followed in Graph, List reveals the target when opened.
     Package references open the npm package page in a new tab.
     Local lookup checks the exact path, configured extension substitutions,
     extensionless file candidates, then directory entry files.

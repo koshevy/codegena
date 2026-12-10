@@ -10,12 +10,14 @@ import { ExternalRelationTypeIcon } from '../../icons/external-relation-type-ico
 import { CodeEditorGlyphButtonStyles } from '../code-editor-glyph-button.styles';
 
 interface ExternalReferenceButtonProps {
+  getReferencePath?: (moduleSpecifier: string) => string | undefined;
   onReferenceClick: (reference: CodeEditorExternalReference) => void;
   reference: CodeEditorExternalReference;
   showLabel?: boolean;
 }
 
 export function ExternalReferenceButton({
+  getReferencePath,
   onReferenceClick,
   reference,
   showLabel = false,
@@ -24,12 +26,12 @@ export function ExternalReferenceButton({
   const packageName = getNpmPackageName(moduleSpecifier);
   const iconType = packageName ? 'package' : relationType;
 
-  const moduleLabel = isRelativeModuleSpecifier(moduleSpecifier)
-    ? 'Explore file'
-    : 'Explore module';
+  const isLocalFile = isRelativeModuleSpecifier(moduleSpecifier);
+  const moduleLabel = isLocalFile ? 'Explore file' : 'Explore module';
+  const referencePath = isLocalFile ? getReferencePath?.(moduleSpecifier) : undefined;
   const label = packageName
     ? `Explore package ${packageName}`
-    : `${moduleLabel} ${moduleSpecifier}`;
+    : `${moduleLabel} ${referencePath ?? moduleSpecifier}`;
 
   const handleClick = useCallback((event: MouseEvent<HTMLButtonElement>): void => {
     event.stopPropagation();

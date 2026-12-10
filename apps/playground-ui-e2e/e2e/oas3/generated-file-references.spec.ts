@@ -19,7 +19,7 @@ test('follows an import and type re-export in the graph', async ({ page }) => {
 
   await details.getByRole('button', {
     exact: true,
-    name: 'Explore file ./health/check-liveness',
+    name: 'Explore file /health/check-liveness',
   }).click();
   await expect(page.getByRole('button', { name: 'Collapse ./health directory' }))
     .toBeVisible();
@@ -33,10 +33,12 @@ test('follows an import and type re-export in the graph', async ({ page }) => {
     exact: true,
   })).toBeVisible();
 
-  await details.getByRole('button', {
+  const reexport = details.getByRole('button', {
     exact: true,
-    name: 'Explore file ./response-health-check-liveness',
-  }).click();
+    name: 'Explore file /health/check-liveness/response-health-check-liveness',
+  });
+
+  await reexport.click();
 
   await expect(page.getByRole('group', {
     exact: true,
@@ -44,6 +46,36 @@ test('follows an import and type re-export in the graph', async ({ page }) => {
   })).toBeInViewport();
   await expect(details.getByRole('heading', { level: 6 }))
     .toHaveText([nestedBarrel, nestedResponse, 'index.ts']);
+
+  const response = details.getByRole('heading', { exact: true, name: nestedResponse });
+
+  const getResponseOffset = async (): Promise<number> => {
+    const [responseTop, detailsTop] = await Promise.all([
+      response.evaluate((element) => element.getBoundingClientRect().top),
+      details.evaluate((element) => element.getBoundingClientRect().top),
+    ]);
+
+    return Math.abs(responseTop - detailsTop);
+  };
+
+  await expect.poll(getResponseOffset).toBeLessThan(48);
+  await response.hover();
+  await page.mouse.wheel(0, -500);
+  await expect.poll(getResponseOffset).toBeGreaterThan(48);
+  await reexport.click();
+  await expect.poll(getResponseOffset).toBeLessThan(48);
+
+  await page.getByRole('button', { exact: true, name: 'List' }).click();
+
+  const tree = page.getByRole('tree', { name: 'Generated files' });
+  const responseRow = tree.getByRole('treeitem', {
+    name: new RegExp(RegExp.escape(nestedResponse)),
+  });
+
+  await expect(responseRow).toHaveAttribute('aria-checked', 'true');
+  await expect(responseRow.getByText('response-health-check-liveness.ts', {
+    exact: true,
+  })).toBeInViewport();
 });
 
 test('adds referenced files to the existing selection in the list', async ({ page }) => {
@@ -58,7 +90,7 @@ test('adds referenced files to the existing selection in the list', async ({ pag
   const details = page.getByRole('region', { name: detailsName });
   const rootImport = details.getByRole('button', {
     exact: true,
-    name: 'Explore file ./health/check-liveness',
+    name: 'Explore file /health/check-liveness',
   });
 
   const fileNames = details.getByRole('heading', { level: 6 });
@@ -82,7 +114,7 @@ test('adds referenced files to the existing selection in the list', async ({ pag
 
   const reexport = details.getByRole('button', {
     exact: true,
-    name: 'Explore file ./response-health-check-liveness',
+    name: 'Explore file /health/check-liveness/response-health-check-liveness',
   });
 
   await expect(reexport.locator('svg.lucide-file-output')).toBeVisible();
@@ -98,7 +130,7 @@ test('adds referenced files to the existing selection in the list', async ({ pag
   await expect(fileNames).toHaveText([nestedBarrel, nestedResponse, 'index.ts']);
 });
 
-test('reveals a parent-relative import from a collapsed list directory', async ({
+test('scrolls back to a referenced file even when it is already selected', async ({
   page,
 }) => {
   await page.goto(getStoryUrl('codegena-playground--directory-hierarchy'));
@@ -139,10 +171,16 @@ test('reveals a parent-relative import from a collapsed list directory', async (
   await originEditor.getByRole('textbox').press('Control+End');
   await expect(activeLine).not.toHaveText('1');
 
-  await details.getByRole('button', {
+  const referenceLabel = 'Explore file /items/_common/full-item';
+  const reference = originEditor.getByRole('button', {
     exact: true,
-    name: 'Explore file ../_common/full-item',
-  }).click();
+    name: referenceLabel,
+  });
+
+  await reference.hover();
+  await expect(page.getByRole('tooltip', { exact: true, name: referenceLabel }))
+    .toBeVisible();
+  await reference.click();
 
   const target = tree.getByRole('treeitem', {
     name: /items\/_common\/full-item\.ts/,
@@ -156,6 +194,24 @@ test('reveals a parent-relative import from a collapsed list directory', async (
     'items/_common/full-item.ts',
     originPath,
   ]);
+
+  const header = page.getByRole('group', { name: 'Generated output header' });
+  const targetLabel = target.getByText('full-item.ts', { exact: true });
+
+  await header.click({ button: 'right' });
+  await page.getByRole('menuitem', { name: 'Expand all directories' }).click();
+  await targetLabel.hover();
+  await page.mouse.wheel(0, 1000);
+  await expect(targetLabel).not.toBeInViewport();
+
+  await page.getByRole('button', { exact: true, name: 'Graph' }).click();
+  await page.getByRole('button', { exact: true, name: 'List' }).click();
+  await expect(targetLabel).not.toBeInViewport();
+
+  await reference.click();
+  await expect(targetLabel).toBeInViewport();
+  await expect(target).toHaveAttribute('aria-checked', 'true');
+  await expect(origin).toHaveAttribute('aria-checked', 'true');
 });
 
 test('resolves a directory import to its configured entry file', async ({ page }) => {
@@ -170,7 +226,7 @@ test('resolves a directory import to its configured entry file', async ({ page }
 
   await details.getByRole('button', {
     exact: true,
-    name: 'Explore file ./health/check-liveness',
+    name: 'Explore file /health/check-liveness',
   }).click();
 
   const entryFile = 'health/check-liveness/health-check-liveness-response.ts';

@@ -21,12 +21,14 @@ function renderReferenceGlyph(
   references: LocatedExternalReference[],
   declaration: ReactNode,
   onReferenceClick: (reference: CodeEditorExternalReference) => void,
+  getReferencePath?: (moduleSpecifier: string) => string | undefined,
 ): ReactElement {
   const shouldGroupActions = references.length > 1 || Boolean(declaration);
 
   const renderedGroupedActions = shouldGroupActions && (
     <ExternalReferenceActions
       declaration={declaration}
+      getReferencePath={getReferencePath}
       onReferenceClick={onReferenceClick}
       references={references}
     />
@@ -34,6 +36,7 @@ function renderReferenceGlyph(
 
   return renderedGroupedActions || (
     <ExternalReferenceButton
+      getReferencePath={getReferencePath}
       onReferenceClick={onReferenceClick}
       reference={references[0]}
     />
@@ -44,6 +47,7 @@ export function useExternalReferenceGlyphs(
   source: string,
   glyphs: readonly CodeEditorGlyph[] | undefined,
   onReferenceClick?: (reference: CodeEditorExternalReference) => void,
+  getReferencePath?: (moduleSpecifier: string) => string | undefined,
 ): readonly CodeEditorGlyph[] | undefined {
   const [parsed, setParsed] = useState<ParsedReferences>();
   const isEnabled = onReferenceClick !== undefined;
@@ -84,11 +88,13 @@ export function useExternalReferenceGlyphs(
         references,
         glyphsByLine.get(line),
         onReferenceClick,
+        getReferencePath,
       ));
     });
 
     return Array.from(glyphsByLine, ([line, content]) => ({ content, line }));
   }, [
+    getReferencePath,
     glyphs,
     onReferenceClick,
     parsed,

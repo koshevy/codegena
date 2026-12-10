@@ -19,17 +19,25 @@ import type { PlaygroundNavigationState } from './use-playground-navigation-stat
 export function useExternalReferenceNavigation(
   graph: GraphPayload,
   {
+    latestWarningFocusRef,
     selectedNodeIds,
+    setFocusedFileId,
+    setFocusedWarning,
+    setFocusRevision,
     setReferenceSelection,
-  }: Pick<PlaygroundNavigationState, 'selectedNodeIds' | 'setReferenceSelection'>,
+  }: Pick<
+    PlaygroundNavigationState,
+    'latestWarningFocusRef'
+    | 'selectedNodeIds'
+    | 'setFocusedFileId'
+    | 'setFocusedWarning'
+    | 'setFocusRevision'
+    | 'setReferenceSelection'
+  >,
   handleSelectFileFromDetails: ReturnType<typeof usePlaygroundDetailsFileSelection>,
   setDetailsScope?: (scope: GeneratedFileDetailsScope) => void,
 ): GeneratedFileExternalReferenceHandler {
   const resolution = useContext(FileReferenceResolutionContext);
-
-  const showSelectedFiles = useCallback((): void => {
-    setDetailsScope?.('selected');
-  }, [setDetailsScope]);
 
   return useCallback((fromFileId, { line, moduleSpecifier }): void => {
     const isRelative = isRelativeModuleSpecifier(moduleSpecifier);
@@ -38,15 +46,24 @@ export function useExternalReferenceNavigation(
       ? findLocalFileReference(graph.nodes, fromFileId, moduleSpecifier, resolution)
       : undefined;
 
-    const canFollowFile = file && file.id !== fromFileId;
+    if (file) {
+      const selectReference = (): void => {
+        setReferenceSelection({ fileId: fromFileId, line, targetFileId: file.id });
+        setDetailsScope?.('selected');
+        setFocusedFileId(file.id);
+        setFocusRevision((revision) => revision + 1);
+      };
 
-    if (canFollowFile) {
       if (selectedNodeIds.includes(file.id)) {
-        showSelectedFiles();
+        latestWarningFocusRef.current = undefined;
+        setFocusedWarning(undefined);
+        selectReference();
       }
       else {
-        handleSelectFileFromDetails(file.id, true, undefined, showSelectedFiles);
+        handleSelectFileFromDetails(file.id, true, undefined, selectReference);
       }
+
+      return;
     }
 
     setReferenceSelection({ fileId: fromFileId, line });
@@ -65,9 +82,13 @@ export function useExternalReferenceNavigation(
   }, [
     graph,
     handleSelectFileFromDetails,
+    latestWarningFocusRef,
     resolution,
     selectedNodeIds,
+    setDetailsScope,
+    setFocusedFileId,
+    setFocusedWarning,
+    setFocusRevision,
     setReferenceSelection,
-    showSelectedFiles,
   ]);
 }

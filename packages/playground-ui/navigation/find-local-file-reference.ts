@@ -1,5 +1,6 @@
 import type { GraphPayloadGroupNode, GraphPayloadNode } from '@codegena/graph-core';
-import { dirname, extname, join } from 'pathe';
+import { getRootRelativeFileReference } from '@codegena/playground-ui/graph-utils';
+import { extname, join } from 'pathe';
 
 import type { FileReferenceResolutionOptions } from './file-reference-resolution-context';
 
@@ -23,9 +24,9 @@ export function findLocalFileReference(
     return;
   }
 
-  const path = join(dirname(origin.data.fileName), moduleSpecifier);
+  const path = getRootRelativeFileReference(origin.data.fileName, moduleSpecifier);
 
-  if (path === '..' || path.startsWith('../')) {
+  if (path === undefined) {
     return;
   }
 

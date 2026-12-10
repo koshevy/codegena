@@ -1,4 +1,7 @@
 import type { GraphPayloadLog } from '@codegena/graph-core';
+import type {
+  GeneratedFileReferenceSelection,
+} from '@codegena/playground-ui/generated-file-details';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import {
   type KeyboardEvent,
@@ -28,6 +31,7 @@ interface VirtualGeneratedFilesTreeProps {
   onSelect: (event: MouseEvent<HTMLElement>, nodeId: string) => void;
   onToggle: (nodeId: string) => void;
   onWarningClick: (nodeId: string, log: GraphPayloadLog) => void;
+  referenceSelection?: GeneratedFileReferenceSelection;
   rootRef: RefObject<HTMLDivElement | null>;
   selectedNodeIds: Set<string>;
   shouldShowFullFilePath: boolean;
@@ -42,6 +46,7 @@ export function VirtualGeneratedFilesTree({
   onSelect,
   onToggle,
   onWarningClick,
+  referenceSelection,
   rootRef,
   selectedNodeIds,
   shouldShowFullFilePath,
@@ -71,6 +76,7 @@ export function VirtualGeneratedFilesTree({
   const markLocallySelected = useRevealVirtualGeneratedFileItem({
     defaultSelectedNodeIds,
     isActive,
+    referenceSelection,
     rows,
     virtualizer,
   });

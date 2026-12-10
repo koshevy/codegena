@@ -153,6 +153,25 @@ test('selects a virtual file leaf without an expand control', async ({ page }) =
   await expect(barrel).not.toHaveAttribute('aria-expanded', /./);
   await barrel.getByText('index.ts', { exact: true }).click();
   await expect(barrel).toHaveAttribute('aria-selected', 'true');
+
+  const response = 'apps/check-token/response-apps-check-token';
+  const target = tree.locator(`[data-node-id="${response}.ts"]`).getByRole('treeitem');
+  const details = page.getByRole('region', { name: 'Generated file details' });
+  const reference = details.getByRole('button', {
+    exact: true,
+    name: `Explore file /${response}`,
+  });
+
+  await reference.click();
+  await expect(target).toHaveAttribute('aria-selected', 'true');
+  await tree.hover();
+  await page.mouse.wheel(0, 2000);
+  await expect(target).toHaveCount(0);
+
+  await reference.click();
+  await expect(target).toBeInViewport();
+  await expect(target).toHaveAttribute('aria-selected', 'true');
+  await expect(barrel).toHaveAttribute('aria-selected', 'true');
 });
 
 test('keeps a newly selected directory visible after scrolling the large tree', async ({

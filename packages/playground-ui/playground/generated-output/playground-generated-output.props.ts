@@ -1,4 +1,7 @@
 import type { GraphPayload, GraphPayloadLog } from '@codegena/graph-core';
+import type {
+  GeneratedFileReferenceSelection,
+} from '@codegena/playground-ui/generated-file-details';
 import type { GeneratedFileSortMode, GeneratedView }
   from '@codegena/playground-ui/preferences';
 import type { Dispatch, SetStateAction } from 'react';
@@ -33,6 +36,7 @@ export interface PlaygroundGeneratedOutputProps {
   onSortModeChange: (sortMode: GeneratedFileSortMode) => void;
   onToggleDetails: () => void;
   onWarningClick: (log: GraphPayloadLog) => void;
+  referenceSelection?: GeneratedFileReferenceSelection;
   selectedNodeIds: string[];
   sortMode: GeneratedFileSortMode;
   sourceOpen: boolean;

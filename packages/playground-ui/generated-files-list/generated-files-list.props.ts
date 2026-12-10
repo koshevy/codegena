@@ -3,6 +3,9 @@ import type {
   GraphPayloadLog,
   GraphNodeContextActions,
 } from '@codegena/graph-core';
+import type {
+  GeneratedFileReferenceSelection,
+} from '@codegena/playground-ui/generated-file-details';
 import type { GeneratedFileSortMode } from '@codegena/playground-ui/preferences';
 import type { MouseEvent } from 'react';
 
@@ -27,6 +30,7 @@ export interface GeneratedFilesListProps {
   ) => void;
   onExpandedFileIdsChange?: (ids: string[]) => void;
   onWarningClick?: (log: GraphPayloadLog) => void;
+  referenceSelection?: GeneratedFileReferenceSelection;
   sortMode?: GeneratedFileSortMode;
   title?: string;
 }

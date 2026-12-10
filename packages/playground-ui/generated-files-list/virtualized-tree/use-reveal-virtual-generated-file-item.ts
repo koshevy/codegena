@@ -1,3 +1,6 @@
+import type {
+  GeneratedFileReferenceSelection,
+} from '@codegena/playground-ui/generated-file-details';
 import type { ReactVirtualizer } from '@tanstack/react-virtual';
 import { useCallback, useEffect, useRef } from 'react';
 
@@ -7,6 +10,7 @@ import { getFileTreeRevealId } from '../reveal';
 interface RevealVirtualGeneratedFileItemOptions {
   defaultSelectedNodeIds: string[];
   isActive: boolean;
+  referenceSelection?: GeneratedFileReferenceSelection;
   rows: VirtualTreeRow[];
   virtualizer: ReactVirtualizer<HTMLDivElement, Element>;
 }
@@ -14,6 +18,7 @@ interface RevealVirtualGeneratedFileItemOptions {
 export function useRevealVirtualGeneratedFileItem({
   defaultSelectedNodeIds,
   isActive,
+  referenceSelection,
   rows,
   virtualizer,
 }: RevealVirtualGeneratedFileItemOptions): (nodeId: string) => void {
@@ -27,13 +32,17 @@ export function useRevealVirtualGeneratedFileItem({
   }, []);
 
   useEffect(() => {
-    pendingRevealIdRef.current = isActive
-      ? getFileTreeRevealId(
-          previousSelectedIdsRef.current,
-          defaultSelectedNodeIds,
-          locallyChangedNodeIdRef.current,
-        )
-      : null;
+    const previousIds = previousSelectedIdsRef.current;
+
+    if (previousIds !== defaultSelectedNodeIds || pendingRevealIdRef.current === null) {
+      pendingRevealIdRef.current = isActive
+        ? getFileTreeRevealId(
+            previousIds,
+            defaultSelectedNodeIds,
+            locallyChangedNodeIdRef.current,
+          )
+        : null;
+    }
 
     previousSelectedIdsRef.current = defaultSelectedNodeIds;
     locallyChangedNodeIdRef.current = null;
@@ -41,6 +50,12 @@ export function useRevealVirtualGeneratedFileItem({
     defaultSelectedNodeIds,
     isActive,
   ]);
+
+  useEffect(() => {
+    if (referenceSelection?.targetFileId) {
+      pendingRevealIdRef.current = referenceSelection.targetFileId;
+    }
+  }, [referenceSelection]);
 
   useEffect(() => {
     const selectedId = pendingRevealIdRef.current;
@@ -58,6 +73,7 @@ export function useRevealVirtualGeneratedFileItem({
   }, [
     defaultSelectedNodeIds,
     isActive,
+    referenceSelection,
     rows,
     virtualizer,
   ]);

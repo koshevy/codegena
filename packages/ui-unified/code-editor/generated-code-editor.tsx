@@ -23,6 +23,7 @@ const HighlightGeneratedCodeEditor = lazy(async () => {
 });
 
 export function GeneratedCodeEditor({
+  getReferencePath,
   glyphs,
   loadingContent,
   onExternalReferenceClick,
@@ -50,6 +51,7 @@ export function GeneratedCodeEditor({
     props.value,
     glyphs,
     onExternalReferenceClick && handleExternalReferenceClick,
+    getReferencePath,
   );
 
   const renderedPending = (

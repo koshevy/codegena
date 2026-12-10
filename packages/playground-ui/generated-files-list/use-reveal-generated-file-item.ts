@@ -10,6 +10,7 @@ import {
   useRef,
 } from 'react';
 
+import type { GeneratedFilesListProps } from './generated-files-list.props';
 import { getFileTreeRevealId } from './reveal';
 
 interface RevealGeneratedFileItemOptions {
@@ -18,6 +19,7 @@ interface RevealGeneratedFileItemOptions {
   graphNodes: GraphPayloadNode[];
   isActive: boolean;
   locallyChangedNodeIdRef: RefObject<string | null>;
+  referenceSelection?: GeneratedFilesListProps['referenceSelection'];
   selectedNodeIds: string[];
   setExpandedItems: Dispatch<SetStateAction<string[]>>;
 }
@@ -61,6 +63,7 @@ export function useRevealGeneratedFileItem({
   graphNodes,
   isActive,
   locallyChangedNodeIdRef,
+  referenceSelection,
   selectedNodeIds,
   setExpandedItems,
 }: RevealGeneratedFileItemOptions): RefObject<HTMLDivElement | null> {
@@ -69,13 +72,17 @@ export function useRevealGeneratedFileItem({
   const previousSelectedNodeIdsRef = useRef(selectedNodeIds);
 
   useEffect(() => {
-    pendingRevealIdRef.current = isActive
-      ? getFileTreeRevealId(
-          previousSelectedNodeIdsRef.current,
-          selectedNodeIds,
-          locallyChangedNodeIdRef.current,
-        )
-      : null;
+    const previousIds = previousSelectedNodeIdsRef.current;
+
+    if (previousIds !== selectedNodeIds || pendingRevealIdRef.current === null) {
+      pendingRevealIdRef.current = isActive
+        ? getFileTreeRevealId(
+            previousIds,
+            selectedNodeIds,
+            locallyChangedNodeIdRef.current,
+          )
+        : null;
+    }
 
     previousSelectedNodeIdsRef.current = selectedNodeIds;
     locallyChangedNodeIdRef.current = null;
@@ -84,6 +91,12 @@ export function useRevealGeneratedFileItem({
     locallyChangedNodeIdRef,
     selectedNodeIds,
   ]);
+
+  useEffect(() => {
+    if (referenceSelection?.targetFileId) {
+      pendingRevealIdRef.current = referenceSelection.targetFileId;
+    }
+  }, [referenceSelection]);
 
   useEffect(() => {
     const selectedNodeId = pendingRevealIdRef.current;
@@ -133,6 +146,7 @@ export function useRevealGeneratedFileItem({
     expandedItems,
     graphNodes,
     isActive,
+    referenceSelection,
     selectedNodeIds,
     setExpandedItems,
   ]);

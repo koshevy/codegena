@@ -67,10 +67,7 @@ export function Playground({
     mode,
     onModeChange: handleModeChange,
     theme,
-  } = usePlaygroundAppearance(
-    preferences.themeMode,
-    setThemeMode,
-  );
+  } = usePlaygroundAppearance(preferences.themeMode, setThemeMode);
 
   const {
     detailsOpen,
@@ -218,6 +215,7 @@ export function Playground({
         onRevealInSpecification={revealInSpecification}
         onToggleDetails={toggleDetailsPanel}
         onWarningClick={handleGeneratedWarningClick}
+        referenceSelection={referenceSelection}
         selectedNodeIds={explicitSelectedNodeIds}
         detailsScope={preferences.detailsScope}
         onSortModeChange={setSortMode}
