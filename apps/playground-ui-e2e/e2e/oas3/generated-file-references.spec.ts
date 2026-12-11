@@ -1,6 +1,8 @@
 import { getStoryUrl } from '@codegena/util-e2e';
 import { expect, test } from '@playwright/test';
 
+import { getFileCard } from './file-details-navigation';
+
 const detailsName = 'Generated file details';
 const nestedBarrel = 'health/check-liveness/index.ts';
 const nestedResponse = 'health/check-liveness/response-health-check-liveness.ts';
@@ -212,6 +214,31 @@ test('scrolls back to a referenced file even when it is already selected', async
   await expect(targetLabel).toBeInViewport();
   await expect(target).toHaveAttribute('aria-checked', 'true');
   await expect(origin).toHaveAttribute('aria-checked', 'true');
+});
+
+test('reveals the activity import in the list after directory selection', async ({
+  page,
+}) => {
+  await page.goto(getStoryUrl('codegena-playground--directory-hierarchy'));
+  await page.getByRole('button', { exact: true, name: 'List' }).click();
+
+  const tree = page.getByRole('tree', { name: 'Generated files' });
+  const activity = tree.locator('[role="treeitem"][data-node-id="activity"]');
+  const target = tree.locator(
+    '[role="treeitem"][data-node-id="activity/api-request.ts"]',
+  );
+
+  await activity.getByText('activity', { exact: true }).click();
+  await activity.getByRole('button', { name: 'Collapse ./activity', exact: true })
+    .click();
+  await expect(target).toHaveCount(0);
+
+  await getFileCard(page, 'activity/activity-get-api-requests-response.ts')
+    .getByRole('button', { name: 'Explore file /activity/api-request', exact: true })
+    .click();
+
+  await expect(target).toBeInViewport({ ratio: 1 });
+  await expect(target).toHaveAttribute('aria-checked', 'true');
 });
 
 test('resolves a directory import to its configured entry file', async ({ page }) => {

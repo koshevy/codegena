@@ -158,6 +158,7 @@ export const PlaygroundGeneratedOutputView = memo(function GeneratedOutputView({
           onNodeContextMenu={handleNodeContextMenu}
           onPaneContextMenu={handlePaneContextMenu}
           onWarningClick={onWarningClick}
+          referenceSelection={referenceSelection}
         />
       </Box>
       <Box

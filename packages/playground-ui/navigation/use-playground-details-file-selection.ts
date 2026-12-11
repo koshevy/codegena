@@ -27,7 +27,7 @@ export function usePlaygroundDetailsFileSelection({
 ) => void {
   return useCallback((fileId, isShiftSelection, relatedFileIds, onCommit): void => {
     const explicitIds = relatedFileIds
-      ? new Set([...explicitSelectedNodeIds, fileId, ...relatedFileIds])
+      ? new Set([fileId, ...relatedFileIds])
       : toggleSelectedNode(
           graph,
           new Set(explicitSelectedNodeIds),
@@ -35,8 +35,9 @@ export function usePlaygroundDetailsFileSelection({
           isShiftSelection,
         );
 
-    const isUnchangedBatch = relatedFileIds
-      && explicitIds.size === explicitSelectedNodeIds.length;
+    const isUnchangedBatch = relatedFileIds !== undefined
+      && explicitIds.size === explicitSelectedNodeIds.length
+      && explicitSelectedNodeIds.every((id) => explicitIds.has(id));
 
     if (isUnchangedBatch) {
       onCommit?.();

@@ -227,6 +227,10 @@ test('search excerpt and generated editor reveal the same TCode line', async ({
 
   await expect(result).toBeVisible();
 
+  const gutter = result.locator('.SearchSuggestionsCodeSnippet__gutterColumn');
+
+  await expect(gutter).toHaveCSS('background-color', /^rgba\([^)]*, 0\.\d+\)$/);
+
   const excerptLines = result.getByRole('list', {
     name: 'Matching code excerpt',
   }).getByRole('listitem');
@@ -234,9 +238,9 @@ test('search excerpt and generated editor reveal the same TCode line', async ({
   expect(await excerptLines.count()).toBeGreaterThan(1);
 
   const matchingLine = excerptLines.filter({ hasText: 'TCode extends' }).first();
-  const matchingLineText = await matchingLine.innerText();
+  const lineLabel = await matchingLine.getByText(/^Line \d+\.$/).textContent();
   const matchingLineNumber = Number(
-    matchingLineText.match(/^\s*(\d+)/)?.[1],
+    lineLabel?.match(/Line (\d+)\./)?.[1],
   );
 
   expect(matchingLineNumber).toBeGreaterThan(0);
@@ -668,18 +672,17 @@ test('reveals the same-case Users match in the specification excerpt', async ({
   expect(scrollState.scrollWidth).toBeGreaterThan(scrollState.clientWidth);
   expect(scrollState.scrollLeft).toBeGreaterThan(0);
 
-  const matchedLine = excerpt.getByRole('listitem').filter({
-    hasText: 'Users',
-  }).first();
-  const lineNumber = matchedLine.getByText(/^\d+$/).first();
-  const gutterLeft = await lineNumber.evaluate((element) => (
+  const gutter = specification.locator('.SearchSuggestionsCodeSnippet__gutterColumn');
+  const gutterLeft = await gutter.evaluate((element) => (
     element.getBoundingClientRect().left
   ));
 
   await excerpt.hover();
   await page.mouse.wheel(-500, 0);
+  await expect.poll(() => excerpt.evaluate((element) => element.scrollLeft))
+    .toBeLessThan(scrollState.scrollLeft);
 
-  const gutterLeftAfterScroll = await lineNumber.evaluate((element) => (
+  const gutterLeftAfterScroll = await gutter.evaluate((element) => (
     element.getBoundingClientRect().left
   ));
 

@@ -50,7 +50,7 @@ test('Explore with imported files keeps the origin selected', async ({ page }) =
   ]);
 });
 
-test('Explore with referred files keeps the previous selection', async ({ page }) => {
+test('Explore with referred files replaces the previous selection', async ({ page }) => {
   const tree = page.getByRole('tree', { name: 'Generated files' });
 
   await tree.getByText(unrelatedFile, { exact: true }).click({ modifiers: ['Shift'] });
@@ -64,10 +64,7 @@ test('Explore with referred files keeps the previous selection', async ({ page }
   })).toBeVisible();
 
   await tree.getByText(referredFile, { exact: true }).click({ modifiers: ['Shift'] });
-  await expect(details.getByRole('heading', { level: 6 })).toHaveText([
-    unrelatedFile,
-    origin,
-  ]);
+  await expect(details.getByRole('heading', { level: 6 })).toHaveText([origin]);
 });
 
 test('Explore with all related files switches to Show selected', async ({ page }) => {

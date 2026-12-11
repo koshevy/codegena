@@ -112,3 +112,34 @@ test('reveals every related file through collapsed directories', async ({ page }
     await expect(node).toContainClass('selected');
   }));
 });
+
+test('activity relations replace the directory selection in the list', async ({
+  page,
+}) => {
+  await page.goto(getStoryUrl('codegena-playground--directory-hierarchy'));
+  await page.getByRole('button', { exact: true, name: 'List' }).click();
+
+  const tree = page.getByRole('tree', { name: 'Generated files' });
+  const activity = tree.locator('[role="treeitem"][data-node-id="activity"]');
+
+  await activity.getByText('activity', { exact: true }).click();
+  await expect(activity).toHaveAttribute('aria-checked', 'true');
+
+  const details = page.getByRole('region', { name: 'Generated file details' });
+  const origin = 'activity/activity-get-api-requests-response.ts';
+
+  await details.getByRole('button', {
+    name: `Explore 3 external relations for ${origin}`,
+    exact: true,
+  }).click();
+  await expect(activity).toHaveAttribute('aria-checked', 'mixed');
+  await expect(details.getByRole('heading', { level: 6 })).toHaveText([
+    origin,
+    'activity/api-request.ts',
+    'activity/index.ts',
+    'activity/response-activity-get-api-requests.ts',
+  ]);
+
+  await expect(tree.locator('[role="treeitem"][data-node-id="activity/api-request.ts"]'))
+    .toHaveAttribute('aria-checked', 'true');
+});

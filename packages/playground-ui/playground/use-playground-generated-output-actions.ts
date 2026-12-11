@@ -65,7 +65,7 @@ export function usePlaygroundGeneratedOutputActions({
     fileId,
     relatedFileIds,
   ): void => {
-    onSelectFileFromDetails(fileId, true, relatedFileIds, () => {
+    onSelectFileFromDetails(fileId, false, relatedFileIds, () => {
       expandFilePaths([fileId, ...relatedFileIds]);
       setDetailsScope('selected');
     });

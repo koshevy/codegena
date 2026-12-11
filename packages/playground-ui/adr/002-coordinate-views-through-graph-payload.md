@@ -46,7 +46,10 @@ Graph, tree, source glyphs, and file details all refer to the same declarations.
     extensionless file candidates, then directory entry files.
     Hosts can override the lookup options through
     [FileReferenceResolutionContext](../navigation/file-reference-resolution-context.ts).
-  - Exploring related files through the details badge, its menu, or a local editor link switches to Show selected as part of the selection update.
+  - Exploring related files through the details badge or its menu selects the
+    source file and the chosen related files. Following a local editor link
+    reveals the target in the active generated view. Both actions switch to
+    Show selected.
   - Ordinary selection keeps the current scope. In Show all, selecting a file scrolls to its card.
   - In Show all, a file card's icon and title select and reveal the file in the active graph or tree; Shift adds it to the selection. They are static in Show selected.
   - Selecting a directory in Show all scrolls to its first direct child file in alphabetical order.

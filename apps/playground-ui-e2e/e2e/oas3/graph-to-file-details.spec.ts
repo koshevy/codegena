@@ -54,6 +54,86 @@ async function openGraphAndDetails(
   return page.locator('.react-flow');
 }
 
+test('fits selected activity files after exploring external relations', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+
+  const graph = await openGraphAndDetails(page, 'selected');
+  const response = 'activity/activity-get-api-requests-response.ts';
+  const files = [
+    response,
+    'activity/api-request.ts',
+    'activity/index.ts',
+    'activity/response-activity-get-api-requests.ts',
+  ];
+
+  await graph.getByRole('heading', { name: 'Directory ./activity', exact: true })
+    .click();
+  await page.getByRole('region', { name: 'Generated file details' }).getByRole('button', {
+    name: `Explore 3 external relations for ${response}`,
+    exact: true,
+  }).click();
+
+  await expect(graph.locator('.react-flow__node.selected')).toHaveCount(files.length);
+
+  await Promise.all(files.map(async (fileName) => {
+    const file = graph.getByRole('group', {
+      name: `${fileName} generated file`,
+      exact: true,
+    });
+
+    await expect(file).toContainClass('selected');
+    await expect(file).toBeInViewport({ ratio: 0.999 });
+  }));
+
+  await expect.poll(() => graph.evaluate((canvas) => {
+    const viewport = canvas.getBoundingClientRect();
+    const bounds = Array.from(
+      canvas.querySelectorAll('.react-flow__node-file.selected'),
+      (node) => node.getBoundingClientRect(),
+    );
+    const left = Math.min(...bounds.map((box) => box.left));
+    const right = Math.max(...bounds.map((box) => box.right));
+    const top = Math.min(...bounds.map((box) => box.top));
+    const bottom = Math.max(...bounds.map((box) => box.bottom));
+
+    return Math.hypot(
+      (left + right - viewport.left - viewport.right) / 2,
+      (top + bottom - viewport.top - viewport.bottom) / 2,
+    );
+  })).toBeLessThan(3);
+});
+
+test('reveals the activity import in the graph after directory selection', async ({
+  page,
+}) => {
+  const graph = await openGraphAndDetails(page, 'selected');
+  const origin = 'activity/activity-get-api-requests-response.ts';
+  const target = graph.getByRole('group', {
+    name: 'activity/api-request.ts generated file',
+    exact: true,
+  });
+
+  await graph.getByRole('heading', { name: 'Directory ./activity', exact: true })
+    .click();
+  await expect(target).toHaveCount(0);
+
+  const reference = getFileCard(page, origin).getByRole('button', {
+    name: 'Explore file /activity/api-request',
+    exact: true,
+  });
+
+  await reference.click();
+  await expect(target).toBeInViewport({ ratio: 0.999 });
+
+  await page.getByRole('button', { name: 'Fit View', exact: true }).click();
+  await graph.getByRole('button', { name: 'Collapse ./activity directory' }).click();
+  await expect(target).toHaveCount(0);
+  await reference.click();
+  await expect(target).toBeInViewport({ ratio: 0.999 });
+});
+
 test('graph declarations reveal their file and generated source lines', async ({
   page,
 }) => {
