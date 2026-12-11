@@ -2,6 +2,7 @@ import type { SidebarsConfig } from '@docusaurus/plugin-content-docs';
 import {
   BookOpen,
   Bot,
+  BrainCircuit,
   CircleHelp,
   CodeXml,
   FlaskConical,
@@ -86,6 +87,14 @@ const sidebars: SidebarsConfig = {
         article('overview/comparisons', GitCompareArrows),
         article('overview/promising-areas', Zap),
         article('overview/faq', BookOpen),
+        {
+          type: 'link',
+          label: 'llms.txt',
+          href: 'pathname:///llms.txt',
+          autoAddBaseUrl: false,
+          className: 'documentation-sidebar-llms',
+          customProps: sidebarIcon(BrainCircuit),
+        },
       ],
     },
     {
@@ -99,7 +108,7 @@ const sidebars: SidebarsConfig = {
         article('guide/typescript-library', Package),
         {
           type: 'category',
-          label: 'Extend and contributing',
+          label: 'Extend and contribute',
           customProps: sidebarIcon(Hammer),
           items: [
             article('guide/extend-and-contributing/create-own-plugin', CodeXml),
@@ -111,6 +120,7 @@ const sidebars: SidebarsConfig = {
           label: 'Plugins',
           customProps: sidebarIcon(Plug),
           items: [
+            article('guide/plugins/overview', BookOpen),
             article('guide/plugins/ajv-validators', brandIcon('ajv.svg')),
             articleWithStatus(
               'guide/plugins/mocks-extractor',
@@ -137,6 +147,7 @@ const sidebars: SidebarsConfig = {
               'Probably never',
               brandIcon('zod.svg'),
             ),
+            article('guide/plugins/create-your-own-plugins', CodeXml),
           ],
         },
         {

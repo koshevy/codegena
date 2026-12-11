@@ -5,7 +5,7 @@ import {
 } from '@codegena/ui-unified/branding';
 import Box from '@mui/material/Box';
 import { alpha, styled } from '@mui/material/styles';
-import { ChevronUp } from 'lucide-static';
+import { ChevronUp, SquareArrowUpRightExit } from 'lucide-static';
 
 import { getDocumentationContentsCss } from './documentation-contents.styles';
 
@@ -14,6 +14,8 @@ export const DocumentationThemeStyles = styled(Box)(({ theme }) => `
   & {
     --documentation-article-font-size: 0.9375rem;
     --documentation-max-width: 1376px;
+    --documentation-sidebar-icon-gap: 0.6rem;
+    --documentation-sidebar-icon-size: 1rem;
     --ifm-color-primary: ${theme.palette.info.dark};
     --ifm-breadcrumb-color-active: var(--ifm-font-color-base);
     --ifm-link-color: ${theme.palette.info.dark};
@@ -143,7 +145,9 @@ export const DocumentationThemeStyles = styled(Box)(({ theme }) => `
   }
 
   & .theme-doc-sidebar-item-category-level-2 > .menu__list {
-    padding-inline-start: 2.25rem;
+    padding-inline-start: calc(
+      var(--documentation-sidebar-icon-size) + var(--documentation-sidebar-icon-gap)
+    );
   }
 
   & .menu__link--sublist-caret::after,
@@ -160,10 +164,10 @@ export const DocumentationThemeStyles = styled(Box)(({ theme }) => `
 
   & .menu__link[style*='--documentation-sidebar-icon']::before {
     content: '';
-    flex: 0 0 1rem;
-    height: 1rem;
-    margin-inline-end: 0.6rem;
-    width: 1rem;
+    flex: 0 0 var(--documentation-sidebar-icon-size);
+    height: var(--documentation-sidebar-icon-size);
+    margin-inline-end: var(--documentation-sidebar-icon-gap);
+    width: var(--documentation-sidebar-icon-size);
   }
 
   & .menu__link[style*='--documentation-sidebar-icon']:not([data-brand-icon])::before {
@@ -175,12 +179,24 @@ export const DocumentationThemeStyles = styled(Box)(({ theme }) => `
     background: var(--documentation-sidebar-icon) center / contain no-repeat;
   }
 
+  & .documentation-sidebar-llms > .menu__link > svg {
+    background-color: currentcolor;
+    flex-shrink: 0;
+    margin-inline: auto 0;
+    mask: url("data:image/svg+xml,${encodeURIComponent(SquareArrowUpRightExit)}")
+      center / contain no-repeat;
+
+    use {
+      display: none;
+    }
+  }
+
   & .documentation-sidebar-planned > .menu__link {
     align-items: start;
     color: ${theme.palette.text.secondary};
-    column-gap: 0.6rem;
+    column-gap: var(--documentation-sidebar-icon-gap);
     display: grid;
-    grid-template-columns: 1rem minmax(0, 1fr);
+    grid-template-columns: var(--documentation-sidebar-icon-size) minmax(0, 1fr);
   }
 
   & .documentation-sidebar-planned > .menu__link::before {

@@ -10,6 +10,7 @@ const config: Config = {
   tagline: 'OpenAPI and JSON Schema code generation',
   url: 'https://codegena.org',
   baseUrl: '/',
+  staticDirectories: ['static', 'docs/assets'],
   organizationName: 'koshevy',
   projectName: 'codegena',
   onBrokenLinks: 'throw',

@@ -5,7 +5,11 @@ title: CLI
 Use `oas3ts convert` to generate TypeScript from a local JSON Schema or OpenAPI file.
 
 ```sh
-npx oas3ts convert --schemaFilePath=./openapi.json -o ./generated
+npx oas3ts convert ./openapi.json
 ```
+
+The CLI writes separate files to `./generated` by default. Use
+`--mode=singleFile` to combine declarations into `types.ts`, or `-o` to choose
+a different directory.
 
 See [Get started](/guide/get-started) for installation.
