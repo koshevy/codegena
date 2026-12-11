@@ -56,7 +56,9 @@ describe('oas3ts convert', () => {
       expect(output.stdout).toBe('');
       expect(output.stderr).toBe('');
 
-      const file = await runWorkspaceCommand('cat', ['quiet/types.ts'], cliConsumer);
+      const file = await runWorkspaceCommand('cat', [
+        'quiet/inline-object-composition-properties.ts',
+      ], cliConsumer);
 
       expect(file.stdout).toContain('export ');
     });
@@ -70,7 +72,7 @@ describe('oas3ts convert', () => {
 
     it('matches the published npm API for single-file output', async () => {
       const { stdout } = await runPublishedCli([
-        'convert', schema, '-o', 'single',
+        'convert', schema, '-o', 'single', '--mode=singleFile',
       ]);
       const files = await runWorkspaceCommand('ls', ['single'], cliConsumer);
       const content = await runWorkspaceCommand('cat', ['single/types.ts'], cliConsumer);
@@ -86,9 +88,9 @@ describe('oas3ts convert', () => {
       );
     });
 
-    it('imports referenced types in separate files', async () => {
+    it('defaults to separate files with type imports', async () => {
       await runPublishedCli([
-        'convert', `--schemaFilePath=${schema}`, '-o=separate', '--mode=separateFiles',
+        'convert', `--schemaFilePath=${schema}`, '-o=separate',
       ]);
 
       const expectedFile = await readFile(join(

@@ -8,8 +8,10 @@ import { createServer } from 'node:http';
 import { basename, join } from 'node:path';
 import { stripVTControlCharacters } from 'node:util';
 
-const [fixture, shutdownSignal, directory, silent, protocol] = process.argv.slice(2);
-const source = await readFile(fixture, 'utf8');
+const [
+  fixture, shutdownSignal, directory, silent, protocol, ...cliOptions
+] = process.argv.slice(2);
+const source = URL.canParse(fixture) ? undefined : await readFile(fixture, 'utf8');
 const server = protocol === 'http'
   ? createServer((_, response) => response.end(source)).listen(0, '127.0.0.1')
   : undefined;
@@ -28,6 +30,7 @@ const watcher = watch(directory);
 // xdg-open hands its URL to BROWSER. Record that argument in the headless consumer.
 const cli = spawn('npx', [
   '--offline', 'oas3ts', 'graph', schema, '--format=web', `--silent=${silent}`,
+  ...cliOptions,
 ], {
   detached: true,
   env: {
@@ -93,11 +96,22 @@ try {
   const bytes = Buffer.from(await graph.arrayBuffer());
   assert.equal(graphPath, `/tmp/${createHash('sha256').update(bytes).digest('hex')}.json`);
   const snapshot = JSON.parse(bytes);
-  const expectedSource = JSON.stringify(JSON.parse(source), null, 2);
-  assert.equal(snapshot.sourceSchemaText, `${expectedSource}\n`);
-  assert.ok(snapshot.graph.nodes.some((node) => node.id === 'user.ts::User'));
+
+  if (source !== undefined) {
+    const expectedSource = JSON.stringify(JSON.parse(source), null, 2);
+
+    assert.equal(snapshot.sourceSchemaText, `${expectedSource}\n`);
+    assert.ok(snapshot.graph.nodes.some((node) => node.id === 'user.ts::User'));
+  }
+
   assert.ok(snapshot.graph.edges.length > 0);
-  process.stdout.write(JSON.stringify(snapshot.graph));
+
+  // Live graphs can exceed the test runner's output limit.
+  const result = source === undefined
+    ? snapshot.graph.nodes.map(({ id }) => id)
+    : snapshot.graph;
+
+  process.stdout.write(JSON.stringify(result));
   assert.equal((await fetch(new URL('/tmp/another.json', url))).status, 404);
   assert.equal((await fetch(url, { method: 'POST' })).status, 405);
 }

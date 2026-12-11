@@ -16,6 +16,16 @@ async function openContents(
   }
 }
 
+test('DOCS-21 — serves the LLM documentation index at the root', async ({
+  request,
+}) => {
+  const response = await request.get('/llms.txt');
+
+  expect(response.ok()).toBe(true);
+  expect(response.headers()['content-type']).toMatch(/^text\/plain/);
+  expect(await response.text()).toContain('# Codegena');
+});
+
 test('DOCS-12 — contents links stay on the article and reveal its section', async ({
   isMobile,
   page,
@@ -127,13 +137,13 @@ test('DOCS-15 — docs navigation preserves order and reading styles @desktop-me
       'CLI',
       'UI Playground',
       'TypeScript library',
-      'Extend and contributing',
+      'Extend and contribute',
       'Plugins',
       'Tools',
     ]);
-    await guide.getByRole('button', { name: 'Extend and contributing', exact: true })
+    await guide.getByRole('button', { name: 'Extend and contribute', exact: true })
       .click();
-    await expect(guideEntries.filter({ hasText: 'Extend and contributing' })
+    await expect(guideEntries.filter({ hasText: 'Extend and contribute' })
       .getByRole('link')).toHaveText(['Create own plugin', 'Contribute to the Codegena']);
     await expect(guide.getByRole('button', { name: /sidebar category 'CLI'/ }))
       .toHaveCount(0);

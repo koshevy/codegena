@@ -1,6 +1,34 @@
 import { testWithBrowserDiagnostics as test } from '@codegena/util-e2e';
-import { expect } from '@playwright/test';
+import { expect, type Locator } from '@playwright/test';
 import assert from 'node:assert/strict';
+
+async function expectSidebarIconAligned(
+  category: Locator,
+  article: Locator,
+): Promise<void> {
+  const labelLeft = await category.evaluate((link) => {
+    const text = document.createRange();
+
+    text.selectNodeContents(link);
+
+    return text.getBoundingClientRect().left;
+  });
+  const {
+    iconLeft,
+    iconWidth,
+  } = await article.evaluate((link) => {
+    const { paddingLeft } = getComputedStyle(link);
+    const { width } = getComputedStyle(link, '::before');
+
+    return {
+      iconLeft: link.getBoundingClientRect().left + Number(paddingLeft.replace('px', '')),
+      iconWidth: Number(width.replace('px', '')),
+    };
+  });
+
+  expect(iconWidth).toBeGreaterThan(0);
+  expect(Math.abs(labelLeft - iconLeft)).toBeLessThan(1);
+}
 
 test('uses the keyboard in the desktop sidebar', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -18,6 +46,7 @@ test('uses the keyboard in the desktop sidebar', async ({ page }) => {
   await tools.press('Enter');
   await expect(tools).toHaveAttribute('aria-expanded', 'true');
   await expect(playground).toBeVisible();
+  await expectSidebarIconAligned(tools, playground);
   await tools.press('Space');
   await expect(tools).toHaveAttribute('aria-expanded', 'false');
   await expect(playground).toBeHidden();
@@ -67,6 +96,8 @@ test('follows nested links in the narrow navigation menu', async ({
   await expect(validators).toBeHidden();
   await plugins.click();
   await expect(plugins).toHaveAttribute('aria-expanded', 'true');
+  await expect(validators).toBeVisible();
+  await expectSidebarIconAligned(plugins, validators);
   await validators.click();
   await expect(page.getByRole('heading', { name: 'AJV validators', level: 1 }))
     .toBeVisible();
@@ -87,6 +118,40 @@ test('follows nested links in the narrow navigation menu', async ({
   })).toBeVisible();
 });
 
+test('opens llms.txt from Overview in a new tab', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+
+  const navigation = page.getByRole('navigation', { name: 'Main', exact: true });
+
+  await navigation.getByRole('button', { name: 'Toggle navigation bar' }).click();
+
+  const overview = navigation.getByRole('listitem').filter({
+    has: page.getByText('Overview', { exact: true }),
+  });
+  const link = overview.getByRole('link', { name: /^llms\.txt/ });
+
+  await expect(link).toHaveAttribute('href', '/llms.txt');
+  await expect(link).toHaveAttribute('target', '_blank');
+  await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+  await expect(link.locator('svg')).toHaveCSS('mask-image', /lucide-square-arrow/);
+
+  const leadingIcon = await link.evaluate((element) => (
+    getComputedStyle(element, '::before').maskImage
+  ));
+
+  expect(leadingIcon).toContain('lucide-brain-circuit');
+
+  const [tab] = await Promise.all([
+    page.waitForEvent('popup'),
+    link.click(),
+  ]);
+
+  await expect(tab).toHaveURL('/llms.txt');
+  await expect(tab.locator('body')).toContainText('# Codegena');
+  await tab.close();
+});
+
 test('returns home from a nested breadcrumb and restores the trail with Back', async ({
   page,
 }) => {
@@ -96,8 +161,8 @@ test('returns home from a nested breadcrumb and restores the trail with Back', a
 
   const articleUrl = page.url();
   const breadcrumbs = page.getByRole('navigation', { name: 'Breadcrumbs' });
-  const trail = ['Home', 'Guide', 'Extend and contributing', 'Create own plugin'];
-  const parent = breadcrumbs.getByText('Extend and contributing', { exact: true });
+  const trail = ['Home', 'Guide', 'Extend and contribute', 'Create own plugin'];
+  const parent = breadcrumbs.getByText('Extend and contribute', { exact: true });
   const current = breadcrumbs.getByText('Create own plugin', { exact: true });
   const home = breadcrumbs.getByRole('link', { name: 'Home', exact: true });
 

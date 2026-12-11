@@ -186,7 +186,7 @@ test('01.02 — scrolling transforms the welcome into the next screen', async ({
   expectNoDiagnostics();
 
   await scrollLandingTo(page, 550);
-  await expect(page.getByText('npm i @codegena/oapi3ts@4')).toBeVisible();
+  await expect(page.getByText('npx oas3ts@4 --help')).toBeVisible();
   await expect.soft(page).toHaveScreenshot('01-05-install-and-prompt-enter.png');
   expectNoDiagnostics();
 

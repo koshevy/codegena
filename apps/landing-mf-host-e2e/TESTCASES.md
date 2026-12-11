@@ -258,6 +258,9 @@ The desktop dolly case captures the full-screen handoff while conversion waits.
 - **Implemented · P0 — DOCS-20:** Fail the documentation remote download,
   verify the recovery placeholder, and reload the same article successfully.
 
+- **Implemented · P1 — DOCS-21:** Fetch the LLM documentation index from
+  the landing origin at `/llms.txt` and verify its plain-text response.
+
 Every documentation journey checks browser diagnostics. The desktop-only header
 case follows the existing `@desktop-menu` convention; other cases run on both devices.
 

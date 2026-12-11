@@ -58,6 +58,34 @@ test('formats shell and TSX snippets for reading', async ({ page }) => {
   expect(lineNumberLabels).toEqual(['""', '""', '"1" / ""']);
 });
 
+test('shares inline code styles with alerts and leaves code blocks unshadowed', async ({
+  page,
+}) => {
+  await page.goto('/guide/get-started');
+
+  const article = page.getByRole('article');
+  const inline = article.getByRole('link', { name: 'llms.txt', exact: true })
+    .getByRole('code');
+  const insideAlert = article.getByRole('alert').getByRole('code')
+    .filter({ hasText: /^llms\.txt$/ });
+  const block = article.locator('pre > code').first();
+  const properties = ['background-color', 'border-radius', 'font-family', 'padding'];
+
+  for (const property of properties) {
+    const value = await inline.evaluate((element, name) => (
+      getComputedStyle(element).getPropertyValue(name)
+    ), property);
+
+    await expect(insideAlert).toHaveCSS(property, value);
+  }
+
+  const shadow = 'rgba(0, 0, 0, 0.2) 0px 0px 1.5px 0px';
+
+  await expect(inline).toHaveCSS('box-shadow', shadow);
+  await expect(insideAlert).toHaveCSS('box-shadow', shadow);
+  await expect(block).toHaveCSS('box-shadow', 'none');
+});
+
 test('fills the transparent header after scrolling one rem', async ({ page }) => {
   await page.goto('/guide/get-started');
 

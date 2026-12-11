@@ -30,11 +30,15 @@ describe('PUB-07 oas3ts schema URLs', () => {
   it.each(['http', 'https'])('converts a schema served over %s', async (scheme) => {
     const destination = join(directory, scheme);
 
-    await runUrl(scheme, '/latest?revision=2', 'convert', '-o', destination);
+    await runUrl(
+      scheme, '/latest?revision=2', 'convert', '-o', destination, '--mode=singleFile',
+    );
 
     const remote = await runWorkspaceCommand('cat', ['types.ts'], destination);
 
-    await runPublishedCli(['convert', account, '-o', 'local', '--silent'], directory);
+    await runPublishedCli([
+      'convert', account, '-o', 'local', '--mode=singleFile', '--silent',
+    ], directory);
 
     const local = await runWorkspaceCommand('cat', ['local/types.ts'], directory);
 

@@ -37,6 +37,14 @@ journey, then update its status after verification.
 - **BRAND-03 · Implemented · P1:** The preloader follows the selected size
   and glyph interval, cycles through CODEGENA, then starts again at C.
 
+## Documentation
+
+- **DOCS-01 · Implemented · P1:** Open a single illustration by keyboard and
+  close it with Escape. Check its caption and restored focus.
+- **DOCS-02 · Implemented · P1:** Cycle and select gallery images, then change
+  slides in fullscreen. Check that captions and the configured image radius
+  follow the fullscreen image.
+
 ## Feedback
 
 | ID | User-visible case | Status | Priority |

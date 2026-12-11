@@ -53,11 +53,14 @@ npm exec -- nx run cli-delivery-e2e:e2e --dontSkipTestsForWindows=true --testNam
 
 - **PUB-03** checks that all three npm executable names print only the version from the
   installed package’s `package.json`. [Version tests](src/version.spec.ts)
-- **PUB-04** checks the greeting, commands and options in `oas3ts --help`.
-  Running `oas3ts` without arguments shows the same help, suggests a command and exits with code 1.
+- **PUB-04** checks the greeting, copyable Glide example, commands, and options
+  in `oas3ts --help`. The example uses color when enabled and appears only in
+  root help. Running `oas3ts` without arguments shows the same help, suggests a
+  command, and exits with code 1.
   [Help tests](src/help.spec.ts)
-- **PUB-05** compares positional `convert <schema> -o <dir>` output with the installed
-  npm API, checks the required schema, and exercises `--schemaFilePath` in separate-file mode. [Conversion tests](src/convert.spec.ts)
+- **PUB-05** checks the required schema, verifies that `--schemaFilePath`
+  produces separate files by default, and compares explicit single-file
+  output with the installed npm API. [Conversion tests](src/convert.spec.ts)
 - **PUB-06** checks the exported JSON graph, DOT relationships, cache reuse and
   recovery, and errors for invalid CLI input. A single-line HTTP schema checks
   declaration and warning locations in the formatted web source. The web checks open the browser
@@ -76,6 +79,15 @@ npm exec -- nx run cli-delivery-e2e:e2e --dontSkipTestsForWindows=true --testNam
   bodies, query and path parameters, status or media selectors, and headers
   where declared. The exported graphs connect guard, type, and model files.
   [AJV validator tests](src/plugins/oas3-visitor-typescript-plugins-ajv-validators.spec.ts)
+
+- **PUB-09** installs the staged validators under the preview npm package
+  alias. It fetches the live Glide specification from GitHub for both
+  `graph --format=web` and `convert`. The graph case checks the served
+  Playground and verifies that its graph contains a Glide validator.
+  Conversion checks the separate files written to `./generated` by default,
+  and the combined declarations and validators produced with `--mode=singleFile`
+  in a custom directory selected with `-o`.
+  [Live Glide preview tests](src/plugins/preview-ajv-validators.spec.ts)
 
 Jest removes its containers and registry storage unless you pass
 `--skipShootDownVirtualFs=true`. Run
