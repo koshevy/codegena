@@ -18,7 +18,7 @@ these secondary entrypoints:
 | `@codegena/ui-unified/icons` | Declaration, language, folder, warning, and GitHub icons |
 | `@codegena/ui-unified/github-invertocat-icon` | The GitHub mark for standalone navigation links |
 | `@codegena/ui-unified/branding` | Codegena logo, animated wordmark, contact details, site footer, GitHub link, and shared page-header styles |
-| `@codegena/ui-unified/docs` | Themed article callouts, tabs, and inline code |
+| `@codegena/ui-unified/docs` | Themed article callouts, illustration galleries, tabs, and inline code |
 | `@codegena/ui-unified/feedback` | Severity cards and labels, plus show/hide controls |
 | `@codegena/ui-unified/files` | File and directory detail headers |
 | `@codegena/ui-unified/counts` | Outlined count badges and compact nested-item counts |
