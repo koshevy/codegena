@@ -3,13 +3,15 @@ import {
   type RefObject,
   useCallback,
   useEffect,
-  useRef,
+  useState,
 } from 'react';
+
+import type { GraphFileReferenceSelection } from '../graph-selection';
 
 const centerAnimationDuration = 350;
 
 /**
- * Focuses a revealed declaration or toggled directory after ELK finishes layout.
+ * Fits revealed nodes or centers a toggled directory after ELK finishes layout.
  */
 interface FocusGraphNodeAfterLayoutOptions {
   fitViewRevision: number;
@@ -17,8 +19,9 @@ interface FocusGraphNodeAfterLayoutOptions {
   isActive: boolean;
   isCurrentLayoutReady: boolean;
   nodes: Node[];
-  onGraphInit: (instance: ReactFlowInstance) => void;
-  pendingRevealedNodeIdRef: RefObject<string | null>;
+  onGraphInit: () => void;
+  pendingRevealedNodeIdsRef: RefObject<string[]>;
+  referenceSelection?: GraphFileReferenceSelection;
   toggledDirectoryIdRef: RefObject<string | null>;
 }
 
@@ -29,28 +32,27 @@ export function useFocusGraphNodeAfterLayout({
   isCurrentLayoutReady,
   nodes,
   onGraphInit,
-  pendingRevealedNodeIdRef,
+  pendingRevealedNodeIdsRef,
+  referenceSelection,
   toggledDirectoryIdRef,
 }: FocusGraphNodeAfterLayoutOptions): (instance: ReactFlowInstance) => void {
-  const instanceRef = useRef<ReactFlowInstance | null>(null);
+  const [instance, setInstance] = useState<ReactFlowInstance | null>(null);
 
-  const handleInit = useCallback((instance: ReactFlowInstance): void => {
-    instanceRef.current = instance;
-    onGraphInit(instance);
+  const handleInit = useCallback((graphInstance: ReactFlowInstance): void => {
+    setInstance(graphInstance);
+    onGraphInit();
   }, [
     onGraphInit,
   ]);
 
   useEffect(() => {
-    const instance = instanceRef.current;
-
     if (!isActive || !isCurrentLayoutReady || !instance) {
       return;
     }
 
     if (fitViewAfterBulkChangeRef.current) {
       fitViewAfterBulkChangeRef.current = false;
-      pendingRevealedNodeIdRef.current = null;
+      pendingRevealedNodeIdsRef.current = [];
       toggledDirectoryIdRef.current = null;
       void instance.fitView({
         duration: centerAnimationDuration,
@@ -61,18 +63,24 @@ export function useFocusGraphNodeAfterLayout({
       return;
     }
 
-    const revealedNodeId = pendingRevealedNodeIdRef.current;
+    const revealedNodeIds = pendingRevealedNodeIdsRef.current;
 
-    if (revealedNodeId && nodes.some(({ id }) => id === revealedNodeId)) {
-      pendingRevealedNodeIdRef.current = null;
+    if (revealedNodeIds.length > 0) {
+      const visibleNodeIds = new Set(nodes.map(({ id }) => id));
+
+      if (revealedNodeIds.some((id) => !visibleNodeIds.has(id))) {
+        return;
+      }
+
+      pendingRevealedNodeIdsRef.current = [];
       toggledDirectoryIdRef.current = null;
-      // todo Need human review to find out the difference
-      //      with useRevealGraphNode and related risks.
-      //      Also need to unify max/min view options.
       void instance.fitView({
         duration: centerAnimationDuration,
+        // Use the layout dimensions if newly revealed nodes have yet to be measured.
+        includeHiddenNodes: true,
         maxZoom: 0.75,
-        nodes: [{ id: revealedNodeId }],
+        minZoom: 0,
+        nodes: revealedNodeIds.map((id) => ({ id })),
       });
 
       return;
@@ -102,10 +110,12 @@ export function useFocusGraphNodeAfterLayout({
   }, [
     fitViewRevision,
     fitViewAfterBulkChangeRef,
+    instance,
     isActive,
     isCurrentLayoutReady,
     nodes,
-    pendingRevealedNodeIdRef,
+    pendingRevealedNodeIdsRef,
+    referenceSelection,
     toggledDirectoryIdRef,
   ]);
 

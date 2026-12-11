@@ -1,5 +1,4 @@
 import type { GraphPayload } from '@codegena/graph-core';
-import type { ReactFlowInstance } from '@xyflow/react';
 import {
   type Dispatch,
   type RefObject,
@@ -12,25 +11,31 @@ import {
 
 import { getAncestorDirectoryIds } from './get-ancestor-directory-ids';
 
+export interface GraphFileReferenceSelection {
+  targetFileId?: string;
+}
+
 export function useRevealGraphNode(
   {
     defaultSelectedNodeIds,
     expandedDirectoryIds,
     graph,
     isActive,
-    pendingRevealedNodeIdRef,
+    pendingRevealedNodeIdsRef,
+    referenceSelection,
     setExpandedDirectoryIds,
   }: {
     defaultSelectedNodeIds: string[];
     expandedDirectoryIds: ReadonlySet<string>;
     graph: GraphPayload;
     isActive: boolean;
-    pendingRevealedNodeIdRef: RefObject<string | null>;
+    pendingRevealedNodeIdsRef: RefObject<string[]>;
+    referenceSelection?: GraphFileReferenceSelection;
     setExpandedDirectoryIds: Dispatch<SetStateAction<Set<string>>>;
   },
 ): {
   explicitlySelectedIds: Set<string>;
-  handleGraphInit: (instance: ReactFlowInstance) => void;
+  handleGraphInit: () => void;
   recordLocalSelection: (ids: string[]) => void;
   setExplicitlySelectedIds: Dispatch<SetStateAction<Set<string>>>;
 } {
@@ -38,38 +43,36 @@ export function useRevealGraphNode(
     () => new Set(defaultSelectedNodeIds),
   );
 
-  const fitViewNodeRef = useRef<((nodeId: string) => void) | null>(null);
   const pendingLocalSelectionsRef = useRef(new WeakSet<string[]>());
   const previousSelectionRef = useRef(defaultSelectedNodeIds);
+  const previousReferenceSelectionRef = useRef<GraphFileReferenceSelection>(undefined);
   const wasActiveRef = useRef(isActive);
 
   const recordLocalSelection = useCallback((ids: string[]): void => {
+    pendingRevealedNodeIdsRef.current = [];
     pendingLocalSelectionsRef.current.add(ids);
-  }, []);
+  }, [pendingRevealedNodeIdsRef]);
 
-  const revealNode = useCallback((nodeId: string): void => {
-    if (graph.nodes.every(({ id }) => id !== nodeId)) {
+  const revealNodes = useCallback((nodeIds: string[]): void => {
+    if (nodeIds.length === 1 && graph.nodes.every(({ id }) => id !== nodeIds[0])) {
       return;
     }
 
-    const collapsedDirectoryIds = getAncestorDirectoryIds(graph, [nodeId])
+    pendingRevealedNodeIdsRef.current = nodeIds;
+
+    const collapsedDirectoryIds = getAncestorDirectoryIds(graph, nodeIds)
       .filter((id) => !expandedDirectoryIds.has(id));
 
     if (collapsedDirectoryIds.length > 0) {
-      pendingRevealedNodeIdRef.current = nodeId;
       setExpandedDirectoryIds((current) => new Set([
         ...current,
         ...collapsedDirectoryIds,
       ]));
-
-      return;
     }
-
-    requestAnimationFrame(() => fitViewNodeRef.current?.(nodeId));
   }, [
     expandedDirectoryIds,
     graph,
-    pendingRevealedNodeIdRef,
+    pendingRevealedNodeIdsRef,
     setExpandedDirectoryIds,
   ]);
 
@@ -77,16 +80,13 @@ export function useRevealGraphNode(
     const previousSelection = previousSelectionRef.current;
     const isSelectionChanged = previousSelection !== defaultSelectedNodeIds;
     const isBecameActive = isActive && !wasActiveRef.current;
-    const newlySelectedNodeId = defaultSelectedNodeIds.find((id) => (
-      !previousSelection.includes(id)
-    ));
-    const selectedNodeId = newlySelectedNodeId
-      ?? (defaultSelectedNodeIds.length === 1
-        ? defaultSelectedNodeIds[0]
-        : undefined);
 
     previousSelectionRef.current = defaultSelectedNodeIds;
     wasActiveRef.current = isActive;
+
+    if (isSelectionChanged) {
+      pendingRevealedNodeIdsRef.current = [];
+    }
 
     if (!isActive || (!isSelectionChanged && !isBecameActive)) {
       return;
@@ -99,36 +99,74 @@ export function useRevealGraphNode(
       return;
     }
 
-    setExplicitlySelectedIds(new Set(defaultSelectedNodeIds));
+    const selectedIds = new Set(defaultSelectedNodeIds);
+    const hasNewReferenceTarget = referenceSelection?.targetFileId !== undefined
+      && referenceSelection !== previousReferenceSelectionRef.current;
 
-    if (selectedNodeId && isSelectionChanged) {
-      revealNode(selectedNodeId);
+    setExplicitlySelectedIds(selectedIds);
+
+    if (!isSelectionChanged || hasNewReferenceTarget) {
+      return;
     }
+
+    const previousIds = new Set(previousSelection);
+    const newlySelectedNodeIds = defaultSelectedNodeIds.filter((id) => (
+      !previousIds.has(id)
+    ));
+    const selectedNodeId = newlySelectedNodeIds[0]
+      ?? (defaultSelectedNodeIds.length === 1
+        ? defaultSelectedNodeIds[0]
+        : undefined);
+
+    if (!selectedNodeId) {
+      return;
+    }
+
+    const selectedFileIds = newlySelectedNodeIds.length > 1
+      ? graph.nodes
+          .filter(({ data, id }) => data.kind === 'group' && selectedIds.has(id))
+          .map(({ id }) => id)
+      : [];
+
+    revealNodes(selectedFileIds.length > 1 ? selectedFileIds : [selectedNodeId]);
   }, [
     defaultSelectedNodeIds,
+    graph.nodes,
     isActive,
-    revealNode,
+    pendingRevealedNodeIdsRef,
+    referenceSelection,
+    revealNodes,
   ]);
 
-  const handleGraphInit = useCallback((instance: ReactFlowInstance): void => {
-    fitViewNodeRef.current = (nodeId) => {
-      // todo Need human review to find out the difference
-      //      with useFocusGraphNodeAfterLayout and related risks.
-      //      Also need to unify max/min view options.
-      void instance.fitView({ maxZoom: 0.75, nodes: [{ id: nodeId }] });
-    };
+  useEffect(() => {
+    if (!isActive || referenceSelection === previousReferenceSelectionRef.current) {
+      return;
+    }
 
+    previousReferenceSelectionRef.current = referenceSelection;
+
+    if (referenceSelection?.targetFileId) {
+      revealNodes([referenceSelection.targetFileId]);
+    }
+  }, [
+    isActive,
+    referenceSelection,
+    revealNodes,
+  ]);
+
+  const handleGraphInit = useCallback((): void => {
     const selectedNodeId = defaultSelectedNodeIds.length === 1
       ? defaultSelectedNodeIds[0]
       : undefined;
 
-    if (selectedNodeId && isActive) {
-      revealNode(selectedNodeId);
+    if (isActive && selectedNodeId && pendingRevealedNodeIdsRef.current.length === 0) {
+      revealNodes([selectedNodeId]);
     }
   }, [
     defaultSelectedNodeIds,
     isActive,
-    revealNode,
+    pendingRevealedNodeIdsRef,
+    revealNodes,
   ]);
 
   return {

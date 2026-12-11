@@ -66,6 +66,7 @@ export function CodegenaGraphView({
   onPaneContextMenu,
   onVisibleEdgeRelationsChange,
   onWarningClick,
+  referenceSelection,
   title = 'Schema relationships',
 }: CodegenaGraphViewProps): ReactElement {
   const theme = useTheme();
@@ -74,7 +75,7 @@ export function CodegenaGraphView({
     onExpandedDirectoryIdsChange,
   );
   const toggledDirectoryIdRef = useRef<string | null>(null);
-  const pendingRevealedNodeIdRef = useRef<string | null>(null);
+  const pendingRevealedNodeIdsRef = useRef<string[]>([]);
   const fitViewAfterBulkChangeRef = useFitViewAfterBulkDirectoryChange(
     fitViewRevision,
     expandedDirectoryIds,
@@ -85,7 +86,7 @@ export function CodegenaGraphView({
       return;
     }
 
-    pendingRevealedNodeIdRef.current = null;
+    pendingRevealedNodeIdsRef.current = [];
     toggledDirectoryIdRef.current = directoryId;
     setExpandedDirectoryIds((current) => {
       if (!current.has(directoryId)) {
@@ -109,7 +110,8 @@ export function CodegenaGraphView({
     expandedDirectoryIds,
     graph,
     isActive,
-    pendingRevealedNodeIdRef,
+    pendingRevealedNodeIdsRef,
+    referenceSelection,
     setExpandedDirectoryIds,
   });
 
@@ -144,7 +146,8 @@ export function CodegenaGraphView({
     isCurrentLayoutReady,
     nodes,
     onGraphInit: handleGraphInit,
-    pendingRevealedNodeIdRef,
+    pendingRevealedNodeIdsRef,
+    referenceSelection,
     toggledDirectoryIdRef,
   });
 
@@ -179,9 +182,7 @@ export function CodegenaGraphView({
   } = useMemo(() => ({
     datatypeCount: graph.nodes.filter(({ data }) => data.kind === 'item').length,
     fileCount: graph.nodes.filter(({ data }) => data.kind === 'group').length,
-  }), [
-    graph.nodes,
-  ]);
+  }), [graph.nodes]);
 
   const updateSelection = useUpdateGraphSelection(
     graph,

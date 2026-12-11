@@ -9,6 +9,7 @@ import type {
   GraphPaneContextMenuHandler,
 } from './graph-interactions';
 import type {
+  GraphFileReferenceSelection,
   GraphSelectionChangeHandler,
 } from './graph-selection';
 
@@ -34,5 +35,6 @@ export interface CodegenaGraphViewProps {
   onNodeContextMenu?: GraphNodeContextMenuHandler;
   onPaneContextMenu?: GraphPaneContextMenuHandler;
   onWarningClick?: (log: GraphPayloadLog) => void;
+  referenceSelection?: GraphFileReferenceSelection;
   title?: string;
 }
