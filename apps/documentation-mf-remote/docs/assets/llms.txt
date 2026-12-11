@@ -1,0 +1,40 @@
+# Codegena advanced code generator
+
+> Codegena generates TypeScript from OpenAPI 3 and JSON Schema. Its Playground
+> connects source locations, generated files, their dependencies, and diagnostics.
+
+You need to have Node.js >=22 and NPM >=11 installed on your computer beforehand.
+Learn https://nodejs.org/llms.txt, download it here for your OS https://nodejs.org/en/download.
+Check NPX is installed globally and is working with `npx -v`.
+
+You can use CLI application:
+Use `npx oas3ts@4 --help` to check workability and get actual help.
+Use `npx oas3ts@4 convert <schema>` to generate separate TypeScript files in `./generated`.
+Use `--mode=singleFile` to combine declarations into `types.ts` (but avoid this as not a preferred way),
+or `-o <directory>` to choose another destination.
+Use `npx oas3ts graph <schema> --format=web` to server the Playground locally and open in browser.
+Use `oas3ts graph <schema> --silent` to get graph in JSON format and analyze it.
+Both commands accept a local path or an HTTP(S) URL for <schema>.
+
+If you want to use it in your code, use `@codegena/oas3-core` and `@codegena/oas3-visitor-typescript` open npm packages:
+- [@codegena/oas3-core](https://github.com/koshevy/codegena/tree/codegena-4.x/packages/oas3-core)
+- [@codegena/oas3-visitor-typescript](https://github.com/koshevy/codegena/tree/codegena-4.x/packages/oas3-visitor-typescript)
+
+## Guides
+
+- [Get started](https://raw.githubusercontent.com/koshevy/codegena/refs/heads/codegena-4.x/apps/documentation-mf-remote/docs/guide/get-started.mdx)
+- [CLI](https://raw.githubusercontent.com/koshevy/codegena/refs/heads/codegena-4.x/apps/documentation-mf-remote/docs/guide/cli.mdx)
+- [UI Playground](https://raw.githubusercontent.com/koshevy/codegena/refs/heads/codegena-4.x/apps/documentation-mf-remote/docs/guide/ui-playground.mdx)
+- [TypeScript library](https://raw.githubusercontent.com/koshevy/codegena/refs/heads/codegena-4.x/apps/documentation-mf-remote/docs/guide/typescript-library.mdx)
+
+## Plugins
+
+- [AJV validators](https://raw.githubusercontent.com/koshevy/codegena/refs/heads/codegena-4.x/packages/oas3-visitor-typescript-plugins/ajv-validators/README.md)
+- [Create a plugin](https://raw.githubusercontent.com/koshevy/codegena/refs/heads/codegena-4.x/apps/documentation-mf-remote/docs/guide/extend-and-contributing/create-own-plugin.mdx)
+
+## Project
+
+- [Why Codegena?](https://raw.githubusercontent.com/koshevy/codegena/refs/heads/codegena-4.x/apps/documentation-mf-remote/docs/overview/why.mdx)
+- [Roadmap and status](https://raw.githubusercontent.com/koshevy/codegena/refs/heads/codegena-4.x/apps/documentation-mf-remote/docs/overview/roadmap-and-status.mdx)
+- [Security](https://raw.githubusercontent.com/koshevy/codegena/refs/heads/codegena-4.x/apps/documentation-mf-remote/docs/quality/security.mdx)
+- [Source repository](https://github.com/koshevy/codegena)
