@@ -34,12 +34,12 @@ export function createConvertCommand(args: string[]): CommandModule<
         .option('outputDir', {
           alias: 'o',
           type: 'string',
-          demandOption: true,
+          default: './generated',
           describe: 'Directory for generated files',
         })
         .option('mode', {
           choices: ['singleFile', 'separateFiles'] as const,
-          default: 'singleFile' as const,
+          default: 'separateFiles' as const,
           describe: 'Whether to combine declarations or create separate files',
         }),
     handler: async (options) => {

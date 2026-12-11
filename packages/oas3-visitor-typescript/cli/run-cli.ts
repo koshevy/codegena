@@ -4,6 +4,7 @@ import { basename } from 'node:path';
 import * as z from 'zod/mini';
 
 import { createConvertCommand, createGraphCommand } from './commands';
+import { writeRootHelpExample } from './terminal-output';
 
 const requireFromCli = createRequire(import.meta.url);
 const cliPackage = z.object({ name: z.string(), version: z.string() });
@@ -53,6 +54,10 @@ export async function runCli(args = process.argv.slice(2)): Promise<void> {
 
       if (shouldShowGreeting) {
         process.stdout.write(`${createGreeting()}\n`);
+
+        if (argv['help']) {
+          writeRootHelpExample();
+        }
       }
 
       process.stdout.write(`${output}\n`);

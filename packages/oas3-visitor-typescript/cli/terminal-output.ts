@@ -2,6 +2,28 @@ import { terminalColors } from './terminal-colors';
 
 const colors = terminalColors(process.stderr);
 
+export function writeRootHelpExample(): void {
+  const stdoutColors = terminalColors(process.stdout);
+  const schemaUrl = 'https://raw.githubusercontent.com/koshevy/codegena/'
+    + 'refs/heads/codegena-4.x/packages/oas3-example-specs/'
+    + 'specifications/oas3-glide.json';
+  const command = [
+    'npx oas3ts graph',
+    `  ${schemaUrl}`,
+    '  --format=web',
+    '  --plugins="@codegena-preview/oas3-visitor-typescript-plugins/ajv-validators"',
+  ].join(' \\\n');
+
+  process.stdout.write([
+    '',
+    'Want to see how it works?',
+    'Try this command.',
+    stdoutColors.cyan.bold(command),
+    '',
+    '',
+  ].join('\n'));
+}
+
 export function writeGraphStart(fileName: string, isSilent: boolean): void {
   if (isSilent) {
     return;

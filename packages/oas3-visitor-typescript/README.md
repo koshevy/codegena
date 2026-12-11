@@ -15,12 +15,14 @@ then `npx oas3ts --version` to check the linked executable.
 ## Convert a specification to TypeScript
 
 ```sh
-npx oas3ts convert schema.json -o ./generated
+npx oas3ts convert schema.json
 ```
 
 Both `convert` and `graph` accept a local path or an HTTP or HTTPS URL to a JSON
 Schema or OpenAPI specification. Quote URLs that contain query parameters.
-`convert` also accepts the input through `--schemaFilePath`.
+`convert` writes separate files to `./generated` by default. Use
+`--mode=singleFile` to combine declarations into `types.ts`, or `-o` to choose
+another directory. You can also pass the input through `--schemaFilePath`.
 
 ## Add parser visitors
 
