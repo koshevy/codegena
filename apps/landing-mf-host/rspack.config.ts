@@ -98,6 +98,10 @@ export default async function createLandingConfig(
           },
           { from: './src/manifest.webmanifest', to: 'manifest.webmanifest' },
           {
+            from: join(__dirname, '../documentation-mf-remote/docs/assets/llms.txt'),
+            to: 'llms.txt',
+          },
+          {
             from: join(__dirname, '../../dist/apps/landing-mf-host-services'),
             to: '.',
             info: { minimized: true },

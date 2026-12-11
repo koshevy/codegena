@@ -108,7 +108,7 @@ export function HeroIntro({
         className={heroIntroClasses.install}
         component="code"
       >
-        npm i @codegena/oapi3ts@4
+        npx oas3ts@4 --help
       </Typography>
     </MotionDiv>
   );
