@@ -2,7 +2,6 @@ import clsx from 'clsx';
 import type { ReactElement } from 'react';
 
 import { renderHighlightedText } from './render-highlighted-text';
-import { SearchSuggestionsCodeGutter } from './search-suggestions-code-gutter';
 import {
   searchSuggestionsCodeSnippetClasses,
 } from './search-suggestions-code-snippet.styles';
@@ -12,24 +11,13 @@ interface SearchSuggestionsCodeLineProps {
   activeLineNumber: number;
   line: SearchSuggestionsCodeLineData;
   query: string;
-  showGutter: boolean;
 }
 
 export function SearchSuggestionsCodeLine({
   activeLineNumber,
   line,
   query,
-  showGutter,
 }: SearchSuggestionsCodeLineProps): ReactElement {
-  const renderedLineNumber = (
-    <span className={searchSuggestionsCodeSnippetClasses.accessibleLineNumber}>
-      Line {line.lineNumber}.
-    </span>
-  );
-  const renderedGutter = showGutter
-    ? <SearchSuggestionsCodeGutter lineNumber={line.lineNumber} />
-    : renderedLineNumber;
-
   return (
     <span
       className={clsx({
@@ -40,7 +28,9 @@ export function SearchSuggestionsCodeLine({
       })}
       role="listitem"
     >
-      {renderedGutter}
+      <span className={searchSuggestionsCodeSnippetClasses.accessibleLineNumber}>
+        Line {line.lineNumber}.
+      </span>
       <span className={searchSuggestionsCodeSnippetClasses.content}>
         {renderHighlightedText(line.content, query)}
       </span>
