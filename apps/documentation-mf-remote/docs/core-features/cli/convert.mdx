@@ -1,0 +1,38 @@
+---
+title: "CLI: convert"
+sidebar_label: convert
+slug: /core-features/cli/convert
+---
+
+`oas3ts convert` writes TypeScript declarations for a JSON Schema or OpenAPI document to disk.
+
+```sh
+npx oas3ts convert api.json
+npx oas3ts convert "https://petstore3.swagger.io/api/v3/openapi.json" -o src/api --mode=singleFile
+```
+
+| Option | Default | Purpose |
+| --- | --- | --- |
+| `<schema>` | | Local path or HTTP(S) URL. Quote URLs with query parameters. |
+| `-o`, `--outputDir` | `./generated` | Output directory |
+| `--mode` | `separateFiles` | `separateFiles` or `singleFile`; see [Output modes](/core-features/output/output-modes) |
+| `--plugins` | | Comma-separated plugin entrypoints; see [Plugins and output](/core-features/cli/plugins-and-output) |
+| `--silent` | `false` | Hide greetings, progress and server messages |
+
+## What it guarantees
+
+- **Safe output paths.** Every planned file is checked before anything is written. A path that would escape the
+  output directory stops the run.
+- **Batched writes.** Files are written in batches, and output stays consistent across batch boundaries.
+- **Diagnostics with locations.** Warnings are printed with a code frame pointing at the schema; see
+  [Diagnostics and logging](/core-features/architecture/diagnostics-and-logging).
+- **A summary.** The run ends with the number of generated files and the time it took.
+
+[Fidelity options](/core-features/output/fidelity-options), such as `oneOfMode`, are available in the TypeScript
+library. The CLI uses their defaults.
+
+## Related
+
+- [CLI guide](/guide/cli)
+- [CLI: graph](/core-features/cli/graph)
+- [Output layout](/core-features/openapi/output-layout)

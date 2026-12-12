@@ -1,0 +1,37 @@
+{
+  "title": "Conversion",
+  "type": "object",
+  "properties": { "item": { "$ref": "#/$defs/InlineObjectCompositionProperties" } },
+  "$defs": {
+    "InlineObjectCompositionProperties": {
+      "$comment": "Required `type` and `unknownProperty` MUST NOT be unknown in the resulting schema!",
+      "description": "An allOf-composition of object type aspects has to be merged into one and rendered as a TypeScript interface.",
+      "allOf": [
+        { "required": ["type", "unknownProperty"] },
+        {
+          "$comment": "Enum type of the `type` extended by `'inherited'`",
+          "properties": {
+            "type": { "enum": ["inherited"] },
+            "payload": { "$ref": "#/$defs/SimpleObjectWithPattern" }
+          },
+          "required": ["payload"]
+        },
+        {
+          "properties": {
+            "type": { "enum": ["hasOnlyProperties", "emptyObject"] },
+            "payload": { "$ref": "#/$defs/SimpleObjectWithProperties" }
+          }
+        },
+        { "properties": { "group": { "const": "CoreProperty" } } },
+        { "properties": { "group": { "enum": ["BusinessProperty", "TechnicalProperty"] } } },
+        { "properties": { "tags": { "type": "array", "items": { "enum": ["Application", "Component", "Extension"] } } } },
+        { "properties": { "tags": { "type": "array", "items": { "const": ["Legacy"] } } } },
+        { "properties": { "role": { "$ref": "#/$defs/UserRoleEnum" } } },
+        { "properties": { "role": { "type": "null" } }, "required": ["role"] }
+      ]
+    },
+    "SimpleObjectWithPattern": { "propertyNames": { "pattern": "^(int|str|bool)_\\w+" } },
+    "SimpleObjectWithProperties": { "type": "object", "properties": { "id": { "type": "string" } } },
+    "UserRoleEnum": { "enum": ["admin", "user", "guest"] }
+  }
+}

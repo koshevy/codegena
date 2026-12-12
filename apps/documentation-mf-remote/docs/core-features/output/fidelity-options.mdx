@@ -1,0 +1,53 @@
+---
+title: Fidelity options
+slug: /core-features/output/fidelity-options
+---
+
+import { DocsAlert, DocsInlineCode } from '@codegena/ui-unified/docs';
+
+JSON Schema can say things TypeScript cannot, and some things TypeScript can say only at a cost: a strict
+`oneOf` expands references, and a long tuple is hard to read. Codegena keeps the meaning of the schema
+fixed and lets you choose how it is represented.
+
+<DocsAlert severity="info">
+  These options are available in the TypeScript library through <DocsInlineCode>typescriptVisitorOptions</DocsInlineCode>.
+  The CLI uses the defaults.
+</DocsAlert>
+
+```typescript
+import { jsonSchemaToTypescript } from '@codegena/oas3-visitor-typescript';
+
+const groups = await jsonSchemaToTypescript({
+  jsoncTextData: schemaText,
+  srcFileId: 'schema.json',
+  mode: 'separateFiles',
+  rootSchemaTypeName: 'Schema',
+  typescriptVisitorOptions: {
+    oneOfMode: 'completeOpposition',
+    maxLengthTupleThreshold: 5,
+  },
+});
+```
+
+| Option | Default | Effect |
+| --- | --- | --- |
+| `oneOfMode` | `sameAsAnyOfForRefs` | How exclusive `oneOf` branches are. See [Unions](/core-features/json-schema/unions). |
+| `useConditionalIfThenElseDeclaration` | `false` | Emit `if/then/else` as a selectable generic instead of a union. Experimental; see [Conditionals](/core-features/json-schema/conditionals). |
+| `minLengthTupleThreshold` | `20` | `minItems` below this value expands into a tuple. `0` disables it. |
+| `maxLengthTupleThreshold` | `10` | `maxItems` below this value expands into a union of tuples. `0` disables it. |
+| `transformFilePath` | none | Rename or move a generated file. Receives the directory-qualified path before imports are calculated. |
+| `getCommonDirectoryName` | `_common` with a numeric suffix on collision | Name the directory for shared components, given its parent path and sibling names. |
+| `rootSchemaTypeName` | from `title`, else the file name | Name for an unnamed root schema. Passed next to `typescriptVisitorOptions`. |
+
+## Constraints that never fit
+
+Some constraints have no TypeScript form under any option, such as string lengths and numeric bounds.
+Codegena keeps a useful type and logs each lost constraint. These are not
+validators; use the [AJV validators plugin](/guide/plugins/ajv-validators) to enforce them at runtime.
+
+## Related
+
+- [Unions](/core-features/json-schema/unions)
+- [Arrays and tuples](/core-features/json-schema/arrays-and-tuples)
+- [Output layout](/core-features/openapi/output-layout)
+- [TypeScript library](/guide/typescript-library)

@@ -1,0 +1,18 @@
+---
+title: Zod
+---
+
+A Zod integration would turn supported JSON Schema or OpenAPI types into
+runtime schemas that could validate values at application boundaries. It
+would be useful in codebases that already use Zod to parse requests or
+responses.
+
+## Current direction
+
+This integration has no scheduled implementation. The difficult part is
+preserving the original schema's behavior across references and composition
+keywords such as `oneOf`. Codegena's current TypeScript output describes the
+shape at compile time. See [AJV validators](./ajv-validators.mdx) for the
+documentation on runtime validation.
+
+> **Status · Probably never**

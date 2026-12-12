@@ -1,0 +1,22 @@
+storage: /verdaccio/storage
+# Allow staging the CLI tarball with its bundled Playground.
+max_body_size: 20mb
+
+flags:
+  stage: true
+
+auth:
+  htpasswd:
+    file: /verdaccio/storage/htpasswd
+    max_users: 1
+
+packages:
+  '@codegena/*': &staged_package
+    access: $authenticated
+    stage: act-stager
+    publish: release-maintainer
+  'oapi3codegen': *staged_package
+  'oas3ts': *staged_package
+
+web:
+  enable: true

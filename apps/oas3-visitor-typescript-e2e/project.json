@@ -1,0 +1,29 @@
+{
+  "name": "oas3-visitor-typescript-e2e",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "sourceRoot": "apps/oas3-visitor-typescript-e2e/src",
+  "tags": ["application:backend"],
+  "implicitDependencies": ["@codegena/oas3-visitor-typescript"],
+  "targets": {
+    "test": {
+      "dependsOn": ["^build-alias"]
+    },
+    "e2e": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+      "dependsOn": ["^build-alias"],
+      "options": {
+        "jestConfig": "apps/oas3-visitor-typescript-e2e/jest.config.cts",
+        "runInBand": true
+      }
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "apps/oas3-visitor-typescript-e2e",
+        "command": "tsc --noEmit -p tsconfig.spec.json"
+      }
+    }
+  }
+}

@@ -1,0 +1,124 @@
+---
+title: Unions
+slug: /core-features/json-schema/unions
+---
+
+import { DocsAlert, DocsInlineCode } from '@codegena/ui-unified/docs';
+
+import { SchemaOutputTabs } from '@site/src/schema-output-tabs';
+
+JSON Schema has three ways to say "one of several types": an array in `type`, `anyOf` and `oneOf`.
+All three become TypeScript unions, but `oneOf` needs more care.
+
+## Several types in `type`
+
+<SchemaOutputTabs>
+
+```json
+{ "Id": { "type": ["string", "integer"] } }
+```
+
+```typescript
+export type Id = number | string;
+```
+
+</SchemaOutputTabs>
+
+## `anyOf`
+
+`anyOf` allows a value that matches one or more branches. That is exactly a TypeScript union, so the
+branches are kept as they are. Identical branches appear once.
+
+<SchemaOutputTabs>
+
+```json
+{
+  "Contact": {
+    "anyOf": [
+      { "type": "object", "required": ["email"], "properties": { "email": { "type": "string" } } },
+      { "type": "object", "required": ["phone"], "properties": { "phone": { "type": "string" } } }
+    ]
+  }
+}
+```
+
+```typescript
+export type Contact =
+  | {
+      email: string;
+    }
+  | {
+      phone: string;
+    };
+```
+
+</SchemaOutputTabs>
+
+## `oneOf`
+
+`oneOf` requires exactly one branch to match. A plain TypeScript union would also accept an object with
+both `radius` and `side`. Codegena makes inline branches exclude each other:
+
+<SchemaOutputTabs>
+
+```json
+{
+  "Shape": {
+    "oneOf": [
+      { "type": "object", "required": ["radius"], "properties": { "radius": { "type": "number" } } },
+      { "type": "object", "required": ["side"], "properties": { "side": { "type": "number" } } }
+    ]
+  }
+}
+```
+
+```typescript
+export type Shape =
+  | {
+      radius: number;
+      side?: never;
+    }
+  | {
+      side: number;
+      radius?: never;
+    };
+```
+
+</SchemaOutputTabs>
+
+Branches that are named references, such as `oneOf: [{ $ref: Circle }, { $ref: Square }]`, stay readable by
+default: `Circle | Square`.
+
+<DocsAlert severity="info">
+  This trade-off is configurable with <DocsInlineCode>oneOfMode</DocsInlineCode>.
+  <DocsInlineCode>sameAsAnyOfForRefs</DocsInlineCode> (default) opposes inline branches and keeps references named.
+  <DocsInlineCode>sameAsAnyOf</DocsInlineCode> emits a plain union everywhere.
+  <DocsInlineCode>completeOpposition</DocsInlineCode> also resolves references and makes them exclude each other;
+  circular references stay named, with a warning.
+</DocsAlert>
+
+With `completeOpposition`, the referenced version becomes:
+
+```typescript
+export type NamedShape =
+  | {
+      radius: number;
+      side?: never;
+    }
+  | {
+      side: number;
+      radius?: never;
+    };
+```
+
+## Shared parts
+
+Properties written next to `oneOf` or `anyOf` apply to every compatible branch, including branches reached
+through references. See [Intersections](/core-features/json-schema/intersections).
+
+## Related
+
+- [Fidelity options](/core-features/output/fidelity-options)
+- [Intersections](/core-features/json-schema/intersections)
+- [References and recursion](/core-features/json-schema/references-and-recursion)
+- [Conditionals](/core-features/json-schema/conditionals)

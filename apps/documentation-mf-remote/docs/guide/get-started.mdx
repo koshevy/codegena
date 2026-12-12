@@ -1,0 +1,155 @@
+---
+title: Get started
+---
+
+import { DocsAlert, DocsInlineCode } from '@codegena/ui-unified/docs';
+
+Codegena compiles OpenAPI 3 and JSON Schema into TypeScript and keeps every generated file linked to the schema it came from.
+Run it from the CLI, call it from your own code, or explore the result in the UI Playground.
+
+## The fastest way
+
+<DocsAlert severity="info">
+  ##### You need Node.js 22 or later and npm 11 or later.
+
+  If you don't have them yet,
+  [download Node.js](https://nodejs.org/en/download)
+  for your OS. npm comes with it.
+</DocsAlert>
+
+You don't need to install Codegena itself. Run the CLI with `npx` and check that it works:
+
+```sh
+npx oas3ts@4 --help
+```
+
+<span id="generate-typescript" />Convert a specification to TypeScript.
+The schema can be a local path or an HTTP(S) URL:
+
+```sh
+npx oas3ts@4 convert ./openapi.json
+```
+
+The generated files land in `./generated`. Use `-o <directory>` to write them somewhere else.
+
+Open the same specification as a graph in the Playground:
+
+```sh
+npx oas3ts@4 graph ./openapi.json --format=web
+```
+
+The CLI serves the Playground locally and prints its URL. Without `--format`, `graph` writes the graph as JSON to stdout, ready for scripts and analysis.
+
+Learn every command and option in the [CLI guide](./cli.mdx).
+
+## Use with an AI assistant
+
+Codegena publishes an [`llms.txt`](https://codegena.dev/llms.txt) file for AI assistants. Give it to Claude, Codex, Qwen or any other coding assistant and ask for what you need:
+
+```text
+Read https://codegena.dev/llms.txt. Then use oas3ts to generate TypeScript
+types from ./openapi.json into ./src/api/generated.
+```
+
+```text
+Read https://codegena.dev/llms.txt. Add an npm script that regenerates
+TypeScript types from our OpenAPI spec with oas3ts, and run it.
+```
+
+```text
+Read https://codegena.dev/llms.txt. Build the oas3ts graph for ./openapi.json
+in JSON format and list the generated files that have warnings.
+```
+
+<DocsAlert severity="info">
+  <strong>codegena.dev</strong> is new, and search engines may not index it yet.
+  If your assistant can't find Codegena, give it the direct <DocsInlineCode>llms.txt</DocsInlineCode> link
+  as in the prompts above, or save the file to your project and point the assistant to it.
+</DocsAlert>
+
+## Install globally using [NPM](https://docs.npmjs.com/downloading-and-installing-node-js-and-npm)
+
+To get the `oas3ts` command without `npx`, install it globally:
+
+```sh
+npm i oas3ts@4 -g
+```
+
+Then use as a global binary:
+
+```sh
+oas3ts --help
+```
+
+
+## Use as a library
+
+Call the generator from a build script or your own tool. Add the package to your project:
+
+```sh
+npm i -D @codegena/oas3-visitor-typescript
+```
+
+`jsonSchemaToTypescript` returns the generated files, and you decide where to write them:
+
+```ts
+import { mkdir, writeFile } from 'node:fs/promises';
+import { dirname, join, resolve } from 'node:path';
+import { jsonSchemaToTypescript } from '@codegena/oas3-visitor-typescript';
+
+const files = await jsonSchemaToTypescript({
+  srcFilePath: resolve('openapi.json'),
+  mode: 'separateFiles',
+});
+
+for (const file of files) {
+  const path = join('generated', file.fileName);
+
+  await mkdir(dirname(path), { recursive: true });
+  await writeFile(path, await file.toString());
+}
+```
+
+See the [TypeScript library guide](./typescript-library.mdx) for the full API.
+
+## Plugins
+
+Plugins add more output to the same generation, such as runtime validators. Install them in your project:
+
+```sh
+npm i -D @codegena/oas3-visitor-typescript @codegena/oas3-visitor-typescript-plugins
+```
+
+With the CLI, pass plugins to `--plugins`. To use several, separate them with commas:
+
+```sh
+npx oas3ts convert ./openapi.json \
+  --plugins=@codegena/oas3-visitor-typescript-plugins/ajv-validators
+```
+
+In code, pass plugin instances as the second argument:
+
+```ts
+import { resolve } from 'node:path';
+import { jsonSchemaToTypescript } from '@codegena/oas3-visitor-typescript';
+import AjvValidators from '@codegena/oas3-visitor-typescript-plugins/ajv-validators';
+
+const srcFilePath = resolve('openapi.json');
+
+const files = await jsonSchemaToTypescript(
+  { srcFilePath, mode: 'separateFiles' },
+  [new AjvValidators({ sourceLocation: srcFilePath })],
+);
+```
+
+The built-in TypeScript generator runs first, then each plugin in order. Browse the available plugins in the [plugins overview](./plugins/overview.mdx).
+
+## What's next
+
+You've seen the basics. Go deeper with these guides:
+
+- [CLI](./cli.mdx) covers every command, option and output format.
+- [UI Playground](./ui-playground.mdx) shows how to explore generated files and their relations.
+- [TypeScript library](./typescript-library.mdx) explains the programmatic API.
+- [Plugins](./plugins/overview.mdx) lists the extensions you can add to generation.
+- [Why Codegena?](../overview/why.mdx) explains the ideas behind the project.

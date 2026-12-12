@@ -1,0 +1,168 @@
+---
+title: Why Codegena?
+sidebar_label: Why?
+---
+
+import { DocsAlert, DocsIllustration, DocsTabs } from '@codegena/ui-unified/docs';
+import CodeBlock from '@theme/CodeBlock';
+
+import {
+apiRequestExample,
+firstLevelExample,
+inlineObjectCompositionExample,
+} from './code-examples'
+import playgroundNavigation from './assets/playground-navigation.gif';
+import playgroundSearch from './assets/playground-search.png';
+import playgroundUiIntroduce from './assets/playground-ui-introduce.png';
+
+Generated code is hard to work with as a whole. It arrives as a bulk of files with no explanation: nothing links the source schema, its place in that schema, and the code that came out of it. No tool gives a complete view:
+
+- **Overall review**: Code Review UI doesn't let you navigate smoothly or see relations and cross-dependencies.
+- **Deep review**: You download the output, add it to an IDE and check it again every time. But IDE navigation across a bulk of files is still cumbersome.
+- **Control**: You can't inspect generation as a whole, so imperfect code is accepted as is.
+
+<DocsAlert severity="info">
+  <h5>You can't fix this with a better viewer added on top</h5>
+
+  Advanced tooling needs information that a <strong>classic generator throws away</strong>,
+  so it requires a complete rethink of the generator's architecture.
+  That is why the new Codegena exists.
+</DocsAlert>
+
+## Two abilities, one architecture
+
+Codegena provides two things:
+
+1. **An advanced type compiler.** It started with TypeScript. It supports the full feature set of JSON Schema and OpenAPI: cross references, recursive and cyclic refs, conditional types, type concatenation and more.
+2. **A groundwork for tooling.** It is the base for tools that let you explore, review and analyze generation results, and collaborate with teammates on them.
+
+We treat these two as inseparable. A generator that only maps source to result can't support such tooling. It needs an intermediate format that links:
+
+- the parsed semantics of JSON Schema and OpenAPI;
+- the syntax constructions of the source (JSON today, YAML soon);
+- the syntax constructions of the result;
+- file system nodes (files and directories);
+- logged payloads: warnings, errors and notes.
+
+<DocsIllustration
+  ariaLabel="Playground structure"
+  items={[
+    {
+      alt: 'Playground showing generated files, dependencies, and warnings',
+      description: 'That approach allows us to develop advanced UI tools. It facilitates file relationships, directory support, automatically generated code, and schema sourcing.',
+      src: playgroundUiIntroduce,
+    },
+    {
+      alt: 'Playground showing search',
+      description: 'Given that the graph data format maintains an extensive index containing all related items, it enables a full-text search that works directly within the browser.',
+      src: playgroundSearch,
+    },
+  ]}
+  overlayBorderRadius="18px"
+/>
+
+## One graph for everything
+
+All of these are bound together in a single graph. Two core libraries implement it:
+
+| Package | What it does |
+| --- | --- |
+| [`@codegena/oas3-core`](https://www.npmjs.com/package/@codegena/oas3-core) | The semantic layer. Defines its two key concepts: `TransitiveNode` (parsed schema semantics) and `UltimateParserVisitorResult` (generated code). Provides `SchemaConvertorAbstract` and `UltimateParser` as an intermediate implementation. The ultimate implementation comes from `@codegena/oas3-visitor-typescript` or from your own custom one. Also provides the logger and other shared functionality. |
+| [`@codegena/graph-core`](https://www.npmjs.com/package/@codegena/graph-core) | Ties the parts together with the final results of code generation. |
+
+Plugins integrate with these two packages. Every extended generation result becomes part of the same cross-connected graph.
+
+## Type compiler
+
+JSON Schema and OpenAPI 3 look simple until constructions start to combine. Real specs mix `allOf`, `oneOf`, `anyOf` and `not`.
+They reference schemas in other places and other files.
+They refer back to themselves. A naive generator handles each case alone. Combined, they produce wrong types, infinite loops or unreadable output.
+
+<DocsAlert severity="info">
+  Codegena resolves these constructions in the semantic graph first and only then emits code.
+  The three examples below can help you to get an idea what complex schema can turn out into.
+</DocsAlert>
+
+<DocsTabs
+  ariaLabel="Generated TypeScript examples"
+  items={[
+    {
+      label: 'Cross-referenced top-level types',
+      value: 'recursive-references',
+      content: <>
+        <p><strong><code>first-level.ts</code></strong></p>
+        <p>
+          <code>FirstLevel.children</code> uses <code>SecondLevel</code>.
+          <code>SecondLevel.relatedItem</code> can refer back to <code>FirstLevel</code>.
+          Codegena puts the seven types in that cycle in one file and
+          imports <code>ZeroLevel</code> and <code>EighthLevel</code> from separate files.
+        </p>
+        <CodeBlock language="typescript">{firstLevelExample}</CodeBlock>
+      </>,
+    },
+    {
+      label: 'Inline object composition',
+      value: 'object-composition',
+      content: <>
+        <p><strong><code>inline-object-composition-patterns.ts</code></strong></p>
+        <p>
+          The schema uses <code>allOf</code> to apply several rules together,
+          including rules for keys with specific prefixes. The generated
+          type combines those rules with <code>&amp;</code>. The two properties
+          the schema forbids appear as optional <code>never</code> fields.
+        </p>
+        <CodeBlock language="typescript">{inlineObjectCompositionExample}</CodeBlock>
+      </>,
+    },
+    {
+      label: 'Patterned strings',
+      value: 'patterned-strings',
+      content: <>
+        <p><strong><code>activity/api-request.ts</code></strong></p>
+        <p>
+          The 1Password spec allows four values for <code>action</code>.
+          The generated interface uses a union type to allow any one of those
+          values. For request IDs and timestamps, it uses template literal
+          types to describe the patterns those strings can match.
+        </p>
+        <CodeBlock language="typescript">{apiRequestExample}</CodeBlock>
+      </>,
+    },
+  ]}
+/>
+
+## UI Playground
+
+The Playground is the first UI built on the graph, and it answers the problems listed at the top. It lets you:
+
+- navigate between items and imports;
+- reveal the relations between them;
+- use detailed search.
+
+<DocsIllustration
+  ariaLabel="Playground navigation"
+  items={[{
+    alt: 'Playground demo showing a search for Account, its import of Status, and the related files in the graph.',
+    description: 'This GIF-animation shows how navigation between related files works.',
+    src: playgroundNavigation,
+  }]}
+  overlayBorderRadius="18px"
+/>
+
+You can try the graph-based explorer in the Playground. Next on the roadmap: collaboration, enricher AI agents, and full-featured plugins for Codex, Claude and others. The UI is designed to be ported to other platforms.
+
+## Is it still relevant in the era of AI?
+
+AI is a real opportunity, but it is not a silver bullet. It relies on predictable tools:
+
+- **Linters and code analyzers (SAST, SCA)** - They enforce standards and catch defects.
+- **Playwright and Chrome driver** - They let AI verify what it built.
+- **Static code generators and scaffolders** - They produce the routine parts.
+
+<DocsAlert severity="info">
+  Without them AI is nearly useless. In our experience,
+  even a simple code standard can be out of reach for the
+  strongest models when linters and SAST are missing.
+</DocsAlert>
+
+Code generation is a large, routine and fully predictable operation. Handing it to a deterministic compiler gives AI a solid base. It can then spend its effort on tasks that are impossible without AI.

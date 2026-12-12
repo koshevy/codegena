@@ -1,0 +1,97 @@
+---
+title: Strings
+slug: /core-features/json-schema/strings
+---
+
+import { DocsAlert } from '@codegena/ui-unified/docs';
+
+import { SchemaOutputTabs } from '@site/src/schema-output-tabs';
+
+A plain `type: string` becomes `string`. Two keywords make it more precise: `format` and `pattern`.
+Length limits cannot be expressed in TypeScript and are reported instead.
+
+## Formats
+
+Built-in JSON Schema formats become template literal types that describe the general shape of the value.
+
+<SchemaOutputTabs>
+
+```json
+{
+  "title": "Event",
+  "type": "object",
+  "properties": {
+    "id": { "type": "string", "format": "uuid" },
+    "day": { "type": "string", "format": "date" },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "at": { "type": "string", "format": "time" },
+    "email": { "type": "string", "format": "email" },
+    "host": { "type": "string", "format": "ipv4" },
+    "link": { "type": "string", "format": "uri" },
+    "pointer": { "type": "string", "format": "json-pointer" },
+    "custom": { "type": "string", "format": "x-custom" }
+  }
+}
+```
+
+```typescript
+export interface Event {
+  id?: `${string}-${string}-${string}-${string}-${string}`;
+  day?: `${number}-${number}-${number}`;
+  createdAt?: `${number}-${number}-${number}T${number}:${number}:${number}${string}`;
+  at?: `${number}:${number}:${number}${string}`;
+  email?: `${string}@${string}`;
+  host?: `${number}.${number}.${number}.${number}`;
+  link?: `${string}:${string}`;
+  pointer?: '' | `/${string}`;
+  custom?: string;
+}
+```
+
+</SchemaOutputTabs>
+
+The full list of approximated formats:
+
+| Format | Generated type shape |
+| --- | --- |
+| `date`, `date-time`, `time` | Numbers joined by `-`, `T` and `:` |
+| `duration` | Starts with `P` |
+| `email`, `idn-email` | Contains `@` |
+| `uuid` | Five parts joined by `-` |
+| `ipv4` | Four numbers joined by `.` |
+| `ipv6`, `uri`, `iri` | Contains `:` |
+| `json-pointer` | Empty or starts with `/` |
+| `relative-json-pointer` | Starts with a number |
+| `binary` (OpenAPI) | `Blob` |
+| `hostname`, `idn-hostname`, `uri-reference`, `iri-reference`, `uri-template`, `regex` | `string` |
+
+Unknown and custom formats stay `string`.
+
+<DocsAlert severity="info">
+  A format type is an approximation that catches obvious mistakes, such as assigning a plain word to a date.
+  It does not validate the value. Use the AJV validators plugin when you need a real check.
+</DocsAlert>
+
+## Patterns
+
+`pattern` turns into a template literal type when the regular expression can be expressed that way.
+This has its own page: [Regular expressions](/core-features/json-schema/regex).
+
+## Length limits
+
+`minLength` and `maxLength` have no TypeScript equivalent. The property stays `string`, and Codegena logs
+a warning that points at the schema:
+
+```text
+WARN: Property "minLength" at properties.nickname was ignored.
+TypeScript cannot represent string length constraints.
+Encountered at:
+strings.json:10:12
+```
+
+## Related
+
+- [Regular expressions](/core-features/json-schema/regex)
+- [Numbers](/core-features/json-schema/numbers)
+- [Diagnostics and logging](/core-features/architecture/diagnostics-and-logging)
+- [AJV validators](/guide/plugins/ajv-validators)

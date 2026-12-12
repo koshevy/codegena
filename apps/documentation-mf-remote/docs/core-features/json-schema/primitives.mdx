@@ -1,0 +1,67 @@
+---
+title: Primitive types
+sidebar_label: Primitives
+slug: /core-features/json-schema/primitives
+---
+
+import { DocsAlert, DocsInlineCode } from '@codegena/ui-unified/docs';
+
+import { SchemaOutputTabs } from '@site/src/schema-output-tabs';
+
+The five JSON Schema scalar types map directly to TypeScript. Both `number` and `integer` become `number`,
+because TypeScript has no separate integer type.
+
+<SchemaOutputTabs>
+
+```json
+{
+  "title": "Account",
+  "type": "object",
+  "required": ["id", "name"],
+  "properties": {
+    "id": { "type": "integer" },
+    "name": { "type": "string" },
+    "balance": { "type": "number" },
+    "isActive": { "type": "boolean" },
+    "deletedAt": { "type": "null" },
+    "metadata": {}
+  }
+}
+```
+
+```typescript
+/**
+ * ## Account
+ */
+export interface Account {
+  id: number;
+  name: string;
+  balance?: number;
+  isActive?: boolean;
+  deletedAt?: null;
+  metadata?: unknown;
+}
+```
+
+</SchemaOutputTabs>
+
+## Unconstrained schemas
+
+An empty schema `{}` and the boolean schema `true` accept any value, so they become `unknown`.
+Codegena logs a warning with the source location for each such property, so you can tell an intentional
+`unknown` from a forgotten type.
+
+<DocsAlert severity="warning">
+  The boolean schema <DocsInlineCode>false</DocsInlineCode> accepts no value. Codegena currently renders it as
+  <DocsInlineCode>unknown</DocsInlineCode> too.
+</DocsAlert>
+
+To forbid a property, use `not` with `required`: it becomes an optional `never` field.
+See [Negation](/core-features/json-schema/negation).
+
+## Related
+
+- [Literals](/core-features/json-schema/literals): `const` and `enum` take precedence over the scalar type.
+- [Strings](/core-features/json-schema/strings) and [Numbers](/core-features/json-schema/numbers): what
+  happens to formats and bounds.
+- [Type inference](/core-features/json-schema/type-inference): schemas without `type`.

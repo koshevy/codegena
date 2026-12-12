@@ -1,0 +1,128 @@
+---
+title: Literals (const and enum)
+sidebar_label: Literals
+slug: /core-features/json-schema/literals
+---
+
+import { DocsAlert, DocsInlineCode } from '@codegena/ui-unified/docs';
+
+import { SchemaOutputTabs } from '@site/src/schema-output-tabs';
+
+`const` and `enum` describe exact values. Codegena turns them into literal types, and not only for strings
+and numbers: any JSON value, including objects and arrays, keeps its exact shape.
+
+## Objects and arrays
+
+An object `const` becomes an object literal type. An `enum` of objects becomes a union of them, and an `enum`
+of arrays becomes a union of tuples.
+
+<SchemaOutputTabs>
+
+```json
+{
+  "DefaultChannel": { "const": { "kind": "manual", "priority": 1 } },
+  "Channel": {
+    "enum": [
+      { "kind": "email", "enabled": true },
+      { "kind": "email", "enabled": true },
+      { "kind": "phone", "enabled": false }
+    ]
+  },
+  "Pair": { "enum": [["email", 2], [false, null]] }
+}
+```
+
+```typescript
+export type DefaultChannel = {
+  kind: 'manual';
+  priority: 1;
+};
+
+export type Channel =
+  | {
+      kind: 'email';
+      enabled: true;
+    }
+  | {
+      kind: 'phone';
+      enabled: false;
+    };
+
+export type Pair = ['email', 2] | [false, null];
+```
+
+</SchemaOutputTabs>
+
+The duplicate `email` channel appears once. Values are compared by their contents, not by position in the
+document.
+
+## Scalars
+
+<SchemaOutputTabs>
+
+```json
+{
+  "Status": { "type": "string", "enum": ["draft", "published", "archived"] },
+  "Version": { "const": 2 },
+  "Untyped": { "enum": [false, null, -1] }
+}
+```
+
+```typescript
+export type Status = 'draft' | 'published' | 'archived';
+
+export type Version = 2;
+
+export type Untyped = false | null | -1;
+```
+
+</SchemaOutputTabs>
+
+A literal wins over the declared `type`: `Status` is a union of three strings, not `string`. A schema with
+only `enum` needs no `type` at all, and its values may mix types.
+
+## Literals in compositions
+
+`const` and `enum` together form one set of allowed values. Composition keywords work on that set:
+
+- `allOf` keeps only the values every branch allows.
+- `not` removes values.
+- An empty set becomes `never`.
+
+<SchemaOutputTabs>
+
+```json
+{
+  "PublishedStatus": {
+    "allOf": [
+      { "enum": ["draft", "published", "archived"] },
+      { "enum": ["published", "deleted"] }
+    ]
+  },
+  "ActiveStatus": {
+    "type": "string",
+    "enum": ["active", "disabled"],
+    "not": { "const": "disabled" }
+  }
+}
+```
+
+```typescript
+export type PublishedStatus = 'published';
+
+export type ActiveStatus = 'active';
+```
+
+</SchemaOutputTabs>
+
+<DocsAlert severity="info">
+  At runtime, AJV compares <DocsInlineCode>const</DocsInlineCode> and <DocsInlineCode>enum</DocsInlineCode> values by deep equality,
+  so an object or array literal is checked as a whole.
+</DocsAlert>
+
+## Related
+
+- [Primitives](/core-features/json-schema/primitives)
+- [Objects](/core-features/json-schema/objects) and [Arrays and tuples](/core-features/json-schema/arrays-and-tuples)
+- [Intersections](/core-features/json-schema/intersections) and [Negation](/core-features/json-schema/negation)
+- [Type inference](/core-features/json-schema/type-inference)

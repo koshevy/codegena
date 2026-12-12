@@ -1,0 +1,20 @@
+---
+title: TanstackQuery
+---
+
+This integration is intended to generate typed TanStack Query helpers from
+OpenAPI operations. A read operation can supply the inputs for building a
+query key and a query function. A write operation can supply the input and
+result types for a mutation.
+
+## Example workflow
+
+A component that reads `GET /pets/{petId}` would supply the pet ID as a typed
+parameter. The generated query helper would include that ID in the cache key.
+The application would configure authentication and decide how long results
+remain fresh.
+
+After a mutation, the application would still choose which queries to
+invalidate. That relationship usually depends on how the app uses its data.
+
+> **Status · Soon**

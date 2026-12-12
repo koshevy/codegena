@@ -1,0 +1,17 @@
+---
+title: Undici
+---
+
+The Undici integration is intended to generate typed HTTP calls for Node.js
+from OpenAPI operations. The generated code would describe how to build
+requests and interpret responses. The caller would configure the dispatcher,
+origin, and credentials.
+
+## Handle different responses
+
+A download endpoint might return a file on success and JSON describing an
+error. The generated types should keep those branches distinct so a caller
+can stream the successful response and parse the error body separately.
+OpenAPI's status codes and content types supply that information.
+
+> **Status · Soon**

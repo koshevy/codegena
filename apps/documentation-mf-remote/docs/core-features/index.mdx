@@ -1,0 +1,48 @@
+---
+title: Core features
+slug: /core-features
+---
+
+import { DocsAlert } from '@codegena/ui-unified/docs';
+
+Codegena reads a JSON Schema or OpenAPI document, works out what it means, and writes TypeScript declarations
+that keep the relationships between its parts. The same run produces a graph that links the source, the
+generated files and every warning. Tools such as the Playground are built on that graph.
+
+<DocsAlert severity="info">
+  Each page in this section shows a schema, the TypeScript Codegena generates from it,
+  and what TypeScript cannot express. The examples are real generator output.
+</DocsAlert>
+
+## Feature map
+
+| Area | What it covers |
+| --- | --- |
+| [JSON Schema](/core-features/json-schema/primitives) | Scalars, literals, strings, numbers, regular expressions, objects, arrays, unions, intersections, negation, conditionals, references and type inference |
+| [OpenAPI](/core-features/openapi/operations-and-naming) | Operation names, request and response matrix types, parameters and headers, directory layout |
+| [Generated output](/core-features/output/output-modes) | Single-file and separate-file output, fidelity options, documentation comments |
+| [Architecture](/core-features/architecture/transitive-nodes) | Source-aware parsing, transitive nodes, language visitors, plugins, diagnostics, browser and Node runtime |
+| [Graph and search](/core-features/graph/graph-payload) | The graph of files, declarations, relations and warnings; search; graph UI |
+| [Playground](/core-features/playground/embedding) | Embedding, reusable parts, appearance, exploration tools |
+| [CLI](/core-features/cli/convert) | `convert`, `graph` and plugins from the command line |
+
+## Where to start
+
+- **You consume an API.** Read [Matrix types](/core-features/openapi/matrix-types),
+  then [Parameters and headers](/core-features/openapi/parameters-and-headers) and
+  [Output layout](/core-features/openapi/output-layout).
+- **You write schemas.** Start with [Objects](/core-features/json-schema/objects), then
+  [Unions](/core-features/json-schema/unions), [Conditionals](/core-features/json-schema/conditionals)
+  and [Regular expressions](/core-features/json-schema/regex).
+- **You build tools.** Read [Transitive nodes](/core-features/architecture/transitive-nodes),
+  [Graph payload](/core-features/graph/graph-payload) and [Plugins](/core-features/architecture/plugins).
+
+## Types and runtime checks
+
+TypeScript can describe shapes, literals and string templates. It cannot describe a minimum value, a maximum
+length or most regular expressions. Codegena keeps what TypeScript can carry and logs a warning for each
+constraint it drops. The [AJV validators plugin](/guide/plugins/ajv-validators) generates runtime checks from
+the same schema, so a dropped constraint is still enforced when you validate data.
+
+See [Why Codegena?](/overview/why) for the reasons behind this design and
+[Roadmap and status](/roadmap-and-status) for what is planned.

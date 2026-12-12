@@ -1,0 +1,171 @@
+name: Alpha Release for Codegena Monorepo
+on:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+jobs:
+  alpha-release:
+    name: Alpha release
+    if: github.ref == 'refs/heads/master'
+    concurrency:
+      group: release-alpha-uat
+      cancel-in-progress: false
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        name: Checkout
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        name: Setup node
+        if: ${{ !env.ACT }}
+        with:
+          node-version: 26.14.0
+          package-manager-cache: false
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+      - name: Prepare alpha releases
+        id: prepare
+        env:
+          GIT_AUTHOR_NAME: Codegena Release
+          GIT_AUTHOR_EMAIL: release@codegena.invalid
+          GIT_COMMITTER_NAME: Codegena Release
+          GIT_COMMITTER_EMAIL: release@codegena.invalid
+        run: |
+          base=$(git rev-parse HEAD)
+          npm exec -- nx run @codegena/source:apply-dependency-patches
+          npm exec -- nx release --preid "alpha.${GITHUB_RUN_NUMBER}" --skip-publish
+          if [[ "$(git rev-parse HEAD)" != "$base" ]]; then
+            tag=$(git describe --exact-match --tags --match 'v*-alpha.*' HEAD)
+            echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Build apps and libraries
+        run: npm exec -- nx run-many --target=build,build-alias,package-cli --parallel=1
+      - name: Upload release artifacts
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        with:
+          name: alpha-builds
+          path: |
+            dist/
+            !dist/out-tsc/**
+          if-no-files-found: error
+          retention-days: 14
+          overwrite: true
+      - name: Configure the npm staging registry
+        if: steps.prepare.outputs.version != ''
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          registry-url: ${{ secrets.NPM_REGISTRY }}
+          package-manager-cache: false
+      - name: Publish
+        if: steps.prepare.outputs.version != ''
+        env:
+          RELEASE_VERSION: ${{ steps.prepare.outputs.version }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NPM_REGISTRY: ${{ secrets.NPM_REGISTRY }}
+        run: |
+          : "${NPM_REGISTRY:?Set the NPM_REGISTRY secret}" "${NODE_AUTH_TOKEN:?Set the NPM_TOKEN secret}"
+          staged=$(npm stage list --json --registry "$NPM_REGISTRY")
+          git diff --name-only HEAD^ HEAD -- ':(glob)packages/*/package.json' | while IFS= read -r manifest; do
+            jq -r --arg version "$RELEASE_VERSION" '
+              select(.version == $version and .private != true)
+              | .name, .nx.targets["build-alias"].options.aliases[]?
+            ' "$manifest"
+          done | while IFS= read -r name; do
+            directory="dist/${name##*/}"
+            case "$name" in
+              @codegena/audit-ci|@codegena/oas3-example-specs) directory="packages/${name##*/}" ;;
+            esac
+            jq -e --arg name "$name" --arg version "$RELEASE_VERSION" '.name == $name and .version == $version' "$directory/package.json" >/dev/null
+            previous=$(jq -r --arg name "$name" --arg version "$RELEASE_VERSION" '.[] | select(.packageName == $name and .version == $version and .tag == "alpha") | .shasum' <<< "$staged")
+            if [[ -n "$previous" ]]; then
+              checksum=$(npm pack "./$directory" --dry-run --json --ignore-scripts | jq -er '.[].shasum')
+              if [[ "$previous" != "$checksum" ]]; then
+                echo "Staged tarball differs for $name@$RELEASE_VERSION" >&2
+                exit 1
+              fi
+              continue
+            fi
+            npm stage publish "./$directory" --registry "$NPM_REGISTRY" --tag alpha --access public --ignore-scripts
+          done
+      - name: Resolve UAT registry
+        if: &deploy-uat ${{ !env.ACT || env.UAT_DEPLOY == 'true' }}
+        id: registry
+        env: &uat-compose-environment
+          CADDY_IP_ADDRESS: ${{ secrets.UAT_IP_ADDRESS }}
+          LANDING_CADDY_IMAGE: ${{ secrets.UAT_CADDY_IMAGE }}
+          LANDING_SSR_IMAGE: ${{ secrets.UAT_SSR_IMAGE }}
+          UAT_HOSTNAME: ${{ secrets.UAT_HOSTNAME }}
+        run: |
+          : "${LANDING_SSR_IMAGE:?Set UAT_SSR_IMAGE}" "${LANDING_CADDY_IMAGE:?Set UAT_CADDY_IMAGE}"
+          : "${CADDY_IP_ADDRESS:?Set UAT_IP_ADDRESS}" "${UAT_HOSTNAME:?Set UAT_HOSTNAME}"
+          registry="${LANDING_SSR_IMAGE%%/*}"
+          if [[ "$LANDING_SSR_IMAGE" != "$registry/"* || "$LANDING_CADDY_IMAGE" != "$registry/"* ]]; then
+            echo "Use the same explicit registry in both UAT image references." >&2
+            exit 1
+          fi
+          if [[ "$registry" != localhost && "$registry" != *.* && "$registry" != *:* ]]; then
+            echo "Set UAT image references with a registry hostname." >&2
+            exit 1
+          fi
+          printf 'host=%s\n' "$registry" >> "$GITHUB_OUTPUT"
+      - name: Log in to the UAT registry
+        if: *deploy-uat
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ${{ steps.registry.outputs.host }}
+          username: ${{ secrets.UAT_REGISTRY_USERNAME }}
+          password: ${{ secrets.UAT_REGISTRY_TOKEN }}
+      - name: Clean UAT registry
+        if: *deploy-uat
+        timeout-minutes: 45
+        env:
+          CLEAR_REGISTRY_SNIPPET_LANDING: ${{ secrets.CLEAR_REGISTRY_SNIPPET_LANDING }}
+          UAT_REGISTRY_TOKEN: ${{ secrets.UAT_REGISTRY_TOKEN }}
+          UAT_SSR_IMAGE: ${{ secrets.UAT_SSR_IMAGE }}
+          UAT_CADDY_IMAGE: ${{ secrets.UAT_CADDY_IMAGE }}
+          UAT_SSH_HOST: ${{ secrets.UAT_SSH_HOST || env.UAT_SSH_HOST }}
+          UAT_SSH_PRIVATE_KEY: ${{ secrets.UAT_SSH_PRIVATE_KEY }}
+          UAT_SSH_KNOWN_HOSTS: ${{ secrets.UAT_SSH_KNOWN_HOSTS }}
+        run: |
+          : "${CLEAR_REGISTRY_SNIPPET_LANDING:?Set CLEAR_REGISTRY_SNIPPET_LANDING}"
+          if ! env -u CLEAR_REGISTRY_SNIPPET_LANDING bash -euo pipefail -s \
+            <<< "$CLEAR_REGISTRY_SNIPPET_LANDING" >/dev/null 2>&1; then
+            echo "::error::UAT registry cleanup failed"
+            exit 1
+          fi
+      - name: Publish UAT images
+        if: *deploy-uat
+        env: *uat-compose-environment
+        run: |
+          umask 077
+          npm exec -- nx run landing-mf-host-ssr:docker-compose-push:uat --excludeTaskDependencies
+      - name: Deploy UAT
+        if: *deploy-uat
+        env:
+          DEPLOY_SNIPPET_LANDING: ${{ secrets.DEPLOY_SNIPPET_LANDING }}
+          UAT_SSH_HOST: ${{ secrets.UAT_SSH_HOST || env.UAT_SSH_HOST }}
+          UAT_SSH_PRIVATE_KEY: ${{ secrets.UAT_SSH_PRIVATE_KEY }}
+          UAT_SSH_KNOWN_HOSTS: ${{ secrets.UAT_SSH_KNOWN_HOSTS }}
+          UAT_REGISTRY_PULL_CONFIG: ${{ secrets.UAT_REGISTRY_PULL_CONFIG }}
+        run: |
+          : "${DEPLOY_SNIPPET_LANDING:?Set DEPLOY_SNIPPET_LANDING}"
+          # The snippet copies itself via $0. Give that copy a separate pipe.
+          env -u DEPLOY_SNIPPET_LANDING bash -c 'source /dev/stdin' /dev/fd/3 dist/docker-compose \
+            3< <(printf '%s' "$DEPLOY_SNIPPET_LANDING") \
+            < <(printf '%s' "$DEPLOY_SNIPPET_LANDING")
+      - name: Verify public UAT HTTPS
+        if: *deploy-uat
+        env:
+          UAT_HOSTNAME: ${{ secrets.UAT_HOSTNAME }}
+        run: |
+          curl --fail --silent --show-error --compressed --retry 3 \
+            "https://${UAT_HOSTNAME}/bundle-warmup.json" --output "$RUNNER_TEMP/uat-bundle-warmup.json"
+          cmp dist/apps/landing-mf-host/bundle-warmup.json "$RUNNER_TEMP/uat-bundle-warmup.json"

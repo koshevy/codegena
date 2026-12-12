@@ -1,0 +1,83 @@
+---
+title: Operations and naming
+slug: /core-features/openapi/operations-and-naming
+---
+
+import { DocsAlert } from '@codegena/ui-unified/docs';
+
+An OpenAPI document is a set of HTTP operations, not one big schema. Codegena reads each operation as an
+entry point with its method, path, parameters, request and responses, and gives every generated type a
+stable name derived from the operation.
+
+## Names come from `operationId`
+
+The `operationId` is split into parts at punctuation, and every part contributes to the PascalCase name.
+`-` and `_` split only when the ID also contains an uppercase letter or letters next to digits; otherwise
+they stay inside a word.
+
+| `operationId` | Name used in types |
+| --- | --- |
+| `getMixed` | `GetMixed`, for example `ResponseGetMixed` |
+| `actions/delete-artifact` | `ActionsDeleteArtifact` |
+| `actions.delete_request` | `ActionsDeleteRequest` |
+| `delete.artifact` | `DeleteArtifact` |
+
+The same parts become [directories](/core-features/openapi/output-layout) in separate-file output.
+Names that would start with a digit get an `Api` prefix so they stay valid identifiers.
+
+## Operations without an ID
+
+Without an `operationId`, the name comes from the method and path, and Codegena tells you:
+
+```text
+WARN: OpenAPI operation GET /health/{cluster_id} has no operationId; used "GetHealthClusterId".
+```
+
+## Document name
+
+The root namespace is named after `info.title`, for example `ArtifactsApi` for "Artifacts API". If the
+title is missing, the source file name is used instead.
+
+## Original information is kept
+
+Every operation namespace carries a TSDoc block with the source details, so you can find the operation in
+the specification from your editor:
+
+```typescript
+/**
+ * #### Original info
+ *
+ * - Path: `/mixed`
+ * - Method: `GET`
+ * - Operation ID: `getMixed`
+ * - Tags: `Matrix`
+ */
+export namespace GetMixed {
+  export type QueryParameters = QueryParametersGetMixed;
+  export type Request = RequestGetMixed;
+  export type RequestHeaders = RequestHeadersGetMixed;
+  export type Response<
+    TCode extends 200 | 401 = 200 | 401,
+    TContentType extends 'application/json' | 'text/plain' | 'application/octet-stream' =
+      'application/json' | 'text/plain' | 'application/octet-stream',
+  > = ResponseGetMixed<TCode, TContentType>;
+  export namespace Lib {
+    export type RequestId = __RequestId;
+    export type Success = __Success;
+    export type Failure = __Failure;
+  }
+}
+```
+
+Each operation namespace exposes its parameters, request, response and headers, plus a `Lib` namespace with
+the component schemas it uses. `summary` is preferred over `title` for descriptions.
+
+<DocsAlert severity="warning">
+  Webhooks and callbacks are not converted yet.
+</DocsAlert>
+
+## Related
+
+- [Matrix types](/core-features/openapi/matrix-types)
+- [Parameters and headers](/core-features/openapi/parameters-and-headers)
+- [Output layout](/core-features/openapi/output-layout)

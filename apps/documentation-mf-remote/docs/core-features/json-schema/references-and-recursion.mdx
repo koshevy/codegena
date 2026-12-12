@@ -1,0 +1,142 @@
+---
+title: References and recursion
+slug: /core-features/json-schema/references-and-recursion
+---
+
+import { DocsAlert, DocsInlineCode } from '@codegena/ui-unified/docs';
+import CodeBlock from '@theme/CodeBlock';
+
+import { firstLevelExample } from '../../overview/code-examples';
+
+import { SchemaOutputTabs } from '@site/src/schema-output-tabs';
+
+A `$ref` becomes a reference to a named declaration, not a copy of its contents. Recursive and circular
+references are resolved without endless loops, and declarations in a cycle are placed together.
+
+## Named references
+
+<SchemaOutputTabs>
+
+```json
+{
+  "Money": {
+    "type": "object",
+    "properties": { "amount": { "type": "number" }, "currency": { "type": "string" } }
+  },
+  "Invoice": {
+    "type": "object",
+    "properties": { "total": { "$ref": "#/$defs/Money" } }
+  }
+}
+```
+
+```typescript
+export interface Invoice {
+  total?: Money;
+}
+
+export interface Money {
+  amount?: number;
+  currency?: string;
+}
+```
+
+</SchemaOutputTabs>
+
+Properties written next to a `$ref` are kept and combined with the referenced type: a named object
+becomes an interface that extends it. See
+[Extending named objects](/core-features/json-schema/objects#extending-named-objects).
+Reference paths may contain characters such as `-`; they are decoded as JSON Pointers.
+
+## Recursion and cycles
+
+<SchemaOutputTabs>
+
+```json
+{
+  "TreeNode": {
+    "type": "object",
+    "required": ["value"],
+    "properties": {
+      "value": { "type": "string" },
+      "children": { "type": "array", "items": { "$ref": "#/$defs/TreeNode" } }
+    }
+  },
+  "Person": {
+    "type": "object",
+    "properties": { "name": { "type": "string" }, "employer": { "$ref": "#/$defs/Company" } }
+  },
+  "Company": {
+    "type": "object",
+    "properties": { "title": { "type": "string" }, "employees": { "type": "array", "items": { "$ref": "#/$defs/Person" } } }
+  }
+}
+```
+
+```typescript
+export interface TreeNode {
+  value: string;
+  children?: TreeNode[];
+}
+
+export interface Person {
+  name?: string;
+  employer?: Company;
+}
+
+export interface Company {
+  title?: string;
+  employees?: Person[];
+}
+```
+
+</SchemaOutputTabs>
+
+In [separate-file output](/core-features/output/output-modes), `TreeNode` gets `tree-node.ts`, while
+`Person` and `Company` share `person.ts`: they refer to each other, so splitting them would create a circular
+import. A larger cycle from a real schema:
+
+<CodeBlock language="typescript">{firstLevelExample}</CodeBlock>
+
+## Dynamic references
+
+`$dynamicRef` resolves against `$dynamicAnchor` and `$anchor` declared in the same document.
+
+<SchemaOutputTabs>
+
+```json
+{
+  "Money": {
+    "$anchor": "money",
+    "type": "object",
+    "properties": { "amount": { "type": "number" }, "currency": { "type": "string" } }
+  },
+  "Invoice": { "type": "object", "properties": { "total": { "$dynamicRef": "#money" } } }
+}
+```
+
+```typescript
+export interface Invoice {
+  total?: Money;
+}
+
+export interface Money {
+  amount?: number;
+  currency?: string;
+}
+```
+
+</SchemaOutputTabs>
+
+<DocsAlert severity="warning">
+  Current limits: a plain <DocsInlineCode>$ref</DocsInlineCode> to an anchor name (<DocsInlineCode>"#money"</DocsInlineCode>) stops the
+  conversion with an error; use a JSON Pointer or <DocsInlineCode>$dynamicRef</DocsInlineCode>. References to other files or
+  URLs are not resolved by the CLI.
+</DocsAlert>
+
+## Related
+
+- [Output modes](/core-features/output/output-modes): how files and imports are formed.
+- [Graph payload](/core-features/graph/graph-payload): references as graph edges.
+- [Intersections](/core-features/json-schema/intersections) and [Unions](/core-features/json-schema/unions)
+  with referenced branches.

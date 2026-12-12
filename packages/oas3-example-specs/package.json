@@ -1,0 +1,31 @@
+{
+  "name": "@codegena/oas3-example-specs",
+  "version": "3.0.0",
+  "description": "Shared OpenAPI and JSON Schema examples for Codegena.",
+  "exports": {
+    "./account.schema.jsonc": "./specifications/account.schema.jsonc",
+    "./comprehensive.jsonc": "./specifications/comprehensive.jsonc",
+    "./core-vocabulary-meta-schema.jsonc": "./specifications/core-vocabulary-meta-schema.jsonc",
+    "./json-schema-from-internet-avro-schema.jsonc": "./specifications/json-schema-from-internet-avro-schema.jsonc",
+    "./json-schema-from-internet-geometry.jsonc": "./specifications/json-schema-from-internet-geometry.jsonc",
+    "./json-schema-from-internet-jsonrpc-request-2.0.jsonc": "./specifications/json-schema-from-internet-jsonrpc-request-2.0.jsonc",
+    "./oas3-api-github-com.json": "./specifications/oas3-api-github-com.json",
+    "./oas3-glide.json": "./specifications/oas3-glide.json",
+    "./oas3-onepassword-connect.json": "./specifications/oas3-onepassword-connect.json",
+    "./pet-store.json": "./specifications/pet-store.json"
+  },
+  "files": [
+    "specifications"
+  ],
+  "engines": {
+    "node": ">=22",
+    "npm": ">=11"
+  },
+  "nx": {
+    "projectType": "library",
+    "sourceRoot": "packages/oas3-example-specs/specifications",
+    "tags": [
+      "pure:publishable"
+    ]
+  }
+}

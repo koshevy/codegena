@@ -1,0 +1,112 @@
+{
+  "name": "@codegena/oas3-visitor-typescript",
+  "version": "3.0.0",
+  "type": "module",
+  "main": "../../dist/oas3-visitor-typescript/index.cjs",
+  "module": "../../dist/oas3-visitor-typescript/index.esm.js",
+  "types": "../../dist/oas3-visitor-typescript/index.esm.d.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./greeting": "./greeting/index.ts",
+    "./package.json": "./package.json",
+    "./prettier-options": {
+      "node": "./prettier-options/prettier-options.ts",
+      "default": "./prettier-options/index.ts"
+    }
+  },
+  "bin": {
+    "oas3-visitor-typescript": "./cli.esm.js",
+    "oas3ts": "./cli.esm.js",
+    "oapi3ts": "./cli.esm.js"
+  },
+  "files": [
+    "../../dist/oas3-visitor-typescript",
+    "!**/*.tsbuildinfo",
+    "!static/playground-mf-remote/tmp/**"
+  ],
+  "engines": {
+    "node": ">=22",
+    "npm": ">=11"
+  },
+  "nx": {
+    "tags": [
+      "pure:publishable"
+    ],
+    "targets": {
+      "build": {
+        "dependsOn": [
+          "^build",
+          "@codegena/source:apply-dependency-patches"
+        ],
+        "outputs": [
+          "{workspaceRoot}/dist/oas3-visitor-typescript"
+        ]
+      },
+      "build-alias": {
+        "executor": "@codegena/infr-nx:build-alias",
+        "outputs": [
+          "{workspaceRoot}/dist/oapi3ts",
+          "{workspaceRoot}/dist/oapi3codegen",
+          "{workspaceRoot}/dist/oas3ts"
+        ],
+        "options": {
+          "buildDirectory": "dist/oas3-visitor-typescript",
+          "aliases": ["@codegena/oapi3ts", "oapi3codegen", "oas3ts"]
+        }
+      },
+      "package-cli": {
+        "executor": "nx:run-commands",
+        "dependsOn": ["build-alias", "playground-mf-remote:build"],
+        "cache": false,
+        "options": {
+          "command": "node packages/oas3-visitor-typescript/tools/after-build-attach-playground.mjs"
+        }
+      },
+      "build-cli": {
+        "executor": "nx:run-commands",
+        "dependsOn": ["package-cli"],
+        "cache": false,
+        "options": {
+          "command": "npm ci --ignore-scripts && npm rebuild oas3ts --ignore-scripts"
+        }
+      }
+    }
+  },
+  "dependencies": {
+    "@codegena/graph-core": "*",
+    "@codegena/oas3-core": "*",
+    "import-meta-resolve": "^4.2.0",
+    "open": "^10.1.0",
+    "pathe": "^2.0.3",
+    "prettier": "^3.9.10",
+    "prettier-plugin-jsdoc": "^1.8.1",
+    "recheck": "4.5.0",
+    "regexp-tree": "^0.1.27",
+    "yargs": "^18.2.0"
+  },
+  "devDependencies": {
+    "@codegena/infr-nx": "*",
+    "@codegena/oas3-example-specs": "*",
+    "@nx/jest": "23.3.2",
+    "@swc/core": "1.15.8",
+    "@swc/jest": "~0.2.38",
+    "@types/jest": "~30.0.0",
+    "@types/lodash": "^4.17.25",
+    "@types/node": "^24.0.0",
+    "@types/yargs": "^17.0.35",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.13.0",
+    "jest": "~30.5.2",
+    "jest-environment-node": "~30.5.2",
+    "nx": "23.3.2",
+    "rollup": "^4.14.0",
+    "ts-jest": "^29.4.7"
+  },
+  "peerDependencies": {
+    "ansi-colors": "4.x",
+    "jsonc-parser": "3.x",
+    "lodash": "4.x",
+    "typescript": "6.x",
+    "zod": "4.x"
+  }
+}

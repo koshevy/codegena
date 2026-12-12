@@ -1,0 +1,166 @@
+---
+title: Matrix types for requests and responses
+sidebar_label: Matrix types
+slug: /core-features/openapi/matrix-types
+---
+
+import { DocsAlert, DocsInlineCode } from '@codegena/ui-unified/docs';
+
+An HTTP response is not one type. It depends on the status code and on the media type, and an operation can
+have several of each. A single `Response` type is either too wide to be useful or simply wrong.
+
+Codegena generates one generic type per operation instead. Its type parameters select a cell of the
+status × media type matrix, and leaving a parameter out keeps every option open. The more you know, the
+narrower the type gets.
+
+## The matrix type
+
+For an operation `GET /mixed` that returns JSON or text for `200`, and JSON or binary data for `401`:
+
+```typescript
+export type ResponseGetMixed<
+  TCode extends 200 | 401 = 200 | 401,
+  TContentType extends 'application/json' | 'text/plain' | 'application/octet-stream' =
+    'application/json' | 'text/plain' | 'application/octet-stream',
+> = TCode extends 200
+  ? TContentType extends 'application/json'
+    ? Success
+    : TContentType extends 'text/plain'
+      ? string
+      : never
+  : TCode extends 401
+    ? TContentType extends 'application/json'
+      ? Failure
+      : TContentType extends 'application/octet-stream'
+        ? unknown
+        : never
+    : unknown;
+```
+
+| Type | Resolves to |
+| --- | --- |
+| `ResponseGetMixed` | every possible body |
+| `ResponseGetMixed<200>` | `Success` or `string` |
+| `ResponseGetMixed<200, 'text/plain'>` | `string` |
+| `ResponseGetMixed<401, 'application/json'>` | `Failure` |
+
+Combinations the specification does not declare resolve to `never`, so a default spanning several media types
+stays a useful union. Request bodies work the same way with a single parameter, the media type.
+
+## Refinable narrowing
+
+Types alone describe data you already trust. Data from the network is `unknown`, so it needs a check that
+both validates the value and tells TypeScript what it is. The idea is easiest to see in a small working
+model. It is not generated code; the guard body is a stub.
+
+```typescript
+type ActivityGetApiRequestsResponse = 'ActivityGetApiRequestsResponse';
+type ErrorResponse = 'ErrorResponse';
+
+type ResponseActivityGetApiRequests<
+  TCode extends 200 | 401 = 200 | 401,
+  TContentType extends 'application/json' = 'application/json',
+> = TCode extends 200
+  ? TContentType extends 'application/json' ? ActivityGetApiRequestsResponse : never
+  : TCode extends 401
+    ? TContentType extends 'application/json' ? ErrorResponse : never
+    : unknown;
+
+function isResponseActivityGetApiRequests<TCode extends 200 | 401 = 200 | 401>(
+  value: unknown,
+  code?: TCode,
+): value is ResponseActivityGetApiRequests<TCode> {
+  return true;
+}
+
+declare const a: unknown;
+
+// Step by step: each check narrows the previous result.
+if (isResponseActivityGetApiRequests(a)) {
+  a; // ActivityGetApiRequestsResponse | ErrorResponse
+
+  if (isResponseActivityGetApiRequests(a, 200)) {
+    a; // ActivityGetApiRequestsResponse
+  } else {
+    a; // ErrorResponse
+  }
+}
+
+// One concrete check: nothing is known when it fails.
+if (isResponseActivityGetApiRequests(a, 200)) {
+  a; // ActivityGetApiRequestsResponse
+} else {
+  a; // unknown
+}
+```
+
+The `else` branch is the interesting part. Inside the first check, TypeScript knows the value is one of two
+types, so failing the `200` check leaves the other one. Outside it, a failed check proves nothing.
+
+## Generated guards
+
+The [AJV validators plugin](/guide/plugins/ajv-validators) generates these guards from the specification.
+They validate with precompiled AJV code and narrow with the same matrix type. Selectors are optional and
+positional: status first, then media type.
+
+```typescript
+export function isResponseGetMixed<
+  TSelectors extends [
+    code?: 200 | 401 | undefined,
+    contentType?:
+      'application/json' | 'text/plain' | 'application/octet-stream' | undefined,
+  ],
+>(
+  value: unknown,
+  ...[code, contentType]: TSelectors
+): value is ResponseGetMixed<
+  undefined extends TSelectors[0] ? 200 | 401 : TSelectors[0],
+  undefined extends TSelectors[1]
+    ? 'application/json' | 'text/plain' | 'application/octet-stream'
+    : TSelectors[1]
+>;
+```
+
+```typescript
+if (isResponseGetMixed(value, 200, 'text/plain')) {
+  value.toUpperCase(); // value: string
+}
+
+if (isResponseGetMixed(value, 200)) {
+  value; // Success | string
+}
+
+if (isResponseGetMixed(value, undefined, 'application/json')) {
+  value; // Success | Failure
+}
+
+if (isResponseGetJson(value)) {
+  value; // Success | Failure
+
+  if (isResponseGetJson(value, 200)) {
+    value; // Success
+  } else {
+    value; // Failure
+  }
+}
+```
+
+When a check fails, `.errors` holds the AJV error, for example `/count` and `must be integer`.
+
+<DocsAlert severity="warning">
+  <ul>
+    <li>
+      The <DocsInlineCode>else</DocsInlineCode> narrowing excludes the checked type from the known union.
+      It is exact only when the branches do not overlap. A media type declared without a schema is
+      <DocsInlineCode>unknown</DocsInlineCode> and absorbs the other branches.
+    </li>
+    <li>A status or media type the operation does not declare throws an error.</li>
+    <li>A status with neither a body nor headers is left out of the matrix.</li>
+  </ul>
+</DocsAlert>
+
+## Related
+
+- [Parameters and headers](/core-features/openapi/parameters-and-headers): headers are matrices too.
+- [Operations and naming](/core-features/openapi/operations-and-naming)
+- [AJV validators](/guide/plugins/ajv-validators)

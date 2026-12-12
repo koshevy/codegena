@@ -1,0 +1,41 @@
+---
+title: "CLI: plugins and output"
+sidebar_label: Plugins and output
+slug: /core-features/cli/plugins-and-output
+---
+
+## Plugins
+
+Both `convert` and `graph` accept `--plugins`: a comma-separated list of npm package entrypoints. Install each
+plugin in the project where you run `oas3ts`.
+
+```sh
+npm install -D @codegena/oas3-visitor-typescript @codegena/oas3-visitor-typescript-plugins
+
+npx oas3ts convert api.json -o generated \
+  --plugins=@codegena/oas3-visitor-typescript-plugins/ajv-validators
+
+npx oas3ts graph api.json --format=web \
+  --plugins=@codegena/oas3-visitor-typescript-plugins/ajv-validators
+```
+
+The built-in TypeScript visitor runs first, then plugins in the order given. Plugin output is written next to the
+types (for example under `_ajv-validators/`) and appears in the graph with its own relations. An entrypoint must
+default-export an `UltimateParserVisitor` class; the CLI passes `{ sourceLocation }` to its constructor. See
+[Plugins](/core-features/architecture/plugins).
+
+## Terminal output
+
+| Stream | Content |
+| --- | --- |
+| stdout | `convert`: warnings with code frames and the conversion summary. `graph`: only the JSON or DOT |
+| stderr | Errors, progress and Playground server messages |
+
+`--silent=true` hides greetings, progress and server messages. Running `oas3ts` without a command prints help
+and exits with code 1.
+
+## Related
+
+- [CLI: convert](/core-features/cli/convert)
+- [CLI: graph](/core-features/cli/graph)
+- [AJV validators](/guide/plugins/ajv-validators)

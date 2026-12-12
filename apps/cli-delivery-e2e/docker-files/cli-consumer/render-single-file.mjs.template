@@ -1,0 +1,9 @@
+import { jsonSchemaToTypescript } from '@codegena/oas3-visitor-typescript';
+import { writeFile } from 'node:fs/promises';
+
+const [file] = await jsonSchemaToTypescript({
+  mode: 'singleFile',
+  srcFilePath: process.argv[2],
+});
+
+await writeFile('api.ts', `${await file.toString()}\n`);

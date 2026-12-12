@@ -1,0 +1,51 @@
+---
+title: "CLI: graph"
+sidebar_label: graph
+slug: /core-features/cli/graph
+---
+
+`oas3ts graph` builds the [graph payload](/core-features/graph/graph-payload) for a specification and either
+prints it or opens it in the Playground.
+
+```sh
+npx oas3ts graph api.json --silent=true > api.graph.json
+npx oas3ts graph "https://petstore3.swagger.io/api/v3/openapi.json" --format=web
+npx oas3ts graph account.jsonc --format=graphviz | dot -Tsvg -o account.svg
+```
+
+## Formats
+
+| `--format` | Output |
+| --- | --- |
+| `json` (default) | The graph payload on stdout: `nodes`, `edges` and `logs` |
+| `web` | Starts a local server with the Playground, prints its URL and opens it. Press Ctrl+C to stop. |
+| `graphviz` | Directed DOT on stdout: files, declarations, `declares` links and imports |
+
+In `web` mode, the specification editor shows indented JSON or JSONC, and declaration links and warnings point
+at the displayed lines.
+
+A Graphviz fragment:
+
+```text
+digraph Codegena {
+  "person.ts" [label="person.ts", shape=note];
+  "person.ts::Person" [label="Person", shape=ellipse];
+  "person.ts" -> "person.ts::Person" [label="declares", style=dashed];
+  "examples.ts" -> "person.ts" [label="import"];
+}
+```
+
+## Caching
+
+The graph is cached in the system temporary directory, keyed by the checksum of the specification text, its
+file name and the CLI version, and reused when they match. With `--plugins`, the graph is
+rebuilt every time so plugin changes take effect.
+
+Graph JSON and DOT always go to stdout, and errors to stderr, so the command works in pipes with or without
+`--silent`.
+
+## Related
+
+- [Graph payload](/core-features/graph/graph-payload)
+- [Exploration tools](/core-features/playground/exploration-tools)
+- [CLI: convert](/core-features/cli/convert)

@@ -1,0 +1,202 @@
+---
+title: Objects
+slug: /core-features/json-schema/objects
+---
+
+import { DocsAlert, DocsInlineCode } from '@codegena/ui-unified/docs';
+
+import { SchemaOutputTabs } from '@site/src/schema-output-tabs';
+
+Objects are where most of a schema's meaning lives. Codegena keeps named properties, requiredness,
+annotations, extra keys, patterned keys and property dependencies, and decides between an `interface` and a
+`type` alias for you.
+
+## Properties and requiredness
+
+<SchemaOutputTabs>
+
+```json
+{
+  "User": {
+    "type": "object",
+    "description": "A registered user.",
+    "required": ["id", "email"],
+    "additionalProperties": false,
+    "properties": {
+      "id": { "type": "string", "description": "Unique identifier." },
+      "email": { "type": "string" },
+      "nickname": { "type": "string", "deprecated": true }
+    }
+  }
+}
+```
+
+```typescript
+/**
+ * A registered user.
+ */
+export interface User {
+  /**
+   * Unique identifier.
+   */
+  id: string;
+  email: string;
+  /**
+   * @deprecated
+   */
+  nickname?: string;
+}
+```
+
+</SchemaOutputTabs>
+
+Properties listed in `required` lose their `?`. Annotations move to the member they describe; see
+[Documentation comments](/core-features/output/documentation-comments). A plain object becomes an
+`interface`; an object combined with other types becomes a `type` alias.
+
+## Extra and patterned keys
+
+`additionalProperties` describes values of keys not listed in `properties`. `patternProperties` and
+`propertyNames` describe the keys themselves.
+
+<SchemaOutputTabs>
+
+```json
+{
+  "Settings": {
+    "type": "object",
+    "additionalProperties": { "type": "boolean" }
+  },
+  "Translations": {
+    "type": "object",
+    "properties": { "default": { "type": "string" } },
+    "patternProperties": { "^[a-z]{2}$": { "type": "string" } }
+  }
+}
+```
+
+```typescript
+export type Settings = Record<string, boolean>;
+
+export type Translations = Record<string, string> & {
+  default?: string;
+};
+```
+
+</SchemaOutputTabs>
+
+Key and value constraints are kept independently, and named properties coexist with patterned ones.
+When a key pattern can be written as a template, the record key uses it, for example
+`` Record<`x-${string}`, string> ``. See [Regular expressions](/core-features/json-schema/regex).
+
+## Extending named objects
+
+When an object schema sits next to a `$ref`, or next to an `allOf` made only of references, the result is an
+`interface` that extends the named types. The object's own properties become the interface body.
+
+<SchemaOutputTabs>
+
+```json
+{
+  "Entity": {
+    "type": "object",
+    "required": ["id"],
+    "properties": {
+      "id": { "type": "string" },
+      "createdAt": { "type": "string", "format": "date-time" }
+    }
+  },
+  "Audited": {
+    "type": "object",
+    "properties": { "updatedBy": { "type": "string" } }
+  },
+  "Article": {
+    "$ref": "#/$defs/Entity",
+    "type": "object",
+    "required": ["title", "createdAt"],
+    "properties": {
+      "title": { "type": "string" },
+      "status": { "enum": ["draft", "published"] }
+    }
+  },
+  "AuditedArticle": {
+    "allOf": [{ "$ref": "#/$defs/Entity" }, { "$ref": "#/$defs/Audited" }],
+    "type": "object",
+    "required": ["title"],
+    "properties": { "title": { "type": "string" } }
+  }
+}
+```
+
+```typescript
+export interface Article extends Entity {
+  title: string;
+  createdAt: `${number}-${number}-${number}T${number}:${number}:${number}${string}`;
+  status?: 'draft' | 'published';
+}
+
+export interface AuditedArticle extends Entity, Audited {
+  title: string;
+}
+```
+
+</SchemaOutputTabs>
+
+A property that the base declares as optional can be made required in the derived schema by listing it in
+`required`. Codegena copies its type from the base, so `createdAt` keeps its date-time shape.
+
+If any `allOf` member is an inline schema, there is nothing to extend, and the result is an intersection
+instead: see [Intersections](/core-features/json-schema/intersections#named-bases-stay-named). For how
+references themselves are resolved, see
+[References and recursion](/core-features/json-schema/references-and-recursion).
+
+## Dependent properties
+
+`dependentRequired` says that one property requires others. Codegena produces one variant without the
+dependency and one where all the dependent properties are required.
+
+<SchemaOutputTabs>
+
+```json
+{
+  "Payment": {
+    "type": "object",
+    "required": ["amount"],
+    "properties": {
+      "amount": { "type": "number" },
+      "cardNumber": { "type": "string" },
+      "billingAddress": { "type": "string" }
+    },
+    "dependentRequired": { "cardNumber": ["billingAddress"] }
+  }
+}
+```
+
+```typescript
+export type Payment =
+  | {
+      amount: number;
+      cardNumber?: string;
+      billingAddress?: string;
+    }
+  | {
+      amount: number;
+      cardNumber: string;
+      billingAddress: string;
+    };
+```
+
+</SchemaOutputTabs>
+
+<DocsAlert severity="warning">
+  <DocsInlineCode>readOnly</DocsInlineCode> and <DocsInlineCode>writeOnly</DocsInlineCode> are read but not rendered yet:
+  properties do not become <DocsInlineCode>readonly</DocsInlineCode>, and request and response shapes are not split.
+</DocsAlert>
+
+## Related
+
+- [Intersections](/core-features/json-schema/intersections): merging objects with `allOf`.
+- [Negation](/core-features/json-schema/negation): forbidding properties.
+- [Conditionals](/core-features/json-schema/conditionals): properties that depend on other values.
+- [Regular expressions](/core-features/json-schema/regex): patterned keys.
+- [Literals](/core-features/json-schema/literals): object `const` and `enum`.

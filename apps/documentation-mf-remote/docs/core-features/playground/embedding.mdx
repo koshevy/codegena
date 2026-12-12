@@ -1,0 +1,63 @@
+---
+title: Embedding the Playground
+sidebar_label: Embedding
+slug: /core-features/playground/embedding
+---
+
+import { DocsAlert } from '@codegena/ui-unified/docs';
+
+The Playground is not tied to the Codegena site. It is a React component that takes a graph payload, and it is also
+published as a Module Federation remote. Use whichever fits your host.
+
+## Three ways to run it
+
+| Form | Use it when |
+| --- | --- |
+| Standalone app | You want to explore a specification. Run `npx oas3ts graph <schema> --format=web` or open it on the site. |
+| React component | Your React app already has the graph and wants the full explorer inside a page. |
+| Module Federation remote | Your host loads micro frontends and should not bundle the Playground itself. |
+
+## As a React component
+
+```tsx
+import { Playground } from '@codegena/playground-ui/playground';
+
+<Playground
+  graph={graph}
+  sourceSchemaText={sourceText}
+  defaultGeneratedView="graph"
+  defaultThemeMode="dark"
+  persistenceKey="my-app-playground"
+  onSandwichButtonClick={openHostMenu}
+/>;
+```
+
+| Prop | Purpose |
+| --- | --- |
+| `graph`, `sourceSchemaText` | The graph payload and the specification text it came from |
+| `defaultGeneratedView`, `defaultSourceOpen`, `defaultThemeMode` | Initial state when no saved preference exists |
+| `persistenceKey` | Where preferences are stored; `null` disables saving |
+| `homeLink`, `onSandwichButtonClick` | Connect the wordmark and a menu button to host navigation |
+| `hideHeaderGithubIcon`, `hideHeaderThemeOptionsButton` | Hide header controls the host already provides |
+| `notificationProvider` | Mount the host's notification transport inside the Playground theme |
+
+## As a Module Federation remote
+
+The remote `playground_mf_remote` exposes `./App` with `App` and `createAppRouter`. The host creates the
+router once with its `appBuildId`, passes it to `App`, and disposes of it on unmount. `App` accepts
+`appearance: { mode, onModeChange }` to share the host theme.
+
+The remote loads a specification by URL from its route and converts it in the browser, with search running in
+the background through the PWA service worker.
+
+<DocsAlert severity="warning">
+  The host must serve the compiled browser-service assets from its own origin. Cross-origin handler URLs are
+  rejected.
+</DocsAlert>
+
+## Related
+
+- [Reusable parts](/core-features/playground/reusable-parts)
+- [Appearance](/core-features/playground/appearance)
+- [Browser and Node runtime](/core-features/architecture/browser-and-node-runtime)
+- [Playground standalone](/guide/tools/playground-standalone)

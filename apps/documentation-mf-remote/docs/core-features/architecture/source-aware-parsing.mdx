@@ -1,0 +1,48 @@
+---
+title: Source-aware parsing
+slug: /core-features/architecture/source-aware-parsing
+---
+
+Most generators parse a specification with `JSON.parse` and lose everything except the data. Codegena keeps
+the syntax tree. Every value it reads remembers where it came from, so anything derived from it can point
+back to a line and column.
+
+## JSONC input
+
+Specifications are read as JSONC: JSON with comments and trailing commas is accepted. The source is parsed
+into a syntax tree once, and every value is reconstructed with:
+
+- its JSON path, such as `$defs.User.properties.email`;
+- the syntax node with its offset and length;
+- the source file ID.
+
+The original text is available on demand without being copied into every value.
+
+## What it enables
+
+- **Warnings with code frames.** A dropped constraint or a fallback is reported at its exact position:
+
+  ```text
+  WARN: Schema forcedly marked as having additional properties.
+  Because the schema has parsed property patterns.
+  Encountered at:
+  comprehensive.jsonc:907:34
+    906 |     "SimplestObjectCases": {
+  > 907 |       "SimpleObjectWithPattern": {
+        |                                  ^
+    908 |         "propertyNames": {
+  ```
+
+- **Syntax errors before conversion.** Invalid JSON stops with a `JsonParseError` that points at the broken
+  character, even when no syntax node could be built.
+- **Declarations linked to the source.** Each generated declaration records the line and column of the schema
+  it came from. The Playground uses this to jump between code and specification.
+- **Local anchors.** `$anchor` and `$dynamicAnchor` names are indexed before conversion. Values inside `const`,
+  `default`, `enum` and `examples` are never mistaken for anchors.
+- **Numeric keys stay keys.** Response codes such as `"200"` are object properties, not array indexes.
+
+## Related
+
+- [Diagnostics and logging](/core-features/architecture/diagnostics-and-logging)
+- [Transitive nodes](/core-features/architecture/transitive-nodes)
+- [Graph payload](/core-features/graph/graph-payload)

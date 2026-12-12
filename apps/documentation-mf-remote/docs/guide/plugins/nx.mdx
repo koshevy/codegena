@@ -1,0 +1,17 @@
+---
+title: NX
+---
+
+The Nx integration is intended to run Codegena conversion as a workspace
+target. A project would identify its specification, generation options, and
+output directory so the rest of the workspace can use the generated types.
+
+## Inputs and outputs
+
+Consider a client generated from `openapi.json` and a separate file of shared
+schemas. Both files would be inputs to the target. The generated TypeScript
+directory would be its output, allowing dependent tasks to consume the
+declarations. A change to either source file should cause generation to run
+again.
+
+> **Status · Soon**

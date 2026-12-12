@@ -1,0 +1,78 @@
+---
+title: Arrays and tuples
+slug: /core-features/json-schema/arrays-and-tuples
+---
+
+import { SchemaOutputTabs } from '@site/src/schema-output-tabs';
+
+Arrays become `T[]`. Tuples, rest items and length limits become TypeScript tuple types, so the compiler
+checks positions and lengths too.
+
+<SchemaOutputTabs>
+
+```json
+{
+  "Tags": { "type": "array", "items": { "type": "string" } },
+  "Point": {
+    "type": "array",
+    "prefixItems": [{ "type": "number" }, { "type": "number" }],
+    "items": false
+  },
+  "LogLine": {
+    "type": "array",
+    "prefixItems": [
+      { "type": "string", "format": "date-time" },
+      { "enum": ["info", "warn", "error"] }
+    ],
+    "items": { "type": "string" }
+  }
+}
+```
+
+```typescript
+export type Tags = string[];
+
+export type Point = [number, number];
+
+export type LogLine = [
+  `${number}-${number}-${number}T${number}:${number}:${number}${string}`,
+  'info' | 'warn' | 'error',
+  ...string[],
+];
+```
+
+</SchemaOutputTabs>
+
+`prefixItems` keeps its order, and `items` after it describes the rest. `items: false` closes the tuple.
+The older tuple form (`items` as an array with `additionalItems`) and `unevaluatedItems` are supported too.
+
+## Length limits
+
+`minItems` and `maxItems` are expanded into tuples when the numbers are small:
+
+<SchemaOutputTabs>
+
+```json
+{
+  "TopThree": { "type": "array", "items": { "type": "string" }, "minItems": 1, "maxItems": 3 },
+  "AtLeastTwo": { "type": "array", "items": { "type": "integer" }, "minItems": 2 }
+}
+```
+
+```typescript
+export type TopThree = [string] | [string, string] | [string, string, string];
+
+export type AtLeastTwo = [number, number, ...number[]];
+```
+
+</SchemaOutputTabs>
+
+By default `maxItems` below 10 and `minItems` below 20 are expanded. Above that the type stays `T[]`.
+Both thresholds are configurable, and `0` turns the expansion off; see
+[Fidelity options](/core-features/output/fidelity-options).
+
+## Related
+
+- [Literals](/core-features/json-schema/literals): array values in `const` and `enum` become tuple literals.
+- [Intersections](/core-features/json-schema/intersections): `allOf` applies length limits and item types together.
+- [Fidelity options](/core-features/output/fidelity-options)

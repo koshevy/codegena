@@ -1,0 +1,60 @@
+import type { BasicError } from './generated/_common/basic-error';
+import type { RequestReposUpdate } from './generated/repos/update/request-repos-update';
+import type { ResponseRateLimitGet } from './generated/rate-limit/response-rate-limit-get';
+import { isBasicError } from './generated/_ajv-validators/_common/is-basic-error';
+import { isRequestReposUpdate } from './generated/_ajv-validators/repos/update/is-request-repos-update';
+import { isPathParametersReposListForOrg } from './generated/_ajv-validators/repos/list-for-org/is-path-parameters-repos-list-for-org';
+import { isQueryParametersReposListForOrg } from './generated/_ajv-validators/repos/list-for-org/is-query-parameters-repos-list-for-org';
+import { isResponseHeadersReposListForOrg } from './generated/_ajv-validators/repos/list-for-org/is-response-headers-repos-list-for-org';
+import { isResponseReposGetCommit } from './generated/_ajv-validators/repos/get-commit/is-response-repos-get-commit';
+import { isResponseRateLimitGet } from './generated/_ajv-validators/rate-limit/is-response-rate-limit-get';
+
+const error: BasicError = { message: 'Not Found' };
+const update: RequestReposUpdate = { name: 'codegena', private: true };
+const notFound: ResponseRateLimitGet<404> = error;
+
+function getMessage(value: unknown): string | undefined {
+  if (isResponseRateLimitGet(value, 404)) {
+    return value.message;
+  }
+
+  throw new Error('Expected a GitHub error response');
+}
+
+if (!isBasicError(error) || isBasicError({ message: 404 })
+  || getMessage(notFound) !== 'Not Found' || isResponseRateLimitGet(notFound, 200)) {
+  throw new Error('GitHub selected the wrong schema or failed to check the reusable error');
+}
+
+if (!isRequestReposUpdate(update) || isRequestReposUpdate({ private: 'true' })) {
+  throw new Error('GitHub update request was not checked');
+}
+
+if (!isQueryParametersReposListForOrg({ direction: 'desc' })
+  || isQueryParametersReposListForOrg({ direction: 'sideways' })
+  || !isPathParametersReposListForOrg({ org: 'openai' })
+  || isPathParametersReposListForOrg({})) {
+  throw new Error('GitHub parameters were not checked');
+}
+
+if (!isResponseHeadersReposListForOrg({ Link: '<https://api.github.com>; rel="next"' })
+  || isResponseHeadersReposListForOrg({ Link: 1 })) {
+  throw new Error('GitHub response headers were not checked');
+}
+
+function getDiff(value: unknown): string {
+  if (isResponseReposGetCommit(value, 200, 'application/vnd.github.diff')) {
+    return value.trim();
+  }
+
+  throw new Error('Expected a GitHub commit diff');
+}
+
+const diff = 'diff --git a/README.md b/README.md';
+
+if (getDiff(diff) !== diff
+  || !isResponseReposGetCommit(diff, undefined, 'application/vnd.github.diff')
+  || isResponseReposGetCommit(diff, 404, 'application/vnd.github.diff')
+  || isResponseReposGetCommit(42, 200, 'application/vnd.github.diff')) {
+  throw new Error('GitHub commit response did not match both selectors');
+}

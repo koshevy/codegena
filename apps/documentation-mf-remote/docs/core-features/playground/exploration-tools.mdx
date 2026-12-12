@@ -1,0 +1,42 @@
+---
+title: Exploration tools
+slug: /core-features/playground/exploration-tools
+---
+
+import { DocsIllustration } from '@codegena/ui-unified/docs';
+
+import playgroundNavigation from '../../overview/assets/playground-navigation.gif';
+
+The Playground puts the specification, the generated files and the graph side by side. Every view uses the
+same [graph payload](/core-features/graph/graph-payload), so a selection in one is a selection in all.
+
+<DocsIllustration
+  ariaLabel="Playground navigation"
+  items={[{
+    alt: 'Playground demo showing a search for Account, its import of Status, and the related files in the graph.',
+    description: 'Search for a declaration, follow its imports, and see related files in the graph.',
+    src: playgroundNavigation,
+  }]}
+  overlayBorderRadius="18px"
+/>
+
+## What you can do
+
+- **Switch between graph and list.** Both keep the same selection and stay mounted, so switching is instant.
+- **Follow imports.** Imports in generated code are links to the files they import.
+- **Jump to the source.** Each declaration links to the schema it came from in the specification editor.
+- **Read warnings in place.** Warnings appear with the generated file and point at their line in the
+  specification.
+- **Search everything.** Files, declarations, warnings and specification text, ranked by relevance and recent
+  visits. See [Search](/core-features/graph/search).
+- **Download the result.** One click packs every generated file into a ZIP named after the specification.
+  The archive is prepared in the browser and reused on the next click.
+- **Copy** code and warning details.
+
+Conversion, search and packaging run in the browser. The specification is not sent to a server to be converted.
+
+## Related
+
+- [Embedding](/core-features/playground/embedding)
+- [Diagnostics and logging](/core-features/architecture/diagnostics-and-logging)
+- [UI Playground](/guide/ui-playground)

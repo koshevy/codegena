@@ -1,0 +1,55 @@
+import type { GeneratorRecipe } from './generated/items/_common/generator-recipe';
+import type { RequestItemsCreateNewItem } from './generated/items/create-new-item/request-items-create-new-item';
+import type { ResponseActivityGetApiRequests } from './generated/activity/response-activity-get-api-requests';
+import { isGeneratorRecipe } from './generated/_ajv-validators/items/_common/is-generator-recipe';
+import { isRequestItemsCreateNewItem } from './generated/_ajv-validators/items/create-new-item/is-request-items-create-new-item';
+import { isPathParametersItemsCreateNewItem } from './generated/_ajv-validators/items/create-new-item/is-path-parameters-items-create-new-item';
+import { isQueryParametersActivityGetApiRequests } from './generated/_ajv-validators/activity/is-query-parameters-activity-get-api-requests';
+import { isResponseActivityGetApiRequests } from './generated/_ajv-validators/activity/is-response-activity-get-api-requests';
+import { isResponseHeadersActivityGetApiRequests } from './generated/_ajv-validators/activity/is-response-headers-activity-get-api-requests';
+
+const recipe: GeneratorRecipe = { length: 64, characterSets: ['DIGITS'] };
+const request: RequestItemsCreateNewItem = { category: 'LOGIN', vault: { id: 'abcdefghijklmnopqrstuvwxyz' } };
+const response: ResponseActivityGetApiRequests<200> = [{ action: 'READ' }];
+
+function readActivity(value: unknown): string | undefined {
+  if (isResponseActivityGetApiRequests(value, 200)) {
+    return value[0]?.action;
+  }
+
+  throw new Error('Expected a successful 1Password activity response');
+}
+
+function readRange(headers: unknown): string | undefined {
+  if (isResponseHeadersActivityGetApiRequests(headers, 200)) {
+    return headers['Content-Range'];
+  }
+
+  throw new Error('Expected successful 1Password activity headers');
+}
+
+if (!isGeneratorRecipe(recipe) || isGeneratorRecipe({ length: 65 })
+  || isGeneratorRecipe({ characterSets: ['DIGITS', 'DIGITS'] })) {
+  throw new Error('1Password recipe constraints were not checked');
+}
+
+if (!isRequestItemsCreateNewItem(request) || isRequestItemsCreateNewItem({ category: 'LOGIN' })) {
+  throw new Error('1Password request body was not checked');
+}
+
+if (readActivity(response) !== 'READ' || isResponseActivityGetApiRequests(response, 401)
+  || !isResponseActivityGetApiRequests({ status: 401, message: 'Unauthorized' }, 401)) {
+  throw new Error('1Password selected the wrong response status');
+}
+
+if (!isQueryParametersActivityGetApiRequests({ limit: 10 })
+  || isQueryParametersActivityGetApiRequests({ offset: '10' })
+  || !isPathParametersItemsCreateNewItem({ vaultUuid: 'abcdefghijklmnopqrstuvwxyz' })
+  || isPathParametersItemsCreateNewItem({})) {
+  throw new Error('1Password parameters were not checked');
+}
+
+if (readRange({ 'Content-Range': 'items 0-9/10' }) !== 'items 0-9/10'
+  || isResponseHeadersActivityGetApiRequests({ 'Content-Range': 10 }, 200)) {
+  throw new Error('1Password response headers were not checked');
+}

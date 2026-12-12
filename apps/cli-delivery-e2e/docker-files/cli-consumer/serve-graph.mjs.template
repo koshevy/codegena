@@ -1,0 +1,143 @@
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { on, once } from 'node:events';
+import { watch } from 'node:fs';
+import { readFile, readlink } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import { basename, join } from 'node:path';
+import { stripVTControlCharacters } from 'node:util';
+
+const [
+  fixture, shutdownSignal, directory, silent, protocol, ...cliOptions
+] = process.argv.slice(2);
+const source = URL.canParse(fixture) ? undefined : await readFile(fixture, 'utf8');
+const server = protocol === 'http'
+  ? createServer((_, response) => response.end(source)).listen(0, '127.0.0.1')
+  : undefined;
+
+if (server) {
+  await once(server, 'listening');
+}
+
+const schema = server
+  ? `http://127.0.0.1:${server.address().port}/${basename(fixture)}`
+  : fixture;
+const browserLinkName = 'browser-url';
+const browserUrl = join(directory, browserLinkName);
+const watcher = watch(directory);
+
+// xdg-open hands its URL to BROWSER. Record that argument in the headless consumer.
+const cli = spawn('npx', [
+  '--offline', 'oas3ts', 'graph', schema, '--format=web', `--silent=${silent}`,
+  ...cliOptions,
+], {
+  detached: true,
+  env: {
+    ...process.env,
+    BROWSER: `ln -s %s ${browserUrl}`,
+    FORCE_COLOR: '1',
+    NO_COLOR: undefined,
+  },
+});
+const exited = once(cli, 'close');
+const messages = [];
+const output = [];
+let url;
+
+cli.stderr.on('data', (chunk) => messages.push(chunk));
+cli.stdout.on('data', (chunk) => output.push(chunk));
+
+async function waitForBrowserLink(signal) {
+  const changes = on(watcher, 'change', { signal, close: ['close'] });
+
+  for await (const [, fileName] of changes) {
+    if (fileName === browserLinkName) {
+      return;
+    }
+  }
+}
+
+try {
+  const signal = AbortSignal.timeout(30000);
+  const browserStarted = waitForBrowserLink(signal);
+  const exitedBeforeBrowser = exited.then(([code, exitSignal]) => {
+    const diagnostic = Buffer.concat(messages).toString().trim();
+    throw new Error([
+      'Playground CLI exited before launching the browser',
+      'Process result: ' + (exitSignal ?? code),
+      diagnostic,
+    ].filter(Boolean).join('\n'));
+  });
+
+  await Promise.race([browserStarted, exitedBeforeBrowser]);
+
+  url = new URL(await readlink(browserUrl));
+  assert.equal(url.hostname, '127.0.0.1');
+
+  if (silent === 'false') {
+    assert.ok(Buffer.concat(messages).toString().includes(url.origin));
+  }
+
+  const page = await fetch(url);
+  assert.equal(page.status, 200);
+  const html = await page.text();
+  assert.match(html, /Codegena Playground/);
+
+  const script = html.match(/<script[^>]+src="([^"]+)"/)[1];
+  const asset = await fetch(new URL(script, url.origin), { method: 'HEAD' });
+  assert.equal(asset.status, 200);
+  assert.match(asset.headers.get('content-type'), /javascript/);
+  assert.ok(Number(asset.headers.get('content-length')) > 0);
+
+  const graphPath = new URL(page.url).searchParams.get('graph');
+  const graph = await fetch(new URL(graphPath, url));
+  assert.equal(graph.status, 200);
+  const bytes = Buffer.from(await graph.arrayBuffer());
+  assert.equal(graphPath, `/tmp/${createHash('sha256').update(bytes).digest('hex')}.json`);
+  const snapshot = JSON.parse(bytes);
+
+  if (source !== undefined) {
+    const expectedSource = JSON.stringify(JSON.parse(source), null, 2);
+
+    assert.equal(snapshot.sourceSchemaText, `${expectedSource}\n`);
+    assert.ok(snapshot.graph.nodes.some((node) => node.id === 'user.ts::User'));
+  }
+
+  assert.ok(snapshot.graph.edges.length > 0);
+
+  // Live graphs can exceed the test runner's output limit.
+  const result = source === undefined
+    ? snapshot.graph.nodes.map(({ id }) => id)
+    : snapshot.graph;
+
+  process.stdout.write(JSON.stringify(result));
+  assert.equal((await fetch(new URL('/tmp/another.json', url))).status, 404);
+  assert.equal((await fetch(url, { method: 'POST' })).status, 405);
+}
+finally {
+  server?.close();
+  watcher.close();
+
+  if (cli.exitCode === null && cli.signalCode === null) {
+    process.kill(-cli.pid, shutdownSignal);
+  }
+}
+
+const [exitCode, exitSignal] = await exited;
+
+// npm can receive the terminal signal itself while the CLI closes gracefully.
+assert.deepEqual([exitCode, exitSignal], exitSignal ? [null, shutdownSignal] : [0, null]);
+await assert.rejects(fetch(url), { name: 'TypeError' });
+
+const terminal = Buffer.concat(messages).toString();
+assert.equal(Buffer.concat(output).length, 0);
+if (silent === 'true') {
+  assert.equal(terminal, '');
+}
+else {
+  assert.notEqual(terminal, stripVTControlCharacters(terminal));
+  assert.match(stripVTControlCharacters(terminal), /oas3ts Playground\s+v\d+\.\d+\.\d+/);
+  assert.equal(terminal.match(/Playground stopped\./g)?.length, 1);
+  assert.match(stripVTControlCharacters(terminal), /Playground stopped\. Goodbye!/);
+}

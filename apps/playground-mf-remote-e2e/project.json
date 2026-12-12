@@ -1,0 +1,36 @@
+{
+  "name": "playground-mf-remote-e2e",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/playground-mf-remote-e2e/src",
+  "projectType": "application",
+  "tags": [
+    "application:frontend"
+  ],
+  "implicitDependencies": [
+    "playground-mf-remote"
+  ],
+  "targets": {
+    "e2e": {
+      "dependsOn": [
+        "@codegena/oas3-visitor-typescript:package-cli",
+        "@codegena/oas3-visitor-typescript-plugins:link-preview"
+      ]
+    },
+    "e2e-ci--src/cli-graph.spec.ts": {
+      "dependsOn": [
+        "@codegena/oas3-visitor-typescript:package-cli",
+        "@codegena/oas3-visitor-typescript-plugins:link-preview"
+      ]
+    },
+    "e2e-ci--src/playground.spec.ts": {
+      "dependsOn": ["^build"]
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "tsc --noEmit -p tsconfig.json",
+        "cwd": "apps/playground-mf-remote-e2e"
+      }
+    }
+  }
+}

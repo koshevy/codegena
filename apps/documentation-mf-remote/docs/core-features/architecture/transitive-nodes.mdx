@@ -1,0 +1,64 @@
+---
+title: Transitive nodes
+slug: /core-features/architecture/transitive-nodes
+---
+
+import { DocsAlert } from '@codegena/ui-unified/docs';
+
+A generator that maps schema keywords straight to code has to solve every combination of keywords in the
+target language. Codegena splits the work in two. `@codegena/oas3-core` interprets the schema into a
+language-neutral model of **transitive nodes**. A language visitor then renders those nodes as code.
+
+```text
+JSON / JSONC source
+  → reconstructed values (with source positions)
+  → transitive nodes          @codegena/oas3-core
+  → language visitors         @codegena/oas3-visitor-typescript, plugins
+  → result groups (files)
+  → graph payload             @codegena/graph-core
+```
+
+## What a transitive node is
+
+A transitive node is the meaning of one schema, already resolved: requiredness, references, value sets,
+exclusions and mixins are explicit fields rather than keywords to re-read.
+
+| Node type | Represents |
+| --- | --- |
+| `scalar` | `string`, `number`, `integer`, `boolean`, `null`, with string and number options |
+| `structure` | Objects: properties, additional properties, key patterns, recursion |
+| `array` | Common items, tuple items, rest items, length limits |
+| `union`, `intersection` | `anyOf`, `oneOf`, `allOf` and array-valued `type`, with exclusivity |
+| `conditional` | `if`, `then`, `else` |
+| `reference` | A link to a named node |
+| `unknown` | A schema without constraints, or a fallback |
+| `openApiDocument`, `entrypointRecord` | An OpenAPI document and its operations |
+| `requestRecord`, `responseRecord`, `contentTypeRecord`, `responseContentRecord`, `responseHeadersRecord` | Request and response matrices and headers |
+
+Every node keeps its `source`: the reconstructed JSON value with its path, syntax node and file ID. That is
+what lets a warning, a declaration or a search result point back to the exact line of the specification.
+
+## Composition happens here
+
+Merging `allOf`, subtracting `not`, pushing a shared mixin into `oneOf` branches and intersecting value sets
+are operations on transitive nodes, implemented once in `oas3-core`. Visitors receive the result and only
+decide how to write it.
+
+<DocsAlert severity="info">
+  This is why the same schema produces consistent types, guards and graph data: every visitor reads one
+  interpretation instead of parsing the specification again.
+</DocsAlert>
+
+## Convertors
+
+The parser runs an ordered list of convertors over each schema: annotations, references, anchors,
+variative types, `oneOf`/`anyOf`/`allOf`, `if`, `not`, `const`/`enum`, arrays, scalars, objects and the
+OpenAPI document, operations, responses and content. A convertor can process nested schemas recursively.
+Caches and recursion guards live for one generation only.
+
+## Related
+
+- [Source-aware parsing](/core-features/architecture/source-aware-parsing)
+- [Language visitors](/core-features/architecture/language-visitors)
+- [Intersections](/core-features/json-schema/intersections) and [Negation](/core-features/json-schema/negation)
+- [Graph payload](/core-features/graph/graph-payload)
