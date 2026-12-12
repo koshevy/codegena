@@ -3,7 +3,7 @@ title: References and recursion
 slug: /core-features/json-schema/references-and-recursion
 ---
 
-import { DocsAlert } from '@codegena/ui-unified/docs';
+import { DocsAlert, DocsInlineCode } from '@codegena/ui-unified/docs';
 import CodeBlock from '@theme/CodeBlock';
 
 import { firstLevelExample } from '../../overview/code-examples';
@@ -129,8 +129,8 @@ export interface Money {
 </SchemaOutputTabs>
 
 <DocsAlert severity="warning">
-  Current limits: a plain <code>$ref</code> to an anchor name (<code>"#money"</code>) stops the
-  conversion with an error; use a JSON Pointer or <code>$dynamicRef</code>. References to other files or
+  Current limits: a plain <DocsInlineCode>$ref</DocsInlineCode> to an anchor name (<DocsInlineCode>"#money"</DocsInlineCode>) stops the
+  conversion with an error; use a JSON Pointer or <DocsInlineCode>$dynamicRef</DocsInlineCode>. References to other files or
   URLs are not resolved by the CLI.
 </DocsAlert>
 

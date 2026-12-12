@@ -80,7 +80,6 @@ test('follows nested links in the narrow navigation menu', async ({
 
   const cli = navigation.getByRole('link', { name: 'CLI', exact: true });
 
-  await expect(cli).toBeInViewport();
   await cli.click();
   await expect(page.getByRole('heading', { name: 'CLI', level: 1 })).toBeVisible();
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');

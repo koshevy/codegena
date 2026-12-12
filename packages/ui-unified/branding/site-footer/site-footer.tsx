@@ -1,13 +1,14 @@
-import Link from '@mui/material/Link';
 import type { ReactElement } from 'react';
 
-import { CodegenaContact } from '../contact';
-import { CodegenaWordmark } from '../wordmark';
+import { SiteFooterColumn } from './site-footer-column';
+import { siteFooterColumns } from './site-footer.config';
 import type { SiteFooterProps } from './site-footer.props';
 import { footerClasses, FooterStyles } from './site-footer.styles';
+import { CodegenaWordmark } from '../wordmark';
 
 export function SiteFooter({
   brand,
+  docsBasePath = '/docs',
   linkComponent = 'a',
   navigation,
   policies,
@@ -15,50 +16,42 @@ export function SiteFooter({
 }: SiteFooterProps): ReactElement {
   const renderedBrand = brand ?? <CodegenaWordmark />;
 
-  const renderedNavigation = navigation.map(({ href, label }) => (
-    <Link
-      component={linkComponent}
-      href={href}
-      key={label}
-    >
-      {label}
-    </Link>
-  ));
+  const hasCustomLinks = navigation !== undefined || policies !== undefined;
+  const basePath = hasCustomLinks ? '' : docsBasePath.replace(/\/+$/, '');
 
-  const renderedPolicies = policies.map(({ href, label }) => (
-    <Link
-      component={linkComponent}
-      href={href}
-      key={label}
-    >
-      {label}
-    </Link>
+  const columns = hasCustomLinks
+    ? [
+        { label: 'Navigation', links: navigation ?? [] },
+        { label: 'Policies', links: policies ?? [] },
+      ].filter(({ links }) => links.length > 0)
+    : siteFooterColumns;
+
+  const renderedColumns = columns.map((column) => (
+    <SiteFooterColumn
+      column={column}
+      docsBasePath={basePath}
+      key={column.label}
+      linkComponent={linkComponent}
+    />
   ));
 
   return (
     <FooterStyles
       aria-label="Site footer"
+      linkColumnCount={columns.length}
       component="footer"
     >
-      <div className={footerClasses.top}>
-        <nav
-          aria-label="Footer navigation"
-          className={footerClasses.navigation}
-        >
-          {renderedNavigation}
-        </nav>
-        <CodegenaContact className={footerClasses.contact} />
-      </div>
-      <div className={footerClasses.bottom}>
-        {renderedBrand}
-        <nav
-          aria-label="Policies"
-          className={footerClasses.policies}
-        >
-          {renderedPolicies}
-        </nav>
+      <nav
+        aria-label="Footer navigation"
+        className={footerClasses.navigation}
+      >
+        <div className={footerClasses.brand}>
+          {renderedBrand}
+          <p>Alexander Koshevoy, 2026</p>
+        </div>
+        {renderedColumns}
         {trailing}
-      </div>
+      </nav>
     </FooterStyles>
   );
 }

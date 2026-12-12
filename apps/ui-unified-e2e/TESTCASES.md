@@ -29,7 +29,8 @@ journey, then update its status after verification.
 ## Branding
 
 - **BRAND-01 · Implemented · P1:** The shared site footer presents its
-  navigation, policy links, contact details, and animated wordmark in both themes.
+  grouped links, author attribution, and animated wordmark in both themes.
+  Consumer-supplied links retain their original destinations.
 
 - **BRAND-02 · Implemented · P1:** The GitHub icon is a named repository link
   with a tooltip on keyboard focus.

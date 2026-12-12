@@ -39,8 +39,9 @@ decision-makers: Codegena project maintainers
   reads it and supplies the matching `ui-theme` instance to MUI. Infima
   variables derive from that same theme. An embedding host MAY supply an
   explicit appearance value and change handler; those become the shared owner.
-  Documentation and landing share the window scrollbar. Tall desktop sidebars
-  follow page scrolling to pin either edge within the documentation columns.
+  Documentation and landing share the window scrollbar. The desktop sidebar
+  uses Docusaurus's layout and scrolls within its own viewport. The docs columns
+  use the shared scrollbar colors.
   Sidebar categories organize the article sources while legacy URLs keep
   resolving to the corresponding articles.
   Docusaurus's experimental CSS-layer polyfill is disabled because its added
@@ -55,8 +56,8 @@ decision-makers: Codegena project maintainers
   highlighted, selectable code in the page HTML. It uses the active theme
   and keeps the same markup on the client.
 - **🪧 Branding:** Wordmark, contact block, and footer presentation belong to
-  `ui-unified/branding`. Apps supply navigation and optional footer content;
-  landing-specific section progress stays in the landing application.
+  `ui-unified/branding`. Landing and docs use the same footer links with
+  their own router adapters. Landing section progress stays in the host.
   Header frame, navigation typography, theme selector, and GitHub link also
   come from the shared UI kit. Header appearance includes its shadow.
 

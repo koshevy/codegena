@@ -5,16 +5,6 @@ import { SiteFooter } from './site-footer';
 import { CodegenaWordmark } from '../wordmark';
 
 const meta: Meta<typeof SiteFooter> = {
-  args: {
-    navigation: [
-      { href: '#docs', label: 'Docs' },
-      { href: '#playground', label: 'Playground' },
-    ],
-    policies: [
-      { href: '#security', label: 'Security' },
-      { href: '#privacy', label: 'Personal data privacy' },
-    ],
-  },
   component: SiteFooter,
   title: 'Codegena/Unified UI/Branding/Site Footer',
 };
@@ -37,5 +27,10 @@ export const LinkedBrand: StoryObj<typeof SiteFooter> = {
         <CodegenaWordmark />
       </Link>
     ),
+    navigation: [
+      { href: '/docs', label: 'Docs' },
+      { href: '', label: 'Current page' },
+    ],
+    policies: [{ href: '/privacy', label: 'Privacy' }],
   },
 };

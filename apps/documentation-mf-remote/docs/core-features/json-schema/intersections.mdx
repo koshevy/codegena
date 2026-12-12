@@ -3,7 +3,7 @@ title: Intersections
 slug: /core-features/json-schema/intersections
 ---
 
-import { DocsAlert } from '@codegena/ui-unified/docs';
+import { DocsAlert, DocsInlineCode } from '@codegena/ui-unified/docs';
 import CodeBlock from '@theme/CodeBlock';
 
 import { inlineObjectCompositionExample } from '../../overview/code-examples';
@@ -94,9 +94,9 @@ forbidden properties appear as optional `never` fields.
 <CodeBlock language="typescript">{inlineObjectCompositionExample}</CodeBlock>
 
 <DocsAlert severity="info">
-  Codegena also intersects value sets (<code>enum</code> in two branches keeps the shared values),
-  array length limits and item types, and pushes properties shared by <code>oneOf</code> or
-  <code>anyOf</code> into each branch.
+  Codegena also intersects value sets (<DocsInlineCode>enum</DocsInlineCode> in two branches keeps the shared values),
+  array length limits and item types, and pushes properties shared by <DocsInlineCode>oneOf</DocsInlineCode> or
+  <DocsInlineCode>anyOf</DocsInlineCode> into each branch.
 </DocsAlert>
 
 ## Related

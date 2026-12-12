@@ -3,11 +3,12 @@ import type { Locator, Page } from '@playwright/test';
 export async function measureSidebarExpansionOverlap(button: Locator): Promise<number> {
   const measurement = await button.evaluateHandle((toggle) => {
     const category = toggle.closest('li');
-    const lastItem = category?.nextElementSibling;
-    const nextSection = category?.parentElement?.parentElement?.nextElementSibling;
+    const section = category?.parentElement;
+    const lastItem = section?.lastElementChild;
+    const nextSection = section?.parentElement?.nextElementSibling;
 
     if (!category || !lastItem || !nextSection) {
-      throw new Error('Expected a category followed by another item and section.');
+      throw new Error('Expected a sidebar category with a following section.');
     }
 
     const overlap = new Promise<number>((resolve) => {

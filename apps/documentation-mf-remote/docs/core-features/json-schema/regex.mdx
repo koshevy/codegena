@@ -4,7 +4,7 @@ sidebar_label: Regular expressions
 slug: /core-features/json-schema/regex
 ---
 
-import { DocsAlert } from '@codegena/ui-unified/docs';
+import { DocsAlert, DocsInlineCode } from '@codegena/ui-unified/docs';
 
 import { SchemaOutputTabs } from '@site/src/schema-output-tabs';
 
@@ -85,8 +85,8 @@ keys combine with named properties.
 
 <DocsAlert severity="info">
   Codegena checks every pattern for catastrophic backtracking (ReDoS) with
-  <code>recheck</code> before using it. An unsafe pattern, such as <code>^(a+)+$</code>,
-  becomes <code>string</code> with a warning instead of being executed.
+  <DocsInlineCode>recheck</DocsInlineCode> before using it. An unsafe pattern, such as <DocsInlineCode>^(a+)+$</DocsInlineCode>,
+  becomes <DocsInlineCode>string</DocsInlineCode> with a warning instead of being executed.
 </DocsAlert>
 
 ```text

@@ -15,6 +15,7 @@ export function OverlayNavigation({
   isCompact,
   items,
   onClose,
+  showActionsFirst,
 }: OverlayNavigationProps): ReactElement {
   const isNarrow = useMediaQuery('(max-width: 900px)');
 
@@ -53,17 +54,24 @@ export function OverlayNavigation({
 
   const renderedMobileActions = isNarrow ? renderedActionLinks : null;
 
-  const renderedDesktopActions = !isNarrow && actionItems.length > 0 && (
+  const hasDesktopActions = !isNarrow && actionItems.length > 0;
+  const hasLeadingActions = hasDesktopActions && showActionsFirst;
+
+  const renderedDesktopActions = hasDesktopActions && (
     <div className={overlayNavigationClasses.actions}>
       {renderedActionLinks}
     </div>
   );
+
+  const renderedLeadingActions = hasLeadingActions && renderedDesktopActions;
+  const renderedTrailingActions = !hasLeadingActions && renderedDesktopActions;
 
   return (
     <OverlayNavigationStyles
       actionItemCount={actionItems.length}
       aria-label="Navigation drawer"
       component="nav"
+      data-actions-first={hasLeadingActions || undefined}
       data-compact={isCompact || undefined}
       id={id}
       primaryItemCount={primaryItems.length}
@@ -73,10 +81,11 @@ export function OverlayNavigation({
         {renderedMobileActions}
       </div>
       <div className={overlayNavigationClasses.right}>
+        {renderedLeadingActions}
         <div className={overlayNavigationClasses.choices}>
           {choices}
         </div>
-        {renderedDesktopActions}
+        {renderedTrailingActions}
       </div>
     </OverlayNavigationStyles>
   );

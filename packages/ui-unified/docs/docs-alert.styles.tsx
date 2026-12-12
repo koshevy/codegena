@@ -2,7 +2,6 @@ import Alert from '@mui/material/Alert';
 import { alpha, styled } from '@mui/material/styles';
 
 import type { DocsAlertColor } from './docs-alert-color';
-import { getDocsInlineCodeCss } from './docs-inline-code.styles';
 
 // language=postcss
 export const DocsAlertStyles = styled(Alert, {
@@ -32,10 +31,6 @@ export const DocsAlertStyles = styled(Alert, {
     & .MuiAlert-icon,
     & .MuiAlert-message {
       padding-block: 0.15rem;
-    }
-
-    & code:not(pre code) {
-      ${getDocsInlineCodeCss(theme)}
     }
 
     & .MuiAlert-message > :last-child {

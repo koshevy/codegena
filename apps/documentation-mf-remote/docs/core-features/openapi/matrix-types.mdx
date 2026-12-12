@@ -4,7 +4,7 @@ sidebar_label: Matrix types
 slug: /core-features/openapi/matrix-types
 ---
 
-import { DocsAlert } from '@codegena/ui-unified/docs';
+import { DocsAlert, DocsInlineCode } from '@codegena/ui-unified/docs';
 
 An HTTP response is not one type. It depends on the status code and on the media type, and an operation can
 have several of each. A single `Response` type is either too wide to be useful or simply wrong.
@@ -150,9 +150,9 @@ When a check fails, `.errors` holds the AJV error, for example `/count` and `mus
 <DocsAlert severity="warning">
   <ul>
     <li>
-      The <code>else</code> narrowing excludes the checked type from the known union.
+      The <DocsInlineCode>else</DocsInlineCode> narrowing excludes the checked type from the known union.
       It is exact only when the branches do not overlap. A media type declared without a schema is
-      <code>unknown</code> and absorbs the other branches.
+      <DocsInlineCode>unknown</DocsInlineCode> and absorbs the other branches.
     </li>
     <li>A status or media type the operation does not declare throws an error.</li>
     <li>A status with neither a body nor headers is left out of the matrix.</li>

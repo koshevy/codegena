@@ -2,7 +2,7 @@
 title: Get started
 ---
 
-import { DocsAlert } from '@codegena/ui-unified/docs';
+import { DocsAlert, DocsInlineCode } from '@codegena/ui-unified/docs';
 
 Codegena compiles OpenAPI 3 and JSON Schema into TypeScript and keeps every generated file linked to the schema it came from.
 Run it from the CLI, call it from your own code, or explore the result in the UI Playground.
@@ -23,7 +23,8 @@ You don't need to install Codegena itself. Run the CLI with `npx` and check that
 npx oas3ts@4 --help
 ```
 
-Convert a specification to TypeScript. The schema can be a local path or an HTTP(S) URL:
+<span id="generate-typescript" />Convert a specification to TypeScript.
+The schema can be a local path or an HTTP(S) URL:
 
 ```sh
 npx oas3ts@4 convert ./openapi.json
@@ -62,7 +63,7 @@ in JSON format and list the generated files that have warnings.
 
 <DocsAlert severity="info">
   <strong>codegena.dev</strong> is new, and search engines may not index it yet.
-  If your assistant can't find Codegena, give it the direct <code>llms.txt</code> link
+  If your assistant can't find Codegena, give it the direct <DocsInlineCode>llms.txt</DocsInlineCode> link
   as in the prompts above, or save the file to your project and point the assistant to it.
 </DocsAlert>
 

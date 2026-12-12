@@ -39,7 +39,7 @@ test('DOCS-12 — contents links stay on the article and reveal its section', as
   await openContents(page, isMobile);
 
   const contentsLink = page.getByRole('link', {
-    name: 'Generate TypeScript',
+    name: 'Use as a library',
     exact: true,
   });
   const bodyFontSize = await page.getByRole('article').getByRole('paragraph')
@@ -47,15 +47,15 @@ test('DOCS-12 — contents links stay on the article and reveal its section', as
 
   await expect(contentsLink).toHaveCSS('font-size', bodyFontSize);
   await contentsLink.click();
-  await expect(page).toHaveURL('/docs/guide/get-started#generate-typescript');
-  await expect(page.getByRole('heading', { name: /^Generate TypeScript/ }))
+  await expect(page).toHaveURL('/docs/guide/get-started#use-as-a-library');
+  await expect(page.getByRole('heading', { name: 'Use as a library', level: 2 }))
     .toBeInViewport();
   await page.goBack();
   await expect(page).toHaveURL('/docs/guide/get-started');
   await page.goForward();
-  await expect(page).toHaveURL('/docs/guide/get-started#generate-typescript');
+  await expect(page).toHaveURL('/docs/guide/get-started#use-as-a-library');
   await page.reload();
-  await expect(page.getByRole('heading', { name: /^Generate TypeScript/ }))
+  await expect(page.getByRole('heading', { name: 'Use as a library', level: 2 }))
     .toBeInViewport();
   expectNoDiagnostics();
 });
@@ -111,6 +111,7 @@ test('DOCS-15 — docs navigation preserves order and reading styles @desktop-me
     await expect(sidebar).toHaveCSS('padding-right', '16px');
     await expect(sections.locator(':scope > div > a')).toHaveText([
       'Overview',
+      'Core features',
       'Guide',
       'Quality',
       'Project info',
@@ -184,111 +185,97 @@ const documentationPages = [
   { name: 'Contacts', path: '/docs/contacts' },
 ] as const;
 
-test('DOCS-17 — the sticky sidebar uses page scrolling @desktop-menu',
+test('DOCS-17 — the desktop sidebar scrolls independently without jumping @desktop-menu',
   async ({ page }) => {
     const expectNoDiagnostics = observeLandingDiagnostics(page);
 
-    await page.setViewportSize({ width: 1440, height: 1024 });
+    await page.setViewportSize({ width: 1440, height: 850 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/docs/guide/get-started');
-
-    const sidebar = page.getByRole('navigation', { name: 'Docs sidebar' });
-    const overview = sidebar.getByText('Overview', { exact: true });
-    const titleRow = overview.locator('../..');
-
-    const pageScrollbar = page.locator('.os-scrollbar-vertical.os-theme-codegena-window');
-    const sidebarFrame = page.locator('.theme-doc-sidebar-container > div');
-
-    await expect(pageScrollbar).toHaveCSS('--os-size', '7px');
-    await expect(sidebarFrame).toHaveCSS('position', 'sticky');
-    await expect(sidebar).toHaveCSS('overflow-y', 'visible');
-
-    await overview.hover();
-    await expect(titleRow).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
-    await expect(overview).toHaveCSS('text-transform', 'uppercase');
-    await expect(sidebar.getByRole('list').first()).toHaveCSS('padding-bottom', '32px');
-
-    const frameTop = await sidebarFrame.evaluate((element) => (
-      element.getBoundingClientRect().top
-    ));
-
-    await page.mouse.wheel(0, 320);
-    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
-    await expect.poll(() => sidebar.evaluate((element) => element.scrollTop)).toBe(0);
-    await expect.poll(() => sidebarFrame.evaluate((element) => (
-      element.getBoundingClientRect().top
-    ))).toBeCloseTo(frameTop);
-    await expect(pageScrollbar).toHaveCSS('opacity', '1');
-
-    await sidebar.getByRole('button', { name: 'Plugins', exact: true }).click();
-    await sidebar.getByRole('button', { name: 'Tools', exact: true }).click();
-    await page.keyboard.press('Home');
-    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
-    await page.getByRole('heading', { name: 'Get started', level: 1 }).hover();
-
-    const expandedScroll = await sidebarFrame.evaluate((element) => (
-      element.getBoundingClientRect().height - window.innerHeight
-    ));
-
-    expect(expandedScroll).toBeGreaterThan(0);
-    await page.mouse.wheel(0, Math.ceil(expandedScroll) + 8);
-
-    const bottomOffset = (): Promise<number> => sidebarFrame.evaluate((element) => (
-      element.getBoundingClientRect().bottom - window.innerHeight
-    ));
-
-    await expect.poll(bottomOffset).toBeCloseTo(0, 0);
-
-    const pinnedPageScroll = await page.evaluate(() => window.scrollY);
-
-    await page.mouse.wheel(0, 24);
-    await expect.poll(() => page.evaluate(() => window.scrollY))
-      .toBeGreaterThan(pinnedPageScroll);
-    await expect.poll(bottomOffset).toBeCloseTo(0, 0);
-    await expect.poll(() => sidebar.evaluate((element) => element.scrollTop)).toBe(0);
-
-    const blog = sidebar.getByRole('link', { name: 'Blog', exact: true });
-
-    await expect(blog).toBeInViewport();
-    await page.setViewportSize({ width: 1440, height: 1104 });
-    await expect.poll(bottomOffset).toBeCloseTo(0, 0);
-    await page.setViewportSize({ width: 1440, height: 1024 });
-    await expect.poll(bottomOffset).toBeCloseTo(0, 0);
-    await page.mouse.wheel(0, -(Math.ceil(expandedScroll) + 8));
-    await expect.poll(() => sidebarFrame.evaluate((element) => (
-      element.getBoundingClientRect().top
-    ))).toBeCloseTo(frameTop, 0);
-    await expect(overview).toBeInViewport();
-
-    const topPinnedScroll = await page.evaluate(() => window.scrollY);
-
-    expect(topPinnedScroll).toBeGreaterThan(8);
-    await page.mouse.wheel(0, -8);
-    await expect.poll(() => page.evaluate(() => window.scrollY))
-      .toBeLessThan(topPinnedScroll);
-    await expect.poll(() => sidebarFrame.evaluate((element) => (
-      element.getBoundingClientRect().top
-    ))).toBeCloseTo(frameTop, 0);
-    await expect.poll(() => sidebar.evaluate((element) => element.scrollTop)).toBe(0);
-    expectNoDiagnostics();
-  });
-
-test('DOCS-18 — first sidebar expansion gives the next section room @desktop-menu',
-  async ({ page }) => {
-    const expectNoDiagnostics = observeLandingDiagnostics(page);
-
-    await page.goto('/docs/overview/promising-areas');
+    await page.goto('/docs/');
 
     const sidebar = page.getByRole('navigation', { name: 'Docs sidebar' });
     const plugins = sidebar.getByRole('button', { name: 'Plugins', exact: true });
-    const overlap = await measureSidebarExpansionOverlap(plugins);
+    const zod = sidebar.getByRole('link', { name: 'Zod, Probably never' });
 
-    expect(overlap).toBe(0);
-    await expect(plugins).toHaveAttribute('aria-expanded', 'true');
-    await expect(sidebar.getByRole('link', { name: 'Zod, Probably never' }))
+    await plugins.click();
+    await plugins.hover();
+    await page.mouse.wheel(0, 460);
+    await expect.poll(() => sidebar.evaluate(({ scrollTop }) => scrollTop))
+      .toBeGreaterThan(0);
+    await expect(zod).toBeInViewport();
+
+    const scrollBefore = await sidebar.evaluate(({ scrollTop }) => scrollTop);
+    const pageScrollBefore = await page.evaluate(() => window.scrollY);
+
+    expect(pageScrollBefore).toBe(0);
+    await zod.click();
+    await expect(page).toHaveURL('/docs/guide/plugins/zod');
+    await expect(page.getByRole('heading', { level: 1, name: 'Zod', exact: true }))
       .toBeVisible();
+    await expect(zod).toHaveAttribute('aria-current', 'page');
+    await expect(zod).toBeInViewport();
+    await expect.poll(() => sidebar.evaluate(({ scrollTop }) => scrollTop))
+      .toBe(scrollBefore);
+    expect(await page.evaluate(() => window.scrollY)).toBe(pageScrollBefore);
+
+    await page.goto('/docs/core-features/output/output-modes');
+
+    const heading = page.getByRole('heading', { name: 'Output modes', level: 1 });
+    const header = page.getByRole('navigation', { name: 'Main', exact: true });
+    const home = sidebar.getByRole('link', { name: 'Home', exact: true });
+    const contents = page.locator('.theme-doc-toc-desktop');
+    const pageScrollbar = page.locator('.os-scrollbar-vertical.os-theme-codegena-window');
+
+    const thumbColor = await pageScrollbar.evaluate((element) => (
+      getComputedStyle(element).getPropertyValue('--os-handle-bg').trim()
+    ));
+
+    const expectedScrollbarColor = `${thumbColor} rgba(0, 0, 0, 0)`;
+
+    await expect(sidebar).toHaveCSS('scrollbar-color', expectedScrollbarColor);
+    await expect(contents).toHaveCSS('scrollbar-color', expectedScrollbarColor);
+
+    const headerBottom = await header.evaluate((element) => (
+      element.getBoundingClientRect().bottom
+    ));
+
+    await heading.hover();
+    await page.mouse.wheel(0, 240);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(200);
+    await expect.poll(() => home.evaluate((element) => (
+      element.getBoundingClientRect().top
+    ))).toBeGreaterThanOrEqual(headerBottom);
+    await expect(home).toBeInViewport();
     expectNoDiagnostics();
   });
+
+const firstSidebarExpansions = [
+  { path: '/docs/overview/faq', category: 'JSON Schema', article: 'Type inference' },
+  {
+    path: '/docs/overview/promising-areas',
+    category: 'Plugins',
+    article: 'Zod, Probably never',
+  },
+] as const;
+
+firstSidebarExpansions.forEach(({ path, category, article }) => {
+  test(`DOCS-18 — first ${category} expansion gives the next section room @desktop-menu`,
+    async ({ page }) => {
+      const expectNoDiagnostics = observeLandingDiagnostics(page);
+
+      await page.goto(path);
+
+      const sidebar = page.getByRole('navigation', { name: 'Docs sidebar' });
+      const toggle = sidebar.getByRole('button', { name: category, exact: true });
+
+      await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+      expect(await measureSidebarExpansionOverlap(toggle)).toBe(0);
+      await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+      await expect(sidebar.getByRole('link', { name: article, exact: true }))
+        .toBeVisible();
+      expectNoDiagnostics();
+    });
+});
 
 test('DOCS-19 — desktop contents highlight the active heading @desktop-menu',
   async ({ page }) => {
@@ -297,28 +284,34 @@ test('DOCS-19 — desktop contents highlight the active heading @desktop-menu',
     await page.goto('/docs/guide/get-started');
 
     const contents = page.locator('.theme-doc-toc-desktop');
-    const generate = contents.getByRole('link', {
-      name: 'Generate TypeScript',
+    const library = contents.getByRole('link', {
+      name: 'Use as a library',
       exact: true,
     });
-    const install = contents.getByRole('link', { name: 'Install', exact: true });
-    const inactiveColor = await generate.evaluate((link) => getComputedStyle(link).color);
 
-    await install.click();
-    await expect(install).toHaveClass(/\btable-of-contents__link--active\b/);
-    await expect(install).not.toHaveCSS('color', inactiveColor);
-    await expect(install).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
-    await page.getByRole('heading', { name: 'Install', level: 2 }).hover();
+    const assistant = contents.getByRole('link', {
+      name: 'Use with an AI assistant',
+      exact: true,
+    });
 
-    const heading = page.getByRole('heading', { name: 'Generate TypeScript', level: 2 });
+    const inactiveColor = await library.evaluate((link) => getComputedStyle(link).color);
+
+    await assistant.click();
+    await expect(assistant).toHaveClass(/\btable-of-contents__link--active\b/);
+    await expect(assistant).not.toHaveCSS('color', inactiveColor);
+    await expect(assistant).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await page.getByRole('heading', { name: 'Use with an AI assistant', level: 2 })
+      .hover();
+
+    const heading = page.getByRole('heading', { name: 'Use as a library', level: 2 });
     const scrollDistance = await heading.evaluate((element) => (
       element.getBoundingClientRect().top - 140
     ));
 
     await page.mouse.wheel(0, scrollDistance);
-    await expect(generate).toHaveClass(/\btable-of-contents__link--active\b/);
-    await expect(generate).not.toHaveCSS('color', inactiveColor);
-    await expect(install).toHaveCSS('color', inactiveColor);
+    await expect(library).toHaveClass(/\btable-of-contents__link--active\b/);
+    await expect(library).not.toHaveCSS('color', inactiveColor);
+    await expect(assistant).toHaveCSS('color', inactiveColor);
     expectNoDiagnostics();
   });
 

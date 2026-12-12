@@ -112,8 +112,8 @@ test.describe('Server markup', () => {
 
     await expect(heading).toBeVisible();
     await expect(heading.locator('..')).toHaveCSS('opacity', '1');
-    await expect(footer.getByRole('link', { name: 'Docs', exact: true }))
-      .toHaveAttribute('href', '/docs');
+    await expect(footer.getByRole('link', { name: 'Full documentation', exact: true }))
+      .toHaveAttribute('href', '/docs/');
 
     const features = page.getByRole('region', { name: 'Landing feature sections' });
 
@@ -247,7 +247,10 @@ test('hydrates the landing heading and opens the federated docs', async ({
 
     await navigation.getByRole('link', { name: 'Docs', exact: true }).click();
 
-    const articleHeading = page.getByRole('heading', { level: 1, name: 'Get started' });
+    const articleHeading = page.getByRole('heading', {
+      level: 1,
+      name: 'Codegena documentation',
+    });
 
     await expect(articleHeading).toBeVisible();
     await page.reload();
@@ -286,9 +289,10 @@ test('keeps the server-rendered page when the feature bundle fails', async ({
   const footer = page.getByRole('contentinfo', { name: 'Site footer' });
   const navigation = await revealLandingNavigation(page, isMobile);
 
-  await expect(footer.getByRole('link', { name: 'Docs', exact: true })).toBeVisible();
+  await expect(footer.getByRole('link', { name: 'Full documentation', exact: true }))
+    .toBeVisible();
   await navigation.getByRole('link', { name: 'Docs', exact: true }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Get started' }))
+  await expect(page.getByRole('heading', { level: 1, name: 'Codegena documentation' }))
     .toBeVisible();
 
   await footer.getByRole('link', { name: 'Codegena home' }).click();

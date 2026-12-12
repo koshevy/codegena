@@ -1,5 +1,3 @@
-import type { Locator } from '@playwright/test';
-
 import { expect, test } from '../fixtures';
 import {
   freezeSvgAnimation,
@@ -8,30 +6,6 @@ import {
   scrollLandingTo,
   waitForLandingFeatures,
 } from './landing-journey';
-
-async function expectFooterBrandingGaps(
-  footer: Locator,
-  isNarrow: boolean,
-): Promise<void> {
-  const policies = footer.getByRole('navigation', { name: 'Policies' });
-  const [brandBounds, securityBounds, privacyBounds] = await Promise.all([
-    footer.getByRole('img', { name: 'Codegena wordmark' }).boundingBox(),
-    policies.getByRole('link', { name: 'Security' }).boundingBox(),
-    policies.getByRole('link', { name: 'Personal data privacy' }).boundingBox(),
-  ]);
-
-  if (!brandBounds || !securityBounds || !privacyBounds) {
-    throw new Error('The footer wordmark and policy links must be visible.');
-  }
-
-  const brandGap = isNarrow
-    ? securityBounds.y - brandBounds.y - brandBounds.height
-    : securityBounds.x - brandBounds.x - brandBounds.width;
-
-  const policyGap = privacyBounds.x - securityBounds.x - securityBounds.width;
-
-  expect(brandGap).toBeCloseTo(policyGap, 0);
-}
 
 test('03.00 — the playground peels away as ideology contours shrink', async ({
   isMobile,
@@ -178,10 +152,7 @@ test('03.01 — the ideology explains five ways to manage complexity', async ({
   expectNoDiagnostics();
 });
 
-test('03.02 — the footer repeats navigation and contact information', async ({
-  isMobile,
-  page,
-}) => {
+test('03.02 — the footer groups documentation and project links', async ({ page }) => {
   const expectNoDiagnostics = observeLandingDiagnostics(page);
 
   await page.goto('/?testingMode=true');
@@ -200,39 +171,30 @@ test('03.02 — the footer repeats navigation and contact information', async ({
     name: 'Footer navigation',
   });
 
-  for (const name of [
-    'Docs',
-    'Roadmap and status',
-    'Playground',
-    'Ideology',
-    'Blog',
-    'About',
-    'GitHub',
-    'Contacts',
-    'Get started',
-  ]) {
-    await expect(navigation.getByRole('link', { name })).toBeVisible();
-  }
+  await expect(navigation.getByRole('heading')).toHaveText([
+    'Overview', 'Resources', 'Quality', 'Project info', 'Links',
+  ]);
 
-  const policies = footer.getByRole('navigation', { name: 'Policies' });
+  const resources = navigation.getByRole('region', { name: 'Resources' });
+  const quality = navigation.getByRole('region', { name: 'Quality' });
+  const projectInfo = navigation.getByRole('region', { name: 'Project info' });
+  const links = navigation.getByRole('region', { name: 'Links', exact: true });
 
-  await expect(policies.getByRole('link', { name: 'Security' })).toBeVisible();
-  await expect(policies.getByRole('link', { name: 'Personal data privacy' }))
-    .toBeVisible();
+  await expect(resources.getByRole('link', { name: 'Full documentation' }))
+    .toHaveAttribute('href', '/docs/');
+  await expect(quality.getByRole('link', { name: 'Terms of use' }))
+    .toHaveAttribute('href', '/docs/quality/terms-of-use');
+  await expect(projectInfo.getByRole('link', { name: 'For investors and sponsors' }))
+    .toHaveAttribute('href', '/docs/for-investors-and-sponsors');
+  await expect(links.getByRole('link', { name: 'GitHub' }))
+    .toHaveAttribute('href', 'https://github.com/koshevy/codegena');
+  await expect(links.getByText('X (Twitter)', { exact: true })).toBeVisible();
+  await expect(links.getByText('LinkedIn', { exact: true })).toBeVisible();
+  await expect(links.getByRole('link')).toHaveCount(1);
+  await expect(footer.getByText('Alexander Koshevoy, 2026')).toBeVisible();
+  await expect(footer.getByRole('link', { name: 'koshevy@gmail.com' })).toHaveCount(0);
 
   await page.evaluate(() => document.fonts.ready);
-  await expectFooterBrandingGaps(footer, isMobile);
-
-  const socialLinks = footer.getByRole('navigation', { name: 'Social links' });
-
-  for (const name of ['X', 'GitHub', 'LinkedIn']) {
-    await expect(socialLinks.getByRole('link', { name })).toBeVisible();
-  }
-
-  await expect(footer.getByText('Alexander Koshevoy · 2018–2026'))
-    .toBeVisible();
-  await expect(footer.getByRole('link', { name: 'koshevy@gmail.com' }))
-    .toHaveAttribute('href', 'mailto:koshevy@gmail.com');
   await freezeSvgAnimation(wordmark);
   await expect(footer).toHaveScreenshot('03-02-site-footer.png');
 

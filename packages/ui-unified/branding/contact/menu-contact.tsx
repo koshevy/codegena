@@ -20,7 +20,7 @@ interface MenuContactProps {
 }
 
 /**
- * Contact details shared by the navigation overlay and page footer.
+ * Contact details shown in the navigation overlay.
  */
 export function MenuContact({
   className,

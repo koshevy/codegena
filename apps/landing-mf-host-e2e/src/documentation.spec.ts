@@ -164,16 +164,17 @@ test('DOCS-01 — documentation deep links reload and preserve browser history',
   expect(remoteRequests).toContain('/documentation-remote/remoteEntry.js');
 
   const footer = page.getByRole('contentinfo', { name: 'Site footer' });
-  const extend = footer.getByRole('link', { name: 'Extend', exact: true });
-  const pluginUrl = '/docs/guide/extend-and-contributing/create-own-plugin';
-  const pluginHeading = page.getByRole('heading', {
-    level: 1, name: 'Create own plugin', exact: true,
+  const contribute = footer.getByRole('link', { name: 'Contribute', exact: true });
+  const contributeUrl = '/docs/guide/extend-and-contributing/contribute';
+
+  const contributeHeading = page.getByRole('heading', {
+    level: 1, name: 'Contribute to the Codegena', exact: true,
   });
 
-  await expect(extend).toHaveAttribute('href', pluginUrl);
-  await extend.click();
-  await expect(page).toHaveURL(pluginUrl);
-  await expect(pluginHeading).toBeVisible();
+  await expect(contribute).toHaveAttribute('href', contributeUrl);
+  await contribute.click();
+  await expect(page).toHaveURL(contributeUrl);
+  await expect(contributeHeading).toBeVisible();
 
   await page.goBack();
   await expect(page).toHaveURL(/\/docs\/core-features$/);
@@ -185,8 +186,8 @@ test('DOCS-01 — documentation deep links reload and preserve browser history',
 
   await page.goForward();
   await page.reload();
-  await expect(page).toHaveURL(pluginUrl);
-  await expect(pluginHeading).toBeVisible();
+  await expect(page).toHaveURL(contributeUrl);
+  await expect(contributeHeading).toBeVisible();
   expectNoDiagnostics();
 });
 
@@ -263,11 +264,11 @@ test('DOCS-03 — landing footer and overlay menu open documentation', async ({
   await page.goto('/?testingMode=true');
 
   const footerDocs = page.getByRole('navigation', { name: 'Footer navigation' })
-    .getByRole('link', { name: 'Docs', exact: true });
+    .getByRole('link', { name: 'Full documentation', exact: true });
 
   await waitForLandingFeatures(page);
   await footerDocs.scrollIntoViewIfNeeded();
-  await expect(footerDocs).toHaveAttribute('href', '/docs');
+  await expect(footerDocs).toHaveAttribute('href', '/docs/');
   expect(remoteRequests).toEqual([]);
   await footerDocs.click();
   await expect(page.getByRole('heading', {

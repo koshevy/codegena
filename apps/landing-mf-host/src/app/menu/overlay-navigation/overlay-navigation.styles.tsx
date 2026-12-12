@@ -52,6 +52,15 @@ export const OverlayNavigationStyles = styled(Box, {
     justify-items: start;
   }
 
+  &[data-actions-first] .${overlayNavigationClasses.actions} {
+    grid-row: 1 / span ${actionItemCount};
+  }
+
+  &[data-actions-first] .${overlayNavigationClasses.choices} {
+    align-self: end;
+    grid-row: ${actionItemCount + 1} / -1;
+  }
+
   @media (max-width: 900px) {
     & {
       grid-template-columns: 1fr;

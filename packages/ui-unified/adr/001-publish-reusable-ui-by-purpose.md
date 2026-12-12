@@ -49,8 +49,9 @@ stories together. Consumers supply their own data and actions.
   the UI kit; Playground UI owns warning content and actions. Graph selection
   stays with Graph UI.
 - **🪧 Branding:** `branding` owns the wordmark, favicon, contact presentation,
-  and shared footer. Consumers supply links, their router's link component, and
-  optional footer content. Application navigation stays with the application.
+  and shared footer. The footer provides the Codegena site's link groups.
+  Consumers can supply their own links, router link component, and optional
+  content. Application navigation stays with the application.
 - **📚 Stories:** Shared controls **MUST** show their meaningful display states
   in co-located stories. Composed browser paths stay in the consumer's E2E
   project; isolated shared interactions belong to `ui-unified-e2e`.

@@ -3,7 +3,7 @@ title: Objects
 slug: /core-features/json-schema/objects
 ---
 
-import { DocsAlert } from '@codegena/ui-unified/docs';
+import { DocsAlert, DocsInlineCode } from '@codegena/ui-unified/docs';
 
 import { SchemaOutputTabs } from '@site/src/schema-output-tabs';
 
@@ -189,8 +189,8 @@ export type Payment =
 </SchemaOutputTabs>
 
 <DocsAlert severity="warning">
-  <code>readOnly</code> and <code>writeOnly</code> are read but not rendered yet:
-  properties do not become <code>readonly</code>, and request and response shapes are not split.
+  <DocsInlineCode>readOnly</DocsInlineCode> and <DocsInlineCode>writeOnly</DocsInlineCode> are read but not rendered yet:
+  properties do not become <DocsInlineCode>readonly</DocsInlineCode>, and request and response shapes are not split.
 </DocsAlert>
 
 ## Related

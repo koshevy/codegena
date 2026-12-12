@@ -14,7 +14,7 @@
 | ✅ Implemented | 🟡 P1 | 01.03 — Copy the full AI assistant prompt from the hero icon button; its tooltip explains the action on keyboard focus. |
 | ✅ Implemented | 🟡 P1 | 01.04 — As the playground panel enters, the hero contour pattern and glow fill the gaps on both sides while the panel covers them. |
 | ✅ Implemented | 🔴 P0 | 01.05 — Use How to install to reach the complete AI prompt and the feature story. On a fresh visit, open the 1Password Connect specification directly from the hero Playground link. Check that the second screen peeks in without covering the hero controls. |
-| ✅ Implemented | 🟡 P1 | 01.06 — Find the shared navigation links in the header and overlay. On desktop, Get started and Playground occupy the right column with the same row spacing as the left; mobile starts beside the fixed close button and keeps GitHub in the social row. Check keyboard focus, the wordmark, and contact alignment. |
+| ✅ Implemented | 🟡 P1 | 01.06 — Find the shared navigation links in the header and overlay. On desktop, Get started and Playground appear above Theme with the same row spacing as the left; mobile starts beside the fixed close button and keeps GitHub in the social row. Check keyboard focus, the wordmark, and contact alignment. |
 | ✅ Implemented | 🟡 P1 | 01.08 — Choose Light from the header theme menu, reload, and retain that choice. Check the light welcome and overlay images. The desktop overlay shows a labeled theme column, while the phone overlay offers three icon toggles. The Unified UI title uses primary text color until the blob covers the screen, then turns white. Scroll back to restore primary text color. “Select example:” stays near-white. |
 | ✅ Implemented | 🟡 P1 | 01.09 — Open the theme menu with the keyboard and restore focus on Escape. Choose System and follow device color changes; explicit Dark and Light choices remain stable. |
 | ✅ Implemented | 🟡 P1 | 01.10 — On desktop, select Light, System, and Dark from the full-page menu. Each selection closes the menu and returns focus to its button; reopening retains the selected choice. The Theme heading matches the left column's font size. |
@@ -75,7 +75,7 @@
 | ✅ Implemented | 🟡 P1 | 02.07 — Open the sandwich menu in each of the six feature chapters. Each chapter stays in view and in place as the overlay slides in. |
 | ✅ Implemented | 🟡 P1 | 03.00 — Scroll from the playground to ideology and back; the playground recedes like a bottom peel, ideology contours zoom in on return, and the full-size Unified UI section remains visible before IDE Plugins returns. |
 | ✅ Implemented | 🟡 P1 | 03.01 — Scroll through the final ideology section and read the complexity-management introduction and five numbered principles. |
-| ✅ Implemented | 🟡 P1 | 03.02 — Reach the page footer and find the same navigation, wordmark, social links, and contact details as the menu overlay. The wordmark precedes Security and Personal data privacy at bottom-left. Check its image. |
+| ✅ Implemented | 🟡 P1 | 03.02 — Reach the page footer. Check the wordmark, attribution, five link groups, and unlinked social labels. Check its image. |
 | ✅ Implemented | 🟡 P1 | 03.04 — Open the menu over Ideology and the footer. Their content stays visible and still until the overlay covers it. |
 | ✅ Implemented | 🟡 P1 | 01.11 — Open the header theme menu without moving the header or changing the page width; the document scrollbar overlays content. |
 | ✅ Implemented | 🔴 P0 | 02.06 — Open Playground's sandwich menu, confirm the shared wordmark and selected, disabled current example, switch examples, dismiss with Escape, and return to landing. Host and Playground share the saved theme. |
@@ -245,14 +245,13 @@ The desktop dolly case captures the full-screen handoff while conversion waits.
   fill the viewport. Dismiss it through the backdrop or close button, navigate
   to an article, and switch to the main menu without clipping its links.
 
-- **Implemented · P1 — DOCS-17:** Check that the sidebar pins at the top
-  when compact. Expand Plugins and Tools, then scroll the page until the
-  sidebar pins at its lower edge and Blog becomes visible. Resize the viewport
-  while it is bottom-pinned, then scroll back up
-  until the sidebar pins at the top while the page continues scrolling.
-  Check the bottom padding and static section titles.
-- **Implemented · P1 — DOCS-18:** Expand Plugins for the first time on
-  Promising areas and check that the list never overlaps the Quality section.
+- **Implemented · P1 — DOCS-17:** Scroll the desktop sidebar without moving
+  the page. Open Zod from the expanded Plugins category and check that the
+  sidebar keeps its scroll position. On Output modes, check the shared
+  scrollbar color and scroll the article. Home remains accessible below the header.
+- **Implemented · P1 — DOCS-18:** Expand JSON Schema on FAQ and Plugins on
+  Promising areas. Check during each first expansion that the parent list
+  never overlaps the next section.
 - **Implemented · P1 — DOCS-19:** Follow an article heading from the desktop
   contents menu, then scroll to the next heading and check that the highlight moves.
 - **Implemented · P0 — DOCS-20:** Fail the documentation remote download,

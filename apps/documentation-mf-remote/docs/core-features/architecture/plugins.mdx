@@ -3,7 +3,7 @@ title: Plugins
 slug: /core-features/architecture/plugins
 ---
 
-import { DocsAlert } from '@codegena/ui-unified/docs';
+import { DocsAlert, DocsInlineCode } from '@codegena/ui-unified/docs';
 
 A plugin is an additional [language visitor](/core-features/architecture/language-visitors). It runs after
 the built-in TypeScript visitor on the same transitive nodes, so it does not parse the specification again,
@@ -45,7 +45,7 @@ const groups = await jsonSchemaToTypescript(
 
 <DocsAlert severity="info">
   The plugin packages are experimental. A CLI plugin entrypoint must default-export an
-  <code>UltimateParserVisitor</code> class.
+  <DocsInlineCode>UltimateParserVisitor</DocsInlineCode> class.
 </DocsAlert>
 
 ## Related

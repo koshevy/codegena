@@ -19,7 +19,7 @@ const sections = [
   { path: '/blog', title: 'Blog' },
   { path: '/about', title: 'About' },
   { path: '/contacts', title: 'Contacts' },
-  { path: '/overview/why', title: 'Why Codegena' },
+  { path: '/overview/why', title: 'Why Codegena?' },
   { path: '/overview/comparisons', title: 'Comparisons' },
   { path: '/overview/promising-areas', title: 'Promising areas' },
   { path: '/guide/ui-playground', title: 'UI Playground' },
@@ -130,11 +130,10 @@ test('opens each Why article illustration in fullscreen', async ({ page }) => {
 });
 
 test('opens a bookmarked article with its query and section intact', async ({ page }) => {
-  await page.goto('/core-features?from=bookmark#graph-and-search');
+  await page.goto('/overview/core-features?from=bookmark#feature-map');
 
-  await expect(page)
-    .toHaveURL('/overview/core-features?from=bookmark#graph-and-search');
-  await expect(page.getByRole('heading', { name: 'Graph and search', level: 2 }))
+  await expect(page).toHaveURL('/core-features?from=bookmark#feature-map');
+  await expect(page.getByRole('heading', { name: 'Feature map', level: 2 }))
     .toBeInViewport();
 });
 
@@ -163,8 +162,9 @@ test('opens an old Get started section bookmark from the docs root', async ({ pa
   await page.goto('/?from=bookmark#generate-typescript');
 
   await expect(page).toHaveURL('/guide/get-started?from=bookmark#generate-typescript');
-  await expect(page.getByRole('heading', { name: 'Generate TypeScript', level: 2 }))
-    .toBeInViewport();
+  await expect(page.getByRole('paragraph').filter({
+    hasText: 'Convert a specification to TypeScript.',
+  })).toBeInViewport();
 });
 
 test('follows previous and next article links across categories', async ({ page }) => {

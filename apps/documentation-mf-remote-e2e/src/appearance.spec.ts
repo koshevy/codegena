@@ -4,44 +4,52 @@ import { expect } from '@playwright/test';
 test('renders React components and switches tabs inside an MDX article', async ({
   page,
 }) => {
-  await page.goto('/guide/get-started');
+  await page.goto('/core-features/json-schema/literals');
 
-  const callout = page.getByRole('alert').filter({
-    hasText: 'Keep the specification as the source of truth.',
-  });
+  const callout = page.getByRole('alert').filter({ hasText: 'AJV compares' });
 
   await expect(callout).toBeVisible();
 
-  const tabs = page.getByRole('tablist', { name: 'CLI commands' });
-  const install = tabs.getByRole('tab', { name: 'Install', exact: true });
+  const tabs = page.getByRole('tablist', {
+    name: 'Source JSON Schema and Generated TypeScript',
+  }).first();
+  const schema = tabs.getByRole('tab', { name: 'Source JSON Schema', exact: true });
+  const generated = tabs.getByRole('tab', { name: 'Generated TypeScript', exact: true });
+  const panel = page.getByRole('tabpanel').first();
 
-  await expect(install).toHaveAttribute('aria-selected', 'true');
-  await install.press('ArrowRight');
-  await expect(page.getByRole('tabpanel')).toContainText('npx oas3ts convert');
-  await install.click();
-  await expect(page.getByRole('tabpanel')).toContainText('npm install');
+  await expect(schema).toHaveAttribute('aria-selected', 'true');
+  await schema.press('ArrowRight');
+  await expect(generated).toHaveAttribute('aria-selected', 'true');
+  await expect(panel).toContainText('export type DefaultChannel');
+  await schema.click();
+  await expect(panel).toContainText('"DefaultChannel":');
 });
 
-test('formats shell and TSX snippets for reading', async ({ page }) => {
+test('formats shell and TypeScript snippets for reading', async ({ page }) => {
   await page.goto('/guide/get-started');
 
-  const bash = page.getByRole('region', { name: 'bash code example', exact: true });
-  const sh = page.getByRole('region', { name: 'sh code example', exact: true });
-  const tsx = page.getByRole('region', { name: 'tsx code example', exact: true }).first();
+  const shell = page.getByRole('region', { name: 'sh code example', exact: true })
+    .filter({ hasText: 'npx oas3ts@4 --help' });
+
+  const typescript = page.getByRole('region', { name: 'ts code example', exact: true })
+    .filter({ hasText: 'import { mkdir, writeFile }' });
+
   const inlineCommand = page.getByRole('main').getByRole('code')
-    .filter({ hasText: /^convert$/ });
+    .filter({ hasText: /^graph$/ }).filter({ visible: true }).first();
 
-  const plainColor = await bash.evaluate((block) => getComputedStyle(block).color);
+  const shellColor = await shell.evaluate((snippet) => getComputedStyle(snippet).color);
 
-  await expect(bash.getByText('npm', { exact: true }))
-    .not.toHaveCSS('color', plainColor);
-  await expect(sh.getByText('npx', { exact: true }))
-    .not.toHaveCSS('color', plainColor);
-  await expect(tsx.getByText('DocsAlert', { exact: true }).nth(1))
-    .not.toHaveCSS('color', plainColor);
+  const typescriptColor = await typescript.evaluate((snippet) => (
+    getComputedStyle(snippet).color
+  ));
+
+  await expect(shell.getByText('npx', { exact: true }))
+    .not.toHaveCSS('color', shellColor);
+  await expect(typescript.getByText('import', { exact: true }).first())
+    .not.toHaveCSS('color', typescriptColor);
   await expect(inlineCommand).toHaveCSS('border-top-left-radius', '5.6px');
 
-  const editors = [bash, sh, tsx] as const;
+  const editors = [shell, typescript] as const;
 
   for (const snippet of editors) {
     await expect(snippet).toHaveCSS('padding', '16px');
@@ -55,7 +63,7 @@ test('formats shell and TSX snippets for reading', async ({ page }) => {
     ))
   )));
 
-  expect(lineNumberLabels).toEqual(['""', '""', '"1" / ""']);
+  expect(lineNumberLabels).toEqual(['""', '"1" / ""']);
 });
 
 test('shares inline code styles with alerts and leaves code blocks unshadowed', async ({
@@ -66,10 +74,15 @@ test('shares inline code styles with alerts and leaves code blocks unshadowed', 
   const article = page.getByRole('article');
   const inline = article.getByRole('link', { name: 'llms.txt', exact: true })
     .getByRole('code');
+
   const insideAlert = article.getByRole('alert').getByRole('code')
     .filter({ hasText: /^llms\.txt$/ });
+
   const block = article.locator('pre > code').first();
-  const properties = ['background-color', 'border-radius', 'font-family', 'padding'];
+
+  const properties = [
+    'background-color', 'border-radius', 'color', 'font-family', 'padding',
+  ];
 
   for (const property of properties) {
     const value = await inline.evaluate((element, name) => (
@@ -79,8 +92,17 @@ test('shares inline code styles with alerts and leaves code blocks unshadowed', 
     await expect(insideAlert).toHaveCSS(property, value);
   }
 
+  const divider = await inline.evaluate((element) => {
+    const { style } = document.createElement('span');
+
+    style.color = getComputedStyle(element).getPropertyValue('--ifm-toc-border-color');
+
+    return style.color;
+  });
+
   const shadow = 'rgba(0, 0, 0, 0.2) 0px 0px 1.5px 0px';
 
+  await expect(inline).toHaveCSS('background-color', divider);
   await expect(inline).toHaveCSS('box-shadow', shadow);
   await expect(insideAlert).toHaveCSS('box-shadow', shadow);
   await expect(block).toHaveCSS('box-shadow', 'none');
@@ -149,7 +171,7 @@ test('keeps the shared editor, branding, and footer in the selected theme', asyn
     }
   });
 
-  await page.goto('/overview/core-features');
+  await page.goto('/core-features/output/fidelity-options');
 
   const editor = page.getByRole('region', { name: 'typescript code example' });
 
@@ -178,9 +200,14 @@ test('navigates between partitions from the shared footer', async ({ page }) => 
 
   const footer = page.getByRole('contentinfo', { name: 'Site footer' });
 
-  await footer.getByRole('link', { name: 'Extend', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Create own plugin', level: 1 }))
+  await footer.getByRole('link', { name: 'Terms of use', exact: true }).click();
+  await expect(page).toHaveURL('/quality/terms-of-use');
+  await expect(page.getByRole('heading', { name: 'Terms of use', level: 1 }))
     .toBeVisible();
-  await footer.getByRole('link', { name: 'Security', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Security', level: 1 })).toBeVisible();
+
+  const investors = 'For investors and sponsors';
+
+  await footer.getByRole('link', { name: investors, exact: true }).click();
+  await expect(page).toHaveURL('/for-investors-and-sponsors');
+  await expect(page.getByRole('heading', { name: investors, level: 1 })).toBeVisible();
 });

@@ -5,23 +5,6 @@ import type { ReactElement } from 'react';
 
 import { useHostLink } from '../navigation';
 
-const navigation = [
-  { href: '/roadmap-and-status', label: 'Roadmap and status' },
-  { href: '/guide/get-started', label: 'Get started' },
-  { href: '/core-features', label: 'Core features' },
-  { href: '/guide/extend-and-contributing/create-own-plugin', label: 'Extend' },
-  { href: '/guide/extend-and-contributing/contribute', label: 'Contribute' },
-  { href: '/overview/faq', label: 'FAQ' },
-  { href: '/blog', label: 'Blog' },
-  { href: '/about', label: 'About' },
-  { href: '/contacts', label: 'Contacts' },
-];
-
-const policies = [
-  { href: '/quality/security', label: 'Security' },
-  { href: '/quality/personal-data-privacy', label: 'Personal data privacy' },
-];
-
 export default function Footer(): ReactElement {
   const handleHomeClick = useHostLink('/');
 
@@ -38,9 +21,8 @@ export default function Footer(): ReactElement {
   return (
     <SiteFooter
       brand={renderedBrand}
+      docsBasePath=""
       linkComponent={Link}
-      navigation={navigation}
-      policies={policies}
     />
   );
 }

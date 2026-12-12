@@ -3,6 +3,7 @@ import {
   getSiteHeaderCss,
   getSiteNavigationLinkCss,
 } from '@codegena/ui-unified/branding';
+import { createScrollbarColors } from '@codegena/ui-unified/scrolling';
 import Box from '@mui/material/Box';
 import { alpha, styled } from '@mui/material/styles';
 import { ChevronUp, SquareArrowUpRightExit } from 'lucide-static';
@@ -10,7 +11,10 @@ import { ChevronUp, SquareArrowUpRightExit } from 'lucide-static';
 import { getDocumentationContentsCss } from './documentation-contents.styles';
 
 // language=postcss
-export const DocumentationThemeStyles = styled(Box)(({ theme }) => `
+export const DocumentationThemeStyles = styled(Box)(({ theme }) => {
+  const scrollbar = createScrollbarColors(theme);
+
+  return `
   & {
     --documentation-article-font-size: 0.9375rem;
     --documentation-max-width: 1376px;
@@ -34,19 +38,11 @@ export const DocumentationThemeStyles = styled(Box)(({ theme }) => `
 
     background:
       radial-gradient(
-        ellipse at 10% 12rem,
-        ${alpha(theme.palette.secondary.main, 0.18)},
-        transparent 38rem
-      ),
-      radial-gradient(
-        ellipse at 92% 32rem,
-        ${alpha(theme.palette.primary.main, 0.08)},
-        transparent 38rem
-      ),
-      radial-gradient(
-        ellipse at 44% 62rem,
-        ${alpha(theme.palette.info.main, 0.04)},
-        transparent 42rem
+        ellipse 64% clamp(16rem, 36vw, 34rem) at center top,
+        ${alpha(theme.palette.secondary.main, 0.11)} 22%,
+        ${alpha(theme.palette.info.main, 0.08)} 48%,
+        ${alpha(theme.palette.primary.main, 0.05)} 74%,
+        transparent
       ),
       ${theme.palette.background.default};
     color: ${theme.palette.text.primary};
@@ -96,17 +92,16 @@ export const DocumentationThemeStyles = styled(Box)(({ theme }) => `
     border-inline-end: 0;
   }
 
-  & .theme-doc-sidebar-container > div {
-    height: auto;
-    max-height: none;
-    top: var(--documentation-sidebar-offset, 0);
+  & .theme-doc-sidebar-container .menu {
+    padding-inline-end: 1rem;
   }
 
-  & .theme-doc-sidebar-container .menu {
-    overflow: visible;
-    padding-block-end: 0;
-    padding-inline-end: 1rem;
-    scrollbar-gutter: auto;
+  & .thin-scrollbar {
+    --ifm-scrollbar-thumb-background-color: ${scrollbar.normal};
+    --ifm-scrollbar-thumb-hover-background-color: ${scrollbar.hover};
+    --ifm-scrollbar-track-background-color: transparent;
+
+    scrollbar-color: ${scrollbar.normal} transparent;
   }
 
   & .theme-doc-toc-desktop .table-of-contents__left-border {
@@ -124,7 +119,7 @@ export const DocumentationThemeStyles = styled(Box)(({ theme }) => `
   }
 
   & .theme-doc-sidebar-item-category-level-1:has(
-    > .menu__list-item-collapsible > .menu__link:not([href], [role='button'])
+    > .menu__list-item-collapsible > .menu__link:not(.menu__link--sublist)
   ) > .menu__list {
     min-block-size: max-content;
   }
@@ -290,4 +285,5 @@ export const DocumentationThemeStyles = styled(Box)(({ theme }) => `
     & { --ifm-navbar-height: 68px; }
     & .navbar { height: 68px; }
   }
-`);
+  `;
+});

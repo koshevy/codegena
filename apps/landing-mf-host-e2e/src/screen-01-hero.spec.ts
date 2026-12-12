@@ -35,12 +35,14 @@ async function expectMenuActionPlacement(
     roadmap,
     started,
     playground,
+    theme,
   ] = await navigation.getByRole('link')
     .filter({ hasText: /^(Docs|Roadmap and status|Get started|Playground)$/ })
-    .evaluateAll((links) => links.map((link) => {
-      const { x, y, width } = link.getBoundingClientRect();
+    .or(navigation.getByRole('group', { name: 'Theme', exact: true }))
+    .evaluateAll((elements) => elements.map((element) => {
+      const { bottom, x, y, width } = element.getBoundingClientRect();
 
-      return { x, y, width };
+      return { bottom, x, y, width };
     }));
 
   if (!docs || !started || !playground || !roadmap) {
@@ -57,6 +59,12 @@ async function expectMenuActionPlacement(
 
   expect(started.x).toBeGreaterThan(docs.x + docs.width);
   expect(playground.y - started.y).toBeCloseTo(roadmap.y - docs.y, 0);
+
+  if (!theme) {
+    throw new Error('The desktop overlay must show its theme choices.');
+  }
+
+  expect(playground.bottom).toBeLessThanOrEqual(theme.y);
 }
 
 async function revealLandingNavigation(page: Page): Promise<Locator> {

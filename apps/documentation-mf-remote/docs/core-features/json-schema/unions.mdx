@@ -3,7 +3,7 @@ title: Unions
 slug: /core-features/json-schema/unions
 ---
 
-import { DocsAlert } from '@codegena/ui-unified/docs';
+import { DocsAlert, DocsInlineCode } from '@codegena/ui-unified/docs';
 
 import { SchemaOutputTabs } from '@site/src/schema-output-tabs';
 
@@ -90,10 +90,10 @@ Branches that are named references, such as `oneOf: [{ $ref: Circle }, { $ref: S
 default: `Circle | Square`.
 
 <DocsAlert severity="info">
-  This trade-off is configurable with <code>oneOfMode</code>.
-  <code>sameAsAnyOfForRefs</code> (default) opposes inline branches and keeps references named.
-  <code>sameAsAnyOf</code> emits a plain union everywhere.
-  <code>completeOpposition</code> also resolves references and makes them exclude each other;
+  This trade-off is configurable with <DocsInlineCode>oneOfMode</DocsInlineCode>.
+  <DocsInlineCode>sameAsAnyOfForRefs</DocsInlineCode> (default) opposes inline branches and keeps references named.
+  <DocsInlineCode>sameAsAnyOf</DocsInlineCode> emits a plain union everywhere.
+  <DocsInlineCode>completeOpposition</DocsInlineCode> also resolves references and makes them exclude each other;
   circular references stay named, with a warning.
 </DocsAlert>
 

@@ -53,7 +53,6 @@ export function createDocumentationRspackConfig(siteDir, isServer, currentBundle
         'src/theme/home-breadcrumb.tsx',
       ),
       '@theme/DocItem/Paginator': resolve(siteDir, 'src/theme/doc-item-paginator.tsx'),
-      '@theme/DocSidebar/Desktop': resolve(siteDir, 'src/theme/desktop-sidebar.tsx'),
       '@theme/DocSidebarItem': resolve(siteDir, 'src/theme/doc-sidebar-item.tsx'),
       '@theme/PaginatorNavLink': resolve(siteDir, 'src/theme/paginator-nav-link.tsx'),
       '@theme/Footer': resolve(siteDir, 'src/theme/footer.tsx'),

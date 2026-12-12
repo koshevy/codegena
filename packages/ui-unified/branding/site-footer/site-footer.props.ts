@@ -1,14 +1,12 @@
 import type { ElementType, ReactNode } from 'react';
 
-export interface SiteFooterLink {
-  href: string;
-  label: string;
-}
+import type { SiteFooterLink } from './site-footer.config';
 
 export interface SiteFooterProps {
   brand?: ReactNode;
+  docsBasePath?: string;
   linkComponent?: ElementType;
-  navigation: readonly SiteFooterLink[];
-  policies: readonly SiteFooterLink[];
+  navigation?: readonly SiteFooterLink[];
+  policies?: readonly SiteFooterLink[];
   trailing?: ReactNode;
 }

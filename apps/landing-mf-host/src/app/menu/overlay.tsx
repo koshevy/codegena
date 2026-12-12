@@ -44,7 +44,11 @@ export function Overlay({
   const visibleItems = isCompact
     ? items.filter(({ href }) => href !== repositoryHref)
     : items;
-  const renderedTheme = (!choices || isCompact) && (
+
+  const hasOnlyThemeChoices = !choices;
+  const shouldShowThemeChoices = hasOnlyThemeChoices || isCompact;
+
+  const renderedTheme = shouldShowThemeChoices && (
     <ThemeChoices
       isCompact={isCompact}
       onSelect={isCompact ? undefined : onClose}
@@ -67,6 +71,7 @@ export function Overlay({
         isCompact={isCompact}
         items={visibleItems}
         onClose={onClose}
+        showActionsFirst={hasOnlyThemeChoices}
       />
       <OverlayFooter
         lastLinkRef={lastLinkRef}

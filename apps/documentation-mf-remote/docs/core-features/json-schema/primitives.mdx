@@ -4,7 +4,7 @@ sidebar_label: Primitives
 slug: /core-features/json-schema/primitives
 ---
 
-import { DocsAlert } from '@codegena/ui-unified/docs';
+import { DocsAlert, DocsInlineCode } from '@codegena/ui-unified/docs';
 
 import { SchemaOutputTabs } from '@site/src/schema-output-tabs';
 
@@ -52,8 +52,8 @@ Codegena logs a warning with the source location for each such property, so you 
 `unknown` from a forgotten type.
 
 <DocsAlert severity="warning">
-  The boolean schema <code>false</code> accepts no value. Codegena currently renders it as
-  <code>unknown</code> too.
+  The boolean schema <DocsInlineCode>false</DocsInlineCode> accepts no value. Codegena currently renders it as
+  <DocsInlineCode>unknown</DocsInlineCode> too.
 </DocsAlert>
 
 To forbid a property, use `not` with `required`: it becomes an optional `never` field.

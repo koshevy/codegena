@@ -2,99 +2,67 @@ import Box from '@mui/material/Box';
 import { styled } from '@mui/material/styles';
 
 export const footerClasses = {
-  bottom: 'Footer__bottom',
-  contact: 'Footer__contact',
+  brand: 'Footer__brand',
   navigation: 'Footer__navigation',
-  policies: 'Footer__policies',
-  top: 'Footer__top',
 } as const;
 
 // language=postcss
-export const FooterStyles = styled(Box)(({ theme }) => `
+export const FooterStyles = styled(Box, {
+  shouldForwardProp: (property) => property !== 'linkColumnCount',
+})<{ linkColumnCount: number }>(({ linkColumnCount, theme }) => `
   & {
     background: ${theme.palette.background.paper};
     border-top: 1px solid ${theme.palette.divider};
-    padding: clamp(2rem, 5vw, 5rem) clamp(1.25rem, 6vw, 8rem) 2rem;
-  }
-
-  .${footerClasses.top} {
-    display: grid;
-    gap: 3rem;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    padding-bottom: 5rem;
+    padding: clamp(2rem, 5vw, 5rem) clamp(1.25rem, 4vw, 4.5rem) 2rem;
   }
 
   .${footerClasses.navigation} {
     display: grid;
-    gap: 0.9rem 1.5rem;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    font-size: 0.875rem;
+    gap: 2rem 1.5rem;
+    grid-template-columns:
+      minmax(11rem, 1.3fr) repeat(${Math.max(linkColumnCount, 1)}, minmax(0, 1fr));
+    margin-inline: auto;
+    max-width: 1376px;
   }
 
-  .${footerClasses.navigation} a,
-  .${footerClasses.policies} a {
-    color: ${theme.palette.text.primary};
-    text-decoration: none;
-  }
-
-  .${footerClasses.navigation} a:hover,
-  .${footerClasses.navigation} a:focus-visible,
-  .${footerClasses.policies} a:hover,
-  .${footerClasses.policies} a:focus-visible {
-    color: ${theme.palette.info.dark};
-  }
-
-  .${footerClasses.contact} {
-    align-items: flex-end;
-    text-align: right;
-  }
-
-  .${footerClasses.bottom} {
-    align-items: center;
-    border-top: 1px solid ${theme.palette.divider};
-    color: ${theme.palette.text.secondary};
+  .${footerClasses.brand} {
+    align-items: start;
     display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    justify-content: space-between;
+  }
+
+  .${footerClasses.brand} p {
+    color: ${theme.palette.text.secondary};
+    font-size: 0.8125rem;
+    margin: 0;
+  }
+
+  .${footerClasses.navigation} > span {
+    color: ${theme.palette.text.secondary};
     font-family: monospace;
     font-size: 0.72rem;
-    gap: 1.5rem;
+    grid-column: 1 / -1;
+    justify-self: end;
     letter-spacing: 0.12em;
-    padding-top: 2rem;
-  }
-
-  .${footerClasses.policies} {
-    display: flex;
-    flex-wrap: wrap;
-    font-family: ${theme.typography.fontFamily};
-    font-size: 0.875rem;
-    gap: 0.75rem 1.5rem;
-    letter-spacing: 0;
-    margin-right: auto;
-  }
-
-  .${footerClasses.bottom} > span {
     white-space: nowrap;
   }
 
-  @media (width <= 700px) {
-    .${footerClasses.bottom} > span {
-      display: none;
+  @media (width <= 1100px) {
+    .${footerClasses.navigation} {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
+
+    .${footerClasses.brand} { grid-column: 1 / -1; }
   }
 
-  @media (width <= 600px) {
-    .${footerClasses.top} {
-      gap: 2.5rem;
-      grid-template-columns: 1fr;
-      padding-bottom: 3rem;
+  @media (width <= 700px) {
+    .${footerClasses.navigation} {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .${footerClasses.contact} {
-      align-items: flex-start;
-      text-align: left;
-    }
-
-    .${footerClasses.bottom} {
-      align-items: flex-start;
-      flex-direction: column;
-    }
+    .${footerClasses.navigation} > span { display: none; }
   }
 `);

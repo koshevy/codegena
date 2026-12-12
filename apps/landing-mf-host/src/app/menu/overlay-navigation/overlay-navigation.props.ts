@@ -14,4 +14,5 @@ export interface OverlayNavigationProps {
   isCompact: boolean;
   items: readonly OverlayNavigationItem[];
   onClose: () => void;
+  showActionsFirst: boolean;
 }
