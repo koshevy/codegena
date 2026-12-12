@@ -153,7 +153,7 @@ export function CodegenaGraphView({
 
   const {
     canvasRef,
-    handleGraphInit: handleGraphInitWithStablePosition,
+    viewportHandlers,
   } = usePreserveGraphScreenPosition(handleGraphInitWithFocus);
 
   const {
@@ -258,7 +258,7 @@ export function CodegenaGraphView({
       onNodeClick={handleNodeClick}
       onNodeContextMenu={handleFlowNodeContextMenu}
       onNodesChange={onNodesChange}
-      onInit={handleGraphInitWithStablePosition}
+      {...viewportHandlers}
       onPaneClick={handlePaneClick}
       onPaneContextMenu={handlePaneContextMenu}
       selectionKeyCode={null}

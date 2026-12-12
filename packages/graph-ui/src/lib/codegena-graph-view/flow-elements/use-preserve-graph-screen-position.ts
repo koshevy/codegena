@@ -1,4 +1,4 @@
-import type { ReactFlowInstance } from '@xyflow/react';
+import type { ReactFlowInstance, ReactFlowProps } from '@xyflow/react';
 import {
   type RefObject,
   useCallback,
@@ -8,20 +8,33 @@ import {
 
 interface PreserveGraphScreenPosition {
   canvasRef: RefObject<HTMLDivElement | null>;
-  handleGraphInit: (instance: ReactFlowInstance) => void;
+  viewportHandlers: Pick<
+    ReactFlowProps,
+    'onInit' | 'onMove' | 'onMoveEnd' | 'onMoveStart'
+  >;
 }
 
 /**
- * Keeps graph content at the same screen position when a canvas resize moves it.
+ * Keeps graph content at the same screen position during an idle canvas resize.
  */
 export function usePreserveGraphScreenPosition(
   onGraphInit: (instance: ReactFlowInstance) => void,
 ): PreserveGraphScreenPosition {
   const canvasRef = useRef<HTMLDivElement>(null);
   const instanceRef = useRef<ReactFlowInstance | null>(null);
+  const isViewportMovingRef = useRef(false);
+
+  const handleViewportMove = useCallback((): void => {
+    isViewportMovingRef.current = true;
+  }, []);
+
+  const handleViewportMoveEnd = useCallback((): void => {
+    isViewportMovingRef.current = false;
+  }, []);
 
   const handleGraphInit = useCallback((instance: ReactFlowInstance): void => {
     instanceRef.current = instance;
+    isViewportMovingRef.current = false;
     onGraphInit(instance);
   }, [
     onGraphInit,
@@ -41,7 +54,7 @@ export function usePreserveGraphScreenPosition(
 
       previousLeft = currentLeft;
 
-      if (offset === 0 || !instanceRef.current) {
+      if (offset === 0 || !instanceRef.current || isViewportMovingRef.current) {
         return;
       }
 
@@ -59,5 +72,13 @@ export function usePreserveGraphScreenPosition(
     return () => observer.disconnect();
   }, []);
 
-  return { canvasRef, handleGraphInit };
+  return {
+    canvasRef,
+    viewportHandlers: {
+      onInit: handleGraphInit,
+      onMove: handleViewportMove,
+      onMoveEnd: handleViewportMoveEnd,
+      onMoveStart: handleViewportMove,
+    },
+  };
 }

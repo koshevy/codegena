@@ -45,6 +45,32 @@ async function getCenterDistance(node: Locator, graphView: Locator): Promise<num
   );
 }
 
+async function waitForStableGraphTransform(viewport: Locator): Promise<string> {
+  return viewport.evaluate(async (element) => {
+    const waitForStableTransform = async (
+      previousTransform: string,
+      stableFrames: number,
+    ): Promise<string> => {
+      await new Promise<void>((resolve) => {
+        requestAnimationFrame(() => resolve());
+      });
+
+      const currentTransform = element.style.transform;
+      const nextStableFrames = currentTransform === previousTransform
+        ? stableFrames + 1
+        : 0;
+
+      if (nextStableFrames >= 5) {
+        return currentTransform;
+      }
+
+      return waitForStableTransform(currentTransform, nextStableFrames);
+    };
+
+    return waitForStableTransform(element.style.transform, 0);
+  });
+}
+
 async function expectActiveEdge(edge: Locator): Promise<void> {
   await expect(edge).toHaveClass(/(?:^|\s)animated(?:\s|$)/);
   await expect(edge.locator('.react-flow__edge-path'))
@@ -173,13 +199,8 @@ test('reveals and refocuses a declaration from the source editor', async ({
     element.style.transform
   ));
 
-  const sourceScroll = page.locator(
-    '.Playground__source .monaco-scrollable-element.editor-scrollable',
-  );
-
-  await sourceScroll.evaluate((element) => {
-    element.scrollTop = element.scrollHeight;
-  });
+  await page.getByRole('textbox', { name: 'Source schema code editor' })
+    .press('Control+End');
 
   await page.getByRole('button', {
     name: 'Reveal generated declarations for line 967',
@@ -189,6 +210,7 @@ test('reveals and refocuses a declaration from the source editor', async ({
   await expect.poll(() => viewport.evaluate((element) => (
     element.style.transform
   ))).not.toBe(initialTransform);
+  await waitForStableGraphTransform(viewport);
   await expect(targetNode).toBeInViewport();
 
   const centeredZoom = await getGraphViewportZoom(viewport);
@@ -324,29 +346,7 @@ test('preserves graph and list state across view switches', async ({ page }) => 
   await graphView.getByRole('button', { name: 'Zoom In' }).click();
   await expect.poll(() => viewport.getAttribute('style')).not.toBe(originalTransform);
 
-  const zoomedTransform = await viewport.evaluate(async (element) => {
-    const waitForStableTransform = async (
-      previousTransform: string,
-      stableFrames: number,
-    ): Promise<string> => {
-      await new Promise<void>((resolve) => {
-        requestAnimationFrame(() => resolve());
-      });
-
-      const currentTransform = element.style.transform;
-      const nextStableFrames = currentTransform === previousTransform
-        ? stableFrames + 1
-        : 0;
-
-      if (nextStableFrames >= 5) {
-        return currentTransform;
-      }
-
-      return waitForStableTransform(currentTransform, nextStableFrames);
-    };
-
-    return waitForStableTransform(element.style.transform, 0);
-  });
+  const zoomedTransform = await waitForStableGraphTransform(viewport);
 
   await page.getByRole('button', { name: 'List', exact: true }).click();
 
