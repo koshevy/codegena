@@ -1,0 +1,61 @@
+---
+title: Negation (not)
+sidebar_label: Negation
+slug: /core-features/json-schema/negation
+---
+
+import { DocsAlert } from '@codegena/ui-unified/docs';
+
+import { SchemaOutputTabs } from '@site/src/schema-output-tabs';
+
+TypeScript has no "everything except" type. Codegena handles `not` by subtracting the negated schema from
+the positive one, so the result is an ordinary type you can read.
+
+<SchemaOutputTabs>
+
+```json
+{
+  "PublicProfile": {
+    "type": "object",
+    "properties": {
+      "name": { "type": "string" },
+      "password": { "type": "string" }
+    },
+    "not": { "required": ["password"] }
+  },
+  "NotNull": { "type": ["string", "null"], "not": { "type": "null" } },
+  "Role": { "enum": ["admin", "editor", "viewer"], "not": { "const": "admin" } }
+}
+```
+
+```typescript
+export interface PublicProfile {
+  name?: string;
+  password?: never;
+}
+
+export type NotNull = string;
+
+export type Role = 'editor' | 'viewer';
+```
+
+</SchemaOutputTabs>
+
+- A forbidden property becomes an optional `never` field. It cannot be set, but objects without it still fit.
+- A negated type is removed from a union of types.
+- Negated values are removed from a literal set.
+
+`not` also works through `allOf`, `enum`, references and recursive members. When a subtraction would leave
+nothing, the result is `never`.
+
+<DocsAlert severity="warning">
+  A union that contains a <code>not</code> branch, such as
+  <code>anyOf: [A, {"{"} not: B {"}"}]</code>, cannot be expressed exactly yet.
+  Check the warnings for such schemas.
+</DocsAlert>
+
+## Related
+
+- [Intersections](/core-features/json-schema/intersections)
+- [Literals](/core-features/json-schema/literals)
+- [Conditionals](/core-features/json-schema/conditionals): the `else` branch is a subtraction too.

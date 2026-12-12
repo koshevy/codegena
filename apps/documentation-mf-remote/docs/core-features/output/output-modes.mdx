@@ -1,0 +1,44 @@
+---
+title: Output modes
+slug: /core-features/output/output-modes
+---
+
+Codegena writes the same declarations in one of two shapes. Pick the one that fits how you consume them.
+
+| Mode | Result | Good for |
+| --- | --- | --- |
+| `separateFiles` (default) | One file per declaration or cycle, directory barrels, a root namespace | Applications, code review, large APIs |
+| `singleFile` | Everything in `types.ts`, no imports | Small schemas, copying into another project |
+
+```sh
+npx oas3ts convert api.json -o generated --mode=separateFiles
+npx oas3ts convert api.json -o generated --mode=singleFile
+```
+
+## Separate files
+
+- Each named declaration gets its own kebab-case file, such as `tree-node.ts` for `TreeNode`.
+- Declarations that refer to each other in a cycle share one file, so no circular imports are created.
+- A private helper used by several declarations is grouped with them.
+- Imports are relative and type-only. An `index.ts` target is imported through its directory.
+- Every directory has a barrel `index.ts` with named `export type` statements.
+- For OpenAPI documents, the root `index.ts` exposes a namespace that mirrors the directories and exports it
+  as the type-only default. See [Output layout](/core-features/openapi/output-layout).
+- JSON Schema output stays flat; directories come from OpenAPI structure only.
+
+## Single file
+
+All declarations, helpers and namespaces go into `types.ts`, each exactly once. OpenAPI
+operations are grouped in the document namespace by tag.
+
+## Compatibility
+
+Generated files are formatted with Prettier and compile with `verbatimModuleSyntax` enabled.
+The published CLI is tested by compiling its complete output with TypeScript 5, 6 and 7.
+
+## Related
+
+- [Output layout](/core-features/openapi/output-layout)
+- [References and recursion](/core-features/json-schema/references-and-recursion)
+- [Fidelity options](/core-features/output/fidelity-options)
+- [CLI: convert](/core-features/cli/convert)

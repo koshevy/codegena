@@ -1,0 +1,49 @@
+---
+title: Search
+slug: /core-features/graph/search
+---
+
+`@codegena/graph-search-core` indexes a graph payload together with its source specification and answers
+queries in the browser. It finds files, directories, declarations, warnings and text in the specification
+itself.
+
+## What is indexed
+
+| Result kind | Shows |
+| --- | --- |
+| File | Full path and a numbered code excerpt |
+| Directory | Path and how many files and directories it holds |
+| Declaration | Name, file and a numbered code excerpt |
+| Warning | The log message |
+| Specification | A numbered excerpt of the source with the match highlighted |
+
+Recently visited items rank higher. Visit history is scoped to one specification and kept in IndexedDB.
+
+## Local or in the background
+
+- **Local index.** `GraphPayloadMiniSearch` builds a MiniSearch index in the page. The React hook
+  `useGraphPayloadMiniSearch` memoizes it.
+- **Background search.** For large graphs, a search handler runs behind the PWA service worker and is called
+  over a virtual HTTP route with `GraphSearchClient`. The page never blocks while indexing.
+
+```typescript
+import { GraphPayloadMiniSearch, VisitHistory } from '@codegena/graph-search-core';
+
+const history = new VisitHistory(graph, ownerSpecId);
+history.start();
+
+const search = new GraphPayloadMiniSearch(graph, history, {
+  sourceSpecification: { fileName: 'schema.jsonc', text: sourceText },
+});
+
+const { suggestions, isTruncated } = search.getSearchSuggestions('ApiRequest');
+```
+
+The engine only returns suggestions. What happens when one is chosen is up to the host, which keeps it reusable
+outside the Playground.
+
+## Related
+
+- [Graph payload](/core-features/graph/graph-payload)
+- [Graph UI](/core-features/graph/graph-ui)
+- [Exploration tools](/core-features/playground/exploration-tools)

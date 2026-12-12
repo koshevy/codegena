@@ -1,0 +1,105 @@
+---
+title: Regular expressions
+sidebar_label: Regular expressions
+slug: /core-features/json-schema/regex
+---
+
+import { DocsAlert } from '@codegena/ui-unified/docs';
+
+import { SchemaOutputTabs } from '@site/src/schema-output-tabs';
+
+Most generators turn `pattern` into `string` and stop there. Codegena reads the regular expression and
+builds a TypeScript template literal type from it. Fixed text stays fixed, alternatives become unions,
+and the parts TypeScript cannot describe become `${string}`.
+
+<SchemaOutputTabs>
+
+```json
+{
+  "EventName": {
+    "type": "string",
+    "pattern": "^(property|event)\\.(invoke|assign)\\.[a-z0-9]+$"
+  }
+}
+```
+
+```typescript
+export type EventName = `${'property' | 'event'}.${'invoke' | 'assign'}.${string}`;
+```
+
+</SchemaOutputTabs>
+
+The compiler now rejects `'property.update.x'` and accepts `'event.assign.x'`, before any test runs.
+
+## How patterns translate
+
+| Pattern | Generated type |
+| --- | --- |
+| `^req-[0-9a-f]+$` | `` `req-${string}` `` |
+| `^v[0-9]+\.[0-9]+$` | `` `v${string}.${string}` `` |
+| `^(GET\|POST) /api/v[12]/.*$` | `` `${'GET' \| 'POST'} /api/v${string}/${string}` `` |
+| `^(?:draft\|final)$` | `'draft' \| 'final'` |
+| `abc` (no anchors) | `` `${string}abc${string}` `` |
+
+- **Literal text** is kept as is.
+- **Groups with alternatives** become unions. A pattern that is only alternatives becomes a plain union
+  of string literals.
+- **Character classes and quantifiers** become `${string}`, including classes of digits such as `[0-9]`
+  and `[12]`.
+- **Missing anchors** add `${string}` at the open end.
+- **Lookarounds and other assertions** are ignored.
+
+## Patterned keys
+
+The same conversion applies to object keys described by `patternProperties` and `propertyNames`:
+
+<SchemaOutputTabs>
+
+```json
+{
+  "Headers": {
+    "type": "object",
+    "patternProperties": { "^x-[a-z-]+$": { "type": "string" } }
+  },
+  "Labels": {
+    "type": "object",
+    "propertyNames": { "pattern": "^label-" },
+    "additionalProperties": { "type": "string" }
+  }
+}
+```
+
+```typescript
+export type Headers = Record<`x-${string}`, string>;
+
+export type Labels = Record<`label-${string}`, string>;
+```
+
+</SchemaOutputTabs>
+
+When a key pattern consists only of a bounded character class, such as `^[a-z]{2}$`, there is no useful
+template, and the keys stay `string`. See [Objects](/core-features/json-schema/objects) for how patterned
+keys combine with named properties.
+
+## Safety
+
+<DocsAlert severity="info">
+  Codegena checks every pattern for catastrophic backtracking (ReDoS) with
+  <code>recheck</code> before using it. An unsafe pattern, such as <code>^(a+)+$</code>,
+  becomes <code>string</code> with a warning instead of being executed.
+</DocsAlert>
+
+```text
+WARN: Unable to safely parse string pattern. Used string as a fallback.
+```
+
+The [AJV validators plugin](/guide/plugins/ajv-validators) runs patterns with RE2JS, which has no
+backtracking. A few JavaScript features, such as lookarounds and backreferences, are not supported by RE2.
+For such a pattern the generated guard rejects every value, and Codegena reports it during generation.
+
+## Related
+
+- [Strings](/core-features/json-schema/strings): `format` and length limits.
+- [Objects](/core-features/json-schema/objects): `patternProperties` and `propertyNames`.
+- [Diagnostics and logging](/core-features/architecture/diagnostics-and-logging)
+- [Security](/quality/security)

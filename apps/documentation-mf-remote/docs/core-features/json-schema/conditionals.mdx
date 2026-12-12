@@ -1,0 +1,69 @@
+---
+title: Conditionals (if, then, else)
+sidebar_label: Conditionals
+slug: /core-features/json-schema/conditionals
+---
+
+import { DocsAlert } from '@codegena/ui-unified/docs';
+
+import { SchemaOutputTabs } from '@site/src/schema-output-tabs';
+
+`if`, `then` and `else` make part of a schema depend on a value. Codegena turns them into a union of two
+variants: one where the condition holds and `then` applies, and one where it does not and `else` applies.
+
+<SchemaOutputTabs>
+
+```json
+{
+  "Delivery": {
+    "type": "object",
+    "required": ["method"],
+    "properties": {
+      "method": { "enum": ["pickup", "courier"] },
+      "address": { "type": "string" },
+      "store": { "type": "string" }
+    },
+    "if": { "properties": { "method": { "const": "courier" } } },
+    "then": { "required": ["address"] },
+    "else": { "required": ["store"] }
+  }
+}
+```
+
+```typescript
+export type Delivery =
+  | {
+      method: 'courier';
+      address: string;
+      store?: string;
+    }
+  | {
+      method: 'pickup';
+      address?: string;
+      store: string;
+    };
+```
+
+</SchemaOutputTabs>
+
+The condition narrows the first variant to `method: 'courier'`. The second variant gets what is left after
+the condition is subtracted: `method: 'pickup'`. TypeScript can now narrow a `Delivery` by checking
+`method`, and it knows `address` exists for couriers.
+
+Parts shared by both variants are written once, outside the union.
+
+## A selectable generic
+
+The option `useConditionalIfThenElseDeclaration` emits a generic declaration instead, with separate
+`base`, `if`, `then`, `else` and `result` parts and a helper type `ConditionalResultType`.
+
+<DocsAlert severity="warning">
+  The generic form is experimental. When another declaration references it, the reference is currently
+  generated without type arguments and does not compile. Prefer the default union form.
+</DocsAlert>
+
+## Related
+
+- [Negation](/core-features/json-schema/negation)
+- [Unions](/core-features/json-schema/unions)
+- [Fidelity options](/core-features/output/fidelity-options)

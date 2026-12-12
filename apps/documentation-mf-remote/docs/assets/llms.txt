@@ -27,6 +27,17 @@ If you want to use it in your code, use `@codegena/oas3-core` and `@codegena/oas
 - [UI Playground](https://raw.githubusercontent.com/koshevy/codegena/refs/heads/codegena-4.x/apps/documentation-mf-remote/docs/guide/ui-playground.mdx)
 - [TypeScript library](https://raw.githubusercontent.com/koshevy/codegena/refs/heads/codegena-4.x/apps/documentation-mf-remote/docs/guide/typescript-library.mdx)
 
+## Core features
+
+- [Core features overview](https://raw.githubusercontent.com/koshevy/codegena/refs/heads/codegena-4.x/apps/documentation-mf-remote/docs/core-features/index.mdx)
+- [Matrix types for requests and responses](https://raw.githubusercontent.com/koshevy/codegena/refs/heads/codegena-4.x/apps/documentation-mf-remote/docs/core-features/openapi/matrix-types.mdx)
+- [Literals (const and enum)](https://raw.githubusercontent.com/koshevy/codegena/refs/heads/codegena-4.x/apps/documentation-mf-remote/docs/core-features/json-schema/literals.mdx)
+- [Regular expressions](https://raw.githubusercontent.com/koshevy/codegena/refs/heads/codegena-4.x/apps/documentation-mf-remote/docs/core-features/json-schema/regex.mdx)
+- [Output layout](https://raw.githubusercontent.com/koshevy/codegena/refs/heads/codegena-4.x/apps/documentation-mf-remote/docs/core-features/openapi/output-layout.mdx)
+- [Fidelity options](https://raw.githubusercontent.com/koshevy/codegena/refs/heads/codegena-4.x/apps/documentation-mf-remote/docs/core-features/output/fidelity-options.mdx)
+- [Graph payload](https://raw.githubusercontent.com/koshevy/codegena/refs/heads/codegena-4.x/apps/documentation-mf-remote/docs/core-features/graph/graph-payload.mdx)
+- [Transitive nodes](https://raw.githubusercontent.com/koshevy/codegena/refs/heads/codegena-4.x/apps/documentation-mf-remote/docs/core-features/architecture/transitive-nodes.mdx)
+
 ## Plugins
 
 - [AJV validators](https://raw.githubusercontent.com/koshevy/codegena/refs/heads/codegena-4.x/packages/oas3-visitor-typescript-plugins/ajv-validators/README.md)

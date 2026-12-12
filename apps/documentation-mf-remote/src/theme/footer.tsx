@@ -8,7 +8,7 @@ import { useHostLink } from '../navigation';
 const navigation = [
   { href: '/roadmap-and-status', label: 'Roadmap and status' },
   { href: '/guide/get-started', label: 'Get started' },
-  { href: '/overview/core-features', label: 'Core features' },
+  { href: '/core-features', label: 'Core features' },
   { href: '/guide/extend-and-contributing/create-own-plugin', label: 'Extend' },
   { href: '/guide/extend-and-contributing/contribute', label: 'Contribute' },
   { href: '/overview/faq', label: 'FAQ' },

@@ -1,0 +1,57 @@
+---
+title: Numbers
+slug: /core-features/json-schema/numbers
+---
+
+import { SchemaOutputTabs } from '@site/src/schema-output-tabs';
+
+Both `number` and `integer` become `number`. TypeScript has no way to say "at least 1", "at most 100" or
+"a multiple of 0.01", so the bounds are not part of the type.
+
+<SchemaOutputTabs>
+
+```json
+{
+  "title": "Price",
+  "type": "object",
+  "required": ["amount"],
+  "properties": {
+    "amount": { "type": "number", "minimum": 0, "multipleOf": 0.01 },
+    "quantity": { "type": "integer", "minimum": 1, "maximum": 100 }
+  }
+}
+```
+
+```typescript
+export interface Price {
+  amount: number;
+  quantity?: number;
+}
+```
+
+</SchemaOutputTabs>
+
+## What you are told
+
+Codegena reports each dropped keyword (`minimum`, `maximum`, `exclusiveMinimum`, `exclusiveMaximum`,
+`multipleOf`) with its location, so a lost constraint never goes unnoticed:
+
+```text
+WARN: Property "minimum" at properties.amount was ignored.
+TypeScript cannot represent numeric constraints.
+Encountered at:
+numbers.json:2:10
+```
+
+## Enforcing bounds
+
+Numeric literals do survive: `{ "enum": [1, 2, 3] }` becomes `1 | 2 | 3`
+(see [Literals](/core-features/json-schema/literals)). For ranges, generate runtime checks with the
+[AJV validators plugin](/guide/plugins/ajv-validators). It validates the same schema, bounds included,
+and narrows the value to the generated type.
+
+## Related
+
+- [Primitives](/core-features/json-schema/primitives)
+- [Strings](/core-features/json-schema/strings)
+- [Arrays and tuples](/core-features/json-schema/arrays-and-tuples): `minItems` and `maxItems` do shape the type.

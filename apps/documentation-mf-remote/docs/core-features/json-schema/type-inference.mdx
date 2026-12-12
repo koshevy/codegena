@@ -1,0 +1,53 @@
+---
+title: Type inference
+slug: /core-features/json-schema/type-inference
+---
+
+import { SchemaOutputTabs } from '@site/src/schema-output-tabs';
+
+`type` is optional in JSON Schema, and many real schemas leave it out. When a schema has no `type`,
+Codegena infers it from the keywords that only make sense for one type.
+
+<SchemaOutputTabs>
+
+```json
+{
+  "NoTypeObject": { "required": ["id"], "properties": { "id": { "type": "string" } } },
+  "NoTypeArray": { "items": { "type": "number" } },
+  "NoTypeString": { "pattern": "^#[0-9a-f]{6}$" },
+  "NoTypeNumber": { "minimum": 0 },
+  "NoTypeEnum": { "enum": ["a", 1, true] }
+}
+```
+
+```typescript
+export interface NoTypeObject {
+  id: string;
+}
+
+export type NoTypeArray = number[];
+
+export type NoTypeString = `#${string}`;
+
+export type NoTypeNumber = number;
+
+export type NoTypeEnum = 'a' | 1 | true;
+```
+
+</SchemaOutputTabs>
+
+| Keywords | Inferred type |
+| --- | --- |
+| `properties`, `required`, `additionalProperties`, `patternProperties`, `propertyNames` | object |
+| `items`, `prefixItems`, `minItems`, `maxItems` | array |
+| `pattern`, `format`, `minLength`, `maxLength` | string |
+| `minimum`, `maximum`, `multipleOf` | number |
+| `const`, `enum` | the literal values |
+
+Without any of these keywords the schema accepts any value and becomes `unknown`.
+
+## Related
+
+- [Primitives](/core-features/json-schema/primitives)
+- [Literals](/core-features/json-schema/literals)
+- [Unions](/core-features/json-schema/unions): an array in `type` for several types.

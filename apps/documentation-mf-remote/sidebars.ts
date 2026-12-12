@@ -10,7 +10,6 @@ import {
   Hammer,
   House,
   Info,
-  Layers,
   LockKeyhole,
   Mail,
   Map,
@@ -27,12 +26,13 @@ import {
 } from 'lucide-static';
 import { readFileSync } from 'node:fs';
 
-type SidebarItem = Extract<SidebarsConfig[string], unknown[]>[number];
-
-interface SidebarIcon {
-  icon: string;
-  brand?: true;
-}
+import { coreFeaturesCategory } from './core-features-sidebar';
+import {
+  article,
+  articleWithStatus,
+  type SidebarIcon,
+  sidebarIcon,
+} from './sidebar-items';
 
 function loadBrandAsset(fileName: string): string {
   return readFileSync(new URL(`./sidebar-icons/${fileName}`, import.meta.url), 'utf8');
@@ -40,32 +40,6 @@ function loadBrandAsset(fileName: string): string {
 
 function brandIcon(fileName: string): SidebarIcon {
   return { ...sidebarIcon(loadBrandAsset(fileName)), brand: true };
-}
-
-function sidebarIcon(icon: string): { icon: string } {
-  return { icon: `url("data:image/svg+xml,${encodeURIComponent(icon)}")` };
-}
-
-function article(
-  id: string,
-  icon: string | SidebarIcon,
-): Extract<SidebarItem, { type: 'doc' | 'ref' }> {
-  const customProps = typeof icon === 'string' ? sidebarIcon(icon) : { ...icon };
-
-  return { type: 'doc', id, customProps };
-}
-
-function articleWithStatus(
-  id: string,
-  status: string,
-  icon: SidebarIcon,
-): Extract<SidebarItem, { type: 'doc' | 'ref' }> {
-  return {
-    type: 'doc',
-    id,
-    className: 'documentation-sidebar-planned',
-    customProps: { ...icon, status },
-  };
 }
 
 const sidebars: SidebarsConfig = {
@@ -83,7 +57,6 @@ const sidebars: SidebarsConfig = {
       items: [
         article('overview/why', CircleHelp),
         article('overview/roadmap-and-status', Map),
-        article('overview/core-features', Layers),
         article('overview/comparisons', GitCompareArrows),
         article('overview/promising-areas', Zap),
         article('overview/faq', BookOpen),
@@ -97,6 +70,7 @@ const sidebars: SidebarsConfig = {
         },
       ],
     },
+    coreFeaturesCategory,
     {
       type: 'category',
       label: 'Guide',

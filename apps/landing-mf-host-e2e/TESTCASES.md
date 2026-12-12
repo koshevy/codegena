@@ -204,7 +204,7 @@ The desktop dolly case captures the full-screen handoff while conversion waits.
 
 - **Implemented · P0 — DOCS-00:** Hold the Nx-configured remote download, check the HTML
   preloader, then display documentation and dismiss the line.
-- **Implemented · P0 — DOCS-01:** Open `/docs/overview/core-features` directly, follow
+- **Implemented · P0 — DOCS-01:** Open `/docs/core-features` directly, follow
   an article link, use Back/Forward, and reload the article at its browser URL.
 - **Implemented · P0 — DOCS-02:** Open the docs home through the desktop header
   and follow Get started. The docs header is transparent at the top and shares

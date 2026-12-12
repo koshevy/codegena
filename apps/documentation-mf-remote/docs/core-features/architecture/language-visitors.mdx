@@ -1,0 +1,43 @@
+---
+title: Language visitors
+slug: /core-features/architecture/language-visitors
+---
+
+The part of Codegena that writes code is a **visitor**: an object that receives transitive nodes and returns
+code for them. `UltimateParser` in `@codegena/oas3-core` walks the nodes, contains cycles, and asks the
+visitor to render each one. TypeScript is the visitor that ships today; the contract does not depend on it.
+
+## The contract
+
+An `UltimateParserVisitor` implements a small set of methods:
+
+| Method | Purpose |
+| --- | --- |
+| `renderTransitiveNodeWithoutImports` | Render one node; references to other nodes may still be pending |
+| `renderTransitiveNodeImports` | Resolve the deferred imports once every node is rendered |
+| `groupInSeparatedFiles` / `groupInSingleFile` | Arrange results into files |
+| `createFallbackType` | A safe type for a node that cannot be rendered |
+| `getProgrammingLanguageInfo` | Language name and version, recorded in the graph |
+| `prepareToRender` (optional) | Reset state before a new run |
+
+Each result carries its AST, its dependencies and its transitive node. The visitor owns file names, import
+syntax and formatting; the parser owns traversal and recursion.
+
+## Inside the TypeScript visitor
+
+`TypescriptParserVisitor` is itself a chain of small visitor functions, tried in order: OpenAPI document,
+operation, request, response, response headers, content, `not`, `const`/`enum`, `if`, multi-type, `oneOf`/
+`anyOf`/`allOf`, reference, array, boolean, number, null, string and object. The first one that accepts a node
+renders it. Code is built as a TypeScript AST and printed at the end, then formatted.
+
+## Several visitors in one run
+
+`jsonSchemaToTypescript` accepts extra visitors after the TypeScript one. They render the same transitive
+nodes, and a visitor can receive the TypeScript results first to link to them. This is how
+[plugins](/core-features/architecture/plugins) work.
+
+## Related
+
+- [Transitive nodes](/core-features/architecture/transitive-nodes)
+- [Plugins](/core-features/architecture/plugins)
+- [Create own plugin](/guide/extend-and-contributing/create-own-plugin)

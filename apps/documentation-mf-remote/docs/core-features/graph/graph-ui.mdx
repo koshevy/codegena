@@ -1,0 +1,46 @@
+---
+title: Graph UI
+slug: /core-features/graph/graph-ui
+---
+
+Two React packages turn a graph payload into an interface. Both follow the surrounding MUI theme and can be
+used outside the Playground.
+
+## `@codegena/graph-ui`
+
+A React Flow view of the graph:
+
+- generated files are containers, and their declarations are child nodes in source order;
+- `import` and `reference` relations are separate edges;
+- ELK places the containers from their import relations and measured heights, asynchronously.
+
+The payload carries no coordinates; layout belongs to the view.
+
+## `@codegena/graph-search-ui`
+
+A floating search field with a suggestion drawer. Each result kind has its own presentation, including numbered
+code excerpts with the match highlighted.
+
+```tsx
+import {
+  GraphSearch,
+  SearchSuggestionsSourceProvider,
+  type SearchSuggestionsSource,
+} from '@codegena/graph-search-ui';
+
+const source: SearchSuggestionsSource = (query) => search.getSearchSuggestions(query);
+
+<SearchSuggestionsSourceProvider source={source}>
+  <GraphSearch onAutocompleteSelect={(item) => revealItem(item)} />
+</SearchSuggestionsSourceProvider>;
+```
+
+The component reports the chosen item; the host decides how to navigate to it. Any function that returns
+suggestions can be the source, so the UI works with the local index, the background search or your own data.
+
+## Related
+
+- [Graph payload](/core-features/graph/graph-payload)
+- [Search](/core-features/graph/search)
+- [Reusable parts](/core-features/playground/reusable-parts)
+- [Appearance](/core-features/playground/appearance)

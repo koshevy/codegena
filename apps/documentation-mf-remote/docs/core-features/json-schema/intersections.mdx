@@ -1,0 +1,107 @@
+---
+title: Intersections
+slug: /core-features/json-schema/intersections
+---
+
+import { DocsAlert } from '@codegena/ui-unified/docs';
+import CodeBlock from '@theme/CodeBlock';
+
+import { inlineObjectCompositionExample } from '../../overview/code-examples';
+
+import { SchemaOutputTabs } from '@site/src/schema-output-tabs';
+
+`allOf` requires a value to match every branch. Merging the branches naively loses information:
+which properties are required, which base type was referenced, which values were excluded. Codegena merges
+branches in its intermediate model, where those details are still visible.
+
+## Inline branches merge into one type
+
+<SchemaOutputTabs>
+
+```json
+{
+  "Inline": {
+    "allOf": [
+      { "type": "object", "properties": { "a": { "type": "string" } } },
+      { "type": "object", "required": ["a", "b"], "properties": { "b": { "type": "number" } } }
+    ]
+  }
+}
+```
+
+```typescript
+export interface Inline {
+  a: string;
+  b: number;
+}
+```
+
+</SchemaOutputTabs>
+
+`a` comes from the first branch, but the second branch makes it required. The merged interface has both.
+
+## Named bases stay named
+
+<SchemaOutputTabs>
+
+```json
+{
+  "Entity": {
+    "type": "object",
+    "required": ["id"],
+    "properties": {
+      "id": { "type": "string" },
+      "createdAt": { "type": "string", "format": "date-time" }
+    }
+  },
+  "Article": {
+    "allOf": [
+      { "$ref": "#/$defs/Entity" },
+      {
+        "type": "object",
+        "required": ["title", "createdAt"],
+        "properties": {
+          "title": { "type": "string" },
+          "status": { "enum": ["draft", "published"] }
+        }
+      }
+    ]
+  }
+}
+```
+
+```typescript
+export type Article = Entity & {
+  title: string;
+  createdAt: unknown;
+  status?: 'draft' | 'published';
+};
+```
+
+</SchemaOutputTabs>
+
+`Entity` stays a reference, so the relation is visible in the code and in the graph. `createdAt` is made
+required without repeating its type: `Entity & { createdAt: unknown }` resolves to a required date-time string.
+
+To get `interface Article extends Entity` instead, write the properties next to the `$ref` rather than
+in an inline `allOf` member. See [Extending named objects](/core-features/json-schema/objects#extending-named-objects).
+
+## Larger compositions
+
+`allOf` can combine object rules, key patterns and exclusions. The generated type joins them with `&`, and
+forbidden properties appear as optional `never` fields.
+
+<CodeBlock language="typescript">{inlineObjectCompositionExample}</CodeBlock>
+
+<DocsAlert severity="info">
+  Codegena also intersects value sets (<code>enum</code> in two branches keeps the shared values),
+  array length limits and item types, and pushes properties shared by <code>oneOf</code> or
+  <code>anyOf</code> into each branch.
+</DocsAlert>
+
+## Related
+
+- [Objects](/core-features/json-schema/objects)
+- [Negation](/core-features/json-schema/negation)
+- [Literals](/core-features/json-schema/literals)
+- [Transitive nodes](/core-features/architecture/transitive-nodes): where merging and subtraction happen.

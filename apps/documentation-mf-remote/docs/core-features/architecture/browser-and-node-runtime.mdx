@@ -1,0 +1,52 @@
+---
+title: Browser and Node runtime
+slug: /core-features/architecture/browser-and-node-runtime
+---
+
+The generator is not tied to a server. The same conversion API runs in Node.js and in the browser, which is
+how the Playground converts specifications locally, without uploading them anywhere.
+
+## One API, two inputs
+
+`jsonSchemaToTypescript` and `convertSourceToGraph` accept either loaded text with a source ID or a file path.
+
+- In Node.js 22+, a path is read with the built-in file system.
+- In the browser, fetch or import the text first and pass it with a stable `srcFileId`. That ID is used in
+  names and diagnostics. A custom synchronous file adapter can also be supplied.
+
+Shared code avoids Node-only modules: paths use `pathe`, formatting uses Prettier's standalone build, and
+logging has no terminal dependencies.
+
+## Conversion in a worker
+
+Converting a large specification takes time. `@codegena/graph-core/conversion` can run it in a Web Worker so
+the page stays responsive:
+
+```typescript
+// worker.ts
+import { startGraphConversionWorker } from '@codegena/graph-core/conversion';
+import { TypescriptParserVisitor } from '@codegena/oas3-visitor-typescript';
+
+startGraphConversionWorker([new TypescriptParserVisitor()]);
+```
+
+```typescript
+// page.ts
+import { convertSourceToGraphInWorker } from '@codegena/graph-core/conversion';
+
+const graph = await convertSourceToGraphInWorker({
+  worker: new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' }),
+  sourceFileId,
+  sourceText,
+  signal: abortController.signal,
+});
+```
+
+Only the input text crosses the worker boundary. The worker is terminated when the conversion finishes or
+the `signal` aborts, so leaving a specification cancels unfinished work.
+
+## Related
+
+- [Graph payload](/core-features/graph/graph-payload)
+- [Playground embedding](/core-features/playground/embedding)
+- [Personal data privacy](/quality/personal-data-privacy)

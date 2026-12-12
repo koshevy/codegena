@@ -1,0 +1,38 @@
+---
+title: Appearance
+slug: /core-features/playground/appearance
+---
+
+The Playground and the graph packages use `@codegena/ui-theme`: shared MUI light and dark themes, palette
+tokens and typography. Code and specification editors use matching Monaco themes.
+
+## Theme mode
+
+Users choose light, dark or system mode, and the choice is saved with their preferences. A host can take over:
+
+```tsx
+import { PlaygroundAppearanceProvider } from '@codegena/playground-ui/appearance';
+
+<PlaygroundAppearanceProvider mode={mode} onModeChange={setMode}>
+  {isReady ? <Playground graph={graph} sourceSchemaText={text} hideHeaderThemeOptionsButton /> : <Loading />}
+</PlaygroundAppearanceProvider>;
+```
+
+Wrap both the loading and the ready views, so the theme does not flicker when the Playground appears. Without
+the provider, the Playground keeps its own saved preference.
+
+## Palette
+
+Accent colors have a `dark` tone, stronger against the page background, and a `light` tone, softer. The order is
+the same in both themes, so components never swap tones by mode. For pale surfaces, use
+`palette.secondary.lightSurface` with `palette.secondary.onLight`.
+
+## Startup
+
+`@codegena/ui-theme/assets/reset.css` provides a preloader that follows the device color scheme before any
+JavaScript runs. Call `setPreloadingStateOff()` when the first styled view renders.
+
+## Related
+
+- [Embedding](/core-features/playground/embedding)
+- [Graph UI](/core-features/graph/graph-ui)

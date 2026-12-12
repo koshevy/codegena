@@ -1,0 +1,76 @@
+---
+title: Parameters and headers
+slug: /core-features/openapi/parameters-and-headers
+---
+
+Parameters in OpenAPI are a flat list, each with a location: `path`, `query` or `header`. Codegena groups
+them by location into one object type per group, so a client can build or check a whole group at once.
+
+## Path and query parameters
+
+```typescript
+export interface PathParametersInventoryGetItem {
+  itemId: string;
+}
+
+export interface QueryParametersGetMixed {
+  limit: number;
+  includeDetails?: boolean;
+}
+```
+
+Required parameters are required members. Parameter schemas go through the same conversion as any other
+schema, including references to components.
+
+## Request headers
+
+Header parameters and directly declared request headers are combined into one type. Header names keep their
+original spelling.
+
+```typescript
+export interface RequestHeadersGetMixed {
+  'x-client'?: string;
+  'x-request-id': RequestId;
+}
+
+export type RequestId = `req-${string}`;
+```
+
+## Response headers
+
+Response headers belong to a specific status. Codegena never merges headers from different responses.
+They get their own declaration and file, selected by status like a [matrix type](/core-features/openapi/matrix-types):
+
+```typescript
+export type ResponseHeadersGetJson<TCode extends 200 | 401 = 200 | 401> =
+  TCode extends 200
+    ? {
+        'X-Count'?: number;
+      }
+    : unknown;
+```
+
+A status without declared headers resolves to `unknown`. An operation that only has headers and no body still
+gets its header types.
+
+## Where to find them
+
+Every operation namespace aliases its groups:
+
+```typescript
+export namespace GetMixed {
+  export type QueryParameters = QueryParametersGetMixed;
+  export type RequestHeaders = RequestHeadersGetMixed;
+  // ...
+}
+```
+
+The [AJV validators plugin](/guide/plugins/ajv-validators) generates a guard for each group, such as
+`isQueryParametersGetMixed` and `isRequestHeadersGetMixed`. Pass decoded values with the field names from
+the generated types.
+
+## Related
+
+- [Matrix types](/core-features/openapi/matrix-types)
+- [Operations and naming](/core-features/openapi/operations-and-naming)
+- [Objects](/core-features/json-schema/objects)

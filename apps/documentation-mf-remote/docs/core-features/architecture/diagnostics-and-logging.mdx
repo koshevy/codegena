@@ -1,0 +1,59 @@
+---
+title: Diagnostics and logging
+slug: /core-features/architecture/diagnostics-and-logging
+---
+
+import { DocsAlert } from '@codegena/ui-unified/docs';
+
+A generator that silently drops a constraint produces types that look right and are not. Codegena treats
+every lost detail as an event: it keeps a usable type, logs what happened, and points at the schema that
+caused it.
+
+## What gets reported
+
+| Level | Examples |
+| --- | --- |
+| Warning | A constraint TypeScript cannot express (`minLength`, `minimum`); a property processed as `unknown`; an unsafe regular expression; an operation without `operationId`; an unresolved anchor |
+| Error | Invalid JSON; a reference that cannot be parsed |
+
+Each recoverable case is logged once, by the part of the system that made the decision, with the syntax node
+of the schema.
+
+## Where you see it
+
+- **Terminal.** The CLI prints each event with its level, message and a code frame:
+
+  ```text
+  WARN: Property "minLength" at properties.nickname was ignored.
+  TypeScript cannot represent string length constraints.
+  Encountered at:
+  strings.json:10:12
+     9 | "pointer":{"type":"string","format":"json-pointer"},
+  > 10 | "nickname":{"type":"string","minLength":3,"maxLength":20},
+       |            ^
+  ```
+
+  `file:line:col` is clickable in most terminals and editors. `--silent=true` hides progress and greetings;
+  errors still go to stderr.
+- **Graph.** Every event is stored in the graph's `logs` with its source location, and declarations keep the
+  logs that belong to them.
+- **Playground.** Warnings appear next to the generated file and highlight the line in the specification
+  editor.
+
+## How it works
+
+Logging is built on Pino and is injectable at every layer. A `CollectingLogger` gives each conversion its own
+log store, so parallel conversions never mix their events. The same formatter serves the terminal, tests and
+the browser console, without Node-only dependencies in the browser. Tests capture events with
+`createTestingLogger` instead of patching `console`.
+
+<DocsAlert severity="info">
+  Under consideration: stable warning codes linked to these documentation pages, machine-readable output
+  (JSON lines and SARIF), and a way to fail CI when warnings exceed a limit.
+</DocsAlert>
+
+## Related
+
+- [Source-aware parsing](/core-features/architecture/source-aware-parsing)
+- [Graph payload](/core-features/graph/graph-payload)
+- [Exploration tools](/core-features/playground/exploration-tools)

@@ -60,7 +60,7 @@ test('DOCS-11 — mobile menu consumes Back before navigation @mobile-peel', asy
   const footer = page.getByRole('contentinfo', { name: 'Site footer' });
 
   await footer.getByRole('link', { name: 'Core features', exact: true }).click();
-  await expect(page).toHaveURL(/\/docs\/overview\/core-features$/);
+  await expect(page).toHaveURL(/\/docs\/core-features$/);
 
   const toggle = page.getByRole('navigation', { name: 'Main', exact: true })
     .getByRole('button', { name: 'Toggle navigation bar' });
@@ -69,7 +69,7 @@ test('DOCS-11 — mobile menu consumes Back before navigation @mobile-peel', asy
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
   await page.goBack();
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-  await expect(page).toHaveURL(/\/docs\/overview\/core-features$/);
+  await expect(page).toHaveURL(/\/docs\/core-features$/);
   await page.goBack();
   await expect(page).toHaveURL(/\/docs$/);
   await expect(page.getByRole('heading', { name: 'Codegena documentation', level: 1 }))
@@ -119,7 +119,7 @@ test('DOCS-00 — the startup line stays visible during the docs download', asyn
 test('DOCS-20 — a failed docs download offers a usable recovery page', async ({
   page,
 }) => {
-  const article = '/docs/overview/core-features';
+  const article = '/docs/core-features';
   const remoteEntry = '**/documentation-remote/remoteEntry.js*';
 
   await page.route(remoteEntry, (route) => route.abort('failed'));
@@ -153,7 +153,7 @@ test('DOCS-01 — documentation deep links reload and preserve browser history',
     remoteRequests.push(requestUrl.pathname);
   });
 
-  await page.goto('/docs/overview/core-features');
+  await page.goto('/docs/core-features');
   await expect(page.getByRole('heading', {
     level: 1,
     name: 'Core features',
@@ -176,7 +176,7 @@ test('DOCS-01 — documentation deep links reload and preserve browser history',
   await expect(pluginHeading).toBeVisible();
 
   await page.goBack();
-  await expect(page).toHaveURL(/\/docs\/overview\/core-features$/);
+  await expect(page).toHaveURL(/\/docs\/core-features$/);
   await expect(page.getByRole('heading', {
     level: 1,
     name: 'Core features',
@@ -450,7 +450,7 @@ test('DOCS-08 — article history preserves the landing terminal styles', async 
   const footer = page.getByRole('contentinfo', { name: 'Site footer' });
 
   await footer.getByRole('link', { name: 'Core features', exact: true }).click();
-  await expect(page).toHaveURL(/\/docs\/overview\/core-features$/);
+  await expect(page).toHaveURL(/\/docs\/core-features$/);
   await page.goBack();
   await expect(page.getByRole('heading', { name: 'Codegena documentation', level: 1 }))
     .toBeVisible();

@@ -1,0 +1,61 @@
+---
+title: Documentation comments
+slug: /core-features/output/documentation-comments
+---
+
+import { SchemaOutputTabs } from '@site/src/schema-output-tabs';
+
+Descriptions in a specification are documentation your team already wrote. Codegena moves them into TSDoc,
+so editors show them on hover and in autocomplete.
+
+| Schema keyword | TSDoc |
+| --- | --- |
+| `title` | A `## Title` heading |
+| `description` | The comment text |
+| `deprecated: true` | `@deprecated` |
+| `examples` | One `@example` block per example, as JSON |
+| `$comment` | `@privateRemarks` |
+| OpenAPI `summary` | The comment text, preferred over `title` |
+| OpenAPI operation | An "Original info" block with path, method, operation ID and tags |
+
+<SchemaOutputTabs>
+
+```json
+{
+  "User": {
+    "type": "object",
+    "description": "A registered user.",
+    "properties": {
+      "id": { "type": "string", "description": "Unique identifier." },
+      "nickname": { "type": "string", "deprecated": true }
+    }
+  }
+}
+```
+
+```typescript
+/**
+ * A registered user.
+ */
+export interface User {
+  /**
+   * Unique identifier.
+   */
+  id?: string;
+  /**
+   * @deprecated
+   */
+  nickname?: string;
+}
+```
+
+</SchemaOutputTabs>
+
+Comments go on declarations and on the members they describe, not on every place a type is referenced.
+A property comment stays on the property and is not repeated in the parent declaration. Component aliases in
+`Lib` namespaces keep the TSDoc of their source schema.
+
+## Related
+
+- [Objects](/core-features/json-schema/objects)
+- [Operations and naming](/core-features/openapi/operations-and-naming)

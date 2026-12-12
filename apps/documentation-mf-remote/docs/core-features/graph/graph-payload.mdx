@@ -1,0 +1,96 @@
+---
+title: Graph payload
+slug: /core-features/graph/graph-payload
+---
+
+import { DocsAlert } from '@codegena/ui-unified/docs';
+
+Generated code is usually just files. Codegena also returns a **graph payload**: one JSON structure that
+connects generated files, their declarations, the relations between them, the schema each declaration came
+from, and every warning. It is the base for the Playground, search and other tools.
+
+## Shape
+
+```typescript
+interface GraphPayload {
+  nodes: GraphPayloadNode[];
+  edges: GraphPayloadEdge[];
+  logs: GraphPayloadLog[];
+}
+```
+
+| Node kind | Represents | Key data |
+| --- | --- | --- |
+| `group` | A generated file | File name, full text, programming language |
+| `item` | A declaration inside a file | Identifier, declaration type, text, line and column in the file, source location in the specification, its logs |
+| `directory` | An output directory | Relative path |
+
+| Edge relation | Connects |
+| --- | --- |
+| `import` | A file to a file it imports |
+| `reference` | A declaration to a declaration it uses, when an import alone does not show it |
+| `placement` | A file or directory to the directory that contains it |
+
+Declaration IDs are stable and readable: `person.ts::Company`.
+
+## Example
+
+`npx oas3ts graph schema.json` writes the payload to stdout. A declaration node from a schema where `Person`
+and `Company` refer to each other:
+
+```json
+{
+  "id": "person.ts::Company",
+  "parentId": "person.ts",
+  "extent": "parent",
+  "data": {
+    "kind": "item",
+    "label": "Company",
+    "identifierName": "Company",
+    "declarationType": "Interface",
+    "programmingLanguage": "TypeScript",
+    "line": 6,
+    "col": 0,
+    "sourceLocation": { "fileName": "refs.json", "line": 50, "col": 16 },
+    "logs": [],
+    "text": "export interface Company { … }"
+  }
+}
+```
+
+```json
+{ "id": "examples.ts->person.ts", "source": "examples.ts", "target": "person.ts", "data": { "relation": "import" } }
+```
+
+## Design choices
+
+- **Framework-neutral.** The payload has no positions or sizes. It follows React Flow's sub-flow model, files
+  as containers and declarations as their children, but any view can compute its own layout.
+- **Every visitor in one graph.** Types and plugin output, such as AJV guards, share the graph and link to each
+  other.
+- **Source-linked.** Declarations and logs carry locations in the specification, so a tool can move between code
+  and schema.
+
+<DocsAlert severity="info">
+  The graph is what makes code review, AI agents and IDE tooling possible on generated output:
+  they can follow relations instead of reading a pile of files.
+</DocsAlert>
+
+## Building a graph in code
+
+```typescript
+import { convertSourceToGraph } from '@codegena/graph-core/conversion';
+import { TypescriptParserVisitor } from '@codegena/oas3-visitor-typescript';
+
+const graph = await convertSourceToGraph(
+  { sourceFileId: 'api.json', sourceText },
+  [new TypescriptParserVisitor()],
+);
+```
+
+## Related
+
+- [Search](/core-features/graph/search)
+- [Graph UI](/core-features/graph/graph-ui)
+- [CLI: graph](/core-features/cli/graph)
+- [Browser and Node runtime](/core-features/architecture/browser-and-node-runtime)
