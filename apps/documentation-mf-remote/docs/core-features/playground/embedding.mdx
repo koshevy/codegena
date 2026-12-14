@@ -6,7 +6,9 @@ slug: /core-features/playground/embedding
 
 import { DocsAlert } from '@codegena/ui-unified/docs';
 
-The Playground is not tied to the Codegena site. It is a React component that takes a graph payload, and it is also
+import { HostLink } from '@site/src/navigation';
+
+The <HostLink path="/playground">Playground</HostLink> is not tied to the Codegena site. It is a React component that takes a graph payload, and it is also
 published as a Module Federation remote. Use whichever fits your host.
 
 ## Three ways to run it
@@ -61,3 +63,4 @@ the background through the PWA service worker.
 - [Appearance](/core-features/playground/appearance)
 - [Browser and Node runtime](/core-features/architecture/browser-and-node-runtime)
 - [Playground standalone](/guide/tools/playground-standalone)
+- <HostLink path="/playground">Open the Playground</HostLink>

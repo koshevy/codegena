@@ -4,8 +4,24 @@ title: Get started
 
 import { DocsAlert, DocsInlineCode } from '@codegena/ui-unified/docs';
 
-Codegena compiles OpenAPI 3 and JSON Schema into TypeScript and keeps every generated file linked to the schema it came from.
-Run it from the CLI, call it from your own code, or explore the result in the UI Playground.
+This page shows you how to start using it in **about two minutes of reading**.
+Still deciding whether Codegena is right for you? Read [Why Codegena?](/overview/why), then look through the
+[core features](/core-features/overview) to see what it can do in more depth.
+
+## Use with an AI assistant
+
+Codegena publishes an [`llms.txt`](https://codegena.dev/llms.txt) file for AI assistants. Give it to Claude, Codex, Qwen or any other coding assistant and ask for what you need:
+
+```text
+Read https://codegena.dev/llms.txt.
+Then use oas3ts to generate TypeScript types from the 'onepassword-connect' example.
+Also show graph in web UI and tell me how can I use Codegena to improve my productivity.
+```
+
+<DocsAlert severity="info">
+  <strong>codegena.dev</strong> is new, and search engines may not index it yet.
+  So mention <DocsInlineCode>llms.txt</DocsInlineCode> just for insurance.
+</DocsAlert>
 
 ## The fastest way
 
@@ -38,34 +54,7 @@ Open the same specification as a graph in the Playground:
 npx oas3ts@4 graph ./openapi.json --format=web
 ```
 
-The CLI serves the Playground locally and prints its URL. Without `--format`, `graph` writes the graph as JSON to stdout, ready for scripts and analysis.
-
-Learn every command and option in the [CLI guide](./cli.mdx).
-
-## Use with an AI assistant
-
-Codegena publishes an [`llms.txt`](https://codegena.dev/llms.txt) file for AI assistants. Give it to Claude, Codex, Qwen or any other coding assistant and ask for what you need:
-
-```text
-Read https://codegena.dev/llms.txt. Then use oas3ts to generate TypeScript
-types from ./openapi.json into ./src/api/generated.
-```
-
-```text
-Read https://codegena.dev/llms.txt. Add an npm script that regenerates
-TypeScript types from our OpenAPI spec with oas3ts, and run it.
-```
-
-```text
-Read https://codegena.dev/llms.txt. Build the oas3ts graph for ./openapi.json
-in JSON format and list the generated files that have warnings.
-```
-
-<DocsAlert severity="info">
-  <strong>codegena.dev</strong> is new, and search engines may not index it yet.
-  If your assistant can't find Codegena, give it the direct <DocsInlineCode>llms.txt</DocsInlineCode> link
-  as in the prompts above, or save the file to your project and point the assistant to it.
-</DocsAlert>
+Read the [CLI guide](./cli.mdx) for all commands and options.
 
 ## Install globally using [NPM](https://docs.npmjs.com/downloading-and-installing-node-js-and-npm)
 
@@ -149,7 +138,7 @@ The built-in TypeScript generator runs first, then each plugin in order. Browse 
 You've seen the basics. Go deeper with these guides:
 
 - [CLI](./cli.mdx) covers every command, option and output format.
-- [UI Playground](./ui-playground.mdx) shows how to explore generated files and their relations.
+- [UI Playground](./ui-playground/work-locally.mdx) shows how to explore generated files and their relations.
 - [TypeScript library](./typescript-library.mdx) explains the programmatic API.
 - [Plugins](./plugins/overview.mdx) lists the extensions you can add to generation.
 - [Why Codegena?](../overview/why.mdx) explains the ideas behind the project.

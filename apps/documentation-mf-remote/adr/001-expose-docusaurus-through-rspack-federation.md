@@ -100,7 +100,7 @@ while exposing one mountable application surface.
 - Switch themes and load a local, highlighted code example without browser
   warnings, errors, or editor CDN requests.
 - Mount the exposed App independently and navigate with browser article URLs.
-- Open the landing host's `/docs/core-features` directly and reload it.
+- Open the landing host's `/docs/core-features/overview` directly and reload it.
 - Preserve landing image baselines when extracting shared branding.
 
 ## References

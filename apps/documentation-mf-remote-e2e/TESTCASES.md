@@ -40,6 +40,7 @@ Use headless desktop Chrome and iPhone 15 with isolated contexts and no retries.
   reduced motion disables the fade. Read highlighted shell and TypeScript examples
   with even padding and without a highlighted row. Check that inline code has the
   same styling and shadow inside and outside alerts, with no shadow in code blocks.
+  The Matrix types warning list has compact spacing above and below its items.
   On wide screens, check that the header and article columns share the same
   centered width and that the sidebar has no dividing border.
 - **Implemented · P1 — React in MDX:** Read the themed callout and switch between

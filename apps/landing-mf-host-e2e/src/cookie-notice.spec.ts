@@ -4,7 +4,7 @@ import { observeLandingDiagnostics, scrollLandingTo } from './landing-journey';
 const documentationPages = [
   { path: '/docs', title: 'Codegena documentation' },
   { path: '/docs/roadmap-and-status', title: 'Roadmap and status' },
-  { path: '/docs/core-features', title: 'Core features' },
+  { path: '/docs/core-features/overview', title: 'Overview' },
   { path: '/docs/extend', title: 'Create own plugin' },
   { path: '/docs/contribute', title: 'Contribute to the Codegena' },
   { path: '/docs/security', title: 'Security' },

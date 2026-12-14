@@ -10,7 +10,7 @@ import { firstLevelExample } from '../../overview/code-examples';
 
 import { SchemaOutputTabs } from '@site/src/schema-output-tabs';
 
-A `$ref` becomes a reference to a named declaration, not a copy of its contents. Recursive and circular
+A [$ref](https://json-schema.org/understanding-json-schema/structuring#dollarref) becomes a reference to a named declaration, not a copy of its contents. Recursive and circular
 references are resolved without endless loops, and declarations in a cycle are placed together.
 
 ## Named references
@@ -46,9 +46,11 @@ export interface Money {
 Properties written next to a `$ref` are kept and combined with the referenced type: a named object
 becomes an interface that extends it. See
 [Extending named objects](/core-features/json-schema/objects#extending-named-objects).
-Reference paths may contain characters such as `-`; they are decoded as JSON Pointers.
 
 ## Recursion and cycles
+
+A schema can refer to itself, like `TreeNode` below. Two schemas can also refer to each other, like `Person` and
+`Company`:
 
 <SchemaOutputTabs>
 
@@ -92,15 +94,30 @@ export interface Company {
 
 </SchemaOutputTabs>
 
-In [separate-file output](/core-features/output/output-modes), `TreeNode` gets `tree-node.ts`, while
-`Person` and `Company` share `person.ts`: they refer to each other, so splitting them would create a circular
-import. A larger cycle from a real schema:
+In a single file, such references just work. In [separate-file output](/core-features/output/output-modes),
+Codegena also has to decide where each type goes. `TreeNode` refers only to itself, so it gets its own file,
+`tree-node.ts`. `Person` and `Company` need each other: in two files they would import each other in a circle,
+so Codegena puts both in `person.ts`.
+
+### Longer cycles
+
+A cycle can run through more than two schemas. See
+['FirstLevel' schema in our comprehensive example](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-example-specs/specifications/comprehensive.jsonc#L773).
+That schema is too large and has too many dependencies to show here, so open the link to see the source.
+
+It describes a chain of levels. `FirstLevel` has `children` of type `SecondLevel`, `SecondLevel` can refer back to
+`FirstLevel` or on to `ThirdLevel`, and so on up to `SeventhLevel`, which can refer back to any of them. In
+separate-file output, Codegena turns this chain into `first-level.ts`:
 
 <CodeBlock language="typescript">{firstLevelExample}</CodeBlock>
 
+You can start at any of these seven types, follow the references and come back to it. That is why they all share
+one file. `ZeroLevel` and `EighthLevel` are used here too, but they never refer back to the seven, so they keep
+their own files and are imported as usual.
+
 ## Dynamic references
 
-`$dynamicRef` resolves against `$dynamicAnchor` and `$anchor` declared in the same document.
+The [$dynamicRef](https://json-schema.org/draft/2020-12/json-schema-core#dynamic-ref) keyword resolves against [$dynamicAnchor](https://json-schema.org/draft/2020-12/json-schema-core#anchor) and [$anchor](https://json-schema.org/understanding-json-schema/structuring#anchor) declared in the same document.
 
 <SchemaOutputTabs>
 
@@ -132,6 +149,9 @@ export interface Money {
   Current limits: a plain <DocsInlineCode>$ref</DocsInlineCode> to an anchor name (<DocsInlineCode>"#money"</DocsInlineCode>) stops the
   conversion with an error; use a JSON Pointer or <DocsInlineCode>$dynamicRef</DocsInlineCode>. References to other files or
   URLs are not resolved by the CLI.
+  Escaped names in a <DocsInlineCode>$ref</DocsInlineCode> path are not decoded: a reference to
+  <DocsInlineCode>#/$defs/billing~1address</DocsInlineCode> or <DocsInlineCode>#/$defs/unit%20price</DocsInlineCode> also
+  stops the conversion.
 </DocsAlert>
 
 ## Related
@@ -140,3 +160,5 @@ export interface Money {
 - [Graph payload](/core-features/graph/graph-payload): references as graph edges.
 - [Intersections](/core-features/json-schema/intersections) and [Unions](/core-features/json-schema/unions)
   with referenced branches.
+- [Modular JSON Schema combination](https://json-schema.org/understanding-json-schema/structuring)
+- [JSON Schema Core specification](https://json-schema.org/draft/2020-12/json-schema-core#dynamic-ref)

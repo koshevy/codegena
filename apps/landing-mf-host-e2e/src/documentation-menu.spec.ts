@@ -37,12 +37,12 @@ themes.forEach(({ colorScheme, label }) => {
     await expect(toggle).toHaveAttribute('aria-expanded', 'true');
     await expect(notice).toBeHidden();
 
-    const coreFeatures = navigation.getByRole('link', {
-      name: 'Core features',
+    const overview = navigation.getByRole('link', {
+      name: 'Overview',
       exact: true,
     });
 
-    await expect(coreFeatures).toBeInViewport();
+    await expect(overview).toBeInViewport();
 
     // Docusaurus's fixed drawer and backdrop have no dedicated semantic roles.
     await expect(page.locator('.navbar-sidebar'))
@@ -54,8 +54,8 @@ themes.forEach(({ colorScheme, label }) => {
     await expect(notice).toBeVisible();
 
     await toggle.click();
-    await coreFeatures.click();
-    await expect(page).toHaveURL('/docs/core-features');
+    await overview.click();
+    await expect(page).toHaveURL('/docs/core-features/overview');
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
 
     await toggle.click();

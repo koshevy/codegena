@@ -63,10 +63,15 @@ describe('oas3ts convert', () => {
       expect(file.stdout).toContain('export ');
     });
 
-    it('requires a schema when given only an output directory', async () => {
-      await expect(runPublishedCli(['convert', '-o', 'single'])).rejects.toMatchObject({
+    it('shows convert help when given only an output directory', async () => {
+      const invocation = runPublishedCli(['convert', '-o', 'single']);
+
+      await expect(invocation).rejects.toMatchObject({
         code: 1,
-        stderr: expect.stringContaining('Not enough non-option arguments'),
+        stderr: expect.stringContaining('oas3-visitor-typescript convert [schema]'),
+      });
+      await expect(invocation).rejects.toMatchObject({
+        stderr: expect.stringContaining('No schema given.'),
       });
     });
 

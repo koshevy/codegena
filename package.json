@@ -4,8 +4,8 @@
   "license": "MIT",
   "packageManager": "npm@12.2.3",
   "engines": {
-    "node": "^22.22.2 || ^24.15.0 || >=26.0.0",
-    "npm": "^11.21.3 || ^12.2.3"
+    "node": ">= 22",
+    "npm": ">= 11"
   },
   "private": true,
   "packageExtensions": {

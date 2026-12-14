@@ -45,7 +45,7 @@ test('CONSTRUCTION-01 — acknowledge the first-visit notice before cookies', as
   await expect(newTab.getByRole('alertdialog', { name: dialogName })).toBeVisible();
 });
 
-for (const path of ['/docs/core-features', '/playground?testingMode=true']) {
+for (const path of ['/docs/core-features/overview', '/playground?testingMode=true']) {
   test(`CONSTRUCTION-02 — show the notice when opening ${path} directly`, async ({
     page,
   }) => {

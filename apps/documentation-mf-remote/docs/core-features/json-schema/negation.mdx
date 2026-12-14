@@ -8,7 +8,7 @@ import { DocsAlert, DocsInlineCode } from '@codegena/ui-unified/docs';
 
 import { SchemaOutputTabs } from '@site/src/schema-output-tabs';
 
-TypeScript has no "everything except" type. Codegena handles `not` by subtracting the negated schema from
+TypeScript has no "everything except" type. Codegena handles [not](https://json-schema.org/understanding-json-schema/reference/combining#not) by subtracting the negated schema from
 the positive one, so the result is an ordinary type you can read.
 
 <SchemaOutputTabs>
@@ -45,11 +45,11 @@ export type Role = 'editor' | 'viewer';
 - A negated type is removed from a union of types.
 - Negated values are removed from a literal set.
 
-`not` also works through `allOf`, `enum`, references and recursive members. When a subtraction would leave
+The `not` keyword also works through [allOf](https://json-schema.org/understanding-json-schema/reference/combining#allOf), [enum](https://json-schema.org/understanding-json-schema/reference/enum#enumerated-values), references and recursive members. When a subtraction would leave
 nothing, the result is `never`.
 
 <DocsAlert severity="warning">
-  A union that contains a <DocsInlineCode>not</DocsInlineCode> branch, such as
+  An [anyOf](https://json-schema.org/understanding-json-schema/reference/combining#anyOf) union that contains a <DocsInlineCode>not</DocsInlineCode> branch, such as
   <DocsInlineCode>anyOf: [A, {"{"} not: B {"}"}]</DocsInlineCode>, cannot be expressed exactly yet.
   Check the warnings for such schemas.
 </DocsAlert>
@@ -58,4 +58,7 @@ nothing, the result is `never`.
 
 - [Intersections](/core-features/json-schema/intersections)
 - [Literals](/core-features/json-schema/literals)
-- [Conditionals](/core-features/json-schema/conditionals): the `else` branch is a subtraction too.
+- [Conditionals](/core-features/json-schema/conditionals): the [else](https://json-schema.org/understanding-json-schema/reference/conditionals#ifthenelse) branch is a subtraction too.
+- [Boolean JSON Schema combination](https://json-schema.org/understanding-json-schema/reference/combining)
+- [Enumerated values](https://json-schema.org/understanding-json-schema/reference/enum)
+- [Conditional schema validation](https://json-schema.org/understanding-json-schema/reference/conditionals)

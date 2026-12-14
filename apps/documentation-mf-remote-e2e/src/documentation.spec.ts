@@ -4,7 +4,7 @@ import { expect } from '@playwright/test';
 const sections = [
   { path: '/roadmap-and-status', title: 'Roadmap and status' },
   { path: '/guide/get-started', title: 'Get started' },
-  { path: '/overview/core-features', title: 'Core features' },
+  { path: '/core-features/overview', title: 'Overview' },
   {
     path: '/guide/extend-and-contributing/create-own-plugin',
     title: 'Create own plugin',
@@ -22,9 +22,9 @@ const sections = [
   { path: '/overview/why', title: 'Why Codegena?' },
   { path: '/overview/comparisons', title: 'Comparisons' },
   { path: '/overview/promising-areas', title: 'Promising areas' },
-  { path: '/guide/ui-playground', title: 'UI Playground' },
+  { path: '/guide/ui-playground/work-locally', title: 'Work locally' },
   { path: '/guide/typescript-library', title: 'TypeScript library' },
-  { path: '/guide/plugins/ajv-validators', title: 'AJV validators' },
+  { path: '/guide/plugins/ajv-validators', title: 'AJV validators plugin' },
   { path: '/guide/tools/playground-standalone', title: 'Playground standalone' },
   {
     path: '/quality/testing-and-quality-assurance',
@@ -132,7 +132,7 @@ test('opens each Why article illustration in fullscreen', async ({ page }) => {
 test('opens a bookmarked article with its query and section intact', async ({ page }) => {
   await page.goto('/overview/core-features?from=bookmark#feature-map');
 
-  await expect(page).toHaveURL('/core-features?from=bookmark#feature-map');
+  await expect(page).toHaveURL('/core-features/overview?from=bookmark#feature-map');
   await expect(page.getByRole('heading', { name: 'Feature map', level: 2 }))
     .toBeInViewport();
 });
@@ -172,11 +172,15 @@ test('follows previous and next article links across categories', async ({ page 
 
   const pages = page.getByRole('navigation', { name: 'Docs pages' });
 
-  await pages.getByRole('link', { name: 'Previous: Guide UI Playground', exact: true })
-    .click();
-  await expect(page).toHaveURL('/guide/ui-playground');
-  await expect(page.getByRole('heading', { name: 'UI Playground', level: 1 }))
-    .toBeVisible();
+  await pages.getByRole('link', {
+    name: 'Previous: UI Playground Integrate into your web app',
+    exact: true,
+  }).click();
+  await expect(page).toHaveURL('/guide/ui-playground/integrate-into-your-web-app');
+  await expect(page.getByRole('heading', {
+    name: 'Integrate into your web app',
+    level: 1,
+  })).toBeVisible();
   await pages.getByRole('link', { name: 'Next: Guide TypeScript library', exact: true })
     .click();
   await expect(page).toHaveURL('/guide/typescript-library');

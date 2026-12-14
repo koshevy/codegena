@@ -1,6 +1,8 @@
 import OriginalDocSidebarItem from '@docusaurus/theme-classic/lib/theme/DocSidebarItem';
 import type { ComponentProps, KeyboardEvent, ReactElement } from 'react';
 
+import { DocSidebarSection } from './doc-sidebar-section';
+
 function handleCategorySpace(event: KeyboardEvent<HTMLAnchorElement>): void {
   if (event.key !== ' ') {
     return;
@@ -17,6 +19,20 @@ export default function DocSidebarItem(
   props: ComponentProps<typeof OriginalDocSidebarItem>,
 ): ReactElement {
   const { item } = props;
+
+  if (item.type === 'category' && !item.collapsible && !item.href) {
+    const { activePath, level, onItemClick } = props;
+
+    return (
+      <DocSidebarSection
+        activePath={activePath}
+        item={item}
+        level={level}
+        onItemClick={onItemClick}
+      />
+    );
+  }
+
   const { brand, icon, status } = item.customProps ?? {};
   const isDisclosure = item.type === 'category' && item.collapsible && !item.href;
   const disclosureProps = isDisclosure ? { onKeyDown: handleCategorySpace } : {};

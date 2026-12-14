@@ -87,7 +87,7 @@ test('follows nested links in the narrow navigation menu', async ({
 
   const plugins = navigation.getByRole('button', { name: 'Plugins', exact: true });
   const validators = navigation.getByRole('link', {
-    name: 'AJV validators',
+    name: 'AJV validators plugin',
     exact: true,
   });
 
@@ -98,7 +98,7 @@ test('follows nested links in the narrow navigation menu', async ({
   await expect(validators).toBeVisible();
   await expectSidebarIconAligned(plugins, validators);
   await validators.click();
-  await expect(page.getByRole('heading', { name: 'AJV validators', level: 1 }))
+  await expect(page.getByRole('heading', { name: 'AJV validators plugin', level: 1 }))
     .toBeVisible();
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
   await toggle.click();

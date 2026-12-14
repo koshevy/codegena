@@ -1,4 +1,5 @@
 import type { SidebarsConfig } from '@docusaurus/plugin-content-docs';
+import { readFileSync } from 'node:fs';
 
 export type SidebarItem = Extract<SidebarsConfig[string], unknown[]>[number];
 
@@ -9,6 +10,19 @@ export interface SidebarIcon {
 
 export function sidebarIcon(icon: string): { icon: string } {
   return { icon: `url("data:image/svg+xml,${encodeURIComponent(icon)}")` };
+}
+
+export function loadBrandAsset(fileName: string): string {
+  const path = new URL(
+    `./sidebar-icons/${encodeURIComponent(fileName)}`,
+    import.meta.url,
+  );
+
+  return readFileSync(path, 'utf8');
+}
+
+export function brandIcon(fileName: string): SidebarIcon {
+  return { ...sidebarIcon(loadBrandAsset(fileName)), brand: true };
 }
 
 export function article(

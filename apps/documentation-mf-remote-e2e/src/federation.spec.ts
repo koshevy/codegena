@@ -14,14 +14,14 @@ test('mounts the exposed App and uses browser URLs for article navigation', asyn
 
   await footer.getByRole('link', { name: 'Core features', exact: true }).click();
   await expect(page.getByRole('heading', {
-    name: 'Core features',
+    name: 'Overview',
     level: 1,
   })).toBeVisible();
-  await expect(page).toHaveURL('http://127.0.0.1:8114/core-features');
+  await expect(page).toHaveURL('http://127.0.0.1:8114/core-features/overview');
 
   await page.reload();
   await expect(page.getByRole('heading', {
-    name: 'Core features',
+    name: 'Overview',
     level: 1,
   })).toBeVisible();
 });

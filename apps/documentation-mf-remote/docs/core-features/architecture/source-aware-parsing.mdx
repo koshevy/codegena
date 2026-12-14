@@ -18,6 +18,35 @@ into a syntax tree once, and every value is reconstructed with:
 
 The original text is available on demand without being copied into every value.
 
+### What a value looks like
+
+In the code, such a value has the type `ReconstructedJsoncValue`. It keeps the data and its origin together. Take the
+`email` schema from this `user.json`:
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "email": { "type": "string" }
+  }
+}
+```
+
+Its `ReconstructedJsoncValue` has these main parts:
+
+| Field | What it holds | Example |
+| --- | --- | --- |
+| `value` | The plain data, ready to use | `{ type: 'string' }` |
+| `jsonPath` | The path to it | `['properties', 'email']` |
+| `node` | The syntax node | `{ type: 'object', offset: 53, length: 20, … }` |
+| `sourceFileId` | The source file | `'user.json'` |
+
+A JSON object also has `properties` with an entry for each key, and an array has `items`. Every entry is a
+`ReconstructedJsoncValue` too, so you can go down to any nested value and still know where it came from.
+
+See [the declaration of ReconstructedJsoncValue](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-core/transitive-parser/reconstruct-jsonc-value/reconstructed-jsonc-value.ts#L52)
+in the source code.
+
 ## What it enables
 
 - **Warnings with code frames.** A dropped constraint or a fallback is reported at its exact position:
@@ -39,7 +68,6 @@ The original text is available on demand without being copied into every value.
   it came from. The Playground uses this to jump between code and specification.
 - **Local anchors.** `$anchor` and `$dynamicAnchor` names are indexed before conversion. Values inside `const`,
   `default`, `enum` and `examples` are never mistaken for anchors.
-- **Numeric keys stay keys.** Response codes such as `"200"` are object properties, not array indexes.
 
 ## Related
 

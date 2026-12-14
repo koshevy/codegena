@@ -1,0 +1,293 @@
+---
+title: Responses and requests
+slug: /core-features/openapi/responses-and-requests
+---
+
+import { DocsAlert, DocsInlineCode } from '@codegena/ui-unified/docs';
+
+import { SchemaOutputTabs } from '@site/src/schema-output-tabs';
+
+When you call an API, you need two things from its types: what to send and what can come back. Codegena gives every
+[operation](https://spec.openapis.org/oas/v3.1.2.html#operation-object) separate types for both.
+
+An operation can return different bodies, so its response type starts broad and covers all of them. You then narrow it to
+the one you need.
+
+## How it looks in use
+
+Take an operation `createPet`. It accepts a new pet and returns either the created pet or an error:
+
+```typescript
+// Automatically generated TypeScript type declarations
+import type {
+  PathParametersCreatePet,
+  RequestCreatePet,
+  ResponseCreatePet,
+} from './generated/pets';
+
+/**
+* This is an example of function consuming generated TypeScript type declarations.
+* It is usually also provided by plugins.
+*/
+async function createPet(
+  path: PathParametersCreatePet,
+  body: RequestCreatePet,
+): Promise<ResponseCreatePet<201>> {
+  const response = await fetch(`/owners/${path.ownerId}/pets`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+
+  // Return without type guarding: it is bad!
+  // But this part is skipped to keep attention on generated type usage.
+  return response.json();
+}
+```
+
+`RequestCreatePet` is the body to send. `ResponseCreatePet<201>` is the body that comes back with the status `201`.
+The example trusts the server and skips the status check to stay short.
+
+<DocsAlert severity="info">
+  This and example shows example of an HTTP client function consuming generated types.
+  Usually, such functions are generated additionally using plugins.
+  But it is just a simplified example with the assumption.
+
+  [Learn more about Codegena plugins](../../guide/plugins/overview.mdx)
+</DocsAlert>
+
+## By the way: guard, narrow, return early
+
+The whole idea of TypeScript is writing type-safe code. It rests on three important concepts:
+
+- **[Type guards](https://www.typescriptlang.org/docs/handbook/2/narrowing.html#using-type-predicates)** check a value and
+  tell TypeScript what type it has.
+- **[Narrowing](https://www.typescriptlang.org/docs/handbook/2/narrowing.html)** turns a broad type into a more specific
+  one after such a check.
+- **Early return** finishes with an unwanted case right away, so the rest of the function works only with what is left.
+
+Here are all three together:
+
+```typescript
+type Failure = { message: string };
+
+// Type guard: says what a passed check means for the type
+function isFailure(result: Pet | Failure): result is Failure {
+  return 'message' in result;
+}
+
+function describe(result: Pet | Failure): string {
+  if (isFailure(result)) {
+    // Narrowing: the result is Failure here
+    return `Failed: ${result.message}`; // Early return
+  }
+
+  // Only Pet is left here
+  return `Created: ${result.name}`;
+}
+```
+
+Codegena's response types are made for this style: they start with every possible body and let you narrow from there.
+
+## Source and result
+
+Remember `ResponseCreatePet<201>` from the example above? `ResponseCreatePet` is a generic type that packs every
+possible status code, and even every content type, into a single type. Here's the source spec and what Codegena
+generates from it.
+
+<DocsAlert severity="info">
+  Fair warning: if you're not deep into TypeScript, the generated type can look intimidating. But these
+  [matrix types](/core-features/openapi/matrix-types) pay off: you can
+  [narrow them to the exact response you need](#narrowing-the-response-type), or pair them with type guards from a
+  [plugin](/guide/plugins/overview).
+</DocsAlert>
+
+<SchemaOutputTabs sourceLabel="Source OpenAPI">
+
+```json
+{
+  "/owners/{ownerId}/pets": {
+    "post": {
+      "operationId": "createPet",
+      "tags": ["Pets"],
+      "parameters": [
+        { "name": "ownerId", "in": "path", "required": true, "schema": { "type": "string" } },
+        { "name": "dryRun", "in": "query", "schema": { "type": "boolean" } }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": { "schema": { "$ref": "#/components/schemas/NewPet" } }
+        }
+      },
+      "responses": {
+        "201": {
+          "description": "Created",
+          "headers": { "Location": { "schema": { "type": "string" } } },
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/Pet" } }
+          }
+        },
+        "400": {
+          "description": "Invalid data",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["message"],
+                "properties": { "message": { "type": "string" } }
+              }
+            },
+            "text/plain": { "schema": { "type": "string" } }
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+```typescript
+export type RequestCreatePet<
+  TContentType extends 'application/json' = 'application/json',
+> = TContentType extends 'application/json' ? NewPet : never;
+
+export type ResponseCreatePet<
+  TCode extends 201 | 400 = 201 | 400,
+  TContentType extends 'application/json' | 'text/plain' =
+    'application/json' | 'text/plain',
+> = TCode extends 201
+  ? TContentType extends 'application/json'
+    ? Pet
+    : never
+  : TCode extends 400
+    ? TContentType extends 'application/json'
+      ? {
+          message: string;
+        }
+      : TContentType extends 'text/plain'
+        ? string
+        : never
+    : unknown;
+```
+
+</SchemaOutputTabs>
+
+The whole operation produces these types:
+
+| Part of the operation | Generated type | When it appears |
+| --- | --- | --- |
+| [Request body](https://spec.openapis.org/oas/v3.1.2.html#operation-request-body) | `RequestCreatePet` | The operation has a body or request headers |
+| [Responses](https://spec.openapis.org/oas/v3.1.2.html#operation-responses) | `ResponseCreatePet` | Always |
+| [Response headers](https://spec.openapis.org/oas/v3.1.2.html#response-headers) | `ResponseHeadersCreatePet` | At least one response declares headers |
+| [Path parameters](https://spec.openapis.org/oas/v3.1.2.html#parameter-locations) | `PathParametersCreatePet` | The operation has path parameters |
+| Query parameters | `QueryParametersCreatePet` | The operation has query parameters |
+| Request headers | `RequestHeadersCreatePet`, absent here | The operation has header parameters |
+
+The `CreatePet` part is the [operation name](/core-features/openapi/operations-and-naming). Parameters and headers have
+[their own article](/core-features/openapi/parameters-and-headers); here we stay with the bodies.
+
+## What is inside
+
+Codegena looks at the [schema](https://spec.openapis.org/oas/v3.1.2.html#media-type-schema) of each body:
+
+- **A reference to a component** stays a reference. The `201` response points to `Pet`, so `ResponseCreatePet` uses the
+  type `Pet`, and other operations can use the same type.
+- **A schema written in place** stays in place. The `400` response describes its object right in the operation, so
+  `{ message: string }` is part of `ResponseCreatePet`. It gets no name of its own, even if the schema has a `title`.
+
+If you want to use a type by name, move its schema to
+[components.schemas](https://spec.openapis.org/oas/v3.1.2.html#components-schemas).
+
+A whole request body or response can be a reference too, for example to `#/components/responses/NotFound`. Codegena reads
+it as if it were written in the operation. It creates no separate `NotFound` type.
+
+## Narrowing the response type
+
+If you already know the [status code](https://spec.openapis.org/oas/v3.1.2.html#responses-code) or the
+[media type](https://spec.openapis.org/oas/v3.1.2.html#response-content), pass it as a type argument. The more you pass,
+the narrower the type:
+
+| You write | You get |
+| --- | --- |
+| `ResponseCreatePet<201>` | `Pet` |
+| `ResponseCreatePet<400>` | `{ message: string }` or `string` |
+| `ResponseCreatePet<400, 'text/plain'>` | `string` |
+| `ResponseCreatePet` | Any of the above |
+
+If you don't know the status in advance, narrow at runtime. The
+[AJV validators plugin](/guide/plugins/ajv-validators) generates a type guard for each response type:
+
+```typescript
+if (isResponseCreatePet(value, 201)) {
+  value; // Pet
+}
+```
+
+A request has no status, so `RequestCreatePet` takes only a media type. You need it when an operation accepts several,
+such as JSON and a form.
+
+See [Matrix types](/core-features/openapi/matrix-types) for narrowing step by step and for how to read the generated type.
+
+## One response for many statuses
+
+An API document does not have to list every status separately. Take an operation `getPet` with three responses:
+
+```json
+{
+  "200": { "description": "The pet" },
+  "4XX": { "description": "Any client error" },
+  "default": { "description": "Anything else" }
+}
+```
+
+- `200` is one exact status.
+- `4XX` is any status from 400 to 499: `400`, `404`, `422` and so on.
+- [default](https://spec.openapis.org/oas/v3.1.2.html#responses-default) is any status the document does not list, for
+  example `500`.
+
+Codegena does not turn `4XX` into a hundred numbers. It keeps the name from the document, so you write it as a string:
+
+| You write | You get |
+| --- | --- |
+| `ResponseGetPet<200>` | The pet |
+| `ResponseGetPet<'4XX'>` | The client error |
+| `ResponseGetPet<'default'>` | The body for anything else |
+| `ResponseGetPet<404>` | A TypeScript error: the document has `4XX`, not `404` |
+
+Guards work the same way. The server sends a real number, such as `404`, so check the range yourself and pass `'4XX'`:
+
+```typescript
+if (response.status >= 400 && response.status < 500 && isResponseGetPet(body, '4XX')) {
+  body; // The client error
+}
+```
+
+## Less common cases
+
+| In the document | In the types |
+| --- | --- |
+| A response without a body, such as `204`, next to responses with one | The status is left out of `ResponseCreatePet` |
+| No response has a body | The response type is `unknown` |
+| A response with headers only | The status stays, and its body is `unknown` |
+| A media type without a schema | The body is `unknown`, and Codegena prints a warning |
+| Request headers without a body | The request type is `unknown` |
+
+<DocsAlert severity="warning">
+  Codegena does not show in the types whether a request body is
+  [required](https://spec.openapis.org/oas/v3.1.2.html#request-body-required):
+  <DocsInlineCode>RequestCreatePet</DocsInlineCode> describes the body itself, not whether you may leave it out.
+</DocsAlert>
+
+## Related
+
+- [Operations and naming](/core-features/openapi/operations-and-naming)
+- [Matrix types](/core-features/openapi/matrix-types)
+- [Parameters and headers](/core-features/openapi/parameters-and-headers)
+- [Operation Object](https://spec.openapis.org/oas/v3.1.2.html#operation-object)
+- [Request Body Object](https://spec.openapis.org/oas/v3.1.2.html#request-body-object)
+- [Responses Object](https://spec.openapis.org/oas/v3.1.2.html#responses-object)
+- [Response Object](https://spec.openapis.org/oas/v3.1.2.html#response-object)
+- [Media Type Object](https://spec.openapis.org/oas/v3.1.2.html#media-type-object)
+- [Components Object](https://spec.openapis.org/oas/v3.1.2.html#components-object)
+- [TypeScript Handbook: Narrowing](https://www.typescriptlang.org/docs/handbook/2/narrowing.html)

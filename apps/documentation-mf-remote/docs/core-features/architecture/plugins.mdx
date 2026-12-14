@@ -3,16 +3,19 @@ title: Plugins
 slug: /core-features/architecture/plugins
 ---
 
-import { DocsAlert, DocsInlineCode } from '@codegena/ui-unified/docs';
+import { DocsAlert } from '@codegena/ui-unified/docs';
 
 A plugin is an additional [language visitor](/core-features/architecture/language-visitors). It runs after
 the built-in TypeScript visitor on the same transitive nodes, so it does not parse the specification again,
 and its output joins the same file set and the same graph.
 
+For the CLI, such as `npx oas3ts`, a plugin is an npm package or a local file whose default export is a class that
+implements `UltimateParserVisitor`. You list plugins in the `--plugins` option, as shown in [Loading plugins](#loading-plugins).
+
 ## What a plugin gets
 
 - Every transitive node, with its source location and resolved meaning.
-- The TypeScript results, through an optional `setPrimaryGroups` method, so it can import and reference the
+- The TypeScript results, through an optional [setPrimaryGroups](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-core/ultimate-parser/ultimate-parser-visitor.ts#L134) method, so it can import and reference the
   generated types.
 - The location of the source specification, passed to its constructor as `{ sourceLocation }`.
 
@@ -21,18 +24,27 @@ and its output joins the same file set and the same graph.
 Files and declarations like any visitor. They appear in the output directory, in the graph with their own
 import and reference edges, and in the Playground next to the types.
 
-## Reference plugin: AJV validators
+## Example: the AJV validators plugin
 
-`@codegena/oas3-visitor-typescript-plugins/ajv-validators` compiles AJV validators at generation time and
-wraps them as type guards for every model, request, response matrix and parameter group. See
-[Matrix types](/core-features/openapi/matrix-types) for how its guards narrow values, and the
-[AJV validators guide](/guide/plugins/ajv-validators) for usage.
+`@codegena/oas3-visitor-typescript-plugins/ajv-validators` uses AJV under the hood to compile validators at
+generation time and wraps them as type guards for every model, request, response matrix and parameter group. Most of these
+guards check ordinary types, such as `isPet` for a `Pet` model. Guards for response matrices can also narrow step by step:
+[Matrix types](/core-features/openapi/matrix-types) shows this advanced case.
+
+See the [AJV validators plugin guide](/guide/plugins/ajv-validators) for usage.
 
 ## Loading plugins
 
 ```sh
+# A plugin from an npm package
 npx oas3ts convert api.json --plugins=@codegena/oas3-visitor-typescript-plugins/ajv-validators
+
+# A plugin from a local file
+npx oas3ts convert api.json --plugins=./plugins/my-visitor.mjs
 ```
+
+A path that starts with `./`, `../` or `/` is a local file. A relative path is resolved from the current working
+directory. Anything else is an npm package name.
 
 In code, pass plugin instances after the schema props:
 
@@ -44,12 +56,11 @@ const groups = await jsonSchemaToTypescript(
 ```
 
 <DocsAlert severity="info">
-  The plugin packages are experimental. A CLI plugin entrypoint must default-export an
-  <DocsInlineCode>UltimateParserVisitor</DocsInlineCode> class.
+  The plugin packages are experimental.
 </DocsAlert>
 
 ## Related
 
-- [CLI: plugins and output](/core-features/cli/plugins-and-output)
+- [CLI guide: plugins](/guide/cli#plugins)
 - [Plugins overview](/guide/plugins/overview)
 - [Create own plugin](/guide/extend-and-contributing/create-own-plugin)

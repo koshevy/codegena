@@ -1,5 +1,6 @@
 import type { SidebarsConfig } from '@docusaurus/plugin-content-docs';
 import {
+  AppWindow,
   BookOpen,
   Bot,
   BrainCircuit,
@@ -12,6 +13,7 @@ import {
   HandCoins,
   House,
   Info,
+  Laptop,
   LockKeyhole,
   Mail,
   Map,
@@ -26,23 +28,15 @@ import {
   Wrench,
   Zap,
 } from 'lucide-static';
-import { readFileSync } from 'node:fs';
 
 import { coreFeaturesCategory } from './core-features-sidebar';
 import {
   article,
   articleWithStatus,
-  type SidebarIcon,
+  brandIcon,
+  loadBrandAsset,
   sidebarIcon,
 } from './sidebar-items';
-
-function loadBrandAsset(fileName: string): string {
-  return readFileSync(new URL(`./sidebar-icons/${fileName}`, import.meta.url), 'utf8');
-}
-
-function brandIcon(fileName: string): SidebarIcon {
-  return { ...sidebarIcon(loadBrandAsset(fileName)), brand: true };
-}
 
 const sidebars: SidebarsConfig = {
   documentation: [
@@ -68,7 +62,10 @@ const sidebars: SidebarsConfig = {
           href: 'pathname:///llms.txt',
           autoAddBaseUrl: false,
           className: 'documentation-sidebar-llms',
-          customProps: sidebarIcon(BrainCircuit),
+          customProps: {
+            ...sidebarIcon(BrainCircuit),
+            description: 'A plain-text map of these docs for AI assistants',
+          },
         },
       ],
     },
@@ -80,7 +77,15 @@ const sidebars: SidebarsConfig = {
       items: [
         article('guide/get-started', Rocket),
         article('guide/cli', Terminal),
-        article('guide/ui-playground', Monitor),
+        {
+          type: 'category',
+          label: 'UI Playground',
+          customProps: sidebarIcon(Monitor),
+          items: [
+            article('guide/ui-playground/work-locally', Laptop),
+            article('guide/ui-playground/integrate-into-your-web-app', AppWindow),
+          ],
+        },
         article('guide/typescript-library', Package),
         {
           type: 'category',
@@ -186,7 +191,10 @@ const sidebars: SidebarsConfig = {
           type: 'link',
           label: 'Blog',
           href: '/blog',
-          customProps: sidebarIcon(Newspaper),
+          customProps: {
+            ...sidebarIcon(Newspaper),
+            description: 'News, releases and notes on how Codegena is built',
+          },
         },
         article('project-info/for-investors-and-sponsors', HandCoins),
       ],

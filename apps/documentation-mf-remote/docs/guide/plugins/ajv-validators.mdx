@@ -1,7 +1,55 @@
 ---
-title: AJV validators
+title: AJV validators plugin
 ---
 
-AJV validates values at runtime against JSON Schema. A validator plugin can generate checks from the same specification used for the TypeScript declarations. For example, a caller can validate a response body before reading fields from it.
+This Codegena plugin uses [AJV](https://ajv.js.org/) under the hood to validate values at runtime against JSON Schema. AJV itself is a separate project. The plugin generates checks from the same specification used for the TypeScript declarations. For example, a caller can validate a response body before reading fields from it.
 
 For applications with a strict Content Security Policy, compile validators before deployment. [AJV's standalone validation code](https://ajv.js.org/standalone.html) can run without compiling schemas in the browser.
+
+## Response guards
+
+Every response type gets one guard. It checks the value and narrows it with the same
+[matrix type](/core-features/openapi/matrix-types). For an operation `createPet` that returns `201` or `400`, the plugin
+generates this function:
+
+```typescript
+export function isResponseCreatePet<
+  TSelectors extends [
+    code?: 201 | 400 | undefined,
+    contentType?: 'application/json' | 'text/plain' | undefined,
+  ],
+>(
+  value: unknown,
+  ...[code, contentType]: TSelectors
+): value is ResponseCreatePet<
+  undefined extends TSelectors[0] ? 201 | 400 : TSelectors[0],
+  undefined extends TSelectors[1] ? 'application/json' | 'text/plain' : TSelectors[1]
+>;
+```
+
+The status comes first, then the media type. Both are optional. Pass `undefined` to skip the status and select only the
+media type.
+
+## Validation errors
+
+When a check fails, `.errors` on the guard holds the AJV errors. Read it right after the call, because the next call
+replaces it:
+
+```typescript
+if (!isResponseCreatePet({ id: 1, name: 'Rex' }, 201)) {
+  isResponseCreatePet.errors?.[0]?.instancePath; // '/id'
+  isResponseCreatePet.errors?.[0]?.message; // 'must be string'
+}
+```
+
+## Unknown statuses and media types
+
+A guard accepts only the statuses and media types from the document. TypeScript reports anything else. If such a value
+still gets through at runtime, the guard throws an error instead of returning `false`:
+
+```text
+Unsupported response status 404
+Unsupported content type text/html
+```
+
+If the document has the status and the media type, but not together, the guard returns `false` and `.errors` is `null`.

@@ -1,4 +1,5 @@
 export { NavbarActions } from './navbar-actions';
+export { HostLink } from './host-link';
 export { PlaygroundLink } from './playground-link';
 export {
   DocumentationHostContext,

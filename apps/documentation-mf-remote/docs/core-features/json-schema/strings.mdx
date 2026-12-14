@@ -7,8 +7,16 @@ import { DocsAlert } from '@codegena/ui-unified/docs';
 
 import { SchemaOutputTabs } from '@site/src/schema-output-tabs';
 
-A plain `type: string` becomes `string`. Two keywords make it more precise: `format` and `pattern`.
+A plain [type: string](https://json-schema.org/understanding-json-schema/reference/type) becomes `string`. Two keywords make it more precise: [pattern](https://json-schema.org/understanding-json-schema/reference/string#regexp) and [format](https://json-schema.org/understanding-json-schema/reference/type#format).
 Length limits cannot be expressed in TypeScript and are reported instead.
+
+## Patterns
+
+The `pattern` keyword turns into a template literal type when the regular expression can be expressed that way. For example,
+`^req-[0-9a-f]+$` becomes `` `req-${string}` ``. Converting regular expressions to literal types is a unique
+feature of Codegena.
+
+See [Regular expressions](/core-features/json-schema/regex) for the conversion rules and limits.
 
 ## Formats
 
@@ -72,14 +80,9 @@ Unknown and custom formats stay `string`.
   It does not validate the value. Use the AJV validators plugin when you need a real check.
 </DocsAlert>
 
-## Patterns
-
-`pattern` turns into a template literal type when the regular expression can be expressed that way.
-This has its own page: [Regular expressions](/core-features/json-schema/regex).
-
 ## Length limits
 
-`minLength` and `maxLength` have no TypeScript equivalent. The property stays `string`, and Codegena logs
+The [minLength](https://json-schema.org/understanding-json-schema/reference/string#length) and [maxLength](https://json-schema.org/understanding-json-schema/reference/string#length) keywords have no TypeScript equivalent. The property stays `string`, and Codegena logs
 a warning that points at the schema:
 
 ```text
@@ -94,4 +97,6 @@ strings.json:10:12
 - [Regular expressions](/core-features/json-schema/regex)
 - [Numbers](/core-features/json-schema/numbers)
 - [Diagnostics and logging](/core-features/architecture/diagnostics-and-logging)
-- [AJV validators](/guide/plugins/ajv-validators)
+- [AJV validators plugin](/guide/plugins/ajv-validators)
+- [Type-specific keywords](https://json-schema.org/understanding-json-schema/reference/type)
+- [JSON Schema string](https://json-schema.org/understanding-json-schema/reference/string)

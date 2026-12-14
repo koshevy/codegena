@@ -1,15 +1,16 @@
 import {
+  ArrowLeftRight,
   Ban,
+  Blend,
   Blocks,
+  BookOpen,
   Box,
-  Braces,
   Brackets,
-  Combine,
   Cpu,
   FileCode,
   FileOutput,
   FolderTree,
-  GitFork,
+  GraphStar,
   Grid2x2,
   Hash,
   Layers,
@@ -20,11 +21,9 @@ import {
   Network,
   Package,
   Palette,
-  Plug,
   Puzzle,
   Quote,
   Regex,
-  Route,
   ScanSearch,
   ScrollText,
   Search,
@@ -39,18 +38,20 @@ import {
   Workflow,
 } from 'lucide-static';
 
-import { article, type SidebarItem, sidebarIcon } from './sidebar-items';
+import {
+  article, loadBrandAsset, type SidebarItem, sidebarIcon,
+} from './sidebar-items';
 
 export const coreFeaturesCategory: SidebarItem = {
   type: 'category',
   label: 'Core features',
   collapsible: false,
-  link: { type: 'doc', id: 'core-features/index' },
   items: [
+    article('core-features/overview', BookOpen),
     {
       type: 'category',
       label: 'JSON Schema',
-      customProps: sidebarIcon(Braces),
+      customProps: sidebarIcon(loadBrandAsset('json-schema.svg')),
       items: [
         article('core-features/json-schema/primitives', Type),
         article('core-features/json-schema/literals', Quote),
@@ -59,8 +60,8 @@ export const coreFeaturesCategory: SidebarItem = {
         article('core-features/json-schema/regex', Regex),
         article('core-features/json-schema/objects', Box),
         article('core-features/json-schema/arrays-and-tuples', Brackets),
-        article('core-features/json-schema/unions', GitFork),
-        article('core-features/json-schema/intersections', Combine),
+        article('core-features/json-schema/unions', Layers),
+        article('core-features/json-schema/intersections', Blend),
         article('core-features/json-schema/negation', Ban),
         article('core-features/json-schema/conditionals', Split),
         article('core-features/json-schema/references-and-recursion', Link),
@@ -70,9 +71,10 @@ export const coreFeaturesCategory: SidebarItem = {
     {
       type: 'category',
       label: 'OpenAPI',
-      customProps: sidebarIcon(Route),
+      customProps: sidebarIcon(loadBrandAsset('openapi.svg')),
       items: [
         article('core-features/openapi/operations-and-naming', Tag),
+        article('core-features/openapi/responses-and-requests', ArrowLeftRight),
         article('core-features/openapi/matrix-types', Grid2x2),
         article('core-features/openapi/parameters-and-headers', SlidersHorizontal),
         article('core-features/openapi/output-layout', FolderTree),
@@ -95,7 +97,7 @@ export const coreFeaturesCategory: SidebarItem = {
       items: [
         article('core-features/architecture/source-aware-parsing', ScanSearch),
         article('core-features/architecture/transitive-nodes', Workflow),
-        article('core-features/architecture/language-visitors', Layers),
+        article('core-features/architecture/language-visitors', Waypoints),
         article('core-features/architecture/plugins', Puzzle),
         article('core-features/architecture/diagnostics-and-logging', MessageSquareText),
         article('core-features/architecture/browser-and-node-runtime', Cpu),
@@ -104,7 +106,7 @@ export const coreFeaturesCategory: SidebarItem = {
     {
       type: 'category',
       label: 'Graph and search',
-      customProps: sidebarIcon(Waypoints),
+      customProps: sidebarIcon(GraphStar),
       items: [
         article('core-features/graph/graph-payload', Network),
         article('core-features/graph/search', Search),
@@ -122,15 +124,6 @@ export const coreFeaturesCategory: SidebarItem = {
         article('core-features/playground/exploration-tools', Telescope),
       ],
     },
-    {
-      type: 'category',
-      label: 'CLI',
-      customProps: sidebarIcon(Terminal),
-      items: [
-        article('core-features/cli/convert', FileCode),
-        article('core-features/cli/graph', Network),
-        article('core-features/cli/plugins-and-output', Plug),
-      ],
-    },
+    article('core-features/cli', Terminal),
   ],
 };

@@ -1,12 +1,14 @@
 import { testWithBrowserDiagnostics as test } from '@codegena/util-e2e';
 import { expect } from '@playwright/test';
+import assert from 'node:assert/strict';
 
 test('renders React components and switches tabs inside an MDX article', async ({
   page,
 }) => {
   await page.goto('/core-features/json-schema/literals');
 
-  const callout = page.getByRole('alert').filter({ hasText: 'AJV compares' });
+  const callout = page.getByRole('alert')
+    .filter({ hasText: 'Runtime validation comes from plugins' });
 
   await expect(callout).toBeVisible();
 
@@ -106,6 +108,27 @@ test('shares inline code styles with alerts and leaves code blocks unshadowed', 
   await expect(inline).toHaveCSS('box-shadow', shadow);
   await expect(insideAlert).toHaveCSS('box-shadow', shadow);
   await expect(block).toHaveCSS('box-shadow', 'none');
+});
+
+test('keeps list spacing inside a docs alert compact', async ({ page }) => {
+  await page.goto('/core-features/openapi/matrix-types');
+
+  const warning = page.getByRole('alert').filter({ hasText: 'Similar bodies.' });
+  const items = warning.getByRole('listitem');
+
+  await expect(items).toHaveCount(2);
+
+  const [alert, firstItem, lastItem] = await Promise.all([
+    warning.boundingBox(), items.first().boundingBox(), items.last().boundingBox(),
+  ]);
+
+  assert(alert && firstItem && lastItem, 'The warning list should be visible.');
+
+  const topSpace = firstItem.y - alert.y;
+  const bottomSpace = alert.y + alert.height - lastItem.y - lastItem.height;
+
+  expect(topSpace).toBeLessThan(20);
+  expect(bottomSpace).toBeLessThan(20);
 });
 
 test('fills the transparent header after scrolling one rem', async ({ page }) => {

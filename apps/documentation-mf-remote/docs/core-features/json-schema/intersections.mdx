@@ -3,14 +3,14 @@ title: Intersections
 slug: /core-features/json-schema/intersections
 ---
 
-import { DocsAlert, DocsInlineCode } from '@codegena/ui-unified/docs';
+import { DocsAlert } from '@codegena/ui-unified/docs';
 import CodeBlock from '@theme/CodeBlock';
 
 import { inlineObjectCompositionExample } from '../../overview/code-examples';
 
 import { SchemaOutputTabs } from '@site/src/schema-output-tabs';
 
-`allOf` requires a value to match every branch. Merging the branches naively loses information:
+The [allOf](https://json-schema.org/understanding-json-schema/reference/combining#allOf) keyword requires a value to match every branch. Merging the branches naively loses information:
 which properties are required, which base type was referenced, which values were excluded. Codegena merges
 branches in its intermediate model, where those details are still visible.
 
@@ -38,7 +38,7 @@ export interface Inline {
 
 </SchemaOutputTabs>
 
-`a` comes from the first branch, but the second branch makes it required. The merged interface has both.
+Property `a` comes from the first branch, but the second branch makes it required. The merged interface has both.
 
 ## Named bases stay named
 
@@ -80,23 +80,27 @@ export type Article = Entity & {
 
 </SchemaOutputTabs>
 
-`Entity` stays a reference, so the relation is visible in the code and in the graph. `createdAt` is made
+`Entity` stays a reference, so the relation is visible in the code and in the graph. The `createdAt` property is made
 required without repeating its type: `Entity & { createdAt: unknown }` resolves to a required date-time string.
 
-To get `interface Article extends Entity` instead, write the properties next to the `$ref` rather than
+To get `interface Article extends Entity` instead, write the properties next to the [$ref](https://json-schema.org/understanding-json-schema/structuring#dollarref) rather than
 in an inline `allOf` member. See [Extending named objects](/core-features/json-schema/objects#extending-named-objects).
 
 ## Larger compositions
 
-`allOf` can combine object rules, key patterns and exclusions. The generated type joins them with `&`, and
+The `allOf` keyword can combine object rules, key patterns and exclusions. The generated type joins them with `&`, and
 forbidden properties appear as optional `never` fields.
+
+For a real case, see
+['InlineObjectCompositionPatterns' schema in our comprehensive example](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-example-specs/specifications/comprehensive.jsonc#L233).
+That schema is too large to show here, so open the link to see the source. Codegena turns it into this type:
 
 <CodeBlock language="typescript">{inlineObjectCompositionExample}</CodeBlock>
 
 <DocsAlert severity="info">
-  Codegena also intersects value sets (<DocsInlineCode>enum</DocsInlineCode> in two branches keeps the shared values),
-  array length limits and item types, and pushes properties shared by <DocsInlineCode>oneOf</DocsInlineCode> or
-  <DocsInlineCode>anyOf</DocsInlineCode> into each branch.
+  Codegena also intersects value sets ([enum](https://json-schema.org/understanding-json-schema/reference/enum#enumerated-values) in two branches keeps the shared values),
+  array length limits and item types, and pushes properties shared by [oneOf](https://json-schema.org/understanding-json-schema/reference/combining#oneOf) or
+  [anyOf](https://json-schema.org/understanding-json-schema/reference/combining#anyOf) into each branch.
 </DocsAlert>
 
 ## Related
@@ -105,3 +109,6 @@ forbidden properties appear as optional `never` fields.
 - [Negation](/core-features/json-schema/negation)
 - [Literals](/core-features/json-schema/literals)
 - [Transitive nodes](/core-features/architecture/transitive-nodes): where merging and subtraction happen.
+- [Boolean JSON Schema combination](https://json-schema.org/understanding-json-schema/reference/combining)
+- [Modular JSON Schema combination](https://json-schema.org/understanding-json-schema/structuring)
+- [Enumerated values](https://json-schema.org/understanding-json-schema/reference/enum)

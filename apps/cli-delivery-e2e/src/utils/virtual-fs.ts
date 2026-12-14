@@ -34,7 +34,10 @@ export function runWorkspaceCommand(
   args: string[],
   workdir: string,
 ): Promise<{ stdout: string; stderr: string }> {
-  return runCompose('exec', '-T', '--workdir', workdir, 'workspace', command, ...args);
+  return runCompose(
+    'exec', '-T', '--interactive=false', '--workdir', workdir, 'workspace',
+    command, ...args,
+  );
 }
 
 export async function runWindowsWorkspaceCommand(

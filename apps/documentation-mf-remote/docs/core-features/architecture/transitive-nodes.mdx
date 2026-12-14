@@ -53,7 +53,31 @@ decide how to write it.
 
 The parser runs an ordered list of convertors over each schema: annotations, references, anchors,
 variative types, `oneOf`/`anyOf`/`allOf`, `if`, `not`, `const`/`enum`, arrays, scalars, objects and the
-OpenAPI document, operations, responses and content. A convertor can process nested schemas recursively.
+OpenAPI document, operations, responses and content. The first convertor that recognises the schema returns a node, and
+the rest are skipped.
+
+A convertor does not have to do everything itself. It can call `processNestedSchema` to hand a part of the work over to
+the other convertors, and then build its own result from what they return. The same list runs again for that part, so
+this works recursively at any depth. Take this schema:
+
+```json
+{
+  "title": "Tags",
+  "type": "array",
+  "items": { "type": "string" }
+}
+```
+
+1. The annotations convertor reads `title`. It knows nothing about arrays, so it passes the same schema to the other
+   convertors, leaving itself out.
+2. The array convertor recognises the array and passes `items` on.
+3. The string convertor returns a `scalar` node for `items`.
+4. The array convertor puts this node into its own `array` node, as `itemsInCommon`.
+5. The annotations convertor gets the `array` node back and adds the title to it.
+
+The result is one `array` node with everything inside. You can find all the convertors in the
+[schema-convertors directory](https://github.com/koshevy/codegena/tree/codegena-4.x/packages/oas3-core/transitive-parser/schema-convertors) on GitHub.
+
 Caches and recursion guards live for one generation only.
 
 ## Related

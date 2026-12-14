@@ -5,7 +5,7 @@ slug: /core-features/json-schema/numbers
 
 import { SchemaOutputTabs } from '@site/src/schema-output-tabs';
 
-Both `number` and `integer` become `number`. TypeScript has no way to say "at least 1", "at most 100" or
+Both [type: number](https://json-schema.org/understanding-json-schema/reference/type) and [type: integer](https://json-schema.org/understanding-json-schema/reference/type) become `number`. TypeScript has no way to say "at least 1", "at most 100" or
 "a multiple of 0.01", so the bounds are not part of the type.
 
 <SchemaOutputTabs>
@@ -33,8 +33,8 @@ export interface Price {
 
 ## What you are told
 
-Codegena reports each dropped keyword (`minimum`, `maximum`, `exclusiveMinimum`, `exclusiveMaximum`,
-`multipleOf`) with its location, so a lost constraint never goes unnoticed:
+Codegena reports each dropped keyword ([minimum](https://json-schema.org/understanding-json-schema/reference/numeric#range), [maximum](https://json-schema.org/understanding-json-schema/reference/numeric#range), [exclusiveMinimum](https://json-schema.org/understanding-json-schema/reference/numeric#range), [exclusiveMaximum](https://json-schema.org/understanding-json-schema/reference/numeric#range),
+[multipleOf](https://json-schema.org/understanding-json-schema/reference/numeric#multiples)) with its location, so a lost constraint never goes unnoticed:
 
 ```text
 WARN: Property "minimum" at properties.amount was ignored.
@@ -45,7 +45,7 @@ numbers.json:2:10
 
 ## Enforcing bounds
 
-Numeric literals do survive: `{ "enum": [1, 2, 3] }` becomes `1 | 2 | 3`
+Numeric literals in [enum](https://json-schema.org/understanding-json-schema/reference/enum#enumerated-values) do survive: `{ "enum": [1, 2, 3] }` becomes `1 | 2 | 3`
 (see [Literals](/core-features/json-schema/literals)). For ranges, generate runtime checks with the
 [AJV validators plugin](/guide/plugins/ajv-validators). It validates the same schema, bounds included,
 and narrows the value to the generated type.
@@ -54,4 +54,7 @@ and narrows the value to the generated type.
 
 - [Primitives](/core-features/json-schema/primitives)
 - [Strings](/core-features/json-schema/strings)
-- [Arrays and tuples](/core-features/json-schema/arrays-and-tuples): `minItems` and `maxItems` do shape the type.
+- [Arrays and tuples](/core-features/json-schema/arrays-and-tuples): [minItems](https://json-schema.org/understanding-json-schema/reference/array#length) and [maxItems](https://json-schema.org/understanding-json-schema/reference/array#length) do shape the type.
+- [Numeric types](https://json-schema.org/understanding-json-schema/reference/numeric)
+- [Enumerated values](https://json-schema.org/understanding-json-schema/reference/enum)
+- [JSON Schema array](https://json-schema.org/understanding-json-schema/reference/array)

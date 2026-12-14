@@ -1,6 +1,8 @@
 import { GradientButton } from '@codegena/ui-unified/buttons';
 import type Link from '@docusaurus/core/lib/client/exports/Link';
-import { alpha, styled } from '@mui/material/styles';
+import { styled } from '@mui/material/styles';
+
+import { getDocumentationSurfaceGradient } from '../appearance';
 
 // language=postcss
 export const PaginatorNavLinkStyles = styled(GradientButton<typeof Link>)(({ theme }) => `
@@ -54,12 +56,7 @@ export const PaginatorNavLinkStyles = styled(GradientButton<typeof Link>)(({ the
       @media (hover: hover) {
         &:hover {
           background-color: transparent;
-          background-image: linear-gradient(
-            90deg,
-            ${alpha(theme.palette.info.light, 0.5)},
-            ${alpha(theme.palette.primary.light, 0.5)},
-            ${alpha(theme.palette.secondary.light, 0.5)}
-          );
+          background-image: ${getDocumentationSurfaceGradient(theme, 0.5)};
           border-color: transparent;
         }
 

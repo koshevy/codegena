@@ -8,7 +8,7 @@ import { DocsAlert, DocsInlineCode } from '@codegena/ui-unified/docs';
 
 import { SchemaOutputTabs } from '@site/src/schema-output-tabs';
 
-Most generators turn `pattern` into `string` and stop there. Codegena reads the regular expression and
+Most generators turn [pattern](https://json-schema.org/understanding-json-schema/reference/string#regexp) into `string` and stop there. Codegena reads the regular expression and
 builds a TypeScript template literal type from it. Fixed text stays fixed, alternatives become unions,
 and the parts TypeScript cannot describe become `${string}`.
 
@@ -51,7 +51,7 @@ The compiler now rejects `'property.update.x'` and accepts `'event.assign.x'`, b
 
 ## Patterned keys
 
-The same conversion applies to object keys described by `patternProperties` and `propertyNames`:
+The same conversion applies to object keys described by [patternProperties](https://json-schema.org/understanding-json-schema/reference/object#patternProperties) and [propertyNames](https://json-schema.org/understanding-json-schema/reference/object#propertyNames):
 
 <SchemaOutputTabs>
 
@@ -99,7 +99,10 @@ For such a pattern the generated guard rejects every value, and Codegena reports
 
 ## Related
 
-- [Strings](/core-features/json-schema/strings): `format` and length limits.
-- [Objects](/core-features/json-schema/objects): `patternProperties` and `propertyNames`.
+- [Strings](/core-features/json-schema/strings): [format](https://json-schema.org/understanding-json-schema/reference/type#format) and length limits.
+- [Objects](/core-features/json-schema/objects): [patternProperties](https://json-schema.org/understanding-json-schema/reference/object#patternProperties) and [propertyNames](https://json-schema.org/understanding-json-schema/reference/object#propertyNames).
 - [Diagnostics and logging](/core-features/architecture/diagnostics-and-logging)
 - [Security](/quality/security)
+- [JSON Schema string](https://json-schema.org/understanding-json-schema/reference/string)
+- [JSON Schema object](https://json-schema.org/understanding-json-schema/reference/object)
+- [Type-specific keywords](https://json-schema.org/understanding-json-schema/reference/type)

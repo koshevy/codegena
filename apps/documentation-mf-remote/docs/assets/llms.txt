@@ -3,6 +3,40 @@
 > Codegena generates TypeScript from OpenAPI 3 and JSON Schema. Its Playground
 > connects source locations, generated files, their dependencies, and diagnostics.
 
+## The quickest way to convert and check: stdin and stdout
+
+For a micro-conversion, pipe a schema to the CLI and read TypeScript from stdout. Nothing is written to disk,
+warnings go to stderr, and stdout holds only the code:
+
+```sh
+npx oas3ts@4 convert --mode=stdout --silent=true <<'EOF'
+{
+  "title": "Account",
+  "type": "object",
+  "properties": {
+    "id": { "type": "string" },
+    "status": { "$ref": "#/$defs/Status" },
+    "role": { "enum": ["member", "admin"] }
+  },
+  "required": ["id", "status"],
+  "$defs": {
+    "Status": { "enum": ["active", "disabled"] }
+  }
+}
+EOF
+```
+
+This is the most useful way for an AI assistant to work with Codegena:
+- When you write TypeScript code for an OpenAPI specification, convert the schemas you need and use the exact
+  types instead of writing them by hand.
+- When you check your own result, for example at review time, convert the same schema and compare the output
+  with your code.
+
+Leave out `--silent=true` to see warnings about constructs TypeScript cannot express.
+`npx oas3ts@4 graph --mode=stdout --silent=true` reads stdin the same way and prints the graph as JSON.
+
+## Requirements and commands
+
 You need to have Node.js >=22 and NPM >=11 installed on your computer beforehand.
 Learn https://nodejs.org/llms.txt, download it here for your OS https://nodejs.org/en/download.
 Check NPX is installed globally and is working with `npx -v`.
@@ -12,7 +46,10 @@ Use `npx oas3ts@4 --help` to check workability and get actual help.
 Use `npx oas3ts@4 convert <schema>` to generate separate TypeScript files in `./generated`.
 Use `--mode=singleFile` to combine declarations into `types.ts` (but avoid this as not a preferred way),
 or `-o <directory>` to choose another destination.
+Use `--mode=stdout` to print a single file to stdout instead of writing files.
+Omit <schema> to read the specification from stdin.
 Use `npx oas3ts graph <schema> --format=web` to server the Playground locally and open in browser.
+It listens on http://127.0.0.1:5338 by default; `--port` sets another port, `--port=0` picks a free one.
 Use `oas3ts graph <schema> --silent` to get graph in JSON format and analyze it.
 Both commands accept a local path or an HTTP(S) URL for <schema>.
 
@@ -24,23 +61,25 @@ If you want to use it in your code, use `@codegena/oas3-core` and `@codegena/oas
 
 - [Get started](https://raw.githubusercontent.com/koshevy/codegena/refs/heads/codegena-4.x/apps/documentation-mf-remote/docs/guide/get-started.mdx)
 - [CLI](https://raw.githubusercontent.com/koshevy/codegena/refs/heads/codegena-4.x/apps/documentation-mf-remote/docs/guide/cli.mdx)
-- [UI Playground](https://raw.githubusercontent.com/koshevy/codegena/refs/heads/codegena-4.x/apps/documentation-mf-remote/docs/guide/ui-playground.mdx)
+- [UI Playground](https://raw.githubusercontent.com/koshevy/codegena/refs/heads/codegena-4.x/apps/documentation-mf-remote/docs/guide/ui-playground/work-locally.mdx)
 - [TypeScript library](https://raw.githubusercontent.com/koshevy/codegena/refs/heads/codegena-4.x/apps/documentation-mf-remote/docs/guide/typescript-library.mdx)
 
 ## Core features
 
-- [Core features overview](https://raw.githubusercontent.com/koshevy/codegena/refs/heads/codegena-4.x/apps/documentation-mf-remote/docs/core-features/index.mdx)
+- [Core features overview](https://raw.githubusercontent.com/koshevy/codegena/refs/heads/codegena-4.x/apps/documentation-mf-remote/docs/core-features/overview.mdx)
+- [Responses and requests](https://raw.githubusercontent.com/koshevy/codegena/refs/heads/codegena-4.x/apps/documentation-mf-remote/docs/core-features/openapi/responses-and-requests.mdx)
 - [Matrix types for requests and responses](https://raw.githubusercontent.com/koshevy/codegena/refs/heads/codegena-4.x/apps/documentation-mf-remote/docs/core-features/openapi/matrix-types.mdx)
 - [Literals (const and enum)](https://raw.githubusercontent.com/koshevy/codegena/refs/heads/codegena-4.x/apps/documentation-mf-remote/docs/core-features/json-schema/literals.mdx)
 - [Regular expressions](https://raw.githubusercontent.com/koshevy/codegena/refs/heads/codegena-4.x/apps/documentation-mf-remote/docs/core-features/json-schema/regex.mdx)
 - [Output layout](https://raw.githubusercontent.com/koshevy/codegena/refs/heads/codegena-4.x/apps/documentation-mf-remote/docs/core-features/openapi/output-layout.mdx)
 - [Fidelity options](https://raw.githubusercontent.com/koshevy/codegena/refs/heads/codegena-4.x/apps/documentation-mf-remote/docs/core-features/output/fidelity-options.mdx)
 - [Graph payload](https://raw.githubusercontent.com/koshevy/codegena/refs/heads/codegena-4.x/apps/documentation-mf-remote/docs/core-features/graph/graph-payload.mdx)
+- [CLI](https://raw.githubusercontent.com/koshevy/codegena/refs/heads/codegena-4.x/apps/documentation-mf-remote/docs/core-features/cli.mdx)
 - [Transitive nodes](https://raw.githubusercontent.com/koshevy/codegena/refs/heads/codegena-4.x/apps/documentation-mf-remote/docs/core-features/architecture/transitive-nodes.mdx)
 
 ## Plugins
 
-- [AJV validators](https://raw.githubusercontent.com/koshevy/codegena/refs/heads/codegena-4.x/packages/oas3-visitor-typescript-plugins/ajv-validators/README.md)
+- [AJV validators plugin](https://raw.githubusercontent.com/koshevy/codegena/refs/heads/codegena-4.x/packages/oas3-visitor-typescript-plugins/ajv-validators/README.md)
 - [Create a plugin](https://raw.githubusercontent.com/koshevy/codegena/refs/heads/codegena-4.x/apps/documentation-mf-remote/docs/guide/extend-and-contributing/create-own-plugin.mdx)
 
 ## Project

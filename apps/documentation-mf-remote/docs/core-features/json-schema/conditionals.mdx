@@ -8,7 +8,7 @@ import { DocsAlert } from '@codegena/ui-unified/docs';
 
 import { SchemaOutputTabs } from '@site/src/schema-output-tabs';
 
-`if`, `then` and `else` make part of a schema depend on a value. Codegena turns them into a union of two
+The [if](https://json-schema.org/understanding-json-schema/reference/conditionals#ifthenelse), [then](https://json-schema.org/understanding-json-schema/reference/conditionals#ifthenelse) and [else](https://json-schema.org/understanding-json-schema/reference/conditionals#ifthenelse) keywords make part of a schema depend on a value. Codegena turns them into a union of two
 variants: one where the condition holds and `then` applies, and one where it does not and `else` applies.
 
 <SchemaOutputTabs>
@@ -60,10 +60,85 @@ The option `useConditionalIfThenElseDeclaration` emits a generic declaration ins
 <DocsAlert severity="warning">
   The generic form is experimental. When another declaration references it, the reference is currently
   generated without type arguments and does not compile. Prefer the default union form.
+
+  The selectable generic is most useful together with native type guards. They will be provided later
+  as a plugin. See [Roadmap and status](/roadmap-and-status) to track its progress.
 </DocsAlert>
+
+<SchemaOutputTabs>
+
+```json
+{
+  "title": "Delivery",
+  "type": "object",
+  "required": ["method"],
+  "properties": { "method": { "enum": ["courier", "pickup"] } },
+  "if": { "properties": { "method": { "const": "courier" } } },
+  "then": { "required": ["address"], "properties": { "address": { "type": "string" } } },
+  "else": { "required": ["store"], "properties": { "store": { "type": "string" } } }
+}
+```
+
+```typescript
+/**
+ * ## Delivery
+ */
+export type Delivery<
+  TPart extends 'base' | 'if' | 'then' | 'else' | 'result',
+  TRealPart extends Delivery<'base', TRealPart> = {
+    method: 'courier' | 'pickup';
+  },
+> = TPart extends 'base'
+  ? {
+      method: 'courier' | 'pickup';
+    }
+  : TPart extends 'if'
+    ? {
+        method?: 'courier';
+      }
+    : TPart extends 'then'
+      ? {
+          address: string;
+        }
+      : TPart extends 'else'
+        ? {
+            store: string;
+          }
+        : TPart extends 'result'
+          ? ConditionalResultType<
+              Delivery<'base', TRealPart>,
+              TRealPart,
+              Delivery<'if', TRealPart>,
+              Delivery<'then', TRealPart>,
+              Delivery<'else', TRealPart>
+            >
+          : never;
+
+type ConditionalResultType<
+  TBasePart,
+  TRealPart extends TBasePart,
+  TConditionPart,
+  TPositiveCase,
+  TNegativeCase,
+> = TRealPart & (TRealPart extends TConditionPart ? TPositiveCase : TNegativeCase);
+```
+
+</SchemaOutputTabs>
+
+The first argument selects a part. With `result`, the second argument is the actual shape of the value, and
+the matching branch is added to it:
+
+```typescript
+type CourierDelivery = Delivery<'result', { method: 'courier' }>;
+// { method: 'courier' } & { address: string }
+
+type PickupDelivery = Delivery<'result', { method: 'pickup' }>;
+// { method: 'pickup' } & { store: string }
+```
 
 ## Related
 
 - [Negation](/core-features/json-schema/negation)
 - [Unions](/core-features/json-schema/unions)
 - [Fidelity options](/core-features/output/fidelity-options)
+- [Conditional schema validation](https://json-schema.org/understanding-json-schema/reference/conditionals)

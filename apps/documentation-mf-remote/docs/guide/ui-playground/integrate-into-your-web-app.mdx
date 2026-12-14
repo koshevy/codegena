@@ -1,0 +1,95 @@
+---
+title: Integrate into your web app
+---
+
+import { DocsAlert } from '@codegena/ui-unified/docs';
+
+Your developer portal or internal dashboard may already show the API with Swagger UI, Redoc or another OpenAPI
+viewer. Add the Codegena Playground next to it, and your users can explore the TypeScript generated from the same
+specification, with its files, relations and warnings.
+
+<DocsAlert severity="warning">
+  The Playground packages are not published to npm yet. This page describes the API that the Codegena site uses
+  today. It may change before the first public release.
+</DocsAlert>
+
+## Use as a React component
+
+`Playground` from `@codegena/playground-ui/playground` is the whole Playground in one component. Its styles are
+built in, so there is no stylesheet to import. It needs two things:
+
+- `graph`: the graph payload of your specification. Build it with the CLI, for example
+  `npx oas3ts graph api.json --silent=true > api.graph.json`.
+- `sourceSchemaText`: the text of the same specification.
+
+```tsx
+import { Playground } from '@codegena/playground-ui/playground';
+
+export function ApiPlayground({ graph, specificationText }) {
+  return <Playground graph={graph} sourceSchemaText={specificationText} />;
+}
+```
+
+The editors run on Monaco, so set it up once in your build:
+
+- **Webpack or Rspack.** Add the options from `@codegena/ui-unified/monaco-webpack` to the build configuration,
+  and call `initializeMonaco` from `@codegena/ui-unified/monaco-bootstrap` before the Playground mounts.
+- **Vite.** Merge `createMonacoViteConfig()` from `@codegena/ui-unified/monaco-vite` into the Vite config, and
+  import `@codegena/ui-unified/monaco-workers` once before the Playground mounts.
+
+## Provide a branded theme
+
+The Playground follows a light or dark theme mode:
+
+- `defaultThemeMode` sets the mode for a first visit, before the user picks one.
+- To share the mode with your app, wrap the Playground in `PlaygroundAppearanceProvider` from
+  `@codegena/playground-ui/appearance` and pass it `mode` and `onModeChange`.
+- `hideHeaderThemeOptionsButton` hides the Playground's own theme switcher when your app has one.
+
+<DocsAlert severity="secondary">Custom brand colors and fonts are not supported yet.</DocsAlert>
+
+## Custom styles and white labelling
+
+These props fit the Playground header into your app:
+
+- `homeLink` sets where the wordmark leads, with an `href` or an `onClick`.
+- `hideHeaderGithubIcon` hides the GitHub link.
+- `onSandwichButtonClick` adds a menu button that opens your own navigation.
+- `persistenceKey` sets the local storage key for the saved layout and preferences. Pass `null` to save nothing.
+
+<DocsAlert severity="secondary">
+  Replacing the Codegena wordmark and overriding the Playground styles are not supported yet.
+</DocsAlert>
+
+## Use as a Module Federation remote
+
+The Playground also ships as the Module Federation remote `playground_mf_remote`. Its `./App` module converts the
+specification in the browser, so you don't need to build the graph yourself:
+
+- `createAppRouter(appBuildId)` creates the router once. Pass it to `App`, and dispose of it when the remote
+  unmounts.
+- `App` takes the `router`, and optionally `appearance` (`mode` and `onModeChange`) and `onSandwichButtonClick`.
+- To open a specification, navigate to `/playground/<specUrl>`, where `specUrl` is the encoded URL of the
+  specification, such as `/playground/%2Fspecifications%2Fapi.json`.
+
+The specification must be served from the same origin as your app. Your app must also serve the remote's compiled
+browser-service assets from its own origin, because the browser services reject handlers from other origins.
+
+## Wrap in a React route
+
+To keep routing in your app, import `createSpecificationLoader` and `loadPlaygroundView` from the remote instead
+of `App`:
+
+1. Add a route such as `/playground/:specUrl` to your router.
+2. Use `createSpecificationLoader(appBuildId)` as its loader. It reads `specUrl` from the route, converts the
+   specification and aborts the conversion when the user leaves.
+3. Render the component that `loadPlaygroundView()` resolves to, and pass it the loaded `specification`, the
+   `appearance` and `onSandwichButtonClick`.
+
+This is how the Codegena site embeds the Playground: its own `/playground/:specUrl` route loads the remote and
+keeps navigation in the site's router.
+
+## Related
+
+- [Work locally](./work-locally.mdx)
+- [Graph payload](/core-features/graph/graph-payload)

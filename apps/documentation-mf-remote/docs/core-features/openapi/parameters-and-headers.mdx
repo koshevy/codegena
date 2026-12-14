@@ -3,7 +3,7 @@ title: Parameters and headers
 slug: /core-features/openapi/parameters-and-headers
 ---
 
-Parameters in OpenAPI are a flat list, each with a location: `path`, `query` or `header`. Codegena groups
+[Parameters](https://spec.openapis.org/oas/v3.1.2.html#parameter-object) in OpenAPI are a flat list, each with a [location](https://spec.openapis.org/oas/v3.1.2.html#parameter-locations): `path`, `query` or `header`. Codegena groups
 them by location into one object type per group, so a client can build or check a whole group at once.
 
 ## Path and query parameters
@@ -19,8 +19,8 @@ export interface QueryParametersGetMixed {
 }
 ```
 
-Required parameters are required members. Parameter schemas go through the same conversion as any other
-schema, including references to components.
+[Required](https://spec.openapis.org/oas/v3.1.2.html#parameter-required) parameters are required members. Parameter [schemas](https://spec.openapis.org/oas/v3.1.2.html#parameter-schema) go through the same conversion as any other
+schema, including [references](https://spec.openapis.org/oas/v3.1.2.html#reference-object) to [components](https://spec.openapis.org/oas/v3.1.2.html#components-object).
 
 ## Request headers
 
@@ -38,7 +38,7 @@ export type RequestId = `req-${string}`;
 
 ## Response headers
 
-Response headers belong to a specific status. Codegena never merges headers from different responses.
+[Response headers](https://spec.openapis.org/oas/v3.1.2.html#response-headers) belong to a specific status. Codegena never merges headers from different responses.
 They get their own declaration and file, selected by status like a [matrix type](/core-features/openapi/matrix-types):
 
 ```typescript
@@ -74,3 +74,8 @@ the generated types.
 - [Matrix types](/core-features/openapi/matrix-types)
 - [Operations and naming](/core-features/openapi/operations-and-naming)
 - [Objects](/core-features/json-schema/objects)
+- [Parameter Object](https://spec.openapis.org/oas/v3.1.2.html#parameter-object)
+- [Response Object](https://spec.openapis.org/oas/v3.1.2.html#response-object)
+- [Header Object](https://spec.openapis.org/oas/v3.1.2.html#header-object)
+- [Reference Object](https://spec.openapis.org/oas/v3.1.2.html#reference-object)
+- [Components Object](https://spec.openapis.org/oas/v3.1.2.html#components-object)

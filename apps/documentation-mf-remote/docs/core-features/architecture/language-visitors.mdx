@@ -4,12 +4,12 @@ slug: /core-features/architecture/language-visitors
 ---
 
 The part of Codegena that writes code is a **visitor**: an object that receives transitive nodes and returns
-code for them. `UltimateParser` in `@codegena/oas3-core` walks the nodes, contains cycles, and asks the
-visitor to render each one. TypeScript is the visitor that ships today; the contract does not depend on it.
+code for them. [UltimateParser](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-core/ultimate-parser/ultimate-parser.ts#L32) in `@codegena/oas3-core` walks the nodes, contains cycles, and asks the
+visitor to render each one.
 
 ## The contract
 
-An `UltimateParserVisitor` implements a small set of methods:
+The [UltimateParserVisitor](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-core/ultimate-parser/ultimate-parser-visitor.ts#L93) interface declares a small set of methods. Every visitor implements the required ones:
 
 | Method | Purpose |
 | --- | --- |
@@ -19,25 +19,59 @@ An `UltimateParserVisitor` implements a small set of methods:
 | `createFallbackType` | A safe type for a node that cannot be rendered |
 | `getProgrammingLanguageInfo` | Language name and version, recorded in the graph |
 | `prepareToRender` (optional) | Reset state before a new run |
+| `setPrimaryGroups` (optional) | Receive the results of the first visitor before rendering |
 
-Each result carries its AST, its dependencies and its transitive node. The visitor owns file names, import
-syntax and formatting; the parser owns traversal and recursion.
+Each implementation decides how to render: file names, import syntax and
+formatting are up to it, while `UltimateParser` handles traversal and recursion. Each rendered result carries its AST,
+its dependencies and its transitive node.
+
+### Not tied to TypeScript
+
+The interface does not depend on TypeScript or its AST. Two type parameters say what a visitor works with:
+
+- `TAstObject` is a node of the syntax tree in the target language.
+- `TSourceFileObject` is the object that holds one output file.
+
+`TypescriptParserVisitor` uses TypeScript's own `Node` and `SourceFile` here. A visitor for Kotlin, for example, would
+use the AST types of a Kotlin code generator instead. So any language can be supported by writing a new visitor.
+
+Today TypeScript is the only language that is implemented. It is the main solution and the working model for the
+contract.
 
 ## Inside the TypeScript visitor
 
-`TypescriptParserVisitor` is itself a chain of small visitor functions, tried in order: OpenAPI document,
+The TypeScript implementation, [TypescriptParserVisitor](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-visitor-typescript/src/typescript-parser-visitor.ts#L40), is itself a chain of small visitor functions, tried in order: OpenAPI document,
 operation, request, response, response headers, content, `not`, `const`/`enum`, `if`, multi-type, `oneOf`/
 `anyOf`/`allOf`, reference, array, boolean, number, null, string and object. The first one that accepts a node
 renders it. Code is built as a TypeScript AST and printed at the end, then formatted.
 
+The source of [these visitor functions](https://github.com/koshevy/codegena/tree/codegena-4.x/packages/oas3-visitor-typescript/src/visitors) is on GitHub.
+
 ## Several visitors in one run
 
-`jsonSchemaToTypescript` accepts extra visitors after the TypeScript one. They render the same transitive
-nodes, and a visitor can receive the TypeScript results first to link to them. This is how
+The main exported function of `@codegena/oas3-visitor-typescript` is
+[jsonSchemaToTypescript](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-visitor-typescript/src/json-schema-to-typescript.ts#L21). It reads a schema and returns the generated files.
+It always runs the TypeScript visitor, and you can pass extra visitors after the schema props:
+
+```typescript
+import { jsonSchemaToTypescript } from '@codegena/oas3-visitor-typescript';
+
+const files = await jsonSchemaToTypescript(
+  { jsoncTextData, srcFileId: 'api.json', mode: 'separateFiles' },
+  [new MyVisitor()],
+);
+```
+
+The extra visitors render the same transitive nodes, and a visitor can receive the TypeScript results first, through `setPrimaryGroups`, to link to them. This is how
 [plugins](/core-features/architecture/plugins) work.
+
+For a smaller implementation example, see
+[TypescriptTypeguardParserVisitor](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-visitor-typescript-plugins/ajv-validators/typescript-typeguard-parser-visitor.ts#L49)
+from the AJV validators plugin. It implements the same contract and links its guards to the TypeScript results.
 
 ## Related
 
 - [Transitive nodes](/core-features/architecture/transitive-nodes)
 - [Plugins](/core-features/architecture/plugins)
+- [UltimateParserVisitor declaration](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-core/ultimate-parser/ultimate-parser-visitor.ts#L93)
 - [Create own plugin](/guide/extend-and-contributing/create-own-plugin)

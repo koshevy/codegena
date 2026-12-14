@@ -109,7 +109,7 @@ test('DOCS-15 — docs navigation preserves order and reading styles @desktop-me
     await expect(sidebarColumn).toHaveCSS('border-right-width', '0px');
     await expect(toc).toHaveCSS('border-left-width', '0px');
     await expect(sidebar).toHaveCSS('padding-right', '16px');
-    await expect(sections.locator(':scope > div > a')).toHaveText([
+    await expect(sections.locator(':scope > div > .menu__link')).toHaveText([
       'Overview',
       'Core features',
       'Guide',

@@ -5,25 +5,31 @@ slug: /core-features/openapi/operations-and-naming
 
 import { DocsAlert } from '@codegena/ui-unified/docs';
 
-An OpenAPI document is a set of HTTP operations, not one big schema. Codegena reads each operation as an
-entry point with its method, path, parameters, request and responses, and gives every generated type a
+An OpenAPI document is a set of HTTP [operations](https://spec.openapis.org/oas/v3.1.2.html#operation-object), not one big schema. Codegena reads each operation as an
+entry point with its method, [path](https://spec.openapis.org/oas/v3.1.2.html#paths-object), [parameters](https://spec.openapis.org/oas/v3.1.2.html#operation-parameters),
+[request](https://spec.openapis.org/oas/v3.1.2.html#operation-request-body) and [responses](https://spec.openapis.org/oas/v3.1.2.html#operation-responses), and gives every generated type a
 stable name derived from the operation.
 
 ## Names come from `operationId`
 
-The `operationId` is split into parts at punctuation, and every part contributes to the PascalCase name.
-`-` and `_` split only when the ID also contains an uppercase letter or letters next to digits; otherwise
-they stay inside a word.
+The [operationId](https://spec.openapis.org/oas/v3.1.2.html#operation-id) gives an operation its name in types and its
+directory in [separate-file output](/core-features/openapi/output-layout):
 
-| `operationId` | Name used in types |
-| --- | --- |
-| `getMixed` | `GetMixed`, for example `ResponseGetMixed` |
-| `actions/delete-artifact` | `ActionsDeleteArtifact` |
-| `actions.delete_request` | `ActionsDeleteRequest` |
-| `delete.artifact` | `DeleteArtifact` |
+| Operation ID | Name in types | Directory |
+| --- | --- | --- |
+| `getPet` | `GetPet` | `get-pet/` |
+| `find-pets` | `FindPets` | `find-pets/` |
+| `orders/get-by-id` | `OrdersGetById` | `orders/get-by-id/` |
+| `orders.cancel_order` | `OrdersCancelOrder` | `orders/cancel-order/` |
+| `getOrder-byId` | `GetOrderById` | `get-order/by-id/` |
+| `2fa/enable` | `Api2FaEnable` | `2-fa/enable/` |
 
-The same parts become [directories](/core-features/openapi/output-layout) in separate-file output.
-Names that would start with a digit get an `Api` prefix so they stay valid identifiers.
+**Names.** Codegena takes all the words of the ID and joins them, each with a capital letter. A TypeScript name cannot
+start with a digit, so `2fa/enable` gets the prefix `Api`.
+
+**Directories.** A `/` or `.` starts a new directory. A `-` or `_` normally does not: `find-pets` is one directory. But if
+the ID also has capital letters, as in `getOrder-byId`, or a digit next to a letter, as in `get_order_v2`, then `-` and
+`_` start a new directory too.
 
 ## Operations without an ID
 
@@ -33,10 +39,61 @@ Without an `operationId`, the name comes from the method and path, and Codegena 
 WARN: OpenAPI operation GET /health/{cluster_id} has no operationId; used "GetHealthClusterId".
 ```
 
-## Document name
+## Requests and responses
 
-The root namespace is named after `info.title`, for example `ArtifactsApi` for "Artifacts API". If the
-title is missing, the source file name is used instead.
+Codegena turns each part of an operation into its own data type: the request, the responses, the parameters and the
+headers. The response type is always there; the others appear when the operation has that part. The operation name is
+the key part of their names. For `createPet`:
+
+| Part | Type |
+| --- | --- |
+| Request | `RequestCreatePet` |
+| Responses | `ResponseCreatePet` |
+| Response headers | `ResponseHeadersCreatePet` |
+| Path parameters | `PathParametersCreatePet` |
+| Query parameters | `QueryParametersCreatePet` |
+| Request headers | `RequestHeadersCreatePet` |
+
+Such a type can refer to other types, like `Pet` from the components, or contain its declaration inline:
+
+```typescript
+const created: ResponseCreatePet<201> = { id: '1', name: 'Rex' }; // Pet
+const failed: ResponseCreatePet<400, 'application/json'> = { message: 'No name' }; // { message: string }
+```
+
+See [Responses and requests](/core-features/openapi/responses-and-requests) for how the bodies are extracted, and
+[Parameters and headers](/core-features/openapi/parameters-and-headers) for the rest.
+
+## One namespace for the whole API
+
+Codegena wraps the types of the whole document in one TypeScript namespace. Its name comes from [info.title](https://spec.openapis.org/oas/v3.1.2.html#info-title):
+"Artifacts API" becomes `ArtifactsApi`. In separate-file output, you will find it in the root `index.ts`, shortened
+here:
+
+```typescript
+export namespace ArtifactsApi {
+  export namespace Artifacts {
+    export type Artifact = _Artifacts.Artifact;
+    // ...
+  }
+  export namespace Lib {
+    export type Artifact = _Artifacts.Artifact;
+  }
+}
+
+export type { ArtifactsApi as default };
+```
+
+So you can reach any type of the API through a single import:
+
+```typescript
+import type ArtifactsApi from './generated';
+
+const artifact: ArtifactsApi.Lib.Artifact = { id: '42' };
+```
+
+In single-file output, the same namespace is a named export: `import type { ArtifactsApi }`. If the document has no
+`info.title`, the name comes from the source file: `pet-store.json` gives `PetStore`.
 
 ## Original information is kept
 
@@ -70,14 +127,22 @@ export namespace GetMixed {
 ```
 
 Each operation namespace exposes its parameters, request, response and headers, plus a `Lib` namespace with
-the component schemas it uses. `summary` is preferred over `title` for descriptions.
+the [component schemas](https://spec.openapis.org/oas/v3.1.2.html#components-schemas) it uses. For descriptions,
+[summary](https://spec.openapis.org/oas/v3.1.2.html#operation-summary) is preferred over `title`.
 
 <DocsAlert severity="warning">
-  Webhooks and callbacks are not converted yet.
+  [Webhooks](https://spec.openapis.org/oas/v3.1.2.html#oas-webhooks) and [callbacks](https://spec.openapis.org/oas/v3.1.2.html#operation-callbacks) are not converted yet.
+  See [Roadmap and status](/roadmap-and-status) to track when they are ready.
 </DocsAlert>
 
 ## Related
 
+- [Responses and requests](/core-features/openapi/responses-and-requests)
 - [Matrix types](/core-features/openapi/matrix-types)
 - [Parameters and headers](/core-features/openapi/parameters-and-headers)
 - [Output layout](/core-features/openapi/output-layout)
+- [OpenAPI Object](https://spec.openapis.org/oas/v3.1.2.html#openapi-object)
+- [Info Object](https://spec.openapis.org/oas/v3.1.2.html#info-object)
+- [Paths Object](https://spec.openapis.org/oas/v3.1.2.html#paths-object)
+- [Operation Object](https://spec.openapis.org/oas/v3.1.2.html#operation-object)
+- [Components Object](https://spec.openapis.org/oas/v3.1.2.html#components-object)

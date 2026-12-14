@@ -56,7 +56,8 @@ npm exec -- nx run cli-delivery-e2e:e2e --dontSkipTestsForWindows=true --testNam
 - **PUB-04** checks the greeting, copyable Glide example, commands, and options
   in `oas3ts --help`. The example uses color when enabled and appears only in
   root help. Running `oas3ts` without arguments shows the same help, suggests a
-  command, and exits with code 1.
+  command, and exits with code 1. An unknown command shows root help on stderr,
+  and a missing schema shows help for the selected command.
   [Help tests](src/help.spec.ts)
 - **PUB-05** checks the required schema, verifies that `--schemaFilePath`
   produces separate files by default, and compares explicit single-file

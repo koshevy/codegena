@@ -64,9 +64,15 @@ and `Company` refer to each other:
 
 ## Design choices
 
-- **Framework-neutral.** The payload has no positions or sizes. It follows React Flow's sub-flow model, files
-  as containers and declarations as their children, but any view can compute its own layout.
-- **Every visitor in one graph.** Types and plugin output, such as AJV guards, share the graph and link to each
+- **Ready for visualization tools.** The payload uses the same shape as common graph UI libraries, so a view can
+  show it with little or no conversion. This keeps UI tools simple to build and support. The base is the
+  [React Flow data model](https://reactflow.dev/api-reference/types/node): `nodes` and `edges`, where a node has an
+  `id` and `data`, and an edge has a `source` and a `target`. Files are containers and declarations are their
+  children, through `parentId`, as in React Flow's [sub flows](https://reactflow.dev/learn/layouting/sub-flows).
+- **No positions or sizes.** Nodes have no coordinates, width or height. A view is expected to lay the graph out
+  dynamically. The Playground does this with [ELK](https://eclipse.dev/elk/), through
+  [elkjs](https://github.com/kieler/elkjs), and any other view can use its own layout.
+- **Every visitor in one graph.** Types and plugin output, such as guards from the AJV validators plugin, share the graph and link to each
   other.
 - **Source-linked.** Declarations and logs carry locations in the specification, so a tool can move between code
   and schema.
@@ -92,5 +98,7 @@ const graph = await convertSourceToGraph(
 
 - [Search](/core-features/graph/search)
 - [Graph UI](/core-features/graph/graph-ui)
-- [CLI: graph](/core-features/cli/graph)
+- [CLI guide: explore the graph](/guide/cli#explore-the-graph)
 - [Browser and Node runtime](/core-features/architecture/browser-and-node-runtime)
+- [React Flow data model](https://reactflow.dev/api-reference/types/node)
+- [ELK](https://eclipse.dev/elk/)

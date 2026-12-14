@@ -6,9 +6,11 @@ import {
 import { createScrollbarColors } from '@codegena/ui-unified/scrolling';
 import Box from '@mui/material/Box';
 import { alpha, styled } from '@mui/material/styles';
-import { ChevronUp, SquareArrowUpRightExit } from 'lucide-static';
+import { ChevronUp } from 'lucide-static';
 
 import { getDocumentationContentsCss } from './documentation-contents.styles';
+import { getDocumentationTableCss } from './documentation-table.styles';
+import { externalLinkCss } from './external-link.styles';
 
 // language=postcss
 export const DocumentationThemeStyles = styled(Box)(({ theme }) => {
@@ -73,6 +75,8 @@ export const DocumentationThemeStyles = styled(Box)(({ theme }) => {
     font-weight: 400;
     line-height: 1.6;
   }
+
+  ${getDocumentationTableCss(theme)}
 
   & .theme-doc-breadcrumbs:not(:has(.breadcrumbs__item--active)) {
     display: none;
@@ -174,17 +178,7 @@ export const DocumentationThemeStyles = styled(Box)(({ theme }) => {
     background: var(--documentation-sidebar-icon) center / contain no-repeat;
   }
 
-  & .documentation-sidebar-llms > .menu__link > svg {
-    background-color: currentcolor;
-    flex-shrink: 0;
-    margin-inline: auto 0;
-    mask: url("data:image/svg+xml,${encodeURIComponent(SquareArrowUpRightExit)}")
-      center / contain no-repeat;
-
-    use {
-      display: none;
-    }
-  }
+  ${externalLinkCss}
 
   & .documentation-sidebar-planned > .menu__link {
     align-items: start;

@@ -4,11 +4,11 @@ sidebar_label: Literals
 slug: /core-features/json-schema/literals
 ---
 
-import { DocsAlert, DocsInlineCode } from '@codegena/ui-unified/docs';
+import { DocsAlert } from '@codegena/ui-unified/docs';
 
 import { SchemaOutputTabs } from '@site/src/schema-output-tabs';
 
-`const` and `enum` describe exact values. Codegena turns them into literal types, and not only for strings
+The [const](https://json-schema.org/understanding-json-schema/reference/const#constant-values) and [enum](https://json-schema.org/understanding-json-schema/reference/enum#enumerated-values) keywords describe exact values. Codegena turns them into literal types, and not only for strings
 and numbers: any JSON value, including objects and arrays, keeps its exact shape.
 
 ## Objects and arrays
@@ -78,15 +78,15 @@ export type Untyped = false | null | -1;
 
 </SchemaOutputTabs>
 
-A literal wins over the declared `type`: `Status` is a union of three strings, not `string`. A schema with
+A literal wins over the declared [type: string](https://json-schema.org/understanding-json-schema/reference/type): `Status` is a union of three strings, not `string`. A schema with
 only `enum` needs no `type` at all, and its values may mix types.
 
 ## Literals in compositions
 
-`const` and `enum` together form one set of allowed values. Composition keywords work on that set:
+Together, `const` and `enum` form one set of allowed values. Composition keywords work on that set:
 
-- `allOf` keeps only the values every branch allows.
-- `not` removes values.
+- The [allOf](https://json-schema.org/understanding-json-schema/reference/combining#allOf) keyword keeps only the values every branch allows.
+- The [not](https://json-schema.org/understanding-json-schema/reference/combining#not) keyword removes values.
 - An empty set becomes `never`.
 
 <SchemaOutputTabs>
@@ -116,8 +116,9 @@ export type ActiveStatus = 'active';
 </SchemaOutputTabs>
 
 <DocsAlert severity="info">
-  At runtime, AJV compares <DocsInlineCode>const</DocsInlineCode> and <DocsInlineCode>enum</DocsInlineCode> values by deep equality,
-  so an object or array literal is checked as a whole.
+  Runtime validation comes from plugins, such as [Codegena's plugin supporting AJV](/guide/plugins/ajv-validators).
+  Each plugin may apply different or extended validation logic, but all of them are wrapped in Codegena's types,
+  which describe the most common case.
 </DocsAlert>
 
 ## Related
@@ -126,3 +127,7 @@ export type ActiveStatus = 'active';
 - [Objects](/core-features/json-schema/objects) and [Arrays and tuples](/core-features/json-schema/arrays-and-tuples)
 - [Intersections](/core-features/json-schema/intersections) and [Negation](/core-features/json-schema/negation)
 - [Type inference](/core-features/json-schema/type-inference)
+- [Constant values](https://json-schema.org/understanding-json-schema/reference/const)
+- [Enumerated values](https://json-schema.org/understanding-json-schema/reference/enum)
+- [Type-specific keywords](https://json-schema.org/understanding-json-schema/reference/type)
+- [Boolean JSON Schema combination](https://json-schema.org/understanding-json-schema/reference/combining)

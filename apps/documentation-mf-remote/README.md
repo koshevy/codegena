@@ -26,13 +26,13 @@ Webpack.
 
 Register `documentation_mf_remote` with your federation host, pointing its
 entry at the deployed `remoteEntry.js`. Mount it on `/docs/*` and serve the
-host HTML for article URLs. For a request to `/docs/core-features`,
+host HTML for article URLs. For a request to `/docs/core-features/overview`,
 load the module, preload the article without the `/docs` prefix, and pass
 the basename:
 
 ```tsx
 const documentation = await loadRemote('documentation_mf_remote/App');
-await documentation.initializeDocumentation('/core-features');
+await documentation.initializeDocumentation('/core-features/overview');
 
 const Documentation = documentation.default;
 
@@ -70,6 +70,9 @@ Its build includes the documentation assets; a second server is not required.
 
 The privacy and security pages are a starting point. Deployment-specific
 hosting and data-processing details must be reviewed before publication.
+
+Do not use inline code in table headers: it has styling issues there. Write plain
+text, such as `Operation ID`, and keep inline code for table cells.
 
 ## Verify
 

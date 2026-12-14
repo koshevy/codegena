@@ -1,29 +1,24 @@
 ---
 title: Codegena documentation
 displayed_sidebar: documentation
+hide_title: true
+hide_table_of_contents: true
 ---
 
-import { LegacyGetStartedRedirect } from '../src/navigation/legacy-get-started-redirect';
+import { DocsHome } from '@site/src/home';
+import { LegacyGetStartedRedirect } from '@site/src/navigation/legacy-get-started-redirect';
 
 <LegacyGetStartedRedirect />
 
-Codegena generates TypeScript from OpenAPI and JSON Schema. Explore a specification
-in the Playground or generate files for your project with the CLI or TypeScript library.
+<DocsHome>
 
-## Get started
+Codegena is a powerful, extensible code generator built around a compiler-like core. The core handles the
+hardest cases: [complex schemas](/core-features/json-schema/conditionals),
+[recursive types](/core-features/json-schema/references-and-recursion),
+[regular expressions turned into string literal types](/core-features/json-schema/regex), and more.
 
-- [Get started](/guide/get-started) walks through installation and your first conversion.
-- [CLI](/guide/cli) covers converting schemas from the command line.
-- [UI Playground](/guide/ui-playground) shows how to browse generated files and their relationships.
-- [TypeScript library](/guide/typescript-library) covers using the generator in your application.
+It is designed for advanced tooling. From the moment a schema is parsed, Codegena keeps
+[source-aware metadata](/core-features/architecture/source-aware-parsing) and joins it with everything that
+[plugins](/core-features/architecture/plugins) add.
 
-## Extend Codegena
-
-- Add precompiled validators to generated TypeScript with the [AJV validators plugin](/guide/plugins/ajv-validators).
-- [Create own plugin](/guide/extend-and-contributing/create-own-plugin) explains how to add another visitor.
-
-## Learn about the project
-
-- [Core features](/core-features) describes what Codegena can generate and explore.
-- [Roadmap and status](/roadmap-and-status) lists what is available and what is planned.
-- [Security](/quality/security) covers dependency checks and reporting vulnerabilities.
+</DocsHome>

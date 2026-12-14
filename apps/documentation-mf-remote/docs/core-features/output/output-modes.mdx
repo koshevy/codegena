@@ -3,16 +3,26 @@ title: Output modes
 slug: /core-features/output/output-modes
 ---
 
-Codegena writes the same declarations in one of two shapes. Pick the one that fits how you consume them.
+import { SchemaOutputTabs } from '@site/src/schema-output-tabs';
+
+Codegena writes the same declarations in one of two shapes. Pick the one that fits how you consume them. The CLI
+adds a third mode, `stdout`, which prints the single-file shape instead of writing it.
 
 | Mode | Result | Good for |
 | --- | --- | --- |
 | `separateFiles` (default) | One file per declaration or cycle, directory barrels, a root namespace | Applications, code review, large APIs |
 | `singleFile` | Everything in `types.ts`, no imports | Small schemas, copying into another project |
+| `stdout` (CLI only) | The `singleFile` result printed to stdout, nothing written to disk | Pipes, quick conversions, AI assistants |
 
 ```sh
+# One file per declaration (the default)
 npx oas3ts convert api.json -o generated --mode=separateFiles
+
+# Everything in generated/types.ts
 npx oas3ts convert api.json -o generated --mode=singleFile
+
+# One file printed to stdout, here redirected to types.ts
+npx oas3ts convert api.json --mode=stdout > types.ts
 ```
 
 ## Separate files
@@ -31,6 +41,30 @@ npx oas3ts convert api.json -o generated --mode=singleFile
 All declarations, helpers and namespaces go into `types.ts`, each exactly once. OpenAPI
 operations are grouped in the document namespace by tag.
 
+## Stdout mode
+
+`--mode=stdout` gives the same text as `singleFile`, printed to stdout. Warnings go to stderr, so the output can
+be piped or redirected as it is. With the specification read from stdin, a schema is converted
+without any files:
+
+<SchemaOutputTabs generatedLabel="Output" sourceLabel="Command">
+
+```sh
+echo '{ "title": "Tag", "enum": ["new", "sale"] }' | npx oas3ts convert --mode=stdout --silent=true
+```
+
+```typescript
+/**
+ * ## Tag
+ */
+export type Tag = 'new' | 'sale';
+```
+
+</SchemaOutputTabs>
+
+`graph` accepts the same mode and prints the graph of that single file. See
+[Direct stdio usage](/guide/cli#direct-stdio-usage) in the CLI guide.
+
 ## Compatibility
 
 Generated files are formatted with Prettier and compile with `verbatimModuleSyntax` enabled.
@@ -41,4 +75,5 @@ The published CLI is tested by compiling its complete output with TypeScript 5, 
 - [Output layout](/core-features/openapi/output-layout)
 - [References and recursion](/core-features/json-schema/references-and-recursion)
 - [Fidelity options](/core-features/output/fidelity-options)
-- [CLI: convert](/core-features/cli/convert)
+- [CLI guide: generate types](/guide/cli#generate-types)
+- [CLI guide: direct stdio usage](/guide/cli#direct-stdio-usage)
