@@ -13,7 +13,9 @@ export type SchemaConvertorAnchorOptions = UnknownOptions;
 
 const defaultOptions: SchemaConvertorAnchorOptions = {};
 
-/** Preserves a named, unconstrained schema as a referable type. */
+/**
+ * Preserves a named, unconstrained schema as a referable type.
+ */
 export class SchemaConvertorAnchor
   extends SchemaConvertorAbstract<SchemaConvertorAnchorOptions> {
   convert(): UnknownTransitiveNode | null {

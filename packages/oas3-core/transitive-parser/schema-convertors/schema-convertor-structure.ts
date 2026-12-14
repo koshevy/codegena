@@ -33,7 +33,10 @@ const defaultOptions: SchemaConvertorStructureOptions = {
 
 export class SchemaConvertorStructure
   extends SchemaConvertorAbstract<SchemaConvertorStructureOptions> {
-  /** Keeps recursive references attached to the structure being populated. */
+
+  /**
+   * Keeps recursive references attached to the structure being populated.
+   */
   private static readonly activeNodes = new WeakMap<
     Node,
     StructureTransitiveNode

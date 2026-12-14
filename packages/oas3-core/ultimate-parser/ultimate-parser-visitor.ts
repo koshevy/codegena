@@ -126,4 +126,12 @@ export interface UltimateParserVisitor<
    * Reset visitor-local state before a new group of roots is rendered.
    */
   prepareToRender?(): void;
+
+  /**
+   * Receive the first visitor's output groups before rendering.
+   * The first visitor receives an empty array.
+   */
+  setPrimaryGroups?(
+    groups: readonly UltimateParserVisitorResultGroup<TSourceFileObject, TAstObject>[],
+  ): void;
 }
