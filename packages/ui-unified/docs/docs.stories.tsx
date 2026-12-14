@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-import { DocsAlert, DocsInlineCode, DocsTabs } from './index';
+import { DocsAlert, DocsInlineCode, DocsTabs, DocsTerminal } from './index';
 
 const meta = {
   title: 'Docs/Article components',
@@ -30,5 +30,24 @@ export const Installation: Story = {
       </DocsAlert>
       <DocsTabs {...args} />
     </>
+  ),
+};
+
+const terminalOutput = [
+  '\u{1B}[33mWARN\u{1B}[39m: Property "minLength" at',
+  'components.schemas.Pet.properties.name was ignored.',
+  'TypeScript cannot represent string length constraints.',
+  'Encountered at:',
+  '\u{1B}[34m/Users/me/my-app/pets.json:22:19\u{1B}[39m',
+  'Generated 5 TypeScript file(s) in 0.05s.',
+].join('\n');
+
+export const Terminal: Story = {
+  render: () => (
+    <DocsTerminal
+      caption="An illustration, not a live session."
+      command="npx oas3ts convert pets.json"
+      output={terminalOutput}
+    />
   ),
 };

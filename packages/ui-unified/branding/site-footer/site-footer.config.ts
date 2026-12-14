@@ -15,7 +15,7 @@ export const siteFooterColumns: readonly SiteFooterColumnData[] = [
     label: 'Overview',
     links: [
       { label: 'Why Codegena?', href: '/overview/why' },
-      { label: 'Core features', href: '/core-features' },
+      { label: 'Core features', href: '/core-features/overview' },
       { label: 'Promising areas', href: '/overview/promising-areas' },
       { label: 'Roadmap and status', href: '/roadmap-and-status' },
     ],

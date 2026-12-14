@@ -2,7 +2,9 @@ import { styled } from '@mui/material/styles';
 import Tabs from '@mui/material/Tabs';
 
 export const DocsTabPanelStyles = styled('div')({
-  paddingBlock: '1rem',
+  // A margin collapses with the content's own one, so the gap below is not doubled.
+  marginBottom: '1rem',
+  paddingTop: '1rem',
 });
 
 // language=postcss

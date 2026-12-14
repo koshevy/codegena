@@ -6,3 +6,7 @@ export {
   type DocsIllustrationItem,
   type DocsIllustrationProps,
 } from './illustration';
+export {
+  DocsTerminal,
+  type DocsTerminalProps,
+} from './terminal';

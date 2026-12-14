@@ -15,4 +15,9 @@ export const DocsInlineCode = styled('code')(({ theme }) => `
     overflow-wrap: anywhere;
     padding: 0.12em 0.35em;
   }
+
+  h2 &:not(pre code) {
+    font-size: 0.8em;
+    vertical-align: text-bottom;
+  }
 `);
