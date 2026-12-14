@@ -59,9 +59,7 @@ export async function jsonSchemaToTypescript(
   ): Promise<UltimateParserVisitorResultGroup[]> {
     const primaryGroups = await previousGroups;
 
-    if ('setPrimaryGroups' in visitor && typeof visitor.setPrimaryGroups === 'function') {
-      visitor.setPrimaryGroups(primaryGroups ?? []);
-    }
+    visitor.setPrimaryGroups?.(primaryGroups ?? []);
 
     const rendered = mode === 'singleFile'
       ? [parser.renderAllTransitiveNodesInSingleFile(visitor, transitiveNodes)]
