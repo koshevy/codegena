@@ -130,7 +130,10 @@ export function getGuardPlan(node: TransitiveNode): GuardPlan | undefined {
   }
 
   if ([
-    'openApiDocument', 'entrypointRecord', 'responseContentRecord', 'contentTypeRecord',
+    'openApiDocument',
+    'entrypointRecord',
+    'responseContentRecord',
+    'contentTypeRecord',
   ].includes(node.type)) {
     return;
   }

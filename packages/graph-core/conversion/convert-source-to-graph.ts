@@ -53,13 +53,7 @@ export async function convertSourceToGraph<TAst extends object, TFile extends ob
   ): Promise<ResultGroup[]> {
     const primaryGroups = await previousGroups;
 
-    const setPrimaryGroups = 'setPrimaryGroups' in visitor
-      ? visitor.setPrimaryGroups
-      : undefined;
-
-    if (typeof setPrimaryGroups === 'function') {
-      setPrimaryGroups.call(visitor, primaryGroups ?? []);
-    }
+    visitor.setPrimaryGroups?.(primaryGroups ?? []);
 
     const groups = mode === 'singleFile'
       ? [parser.renderAllTransitiveNodesInSingleFile(visitor, nodes)]

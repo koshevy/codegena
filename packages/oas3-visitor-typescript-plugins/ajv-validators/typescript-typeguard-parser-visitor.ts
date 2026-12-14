@@ -26,6 +26,8 @@ import {
 import { renderGuards } from './render-guards';
 
 type Result = UltimateParserVisitorResult<Node>;
+type GuardModule = ReturnType<ReturnType<typeof createGuardCompiler>['renderModule']>;
+type GuardFile = GuardGroup & { relatedGroups: GuardGroup[] };
 type ParameterProperties = NonNullable<StructureTransitiveNode['properties']>;
 
 function declarationKey(node: TransitiveNode): object {
@@ -187,19 +189,30 @@ export class TypescriptTypeguardParserVisitor implements
     const guards = results.filter((item) => item.identifierName);
 
     const { conversion } = this;
-    let registration: Promise<void> | undefined;
+    const modules: GuardModule[] = [];
 
-    const registerGuardsOnce = (): Promise<void> => registration ??= registerGuards();
-
-    const groups = guards.map((guard) => (
-      this.renderGuardFile(guard.relativeFilePath, [guard], registerGuardsOnce)
+    const groups = guards.map((guard, index) => (
+      this.renderGuardFile(guard.relativeFilePath, [guard], () => modules[index])
     ));
 
-    async function registerGuards(): Promise<void> {
-      await Promise.all(guards.map((guard) => guard.toString()));
+    await Promise.all(guards.map((guard) => guard.toString()));
 
-      groups.forEach((group) => conversion.compiler?.registerGuard(group));
+    const { compiler } = conversion;
+
+    groups.forEach((group) => compiler?.registerGuard(group));
+
+    function linkGroup(group: GuardFile): void {
+      const module = compiler?.renderModule(group.groupedItems, group.fileName);
+
+      modules.push(module);
+      module?.validatorImports.forEach(({ group: importedGroup }) => {
+        if (!group.relatedGroups.includes(importedGroup)) {
+          group.relatedGroups.push(importedGroup);
+        }
+      });
     }
+
+    groups.forEach((group) => linkGroup(group));
 
     return groups;
   }
@@ -217,21 +230,37 @@ export class TypescriptTypeguardParserVisitor implements
   }
 
   private renderGuardFile(
-    fileName: string, guards: Result[], registerGuards?: () => Promise<void>,
-  ): GuardGroup {
+    fileName: string, guards: Result[], readModule?: () => GuardModule,
+  ): GuardFile {
     const { conversion, declarations } = this;
+    const relatedGroups: GuardGroup[] = [];
+
+    guards.forEach((guard) => {
+      const { transitiveNode } = relatedType(guard);
+      const typeGroup = declarations.get(declarationKey(transitiveNode))?.group;
+
+      if (typeGroup && !relatedGroups.includes(typeGroup)) {
+        relatedGroups.push(typeGroup);
+      }
+    });
 
     const group = createGuardFile(fileName, async () => {
       const statements = await Promise.all(guards.map((guard) => (
         this.renderTransitiveNodeImports(guard, declarations)
       )));
 
-      const imports = new Set(statements.flat().map((node) => node.getText()));
+      // Emit identical type imports only once when guards share a file.
+      const imports = new Set(statements.flat().map(
+        (node) => node.getText()),
+      );
 
-      await registerGuards?.();
+      const bodies = await Promise.all(
+        guards.map((guard) => guard.toString()),
+      );
 
-      const bodies = await Promise.all(guards.map((guard) => guard.toString()));
-      const module = conversion.compiler?.renderModule(guards, fileName);
+      const module = readModule
+        ? readModule()
+        : conversion.compiler?.renderModule(guards, fileName);
 
       const hasMatrixGuard = guards.some((guard) => (
         guard.ast.kind === SyntaxKind.FunctionDeclaration
@@ -243,17 +272,9 @@ export class TypescriptTypeguardParserVisitor implements
         ...module, hasMatrixGuard,
       });
 
-      const typeGroups = guards.flatMap((guard) => (
-        declarations.get(declarationKey(relatedType(guard).transitiveNode))?.group ?? []
-      ));
-
-      const linkedGroups = module?.validatorImports.map((entry) => entry.group) ?? [];
-
-      group.relatedGroups = [...new Set([...typeGroups, ...linkedGroups])];
-
       return formatGuard([header, ...bodies, compiled].filter(Boolean).join('\n'));
     }, guards);
 
-    return group;
+    return { ...group, relatedGroups };
   }
 }
