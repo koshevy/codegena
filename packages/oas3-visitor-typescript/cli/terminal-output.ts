@@ -4,9 +4,11 @@ const colors = terminalColors(process.stderr);
 
 export function writeRootHelpExample(): void {
   const stdoutColors = terminalColors(process.stdout);
-  const schemaUrl = 'https://raw.githubusercontent.com/koshevy/codegena/'
-    + 'refs/heads/codegena-4.x/packages/oas3-example-specs/'
-    + 'specifications/oas3-glide.json';
+  const schemaUrl = [
+    'https://raw.githubusercontent.com/koshevy/codegena/',
+    'refs/heads/codegena-4.x/packages/oas3-example-specs/',
+    'specifications/oas3-glide.json',
+  ].join('');
   const command = [
     'npx oas3ts graph',
     `  ${schemaUrl}`,
@@ -17,8 +19,8 @@ export function writeRootHelpExample(): void {
   process.stdout.write([
     '',
     'Want to see how it works?',
-    'Try this command.',
-    stdoutColors.cyan.bold(command),
+    'Try this command:',
+    stdoutColors.cyan(command),
     '',
     '',
   ].join('\n'));

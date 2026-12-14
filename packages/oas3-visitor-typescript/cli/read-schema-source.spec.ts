@@ -1,4 +1,8 @@
-import { getSchemaFileName } from './read-schema-source';
+import {
+  getSchemaFileName,
+  resolveSchemaLocation,
+  stdinSchemaLocation,
+} from './read-schema-source';
 
 describe('schema URL filenames', () => {
   it.each([
@@ -13,5 +17,17 @@ describe('schema URL filenames', () => {
     const url = new URL(`https://example.test/${path}?revision=2#details`);
 
     expect(getSchemaFileName(url)).toBe(expected);
+  });
+});
+
+describe('schema locations', () => {
+  it.each([undefined, '', '-', true])('reads stdin for %p', (input) => {
+    expect(resolveSchemaLocation(input as string | undefined)).toBe(stdinSchemaLocation);
+    expect(getSchemaFileName(stdinSchemaLocation)).toBe('schema.json');
+  });
+
+  it('keeps file paths and URLs', () => {
+    expect(resolveSchemaLocation('https://example.test/api.json')).toBeInstanceOf(URL);
+    expect(resolveSchemaLocation('api.json')).toMatch(/api\.json$/);
   });
 });

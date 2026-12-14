@@ -7,11 +7,45 @@ interface SchemaSource {
   sourceFileId: string;
 }
 
-export function resolveSchemaLocation(input: string): string | URL {
+/**
+ * The schema is read from stdin.
+ */
+export interface StdinSchemaLocation {
+  kind: 'stdin';
+}
+
+export type SchemaLocation = string | URL | StdinSchemaLocation;
+
+export const stdinSchemaLocation: StdinSchemaLocation = { kind: 'stdin' };
+
+/**
+ * The name a schema from stdin gets in warnings and type names.
+ */
+export const stdinSchemaFileName = 'schema.json';
+
+/**
+ * A missing schema argument or `-` means stdin.
+ * Yargs reads a bare `-` as an empty string or `true`, so those count too.
+ */
+export function resolveSchemaLocation(input?: string): SchemaLocation {
+  if (typeof input !== 'string' || input === '' || input === '-') {
+    return stdinSchemaLocation;
+  }
+
   return /^https?:\/\//i.test(input) ? new URL(input) : resolve(input);
 }
 
-export function getSchemaFileName(location: string | URL): string {
+export function isStdinSchemaLocation(
+  location: SchemaLocation,
+): location is StdinSchemaLocation {
+  return location === stdinSchemaLocation;
+}
+
+export function getSchemaFileName(location: SchemaLocation): string {
+  if (isStdinSchemaLocation(location)) {
+    return stdinSchemaFileName;
+  }
+
   if (typeof location === 'string') {
     return basename(location);
   }
@@ -33,7 +67,43 @@ export function getSchemaFileName(location: string | URL): string {
   return hasSeparatorOrControlCharacter ? name : decoded;
 }
 
-export async function readSchemaSource(location: string | URL): Promise<SchemaSource> {
+export class MissingSchemaError extends Error {
+  constructor() {
+    super('No schema given. Pass a file path or URL, or pipe the schema to stdin.');
+
+    this.name = 'MissingSchemaError';
+  }
+}
+
+async function readStdin(): Promise<Buffer> {
+  if (process.stdin.isTTY) {
+    throw new MissingSchemaError();
+  }
+
+  const chunks: Buffer[] = [];
+
+  for await (const chunk of process.stdin) {
+    chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(String(chunk)));
+  }
+
+  const bytes = Buffer.concat(chunks);
+
+  if (bytes.length === 0) {
+    throw new MissingSchemaError();
+  }
+
+  return bytes;
+}
+
+export async function readSchemaSource(location: SchemaLocation): Promise<SchemaSource> {
+  if (isStdinSchemaLocation(location)) {
+    return {
+      bytes: await readStdin(),
+      location: resolve(stdinSchemaFileName),
+      sourceFileId: stdinSchemaFileName,
+    };
+  }
+
   if (typeof location === 'string') {
     return { bytes: await readFile(location), sourceFileId: location, location };
   }

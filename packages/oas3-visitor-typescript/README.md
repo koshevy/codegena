@@ -26,10 +26,12 @@ another directory. You can also pass the input through `--schemaFilePath`.
 
 ## Add parser visitors
 
-Install each plugin in the project where you run `oas3ts`. Pass npm package names
-or package entrypoints to `--plugins`, separated by commas. Both `convert` and
-`graph` run the built-in TypeScript visitor first, followed by the plugins in order.
-A plugin entrypoint must default-export an `UltimateParserVisitor` class. The CLI
+Install each plugin in the project where you run `oas3ts`. Pass npm package names,
+package entrypoints or local files to `--plugins`, separated by commas. A path that
+starts with `./`, `../` or `/` is a local file; a relative path is resolved from the
+current working directory. Both `convert` and `graph` run the built-in TypeScript
+visitor first, followed by the plugins in order. A plugin must default-export a
+class that implements `UltimateParserVisitor`. The CLI
 passes `{ sourceLocation }` to its constructor. Graphs with plugins are rebuilt on
 each run so a changed plugin takes effect immediately.
 

@@ -4,6 +4,7 @@ import { basename } from 'node:path';
 import * as z from 'zod/mini';
 
 import { createConvertCommand, createGraphCommand } from './commands';
+import { MissingSchemaError } from './read-schema-source';
 import { writeRootHelpExample } from './terminal-output';
 
 const requireFromCli = createRequire(import.meta.url);
@@ -18,6 +19,19 @@ export async function runCli(args = process.argv.slice(2)): Promise<void> {
   const { default: yargs } = await import('yargs');
   const y = yargs(args);
   const isMissingCommand = args.length === 0;
+  let hasShownErrorHelp = false;
+
+  const showHelpOnError = (): void => {
+    // Yargs may report a failed option check more than once.
+    if (hasShownErrorHelp) {
+      return;
+    }
+
+    hasShownErrorHelp = true;
+    y.showHelp((help) => {
+      process.stderr.write(`${help}\n\n`);
+    });
+  };
 
   await y
     .scriptName(basename(packageJson.name))
@@ -29,7 +43,10 @@ export async function runCli(args = process.argv.slice(2)): Promise<void> {
     .option('plugins', {
       type: 'string',
       requiresArg: true,
-      describe: 'Comma-separated npm package entrypoints for additional parser visitors',
+      describe: [
+        'Comma-separated npm package entrypoints or local file paths',
+        'for additional parser visitors',
+      ].join(' '),
     })
     .option('silent', {
       type: 'boolean',
@@ -44,8 +61,16 @@ export async function runCli(args = process.argv.slice(2)): Promise<void> {
     .demandCommand(1)
     .strict()
     .help()
-    .fail(false)
+    .fail((message, error) => {
+      showHelpOnError();
+
+      throw new Error(message, { cause: error });
+    })
     .parseAsync(isMissingCommand ? ['--help'] : args, {}, (error, argv, output) => {
+      if (error instanceof MissingSchemaError) {
+        showHelpOnError();
+      }
+
       if (error || !output) {
         return;
       }

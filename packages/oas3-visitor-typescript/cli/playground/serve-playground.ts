@@ -31,7 +31,7 @@ export async function getPlaygroundRoot(): Promise<string> {
  * Keep the local graph available until Ctrl+C or a process manager requests shutdown.
  */
 export async function servePlayground(
-  root: string, digest: string, version: string, isSilent: boolean,
+  root: string, digest: string, version: string, isSilent: boolean, port = 0,
 ): Promise<void> {
   const graphPath = `/tmp/${digest}.json`;
   const launchUrl = new URL('http://127.0.0.1/playground');
@@ -40,8 +40,24 @@ export async function servePlayground(
   });
 
   launchUrl.searchParams.set('graph', graphPath);
-  server.listen(0, launchUrl.hostname);
-  await once(server, 'listening');
+  server.listen(port, launchUrl.hostname);
+
+  try {
+    await once(server, 'listening');
+  }
+  catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'EADDRINUSE') {
+      throw new Error(
+        [
+          `Port ${port} is already in use. Pass another one with --port,`,
+          'or --port=0 to pick a free port.',
+        ].join(' '),
+        { cause: error },
+      );
+    }
+
+    throw error;
+  }
 
   const address = server.address();
 

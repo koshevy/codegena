@@ -3,13 +3,13 @@ import type { CommandModule } from 'yargs';
 import { Parser } from 'yargs/helpers';
 
 import type { CliOptions } from '../cli-options';
-import { convertSchema } from '../convert-schema';
+import { convertSchema, convertSchemaToStdout } from '../convert-schema';
 import { getElapsedSeconds, writeConversionSummary } from '../utils';
 
 interface ConvertCommandOptions extends CliOptions {
-  schema: string;
+  schema?: string;
   outputDir: string;
-  mode: 'singleFile' | 'separateFiles';
+  mode: 'singleFile' | 'separateFiles' | 'stdout';
 }
 
 export function createConvertCommand(args: string[]): CommandModule<
@@ -21,16 +21,18 @@ export function createConvertCommand(args: string[]): CommandModule<
     && flags['help'] !== true;
 
   return {
-    command: isNamedSchemaInvocation ? 'convert' : 'convert <schema>',
+    command: isNamedSchemaInvocation ? 'convert' : 'convert [schema]',
     describe: 'Convert a JSON Schema file to TypeScript declarations',
     builder: (command) =>
       command
         .positional('schema', {
           alias: 'schemaFilePath',
           type: 'string',
-          describe: 'File path or HTTP(S) URL to a JSON Schema or OpenAPI specification',
+          describe: [
+            'File path or HTTP(S) URL to a JSON Schema or OpenAPI',
+            'specification. Omit it to read stdin',
+          ].join(' '),
         })
-        .demandOption('schema')
         .option('outputDir', {
           alias: 'o',
           type: 'string',
@@ -38,11 +40,20 @@ export function createConvertCommand(args: string[]): CommandModule<
           describe: 'Directory for generated files',
         })
         .option('mode', {
-          choices: ['singleFile', 'separateFiles'] as const,
+          choices: ['singleFile', 'separateFiles', 'stdout'] as const,
           default: 'separateFiles' as const,
-          describe: 'Whether to combine declarations or create separate files',
+          describe: [
+            'Whether to combine declarations, create separate files,',
+            'or print one file to stdout',
+          ].join(' '),
         }),
     handler: async (options) => {
+      if (options.mode === 'stdout') {
+        await convertSchemaToStdout(options.schema, options.silent, options.plugins);
+
+        return;
+      }
+
       if (!options.silent) {
         process.stdout.write(`${createGreeting()}\n`);
       }

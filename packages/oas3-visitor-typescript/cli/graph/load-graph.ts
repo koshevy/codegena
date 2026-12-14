@@ -8,7 +8,7 @@ import { basename, join } from 'node:path';
 
 import { formatPlaygroundSource } from './format-playground-source';
 import { loadVisitorPlugins } from '../load-visitor-plugins';
-import { readSchemaSource } from '../read-schema-source';
+import { readSchemaSource, type SchemaLocation } from '../read-schema-source';
 
 function checksum(value: string): string {
   return createHash('sha256').update(value).digest('hex');
@@ -78,9 +78,10 @@ async function cacheGraph(file: string, graph: GraphPayload): Promise<void> {
  * filename can produce a different root declaration for an untitled schema.
  */
 export async function loadGraph(
-  location: string | URL, version: string,
+  location: SchemaLocation, version: string,
   shouldFormatSource: boolean,
   plugins?: string,
+  mode: 'singleFile' | 'separateFiles' = 'separateFiles',
 ): Promise<{ graph: GraphPayload; sourceText: string }> {
   const {
     bytes, sourceFileId: sourceId, location: sourceLocation,
@@ -96,7 +97,7 @@ export async function loadGraph(
   const visitors = await loadVisitorPlugins(plugins, sourceLocation);
   const directory = visitors.length ? undefined : await privateCacheDirectory();
 
-  const namespace = checksum(JSON.stringify({ version, sourceFileId }));
+  const namespace = checksum(JSON.stringify({ mode, version, sourceFileId }));
   const file = directory && join(directory, `${checksum(sourceText)}-${namespace}.cache`);
 
   if (file) {
@@ -108,7 +109,11 @@ export async function loadGraph(
   }
 
   const graph = await convertSourceToGraph(
-    { sourceFileId, sourceText }, [new TypescriptParserVisitor(), ...visitors],
+    { mode, sourceFileId, sourceText },
+    [
+      new TypescriptParserVisitor(),
+      ...visitors,
+    ],
   );
 
   if (file) {

@@ -2,7 +2,7 @@ import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { convertSchema } from './convert-schema';
+import { convertSchema, convertSchemaToStdout } from './convert-schema';
 
 const schemaFilePath = join(__dirname, '__fixtures__', 'account.jsonc');
 const temporaryDirectories: string[] = [];
@@ -71,6 +71,36 @@ export interface Account {
 }
 `);
     expect(userContent).toBe(`export interface User {
+  id: string;
+}
+`);
+  });
+});
+
+describe('convertSchemaToStdout', () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it('should print one file to stdout and write nothing to disk', async () => {
+    const written: string[] = [];
+
+    jest.spyOn(process.stdout, 'write').mockImplementation((chunk) => {
+      written.push(String(chunk));
+
+      return true;
+    });
+
+    await convertSchemaToStdout(schemaFilePath, true);
+
+    expect(written.join('')).toBe(`/**
+ * ## Account
+ */
+export interface Account {
+  user?: User;
+}
+
+export interface User {
   id: string;
 }
 `);

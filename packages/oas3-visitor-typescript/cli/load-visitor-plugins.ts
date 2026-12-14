@@ -1,6 +1,6 @@
 import type { UltimateParserVisitor } from '@codegena/oas3-core/ultimate-parser';
 import { resolve } from 'import-meta-resolve';
-import { join } from 'node:path';
+import { isAbsolute, join, resolve as resolvePath } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const visitorMethods = [
@@ -41,7 +41,7 @@ async function loadVisitor(
   let visitor: unknown;
 
   try {
-    const plugin = await import(resolve(name, parent));
+    const plugin = await import(resolvePlugin(name, parent));
     const Visitor: unknown = plugin.default;
 
     visitor = instantiateVisitor(Visitor, sourceLocation);
@@ -57,6 +57,16 @@ async function loadVisitor(
   return visitor;
 }
 
+function isLocalPath(name: string): boolean {
+  return /^\.\.?(?:[/\\]|$)/.test(name) || isAbsolute(name);
+}
+
+function resolvePlugin(name: string, parent: string): string {
+  return isLocalPath(name)
+    ? pathToFileURL(resolvePath(process.cwd(), name)).href
+    : resolve(name, parent);
+}
+
 export async function loadVisitorPlugins(
   plugins?: string, sourceLocation?: string,
 ): Promise<UltimateParserVisitor[]> {
@@ -67,12 +77,13 @@ export async function loadVisitorPlugins(
   const parent = pathToFileURL(join(process.cwd(), 'package.json')).href;
   const packages = plugins.split(',').map((name) => name.trim());
   const invalidPackage = packages.find((name) => (
-    !/^(?:@[\w.-]+\/)?[\w-][\w.-]*(?:\/[\w-][\w.-]*)*$/.test(name)
+    !isLocalPath(name)
+    && !/^(?:@[\w.-]+\/)?[\w-][\w.-]*(?:\/[\w-][\w.-]*)*$/.test(name)
   ));
 
   if (invalidPackage !== undefined) {
     throw new Error(
-      'Invalid npm package entrypoint in --plugins: "' + invalidPackage + '"',
+      `Invalid npm package entrypoint or file path in --plugins: "${invalidPackage}"`,
     );
   }
 
