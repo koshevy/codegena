@@ -117,6 +117,27 @@ for approval.
    agent is available, perform the same review as an explicit second pass and
    say that it was not independent.
 
+### Review the full uncommitted code style
+
+Run from the repository root before the initial review and after each correction:
+
+```sh
+npm exec -- nx run @codegena/source:review-code-style
+```
+
+Use the report as the review inventory. It scans complete JavaScript and
+TypeScript sources, including untracked files and distinct staged versions.
+Resolve confirmed AST errors and assess declaration-spacing candidates against
+[rule 25](../../../CODE_STYLE.md#rule-25).
+
+Run the affected lint targets for the configured mechanical rules. Review every
+remaining applicable rule in [CODE_STYLE.md](../../../CODE_STYLE.md) against the
+full changed files. Include the paths listed for manual review and inspect the
+complete functions around changed lines for ownership, decomposition, naming,
+cycles, and repeated work. Record any remaining finding with its rule, file,
+line, and reason. Give the inventory and findings to the independent reviewer
+and recheck the resulting edits.
+
 ### Check Jest test types with a temporary config
 
 1. Discover the Jest configs for the projects being verified with
