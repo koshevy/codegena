@@ -158,7 +158,9 @@ export const HighlightCodeEditorStyles = styled('div')(({ theme }) => {
     }
 
     [data-line]::before {
-      background: ${palette.background.paper};
+      background: var(--editor-paper);
+      /* Covers the viewport's inline padding, so scrolled code stays hidden */
+      box-shadow: calc(var(--editor-padding, 0px) * -1) 0 0 var(--editor-paper);
       box-sizing: content-box;
       color: ${palette.text.disabled};
       content: attr(data-line) / "";
