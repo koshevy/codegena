@@ -184,7 +184,7 @@ test('03.02 — the footer groups documentation and project links', async ({ pag
     .toHaveAttribute('href', '/docs/');
   await expect(quality.getByRole('link', { name: 'Terms of use' }))
     .toHaveAttribute('href', '/docs/quality/terms-of-use');
-  await expect(projectInfo.getByRole('link', { name: 'For investors and sponsors' }))
+  await expect(projectInfo.getByRole('link', { name: 'For sponsors and investors' }))
     .toHaveAttribute('href', '/docs/for-investors-and-sponsors');
   await expect(links.getByRole('link', { name: 'GitHub' }))
     .toHaveAttribute('href', 'https://github.com/koshevy/codegena');

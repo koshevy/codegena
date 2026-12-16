@@ -17,7 +17,7 @@ test('DOCS-09 — documentation applies its layout styles on direct entry', asyn
   await page.goto('/docs');
   await expect(page.getByRole('heading', {
     level: 1,
-    name: 'Codegena documentation',
+    name: 'Codegena Documentation',
     exact: true,
   })).toBeVisible();
 
@@ -72,7 +72,7 @@ test('DOCS-11 — mobile menu consumes Back before navigation @mobile-peel', asy
   await expect(page).toHaveURL(/\/docs\/core-features\/overview$/);
   await page.goBack();
   await expect(page).toHaveURL(/\/docs$/);
-  await expect(page.getByRole('heading', { name: 'Codegena documentation', level: 1 }))
+  await expect(page.getByRole('heading', { name: 'Codegena Documentation', level: 1 }))
     .toBeVisible();
   expectNoDiagnostics();
 });
@@ -104,7 +104,7 @@ test('DOCS-00 — the startup line stays visible during the docs download', asyn
     await opening;
     await expect(page.getByRole('heading', {
       level: 1,
-      name: 'Codegena documentation',
+      name: 'Codegena Documentation',
       exact: true,
     })).toBeVisible();
     await expect(preloader).toBeHidden();
@@ -218,13 +218,12 @@ test('DOCS-02 — the desktop header opens documentation @desktop-menu', async (
   await docs.click();
   await expect(page.getByRole('heading', {
     level: 1,
-    name: 'Codegena documentation',
+    name: 'Codegena Documentation',
     exact: true,
   })).toBeVisible();
   await expect(page).toHaveURL(/\/docs\/?$/);
 
-  await page.getByRole('article').getByRole('link', { name: 'Get started', exact: true })
-    .click();
+  await page.getByRole('article').getByRole('link', { name: /^Get started/ }).click();
   await expect(page).toHaveURL('/docs/guide/get-started');
 
   const docsHeader = page.getByRole('navigation', { name: 'Main', exact: true });
@@ -273,7 +272,7 @@ test('DOCS-03 — landing footer and overlay menu open documentation', async ({
   await footerDocs.click();
   await expect(page.getByRole('heading', {
     level: 1,
-    name: 'Codegena documentation',
+    name: 'Codegena Documentation',
     exact: true,
   })).toBeVisible();
   await expect(page).toHaveURL(/\/docs\/?$/);
@@ -292,7 +291,7 @@ test('DOCS-03 — landing footer and overlay menu open documentation', async ({
   await menuDocs.click();
   await expect(page.getByRole('heading', {
     level: 1,
-    name: 'Codegena documentation',
+    name: 'Codegena Documentation',
     exact: true,
   })).toBeVisible();
   await expect(page).toHaveURL(/\/docs\/?$/);
@@ -324,7 +323,7 @@ test('DOCS-04 — the embedded Playground menu opens the independent docs route'
   await expect(page).toHaveURL(/\/docs\/?$/);
   await expect(page.getByRole('heading', {
     level: 1,
-    name: 'Codegena documentation',
+    name: 'Codegena Documentation',
     exact: true,
   })).toBeVisible();
   await expect(page.getByRole('dialog', { name: 'Simplest pet store demo' }))
@@ -445,7 +444,7 @@ test('DOCS-08 — article history preserves the landing terminal styles', async 
   await page.getByRole('button', { name: 'Open navigation menu' }).click();
   await page.getByRole('navigation', { name: 'Navigation drawer' })
     .getByRole('link', { name: 'Docs', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Codegena documentation', level: 1 }))
+  await expect(page.getByRole('heading', { name: 'Codegena Documentation', level: 1 }))
     .toBeVisible();
 
   const footer = page.getByRole('contentinfo', { name: 'Site footer' });
@@ -453,7 +452,7 @@ test('DOCS-08 — article history preserves the landing terminal styles', async 
   await footer.getByRole('link', { name: 'Core features', exact: true }).click();
   await expect(page).toHaveURL(/\/docs\/core-features\/overview$/);
   await page.goBack();
-  await expect(page.getByRole('heading', { name: 'Codegena documentation', level: 1 }))
+  await expect(page.getByRole('heading', { name: 'Codegena Documentation', level: 1 }))
     .toBeVisible();
   await page.goBack();
   await expect(page).toHaveURL(/\/\?testingMode=true$/);
@@ -463,7 +462,7 @@ test('DOCS-08 — article history preserves the landing terminal styles', async 
   await expect(greeting).toHaveCSS('padding', '0px');
   await expect(greeting).toHaveCSS('border-radius', '0px');
   await page.goForward();
-  await expect(page.getByRole('heading', { name: 'Codegena documentation', level: 1 }))
+  await expect(page.getByRole('heading', { name: 'Codegena Documentation', level: 1 }))
     .toBeVisible();
   expect(await page.evaluate(() => performance.timeOrigin)).toBe(sessionStart);
   expectNoDiagnostics();

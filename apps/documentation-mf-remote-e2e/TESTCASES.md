@@ -5,7 +5,8 @@ Use headless desktop Chrome and iPhone 15 with isolated contexts and no retries.
 
 - **Implemented · P0 — Documentation home:** Open the root page and follow Get started.
   Check that an old Generate TypeScript bookmark redirects without a hydration
-  error in the prebuilt docs.
+  error in the prebuilt docs. See that the Comparisons card always shows a moving
+  gradient, which stands still with reduced motion.
 - **Implemented · P0 — Documentation navigation:** Open articles in Overview, Guide,
   Quality, and Project info. Verify that the old Core features bookmark still opens
   the article at its new URL.
@@ -14,6 +15,17 @@ Use headless desktop Chrome and iPhone 15 with isolated contexts and no retries.
   demo loads.
 - **Implemented · P1 — Why illustrations:** Open the screenshot and animated
   demo in fullscreen, read the caption, and return focus to each illustration.
+- **Implemented · P1 — FAQ:** Read the question groups in the table of contents and
+  expand a question to see its answer.
+- **Implemented · P1 — Comparisons:** Read the source schema of a feature, then switch
+  to the results of Codegena and another tool. Do the same for OpenAPI
+  requests, responses, parameters, headers, `nullable`, `readOnly`, `writeOnly`,
+  discriminators, webhooks and callbacks, then compare the generated
+  file trees, the syntax errors and the API results.
+  Open an API feature from its table. Check that YAML is marked as not supported
+  by Codegena. See the stress test times and its link to the GitHub specification.
+- **Implemented · P1 — About page:** Check that the author's portrait loads, then
+  follow the link to the Contribute article.
 - **Implemented · P1 — LLM documentation index:** Open `llms.txt` from
   Overview and check that the root asset opens in a new tab.
 - **Implemented · P0 — Desktop sidebar:** Expand and collapse Tools from the
@@ -29,8 +41,8 @@ Use headless desktop Chrome and iPhone 15 with isolated contexts and no retries.
   open the docs menu and navigate to CLI, AJV validators, and Plugin for Codex.
   Check that the AJV validators icon aligns with the Plugins label and that
   selecting an article closes the menu.
-- **Implemented · P1 — Shared footer:** Open Terms of use and For investors
-  and sponsors from the footer and verify the article URLs.
+- **Implemented · P1 — Shared footer:** Open Terms of use and For sponsors
+  and investors from the footer and verify the article URLs.
 - **Implemented · P0 — Shared appearance:** Switch between light and dark themes.
   The page, shared code editor, logo, and footer follow the selected mode.
 - **Implemented · P0 — Local code editor:** Open a code example and verify readable,

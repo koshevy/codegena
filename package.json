@@ -33,6 +33,19 @@
   ],
   "nx": {
     "targets": {
+      "review-code-style": {
+        "executor": "nx:run-commands",
+        "cache": false,
+        "options": {
+          "command": "node .agents/skills/relevant-changes/scripts/review-uncommitted.mjs"
+        }
+      },
+      "test-code-style-review": {
+        "executor": "nx:run-commands",
+        "options": {
+          "command": "node --test .agents/skills/relevant-changes/scripts/review-code-style.spec.mjs"
+        }
+      },
       "apply-dependency-patches": {
         "executor": "nx:run-commands",
         "cache": false,

@@ -2,7 +2,7 @@ import { expect, test } from '../fixtures';
 import { observeLandingDiagnostics, scrollLandingTo } from './landing-journey';
 
 const documentationPages = [
-  { path: '/docs', title: 'Codegena documentation' },
+  { path: '/docs', title: 'Codegena Documentation' },
   { path: '/docs/roadmap-and-status', title: 'Roadmap and status' },
   { path: '/docs/core-features/overview', title: 'Overview' },
   { path: '/docs/extend', title: 'Create own plugin' },

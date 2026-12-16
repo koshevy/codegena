@@ -111,8 +111,8 @@ test('DOCS-15 — docs navigation preserves order and reading styles @desktop-me
     await expect(sidebar).toHaveCSS('padding-right', '16px');
     await expect(sections.locator(':scope > div > .menu__link')).toHaveText([
       'Overview',
-      'Core features',
       'Guide',
+      'Core features',
       'Quality',
       'Project info',
     ]);
@@ -174,7 +174,7 @@ test('DOCS-15 — docs navigation preserves order and reading styles @desktop-me
     await expect(page).toHaveURL('/docs/guide/get-started');
     await home.click();
     await expect(page.getByRole('heading', {
-      name: 'Codegena documentation', level: 1,
+      name: 'Codegena Documentation', level: 1,
     })).toBeVisible();
     expectNoDiagnostics();
   });

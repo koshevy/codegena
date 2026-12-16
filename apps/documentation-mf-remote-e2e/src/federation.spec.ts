@@ -6,7 +6,7 @@ test('mounts the exposed App and uses browser URLs for article navigation', asyn
 }) => {
   await page.goto('http://127.0.0.1:8114');
   await expect(page.getByRole('heading', {
-    name: 'Codegena documentation',
+    name: 'Codegena Documentation',
     level: 1,
   })).toBeVisible();
 

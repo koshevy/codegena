@@ -45,6 +45,13 @@ journey, then update its status after verification.
 - **DOCS-02 · Implemented · P1:** Cycle and select gallery images, then change
   slides in fullscreen. Check that captions and the configured image radius
   follow the fullscreen image.
+- **DOCS-03 · Implemented · P1:** Expand FAQ answers by keyboard and pointer.
+  Check that several answers stay open and that each one collapses on its own.
+- **DOCS-04 · Implemented · P1:** Open a tab row that is wider than its container.
+  Check that the first tab starts at the edge, that each arrow disappears when there
+  is nothing more to scroll, and that a selected tab stays clear of the arrows.
+- **DOCS-05 · Implemented · P1:** Open the comparison statuses. Check that each one
+  shows its own icon with a text alternative.
 
 ## Feedback
 

@@ -62,6 +62,7 @@
       "@codegena/oas3-visitor-typescript-plugins": ["packages/oas3-visitor-typescript-plugins/src/index.ts"],
       "@codegena/oas3-visitor-typescript-plugins/ajv-validators": ["packages/oas3-visitor-typescript-plugins/ajv-validators/index.ts"],
       "@codegena/oas3-visitor-typescript": ["packages/oas3-visitor-typescript/src/index.ts"],
+      "@codegena/oas3-visitor-typescript/ast-utils": ["packages/oas3-visitor-typescript/ast-utils/index.ts"],
       "@codegena/oas3-visitor-typescript/greeting": ["packages/oas3-visitor-typescript/greeting/index.ts"],
       "@codegena/oas3-visitor-typescript/prettier-options": ["packages/oas3-visitor-typescript/prettier-options/index.ts"],
       "@codegena/ui-theme": ["packages/ui-theme/src/index.ts"],

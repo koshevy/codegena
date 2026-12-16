@@ -1,5 +1,6 @@
 import { testWithBrowserDiagnostics as test } from '@codegena/util-e2e';
-import { expect } from '@playwright/test';
+import { expect, type Locator } from '@playwright/test';
+import assert from 'node:assert/strict';
 
 const sections = [
   { path: '/roadmap-and-status', title: 'Roadmap and status' },
@@ -23,12 +24,207 @@ const sections = [
   { path: '/overview/comparisons', title: 'Comparisons' },
   { path: '/overview/promising-areas', title: 'Promising areas' },
   { path: '/guide/ui-playground/work-locally', title: 'Work locally' },
-  { path: '/guide/typescript-library', title: 'TypeScript library' },
+  { path: '/guide/typescript-library/learn-the-api', title: 'Learn the API' },
+  { path: '/guide/typescript-library/practical-cases', title: 'Practical cases' },
   { path: '/guide/plugins/ajv-validators', title: 'AJV validators plugin' },
   { path: '/guide/tools/playground-standalone', title: 'Playground standalone' },
   {
     path: '/quality/testing-and-quality-assurance',
     title: 'Testing and Quality Assurance',
+  },
+];
+
+const openApiTools = [
+  'Codegena',
+  'openapi-typescript',
+  'Orval',
+  'Hey API',
+  'Kubb',
+  'OpenAPI Generator',
+];
+
+const jsonSchemaTools = [...openApiTools, 'json-schema-to-typescript', 'quicktype'];
+
+const comparisons = [
+  {
+    feature: 'Text patterns as literal types',
+    results: { Codegena: /id: `user-\$\{string\}`;/, Orval: 'id: string;' },
+    source: '"pattern": "^user-[0-9]+$"',
+  },
+  {
+    feature: 'Array tuples',
+    results: { Codegena: '...string[],', quicktype: 'logLine: string[];' },
+    source: '"prefixItems"',
+  },
+  {
+    feature: 'Extra and patterned keys',
+    results: {
+      'Codegena': /Record<`title-\$\{string\}`, string>/,
+      'Hey API': '[key: string]: string | undefined;',
+    },
+    source: '"patternProperties"',
+  },
+  {
+    feature: 'Extending named objects',
+    results: {
+      Codegena: 'export interface Article extends Entity {',
+      Orval: 'export type Article = Entity;',
+    },
+    source: '"$ref": "#/$defs/Entity"',
+  },
+  {
+    feature: 'Dependent properties',
+    results: { Codegena: 'cardNumber?: never;', Kubb: 'cardNumber?: string;' },
+    source: '"dependentRequired"',
+  },
+  {
+    feature: 'Union: several types in type',
+    results: {
+      'Codegena': 'export type Id = number | string;',
+      'OpenAPI Generator': 'export interface Id {',
+      'quicktype': 'value?: number | string;',
+    },
+    source: '"type": ["string", "integer"]',
+  },
+  {
+    feature: 'Union: anyOf',
+    results: { Codegena: 'export type Contact =', quicktype: 'email?: string;' },
+    source: '"anyOf"',
+  },
+  {
+    feature: 'Union: oneOf',
+    results: {
+      'Codegena': 'side?: never;',
+      'OpenAPI Generator': 'ShapeOneOf | ShapeOneOf1;',
+    },
+    source: '"oneOf"',
+  },
+  {
+    feature: 'Intersection: inline branches merge into one type',
+    results: { 'Codegena': 'export interface Inline {', 'Hey API': 'a?: string;' },
+    source: '"required": ["a", "b"]',
+  },
+  {
+    feature: 'Intersection: named bases stay named',
+    results: {
+      Codegena: 'export type Article = Entity & {',
+      quicktype: 'export interface Article {',
+    },
+    source: '"required": ["title", "createdAt"]',
+  },
+  {
+    feature: 'Intersection: hard cases with complex objects',
+    results: {
+      'Codegena': /`CORE_PROP_\$\{string\}`/,
+      'Hey API': 'export type InlineObjectCompositionPatterns = unknown;',
+    },
+    source: 'whole schema at GitHub',
+  },
+  {
+    feature: 'Negation',
+    results: { Codegena: 'password?: never;', quicktype: 'null | string;' },
+    source: '"not": { "const": "admin" }',
+  },
+  {
+    feature: 'Conditionals',
+    results: { 'Codegena': 'address: string;', 'Hey API': 'address?: string;' },
+    source: '"then": { "required": ["address"] }',
+  },
+  {
+    feature: 'Recursion and cycles',
+    results: { Codegena: 'children?: TreeNode[];', quicktype: 'PersonElement[]' },
+    source: '"$ref": "#/$defs/TreeNode"',
+  },
+  {
+    feature: 'Long recursions',
+    results: {
+      Codegena: 'export interface ThirdLevel extends SecondLevel {',
+      Orval: 'export type FirstLevel = ZeroLevel;',
+    },
+    source: 'whole schema at GitHub',
+  },
+  {
+    feature: 'Dynamic references',
+    results: { Codegena: 'total?: Money;', Orval: 'total?: unknown;' },
+    source: '"$dynamicRef": "#money"',
+  },
+];
+
+const openApiComparisons = [
+  {
+    feature: 'Requests for every content type',
+    results: {
+      'Codegena': 'export type RequestCreatePet<',
+      'Hey API': 'body: NewPet;',
+      'Orval': 'NewPet | PetForm | PetUpload | PetCsv',
+    },
+    source: '"operationId": "createPet"',
+  },
+  {
+    feature: 'Responses for every status and content type',
+    results: {
+      'Codegena': 'export type ResponseSavePet<',
+      'Hey API': 'export type SavePetErrors = {',
+      'OpenAPI Generator': 'Promise<UpdatedPet>',
+    },
+    source: '"operationId": "savePet"',
+  },
+  {
+    feature: 'Parameters and headers',
+    results: {
+      'Codegena': 'export type ResponseHeadersListPets<',
+      'Kubb': 'export type ListPetsCookies = {',
+      'Orval': 'params: ListPetsParams',
+    },
+    source: '"operationId": "listPets"',
+  },
+  {
+    feature: 'nullable',
+    results: {
+      'Codegena': 'nickname: string;',
+      'Hey API': 'nickname: string | null;',
+    },
+    source: '"nullable": true',
+  },
+  {
+    feature: 'readOnly',
+    results: {
+      'Codegena': '? Article : never',
+      'OpenAPI Generator': 'article: Omit<Article,',
+    },
+    source: '"readOnly": true',
+  },
+  {
+    feature: 'writeOnly',
+    results: {
+      'Hey API': 'export type AccountWritable = {',
+      'openapi-typescript': 'password: $Write<string>;',
+    },
+    source: '"writeOnly": true',
+  },
+  {
+    feature: 'discriminator',
+    results: {
+      'Codegena': 'export type Pet = Cat | Dog;',
+      'openapi-typescript': 'petType: "cat";',
+    },
+    source: '"propertyName": "petType"',
+  },
+  {
+    feature: 'Webhooks',
+    results: {
+      'Codegena': 'Nothing about the webhook',
+      'openapi-typescript': 'export interface webhooks {',
+    },
+    source: '"webhooks"',
+  },
+  {
+    feature: 'Callbacks',
+    results: {
+      'Codegena': 'Nothing about the callback',
+      'Kubb': 'export type Adoption = {',
+    },
+    source: '"callbacks"',
   },
 ];
 
@@ -46,6 +242,289 @@ sections.forEach(({ path, title }) => {
       name: 'Site footer',
     })).toBeVisible();
   });
+});
+
+test('expands a question on the FAQ page', async ({ page }) => {
+  await page.goto('/overview/faq');
+
+  const article = page.getByRole('article');
+  const question = article.getByRole('button', {
+    name: 'Should I use the CLI or the library?',
+  });
+
+  await expect(article.getByRole('heading', { level: 2 })).toHaveText([
+    /^Basics/,
+    /^Using it/,
+    /^Extending it/,
+    /^Playground/,
+    /^Project/,
+  ]);
+
+  await expect(question).toHaveAttribute('aria-expanded', 'false');
+  await question.click();
+  await expect(question).toHaveAttribute('aria-expanded', 'true');
+  await expect(article.getByRole('region', {
+    name: 'Should I use the CLI or the library?',
+  })).toBeVisible();
+});
+
+function getComparisonRow(article: Locator, feature: string): Locator {
+  const link = article.page().getByRole('link', { name: feature, exact: true });
+
+  return article.getByRole('row').filter({ has: link });
+}
+
+async function getSelectedComparisonPanel(tabs: Locator): Promise<Locator> {
+  const selectedTab = tabs.getByRole('tab', { selected: true });
+  const panelId = await selectedTab.getAttribute('aria-controls');
+
+  assert(panelId, 'The selected comparison tab should identify its panel.');
+
+  const page = tabs.page();
+
+  return page.getByRole('tabpanel').and(page.locator(`[id="${panelId}"]`));
+}
+
+test('lists features and tools on the Comparisons page', async ({ page }) => {
+  await page.goto('/overview/comparisons');
+
+  const article = page.getByRole('article');
+  const jsonSchemaSummary = article.getByRole('table').filter({
+    has: page.getByRole('link', {
+      name: 'Text patterns as literal types',
+      exact: true,
+    }),
+  });
+
+  const openApiSummary = article.getByRole('table').filter({
+    has: page.getByRole('link', {
+      name: 'Requests for every content type',
+      exact: true,
+    }),
+  });
+
+  await expect(article.getByRole('heading', { level: 2 })).toHaveText([
+    /^JSON Schema features summarised/,
+    /^OpenAPI3 Schema features summarised/,
+    /^API features summarised/,
+    /^Stress test/,
+    /^JSON Schema features in detail/,
+    /^OpenAPI3 features in detail/,
+    /^API features in detail/,
+    /^Conclusion/,
+  ]);
+  await expect(jsonSchemaSummary.getByRole('columnheader')).toHaveText([
+    'Feature',
+    ...jsonSchemaTools,
+  ]);
+  await expect(openApiSummary.getByRole('columnheader')).toHaveText([
+    'Feature',
+    ...openApiTools,
+  ]);
+  await expect(article.getByRole('tablist')).toHaveCount(
+    comparisons.length + openApiComparisons.length + 4,
+  );
+});
+
+comparisons.forEach(({ feature, source, results }) => {
+  test(`compares JSON Schema tools on the Comparisons page: ${feature}`, async ({
+    page,
+  }) => {
+    await page.goto('/overview/comparisons');
+
+    const article = page.getByRole('article');
+    const row = getComparisonRow(article, feature);
+    const tabs = article.getByRole('tablist', { name: feature, exact: true });
+
+    await expect(row).toContainText(feature);
+    await expect(row.getByRole('img', { name: /support|failed/i }))
+      .toHaveCount(jsonSchemaTools.length);
+    await expect(tabs.getByRole('tab')).toHaveText(['Source schema', ...jsonSchemaTools]);
+    await expect(await getSelectedComparisonPanel(tabs)).toContainText(source);
+
+    for (const [tool, result] of Object.entries(results)) {
+      await tabs.getByRole('tab', { name: tool, exact: true }).click();
+      await expect(await getSelectedComparisonPanel(tabs)).toContainText(result);
+    }
+  });
+});
+
+openApiComparisons.forEach(({ feature, results, source }) => {
+  test(`compares tools on the Comparisons page: ${feature}`, async ({ page }) => {
+    await page.goto('/overview/comparisons');
+
+    const article = page.getByRole('article');
+    const row = getComparisonRow(article, feature);
+    const tabs = article.getByRole('tablist', { name: feature, exact: true });
+
+    await expect(row).toContainText(feature);
+    await expect(row.getByRole('img', { name: /support/i }))
+      .toHaveCount(openApiTools.length);
+    await expect(tabs.getByRole('tab')).toHaveText(['Source OpenAPI', ...openApiTools]);
+    await expect(await getSelectedComparisonPanel(tabs)).toContainText(source);
+
+    for (const [tool, result] of Object.entries(results)) {
+      await tabs.getByRole('tab', { name: tool, exact: true }).click();
+      await expect(await getSelectedComparisonPanel(tabs)).toContainText(result);
+    }
+  });
+});
+
+test('compares file structures across tools on the Comparisons page', async ({
+  page,
+}) => {
+  await page.goto('/overview/comparisons');
+
+  const feature = 'File structure';
+  const article = page.getByRole('article');
+  const row = getComparisonRow(article, feature);
+  const tabs = article.getByRole('tablist', { name: feature, exact: true });
+
+  await expect(row).toContainText(feature);
+  await expect(
+    article.getByRole('link', { name: '1Password Connect spec' }),
+  ).toHaveAttribute('href', /^https:\/\/github\.com\/.+oas3-onepassword-connect\.json$/);
+  await expect(tabs.getByRole('tab')).toHaveText(openApiTools);
+  await expect(await getSelectedComparisonPanel(tabs))
+    .toContainText('response-items-get-all.ts');
+
+  await tabs.getByRole('tab', { name: 'Hey API', exact: true }).click();
+  await expect(await getSelectedComparisonPanel(tabs)).toContainText('types.gen.ts');
+});
+
+test('compares syntax errors across tools on the Comparisons page', async ({ page }) => {
+  await page.goto('/overview/comparisons');
+
+  const feature = 'JSON and JSONC syntax error details';
+  const article = page.getByRole('article');
+  const row = getComparisonRow(article, feature);
+  const tabs = article.getByRole('tablist', { name: feature, exact: true });
+
+  await expect(row).toContainText(feature);
+  await expect(row.getByRole('img', { exact: true, name: 'Supported' })).toHaveCount(1);
+  await expect(await getSelectedComparisonPanel(tabs))
+    .toContainText('// A user of the admin panel');
+
+  await tabs.getByRole('tab', { name: 'Codegena', exact: true }).click();
+
+  const codegenaExample = await getSelectedComparisonPanel(tabs);
+
+  await expect(codegenaExample).toContainText('user.json:3:3');
+  await expect(codegenaExample).toContainText('user.jsonc:4:3');
+
+  await tabs.getByRole('tab', { name: 'quicktype', exact: true }).click();
+  await expect(await getSelectedComparisonPanel(tabs)).toContainText('Internal error');
+});
+
+test('compares API results across tools on the Comparisons page', async ({ page }) => {
+  await page.goto('/overview/comparisons');
+
+  const feature = 'Source-aware result for JSON';
+  const article = page.getByRole('article');
+  const row = getComparisonRow(article, feature);
+  const tabs = article.getByRole('tablist', { name: feature, exact: true });
+
+  await expect(row).toContainText(feature);
+  await expect(row.getByRole('img', { exact: true, name: 'Supported' })).toHaveCount(1);
+  await expect(await getSelectedComparisonPanel(tabs)).toContainText('"title": "User"');
+
+  await tabs.getByRole('tab', { name: 'Codegena', exact: true }).click();
+  await expect(await getSelectedComparisonPanel(tabs)).toContainText('238 51');
+
+  await tabs.getByRole('tab', { name: 'Kubb', exact: true }).click();
+  await expect(await getSelectedComparisonPanel(tabs))
+    .toContainText('#/components/schemas/UserRole');
+});
+
+test('shows the missing YAML support on the Comparisons page', async ({ page }) => {
+  await page.goto('/overview/comparisons');
+
+  const article = page.getByRole('article');
+  const feature = 'Source-aware result for YAML';
+  const row = getComparisonRow(article, feature);
+  const tabs = article.getByRole('tablist', { name: feature });
+
+  await expect(row.getByRole('link', { name: feature })).toBeVisible();
+  await expect(
+    row.getByRole('cell').nth(1).getByRole('img', { name: 'Not supported' }),
+  ).toBeVisible();
+
+  await tabs.getByRole('tab', { name: 'Codegena' }).click();
+  await expect(await getSelectedComparisonPanel(tabs)).toContainText('user.yaml:1:1');
+});
+
+test('shows the stress test on the Comparisons page', async ({ page }) => {
+  await page.goto('/overview/comparisons');
+
+  const article = page.getByRole('article');
+  const summary = article.getByRole('table').filter({
+    has: page.getByRole('columnheader', { name: 'Time', exact: true }),
+  });
+  const timedRows = summary.getByRole('row').filter({ hasText: /\d\.\d s/ });
+
+  await expect(summary.getByRole('columnheader')).toHaveText(['Tool', 'Time', 'Result']);
+  await expect(timedRows).toHaveText([
+    /^Kubb/,
+    /^openapi-typescript/,
+    /^Hey API/,
+    /^Orval/,
+    /^OpenAPI Generator/,
+    /^Codegena/,
+  ]);
+  await expect(article.getByRole('link', { name: 'GitHub REST API' })).toHaveAttribute(
+    'href', /oas3-api-github-com\.json$/,
+  );
+
+  await article.getByRole('link', { name: 'here is why', exact: true }).click();
+  await expect(article.getByRole('heading', {
+    level: 3, name: /^Why is Codegena slower than others\?/,
+  })).toBeInViewport();
+});
+
+test('opens an API feature from the table on the Comparisons page', async ({ page }) => {
+  await page.goto('/overview/comparisons');
+
+  const article = page.getByRole('article');
+  const summary = article.getByRole('table').filter({
+    has: page.getByRole('link', { name: 'Dependency graph', exact: true }),
+  });
+
+  await expect(summary.getByRole('link')).toHaveText([
+    'JSON and JSONC syntax error details',
+    'Source-aware result for YAML',
+    'Source-aware result for JSON',
+    'Result as an AST, not just text',
+    'One parsed schema for several languages',
+    'Custom file paths',
+    'Plugins that work with the result',
+    'Plugins that add files',
+    'Dependency graph',
+    'Search out of the box',
+    'Runs in the browser',
+  ]);
+  await expect(summary.getByRole('img', { name: /support/i })).toHaveCount(88);
+
+  await summary.getByRole('link', { name: 'Dependency graph' }).click();
+  await expect(page).toHaveURL(/#dependency-graph$/);
+  await expect(
+    article.getByRole('heading', { level: 3, name: /^Dependency graph/ }),
+  ).toBeInViewport();
+});
+
+test('introduces the author on the About page', async ({ page }) => {
+  await page.goto('/about');
+
+  const article = page.getByRole('article');
+  const portrait = article.getByRole('img', { name: 'Portrait of Alexander Koshevoy' });
+
+  await portrait.scrollIntoViewIfNeeded();
+  await expect(portrait).toBeVisible();
+  await expect.poll(() => portrait.evaluate((element: HTMLImageElement) => (
+    element.naturalWidth
+  ))).toBeGreaterThan(0);
+
+  await article.getByRole('link', { name: 'Contribute to the Codegena' }).click();
+  await expect(page).toHaveURL('/guide/extend-and-contributing/contribute');
 });
 
 test('preserves indentation in each Why article code example', async ({ page }) => {
@@ -145,10 +624,10 @@ test('opens the docs home and follows its Get started link', async ({ page }) =>
   const home = breadcrumbs.getByRole('link', { name: 'Home', exact: true });
 
   await expect(article.getByRole('heading', {
-    level: 1, name: 'Codegena documentation', exact: true,
+    level: 1, name: 'Codegena Documentation', exact: true,
   })).toBeVisible();
   await expect(breadcrumbs).toBeHidden();
-  await article.getByRole('link', { name: 'Get started', exact: true }).click();
+  await article.getByRole('link', { name: /^Get started/ }).click();
   await expect(page).toHaveURL('/guide/get-started');
   await expect(article.getByRole('heading', {
     level: 1, name: 'Get started', exact: true,
@@ -156,6 +635,23 @@ test('opens the docs home and follows its Get started link', async ({ page }) =>
   await expect(home).toHaveText('Home');
   await home.click();
   await expect(page).toHaveURL('/');
+});
+
+test('highlights Comparisons on the docs home', async ({ page }) => {
+  await page.goto('/');
+
+  const article = page.getByRole('article');
+  const card = article.getByRole('link', { name: /^Comparisons/ });
+  const faq = article.getByRole('link', { name: /^FAQ/ });
+
+  await expect(card).toHaveCSS('background-image', /^linear-gradient/);
+  await expect(card).not.toHaveCSS('animation-name', 'none');
+  await expect(card).toHaveCSS('border-color', 'rgba(0, 0, 0, 0)');
+  await expect(faq).toHaveCSS('background-image', 'none');
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(card).toHaveCSS('background-image', /^linear-gradient/);
+  await expect(card).toHaveCSS('animation-name', 'none');
 });
 
 test('opens an old Get started section bookmark from the docs root', async ({ page }) => {
@@ -168,7 +664,7 @@ test('opens an old Get started section bookmark from the docs root', async ({ pa
 });
 
 test('follows previous and next article links across categories', async ({ page }) => {
-  await page.goto('/guide/typescript-library');
+  await page.goto('/guide/typescript-library/learn-the-api');
 
   const pages = page.getByRole('navigation', { name: 'Docs pages' });
 
@@ -181,9 +677,16 @@ test('follows previous and next article links across categories', async ({ page 
     name: 'Integrate into your web app',
     level: 1,
   })).toBeVisible();
-  await pages.getByRole('link', { name: 'Next: Guide TypeScript library', exact: true })
-    .click();
-  await expect(page).toHaveURL('/guide/typescript-library');
+  await pages.getByRole('link', {
+    name: 'Next: TypeScript library Learn the API',
+    exact: true,
+  }).click();
+  await expect(page).toHaveURL('/guide/typescript-library/learn-the-api');
+  await pages.getByRole('link', {
+    name: 'Next: TypeScript library Practical cases',
+    exact: true,
+  }).click();
+  await expect(page).toHaveURL('/guide/typescript-library/practical-cases');
   await pages.getByRole('link', {
     name: 'Next: Extend and contribute Create own plugin',
     exact: true,

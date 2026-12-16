@@ -36,8 +36,8 @@ test('formats shell and TypeScript snippets for reading', async ({ page }) => {
   const typescript = page.getByRole('region', { name: 'ts code example', exact: true })
     .filter({ hasText: 'import { mkdir, writeFile }' });
 
-  const inlineCommand = page.getByRole('main').getByRole('code')
-    .filter({ hasText: /^graph$/ }).filter({ visible: true }).first();
+  const inlinePath = page.getByRole('article').getByRole('code')
+    .filter({ hasText: /^\.\/generated$/ });
 
   const shellColor = await shell.evaluate((snippet) => getComputedStyle(snippet).color);
 
@@ -49,7 +49,7 @@ test('formats shell and TypeScript snippets for reading', async ({ page }) => {
     .not.toHaveCSS('color', shellColor);
   await expect(typescript.getByText('import', { exact: true }).first())
     .not.toHaveCSS('color', typescriptColor);
-  await expect(inlineCommand).toHaveCSS('border-top-left-radius', '5.6px');
+  await expect(inlinePath).toHaveCSS('border-top-left-radius', '5.6px');
 
   const editors = [shell, typescript] as const;
 
@@ -228,7 +228,7 @@ test('navigates between partitions from the shared footer', async ({ page }) => 
   await expect(page.getByRole('heading', { name: 'Terms of use', level: 1 }))
     .toBeVisible();
 
-  const investors = 'For investors and sponsors';
+  const investors = 'For sponsors and investors';
 
   await footer.getByRole('link', { name: investors, exact: true }).click();
   await expect(page).toHaveURL('/for-investors-and-sponsors');

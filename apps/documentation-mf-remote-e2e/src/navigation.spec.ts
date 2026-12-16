@@ -78,9 +78,12 @@ test('follows nested links in the narrow navigation menu', async ({
 
   await toggle.click();
 
-  const cli = navigation.getByRole('link', { name: 'CLI', exact: true });
+  const cliPath = '/guide/cli';
+  const cli = navigation.getByRole('link', { name: 'CLI', exact: true })
+    .and(navigation.locator(`[href="${cliPath}"]`));
 
   await cli.click();
+  await expect(page).toHaveURL(cliPath);
   await expect(page.getByRole('heading', { name: 'CLI', level: 1 })).toBeVisible();
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
   await toggle.click();
@@ -113,7 +116,7 @@ test('follows nested links in the narrow navigation menu', async ({
   await expect(page).toHaveURL('/');
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
   await expect(page.getByRole('heading', {
-    name: 'Codegena documentation', level: 1,
+    name: 'Codegena Documentation', level: 1,
   })).toBeVisible();
 });
 
@@ -178,7 +181,7 @@ test('returns home from a nested breadcrumb and restores the trail with Back', a
   }).toBe(true);
   await home.click();
   await expect(page).toHaveURL('/');
-  await expect(page.getByRole('heading', { name: 'Codegena documentation', level: 1 }))
+  await expect(page.getByRole('heading', { name: 'Codegena Documentation', level: 1 }))
     .toBeVisible();
   await expect(breadcrumbs).toBeHidden();
 
