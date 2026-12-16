@@ -21,13 +21,17 @@ export interface UltimateParserVisitorResult<
   TAstObject extends object = object,
 > extends ProgrammingLanguageInfo {
   ast: TAstObject;
-  /** The category of declaration, when this result declares one. */
+  /**
+   * The category of declaration, when this result declares one.
+   */
   declarationType?: DeclarationType;
   /**
    * Results used by this declaration, including its inline child types.
    */
   dependencies?: AnotherTransitiveNodeParsingResult<TAstObject>[];
-  /** The rendered declaration name, when this result declares an identifier. */
+  /**
+   * The rendered declaration name, when this result declares an identifier.
+   */
   identifierName?: string;
   /**
    * Stable declaration prefix, captured before formatting, for locating this
@@ -116,11 +120,17 @@ export interface UltimateParserVisitor<
 
   groupInSeparatedFiles(
     intermediateResults: UltimateParserVisitorResult<TAstObject>[],
-  ): Promise<UltimateParserVisitorResultGroup<TSourceFileObject, TAstObject>[]>;
+  ): Promise<UltimateParserVisitorResultGroup<
+    TSourceFileObject,
+    TAstObject
+  >[]>;
 
   groupInSingleFile(
     intermediateResults: UltimateParserVisitorResult<TAstObject>[],
-  ): UltimateParserVisitorResultGroup<TSourceFileObject, TAstObject>;
+  ): UltimateParserVisitorResultGroup<
+    TSourceFileObject,
+    TAstObject
+  >;
 
   /**
    * Reset visitor-local state before a new group of roots is rendered.
@@ -132,6 +142,9 @@ export interface UltimateParserVisitor<
    * The first visitor receives an empty array.
    */
   setPrimaryGroups?(
-    groups: readonly UltimateParserVisitorResultGroup<TSourceFileObject, TAstObject>[],
+    groups: readonly UltimateParserVisitorResultGroup<
+      TSourceFileObject,
+      TAstObject
+    >[],
   ): void;
 }
