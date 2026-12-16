@@ -857,6 +857,22 @@ describe('doAdditionOfTransitiveNodes', () => {
     });
   });
 
+  it('should keep a union with a union mixin whole, except for its exclusions', () => {
+    const base = createStructure({ id: createStringScalar({ type: 'string' }) });
+    const extra = createStructure({ name: createStringScalar({ type: 'string' }) });
+
+    const mixed = {
+      ...createUnion([base, extra]),
+      mixin: createUnion([extra, base]),
+      not: [base],
+    };
+
+    expect(doAdditionOfTransitiveNodes(mixed, extra)).toMatchObject({
+      referredTransitiveNodes: [{ ...mixed, not: undefined }, extra],
+      type: 'union',
+    });
+  });
+
   it('should preserve a never node', () => {
     const first = {
       ...createUnknown({ type: 'string' }),

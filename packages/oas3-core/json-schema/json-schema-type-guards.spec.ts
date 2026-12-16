@@ -8,6 +8,7 @@ import {
   isHasDynamicAnchor,
   isHasDynamicRef,
   isHasNot,
+  isHasPatternProperties,
   isNotSgnificantSchema,
   isSchema,
   isSchemaArray,
@@ -91,6 +92,21 @@ describe('json-schema-type-guards', () => {
       [null, false],
     ])('should classify %p as %p', (schema, expected) => {
       expect(isHasNot(schema)).toBe(expected);
+    });
+  });
+
+  describe('isHasPatternProperties', () => {
+    it.each([
+      [{ patternProperties: { '^x-': { type: 'string' } } }, true],
+      [{ patternProperties: { '^x-': false } }, true],
+      [{ patternProperties: { '^x-': true } }, true],
+      [{ patternProperties: { '^x-': 'string' } }, false],
+      [{ patternProperties: { '^x-': null } }, false],
+      [{ patternProperties: null }, false],
+      [{ type: 'object' }, false],
+      [null, false],
+    ])('should classify %p as %p', (schema, expected) => {
+      expect(isHasPatternProperties(schema)).toBe(expected);
     });
   });
 

@@ -33,7 +33,6 @@ const defaultOptions: SchemaConvertorStructureOptions = {
 
 export class SchemaConvertorStructure
   extends SchemaConvertorAbstract<SchemaConvertorStructureOptions> {
-
   /**
    * Keeps recursive references attached to the structure being populated.
    */
@@ -245,8 +244,21 @@ export class SchemaConvertorStructure
       (result, property) => {
         const propertyPath = [...this.path, 'properties', property];
         const propertySource = this.jsoncTree.getReconstructedJsonc(propertyPath);
-        const propertyNode = propertySource.node;
 
+        // `false` accepts no value, so the property must not appear at all.
+        if (propertySchemas?.[property] === false) {
+          result.set(property, this.createUnknownTransitiveNode({
+            associatedPropertyName: property,
+            isNever: true,
+            isRequired: !!missedPropertiesFromRequired?.[property],
+            nestedBy: [parentTransitiveNode],
+            source: propertySource,
+          }));
+
+          return result;
+        }
+
+        const propertyNode = propertySource.node;
         const propertyTransitiveNode = this.processNestedSchema({
           absPath: propertyPath,
           extendedPart: {
@@ -435,17 +447,27 @@ export class SchemaConvertorStructure
       >((result, patternString) => {
         const nestedSchemaPath = [...patternPropertiesPath, patternString];
 
-        let nestedSchema = this.processNestedSchema({
-          absPath: nestedSchemaPath,
-          extendedPart: {
-            associatedKeyPattern: patternString,
-            isExcludedFromResult: true,
-            // todo: describe cases isInline is false!
-            //       $ref and other cases
-            isInline: true,
-            nestedBy: [parentTransitiveNode],
-          },
-        });
+        const isForbidden = patternProperties[patternString] === false;
+
+        let nestedSchema: TransitiveNode | null = isForbidden
+          ? this.createUnknownTransitiveNode({
+              associatedKeyPattern: patternString,
+              isNever: true,
+              isRequired: false,
+              nestedBy: [parentTransitiveNode],
+              source: this.jsoncTree.getReconstructedJsonc(nestedSchemaPath),
+            })
+          : this.processNestedSchema({
+              absPath: nestedSchemaPath,
+              extendedPart: {
+                associatedKeyPattern: patternString,
+                isExcludedFromResult: true,
+                // todo: describe cases isInline is false!
+                //       $ref and other cases
+                isInline: true,
+                nestedBy: [parentTransitiveNode],
+              },
+            });
 
         if (!nestedSchema) {
           const propertySource = this.jsoncTree.getReconstructedJsonc(nestedSchemaPath);

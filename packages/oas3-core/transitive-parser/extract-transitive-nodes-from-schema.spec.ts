@@ -340,6 +340,33 @@ describe('extractTransitiveNodesFromSchema with default convertors', () => {
     });
   });
 
+  it('should mark properties and patterned keys with a false schema as never', () => {
+    const [objectTransitiveNode] = extractTransitiveNodesFromSchema({
+      srcFilePath: getFixturePath('object-forbidden-properties.json'),
+      logger,
+    }) as [StructureTransitiveNode];
+
+    const { properties, propertyPatterns } = objectTransitiveNode;
+    const forbiddenProperty = properties?.['cardNumber'];
+    const forbiddenPattern = propertyPatterns?.[0]?.[1];
+
+    expect(forbiddenProperty).toMatchObject({
+      associatedPropertyName: 'cardNumber',
+      isNever: true,
+      isRequired: false,
+      type: 'unknown',
+    });
+    expect(forbiddenProperty?.nestedBy).toEqual([objectTransitiveNode]);
+    expect(forbiddenProperty?.source.jsonPath).toEqual(['properties', 'cardNumber']);
+    expect(forbiddenPattern).toMatchObject({
+      associatedKeyPattern: '^card_',
+      isNever: true,
+      type: 'unknown',
+    });
+    expect(properties?.['paymentMethod']?.isNever).toBeFalsy();
+    expect(logsCollection).toEqual([]);
+  });
+
   it('should ignore wrong patternProperties and log warning', () => {
     const [objectTransitiveNode] = extractTransitiveNodesFromSchema({
       srcFilePath: getFixturePath('object-pattern-properties-wrong.json'),
@@ -1864,9 +1891,9 @@ describe('dependentRequired schema conversion', () => {
         additionalProperties: false,
         properties: {
           customerId: { isRequired: true, scalarType: 'string' },
-          cardToken: { isRequired: false, scalarType: 'string' },
+          cardToken: { isNever: true, isRequired: false, type: 'unknown' },
           billingAddress: { isRequired: false, scalarType: 'string' },
-          bankAccount: { isRequired: false, scalarType: 'string' },
+          bankAccount: { isNever: true, isRequired: false, type: 'unknown' },
         },
       },
       {
@@ -1909,6 +1936,69 @@ describe('dependentRequired schema conversion', () => {
     expect(logsCollection).toHaveLength(0);
   });
 
+  it('should mix independent dependencies instead of combining their variants', () => {
+    const [node] = extractPayment({
+      dependentRequired: {
+        bankAccount: ['customerId', 'cardToken'],
+        cardToken: ['billingAddress'],
+      },
+    });
+
+    expect(node).toMatchObject({
+      mixin: {
+        mixin: {
+          properties: {
+            bankAccount: { isRequired: false, scalarType: 'string' },
+            billingAddress: { isRequired: false },
+            cardToken: { isRequired: false, scalarType: 'string' },
+            customerId: { isRequired: true },
+          },
+          type: 'structure',
+        },
+        referredTransitiveNodes: [
+          { properties: { bankAccount: { isNever: true, isRequired: false } } },
+          {
+            properties: {
+              bankAccount: { isRequired: true },
+              cardToken: { isRequired: true },
+              customerId: { isRequired: true },
+            },
+          },
+        ],
+        type: 'union',
+      },
+      referredTransitiveNodes: [
+        { properties: { cardToken: { isNever: true, isRequired: false } } },
+        {
+          properties: {
+            billingAddress: { isRequired: true },
+            cardToken: { isRequired: true },
+          },
+        },
+      ],
+      type: 'union',
+    });
+  });
+
+  it('should forbid only the triggers that have their own variant', () => {
+    const [node] = extractPayment({
+      required: ['customerId', 'billingAddress'],
+      dependentRequired: { bankAccount: ['cardToken'], cardToken: ['billingAddress'] },
+    });
+
+    if (node.type !== 'union') {
+      throw new Error('Expected a dependentRequired union');
+    }
+
+    const forbidden = (node.referredTransitiveNodes ?? []).map((variant) => (
+      Object.entries(variant.type === 'structure' ? variant.properties ?? {} : {})
+        .filter(([, property]) => property.isNever)
+        .map(([name]) => name)
+    ));
+
+    expect(forbidden).toEqual([['bankAccount'], []]);
+  });
+
   it('should add missing trigger and dependent properties as required unknowns', () => {
     const [node] = extractPayment({ properties: {} });
 
@@ -1917,6 +2007,8 @@ describe('dependentRequired schema conversion', () => {
       referredTransitiveNodes: [
         {
           properties: {
+            bankAccount: { isNever: true, isRequired: false, type: 'unknown' },
+            cardToken: { isNever: true, isRequired: false, type: 'unknown' },
             customerId: { type: 'unknown', isRequired: true },
           },
         },
@@ -1946,7 +2038,6 @@ describe('dependentRequired schema conversion', () => {
   });
 
   it.each([
-    ['required trigger', ['cardToken'], { cardToken: ['billingAddress'] }],
     ['required dependencies', ['billingAddress'], { cardToken: ['billingAddress'] }],
     ['empty dependency list', [], { cardToken: [] }],
     ['empty record', [], {}],
@@ -1959,25 +2050,18 @@ describe('dependentRequired schema conversion', () => {
     expect(findInLogs(logsCollection, 'no applicable dependency variants')).toBeTruthy();
   });
 
-  it('should keep applicable pairs when another trigger is already required', () => {
+  it('should require the shared dependency when one of its triggers is required', () => {
     const [node] = extractPayment({ required: ['customerId', 'cardToken'] });
 
     expect(node).toMatchObject({
-      type: 'union',
-      referredTransitiveNodes: [{
-        properties: {
-          cardToken: { isRequired: true },
-          billingAddress: { isRequired: false },
-          bankAccount: { isRequired: false },
-        },
-      }, {
-        properties: {
-          cardToken: { isRequired: true },
-          billingAddress: { isRequired: true },
-          bankAccount: { isRequired: true },
-        },
-      }],
+      type: 'structure',
+      properties: {
+        cardToken: { isRequired: true },
+        billingAddress: { isRequired: true },
+        bankAccount: { isRequired: false },
+      },
     });
+    expect(logsCollection).toHaveLength(0);
   });
 
   it('should create a variant when only some dependencies are already required', () => {

@@ -239,6 +239,7 @@ implements Omit<
       | 'associatedArrayIndex'
       | 'associatedKeyPattern'
       | 'associatedPropertyName'
+      | 'isNever'
       | 'isRequired'
       | 'nestedBy'
       | 'source'

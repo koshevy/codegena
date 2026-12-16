@@ -306,7 +306,7 @@ export function isSchemaString(
 
 export function isHasPatternProperties(
   possibleSchema: unknown,
-): possibleSchema is HasPatternProperties<object, string> {
+): possibleSchema is HasPatternProperties<boolean | object, string> {
   if (
     !(typeof possibleSchema === 'object'
       && possibleSchema !== null
@@ -323,7 +323,11 @@ export function isHasPatternProperties(
   const keys = Object.keys(patternProperties);
   const values = Object.values(patternProperties);
 
-  return keys.every(isString) && values.every(isObject);
+  return keys.every(isString)
+    && values.every((value) => (
+      isObject(value)
+      || typeof value === 'boolean'
+    ));
 }
 
 export function isHasPropertyNames(

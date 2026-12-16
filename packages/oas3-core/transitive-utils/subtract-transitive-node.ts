@@ -2,12 +2,16 @@ import isEqual from 'lodash/isEqual';
 
 import { createNeverUnknownTransitiveNode } from './create-never-unknown-transitive-node';
 import {
+  isDependentRequiredComposition,
+  isImpossibleDependencySubtraction,
+  subtractCombinedStructure,
+} from './dependent-required-composition';
+import {
   areMainNodeTypesEqual,
   isMinuendCoveredBySubtrahend,
 } from './has-significant-node-difference';
 import { subtractAdditionalProperties } from './subtract-additional-properties';
 import type {
-  IntersectionTransitiveNode,
   StructureTransitiveNode,
   TransitiveNode,
   UnionTransitiveNode,
@@ -42,6 +46,14 @@ function subtractResolvedTransitiveNode(
     };
   }
 
+  if (subtrahend.type === 'structure'
+    && (minuend.type === 'intersection' || isDependentRequiredComposition(minuend))
+  ) {
+    return subtractCombinedStructure(minuend, (part) => (
+      subtractTransitiveNode(part, subtrahend, options)
+    ));
+  }
+
   if (minuend.type === 'union'
     && !areMainNodeTypesEqual(minuend, subtrahend)
   ) {
@@ -49,12 +61,6 @@ function subtractResolvedTransitiveNode(
       ...minuend,
       not: [...minuend.not ?? [], subtrahend],
     };
-  }
-
-  if (minuend.type === 'intersection'
-    && subtrahend.type === 'structure'
-  ) {
-    return subtractIntersectionStructure(minuend, subtrahend, options);
   }
 
   if (!areMainNodeTypesEqual(minuend, subtrahend)) {
@@ -76,28 +82,6 @@ function subtractResolvedTransitiveNode(
   }
 
   return minuend;
-}
-
-function subtractIntersectionStructure(
-  minuend: IntersectionTransitiveNode,
-  subtrahend: StructureTransitiveNode,
-  options: SubtractTransitiveNodeOptions,
-): IntersectionTransitiveNode {
-  const subtractStructure = (node: TransitiveNode): TransitiveNode => (
-    node.type === 'structure'
-      ? subtractTransitiveNode(node, subtrahend, options)
-      : node
-  );
-
-  return {
-    ...minuend,
-    mixin: minuend.mixin
-      ? subtractStructure(minuend.mixin)
-      : minuend.mixin,
-    referredTransitiveNodes: minuend.referredTransitiveNodes?.map((node) => (
-      subtractStructure(node)
-    )),
-  };
 }
 
 function unwrapSubtractionTarget(node: TransitiveNode): TransitiveNode {
@@ -211,9 +195,14 @@ function subtractStructureTransitiveNode(
     (first, second) => subtractTransitiveNode(first, second, options),
   );
 
+  const isImpossible = isImpossibleDependencySubtraction(
+    minuend, subtrahend, propertiesByName,
+  );
+
   return {
     ...minuend,
     additionalProperties,
+    ...(isImpossible && { isNever: true }),
     nestedTransitiveNodes: [
       ...propertiesByName.values(),
       ...(minuend.propertyPatterns ?? []).map(([, node]) => node),

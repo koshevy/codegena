@@ -3,6 +3,7 @@ import { combineDifferentPropertyValues } from './combine-different-property-val
 import {
   createTransitiveNodeWithAddedRange,
 } from './create-transitive-node-with-added-range';
+import { intersectDependencyConstraints } from './dependent-required-composition';
 import {
   areMainNodeTypesEqual,
   hasSignificantNodeDifference,
@@ -34,6 +35,12 @@ export function doAdditionOfTransitiveNodes(
 
   if (second.isNever) {
     return second;
+  }
+
+  const intersection = intersectDependencyConstraints(first, second);
+
+  if (intersection) {
+    return intersection;
   }
 
   if (first.type === 'union' || second.type === 'union') {
@@ -143,6 +150,15 @@ function addStructureProperty(
 
   if (isSecondSpecific && first.isFallbackType) {
     return secondWithRequired;
+  }
+
+  const intersection = intersectDependencyConstraints(
+    firstWithRequired,
+    secondWithRequired,
+  );
+
+  if (intersection) {
+    return intersection;
   }
 
   if (first.type === 'union' || second.type === 'union') {
@@ -268,6 +284,14 @@ function extractUnionVariants(
 
   if (!mixin) {
     return variants;
+  }
+
+  // Splitting it would need a variant for every combination with the mixin variants.
+  // As with separate variants, `not` of the whole union is left out.
+  if (mixin.type === 'union') {
+    return [transitiveNode.not
+      ? { ...transitiveNode, not: undefined }
+      : transitiveNode];
   }
 
   return variants.map((variant) => (

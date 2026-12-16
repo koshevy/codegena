@@ -4,11 +4,18 @@ import {
 } from '@codegena/oas3-core/json-schema';
 import type { Node } from 'jsonc-parser';
 
+import {
+  canShareDependencyVariants,
+  type Dependency,
+} from './can-share-dependency-variants';
+import { createDependencyPart } from './create-dependency-part';
+import { getUnconditionalDependencies } from './get-unconditional-dependencies';
 import type {
   StructureTransitiveNode,
   TransitiveNode,
   UnionTransitiveNode,
 } from '../../transitive-node';
+import { dependentRequiredConstraintOption } from '../../transitive-utils';
 import {
   SchemaConvertorAbstract,
   type SchemaConvertorHooks,
@@ -59,6 +66,7 @@ export class SchemaConvertorDependentRequired extends SchemaConvertorAbstract<
 
     const union: UnionTransitiveNode = {
       mixin: null,
+      options: { [dependentRequiredConstraintOption]: true },
       referredTransitiveNodes: [],
       source: this.source,
       type: 'union',
@@ -89,37 +97,48 @@ export class SchemaConvertorDependentRequired extends SchemaConvertorAbstract<
       return null;
     }
 
-    const variants = Object.entries(schema.dependentRequired).flatMap(([
+    const required = getUnconditionalDependencies(original, schema.dependentRequired);
+
+    if (required.length) {
+      this.applyRequiredProperties(original, required);
+    }
+
+    const dependencies = Object.entries(schema.dependentRequired).filter(([
       key,
-      required,
-    ]) => {
-      if (original.properties?.[key]?.isRequired
-        || required.every((name) => original.properties?.[name]?.isRequired)
-      ) {
-        return [];
-      }
+      names,
+    ]) => (
+      !original.properties?.[key]?.isRequired
+      && names.some((name) => !original.properties?.[name]?.isRequired)
+    ));
 
-      return [this.createVariant(original, [key, ...required], union)];
-    });
-
-    if (!variants.length) {
+    if (!dependencies.length) {
       SchemaConvertorDependentRequired.cachedTransitiveNodes.delete(this.source.node);
       delete original.isExcludedFromResult;
-      this.logger.warn(
-        { node: this.source.node },
-        [
-          'Ignored dependentRequired: no applicable dependency variants;',
-          'kept original structure.',
-        ].join(' '),
-      );
+      if (!required.length) {
+        this.logger.warn(
+          { node: this.source.node },
+          [
+            'Ignored dependentRequired: no applicable dependency variants;',
+            'kept original structure.',
+          ].join(' '),
+        );
+      }
 
       return original;
     }
 
-    union.referredTransitiveNodes = [
-      this.createVariant(original, [], union),
-      ...variants,
-    ];
+    if (canShareDependencyVariants(original, dependencies)) {
+      union.referredTransitiveNodes = [
+        this.createVariantWithout(original, dependencies.map(([key]) => key), union),
+        ...dependencies.map(([key, names]) => (
+          this.createVariant(original, [key, ...names], union)
+        )),
+      ];
+
+      return union;
+    }
+
+    this.mixDependencies(original, dependencies, union);
 
     return union;
   }
@@ -134,6 +153,84 @@ export class SchemaConvertorDependentRequired extends SchemaConvertorAbstract<
     });
 
     return this;
+  }
+
+  /**
+   * Intersects the original structure with one small union per dependency. Unlike a
+   * variant for every combination, its size grows linearly.
+   */
+  private mixDependencies(
+    original: StructureTransitiveNode,
+    dependencies: Dependency[],
+    union: UnionTransitiveNode,
+  ): void {
+    const lastIndex = dependencies.length - 1;
+
+    dependencies.reduce<TransitiveNode>((mixin, [key, required], index) => {
+      const target: UnionTransitiveNode = index === lastIndex
+        ? union
+        : {
+            isExcludedFromResult: true,
+            isInline: true,
+            mixin: null,
+            options: {
+              ...union.options,
+              transitiveNodeCacheKey: `dependentRequired:mixin:${JSON.stringify(key)}`,
+            },
+            source: this.source,
+            type: 'union',
+          };
+
+      const names = [key, ...required];
+
+      target.mixin = mixin;
+      target.referredTransitiveNodes = [
+        this.createVariantWithout(
+          createDependencyPart(original, [key]),
+          [key],
+          target,
+        ),
+        this.createVariant(createDependencyPart(original, names), names, target),
+      ];
+
+      return target;
+    }, this.createVariant(original, [], union));
+  }
+
+  /**
+   * Forbids the properties that require others. Each of them has its own variant, so
+   * only this one may leave their dependencies out.
+   */
+  private createVariantWithout(
+    original: StructureTransitiveNode,
+    forbidden: string[],
+    union: UnionTransitiveNode,
+  ): StructureTransitiveNode {
+    const variant = this.createVariant(original, [], union);
+
+    variant.options = {
+      ...variant.options,
+      transitiveNodeCacheKey: `dependentRequired:without:${JSON.stringify(forbidden)}`,
+    };
+    variant.properties = {
+      ...variant.properties,
+      ...Object.fromEntries(forbidden.map((name) => [
+        name,
+        this.createUnknownTransitiveNode({
+          associatedPropertyName: name,
+          isNever: true,
+          isRequired: false,
+          nestedBy: [variant],
+          source: original.properties?.[name]?.source ?? this.source,
+        }),
+      ])),
+    };
+    variant.nestedTransitiveNodes = [
+      ...Object.values(variant.properties),
+      ...(variant.propertyPatterns ?? []).map(([, property]) => property),
+    ];
+
+    return variant;
   }
 
   private createVariant(
@@ -152,10 +249,19 @@ export class SchemaConvertorDependentRequired extends SchemaConvertorAbstract<
       referredBy: [union],
     };
 
+    this.applyRequiredProperties(variant, required);
+
+    return variant;
+  }
+
+  private applyRequiredProperties(
+    target: StructureTransitiveNode,
+    required: string[],
+  ): void {
     const originalProperties = new Map<string, TransitiveNode>(
-      Object.entries(original.properties ?? {}).map(([name, property]) => [
+      Object.entries(target.properties ?? {}).map(([name, property]) => [
         name,
-        { ...property, nestedBy: [variant] },
+        { ...property, nestedBy: [target] },
       ]),
     );
 
@@ -175,23 +281,22 @@ export class SchemaConvertorDependentRequired extends SchemaConvertorAbstract<
       result.set(name, this.createUnknownTransitiveNode({
         associatedPropertyName: name,
         isRequired: true,
-        nestedBy: [variant],
+        nestedBy: [target],
         source: this.source,
       }));
 
       return result;
     }, originalProperties);
 
-    variant.properties = Object.fromEntries(properties);
-    variant.propertyPatterns = original.propertyPatterns?.map(([pattern, property]) => [
+    target.options = { ...target.options, [dependentRequiredConstraintOption]: true };
+    target.properties = Object.fromEntries(properties);
+    target.propertyPatterns = target.propertyPatterns?.map(([pattern, property]) => [
       pattern,
-      { ...property, nestedBy: [variant] },
+      { ...property, nestedBy: [target] },
     ]);
-    variant.nestedTransitiveNodes = [
+    target.nestedTransitiveNodes = [
       ...properties.values(),
-      ...(variant.propertyPatterns ?? []).map(([, property]) => property),
+      ...(target.propertyPatterns ?? []).map(([, property]) => property),
     ];
-
-    return variant;
   }
 }
