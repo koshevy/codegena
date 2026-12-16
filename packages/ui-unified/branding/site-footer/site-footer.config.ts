@@ -43,7 +43,7 @@ export const siteFooterColumns: readonly SiteFooterColumnData[] = [
       { label: 'About', href: '/about' },
       { label: 'Contacts', href: '/contacts' },
       { label: 'Blog', href: '/blog' },
-      { label: 'For investors and sponsors', href: '/for-investors-and-sponsors' },
+      { label: 'For sponsors and investors', href: '/for-investors-and-sponsors' },
     ],
   },
   {
