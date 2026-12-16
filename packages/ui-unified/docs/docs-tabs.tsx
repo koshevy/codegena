@@ -26,7 +26,9 @@ export function DocsTabs({ ariaLabel, items }: DocsTabsProps): ReactElement {
   const [requestedValue, setRequestedValue] = useState(items[0].value);
   const selectedItem = items.find(({ value }) => value === requestedValue) ?? items[0];
 
-  const handleChange = useCallback((_event: SyntheticEvent, value: string): void => {
+  const handleChange = useCallback((event: SyntheticEvent, value: string): void => {
+    // Unlike MUI's own scrolling, this keeps the tab clear of the arrows over the row.
+    event.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     setRequestedValue(value);
   }, []);
 

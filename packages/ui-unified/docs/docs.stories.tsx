@@ -1,3 +1,4 @@
+import Box from '@mui/material/Box';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { DocsAlert, DocsInlineCode, DocsTabs, DocsTerminal } from './index';
@@ -30,6 +31,24 @@ export const Installation: Story = {
       </DocsAlert>
       <DocsTabs {...args} />
     </>
+  ),
+};
+
+export const OverflowingTabs: Story = {
+  args: {
+    ariaLabel: 'Generated result',
+    items: [
+      { label: 'Source schema', value: 'source', content: 'A JSON Schema' },
+      { label: 'Codegena', value: 'codegena', content: 'A literal type' },
+      { label: 'OpenAPI Generator', value: 'generator', content: 'A string' },
+      { label: 'json-schema-to-typescript', value: 'json', content: 'A string' },
+      { label: 'quicktype', value: 'quicktype', content: 'A string' },
+    ],
+  },
+  render: (args) => (
+    <Box width={480}>
+      <DocsTabs {...args} />
+    </Box>
   ),
 };
 

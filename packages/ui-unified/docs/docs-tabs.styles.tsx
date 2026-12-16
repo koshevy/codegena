@@ -7,11 +7,62 @@ export const DocsTabPanelStyles = styled('div')({
   paddingTop: '1rem',
 });
 
+const arrowWidth = '2.5rem';
+
+/**
+ * The scroll arrows lie over the row and appear only while there is something to
+ * scroll to, so the first tab always starts at the edge. The row fades out under them.
+ */
 // language=postcss
 export const DocsTabsStyles = styled(Tabs)(({ theme }) => `
   & {
     border-bottom: 1px solid ${theme.palette.divider};
     min-height: 0;
+    position: relative;
+  }
+
+  & .MuiTabs-scroller {
+    --tabs-fade-start: 0rem;
+    --tabs-fade-end: 0rem;
+
+    scroll-padding-inline: ${arrowWidth};
+  }
+
+  & .MuiTabScrollButton-root {
+    inset-block: 0;
+    left: 0;
+    position: absolute;
+    width: ${arrowWidth};
+    z-index: 1;
+  }
+
+  & .MuiTabs-scroller ~ .MuiTabScrollButton-root {
+    left: auto;
+    right: 0;
+  }
+
+  & .MuiTabScrollButton-root.Mui-disabled {
+    display: none;
+  }
+
+  ${theme.breakpoints.up('sm')} {
+    & .MuiTabs-scroller {
+      mask-image: linear-gradient(
+        90deg,
+        transparent calc(var(--tabs-fade-start) * 0.75),
+        black var(--tabs-fade-start),
+        black calc(100% - var(--tabs-fade-end)),
+        transparent calc(100% - var(--tabs-fade-end) * 0.75)
+      );
+    }
+
+    & .MuiTabScrollButton-root:not(.Mui-disabled) ~ .MuiTabs-scroller {
+      --tabs-fade-start: ${arrowWidth};
+    }
+
+    & .MuiTabs-scroller:has(~ .MuiTabScrollButton-root:not(.Mui-disabled)) {
+      --tabs-fade-end: ${arrowWidth};
+    }
   }
 
   & .MuiTabs-flexContainer {

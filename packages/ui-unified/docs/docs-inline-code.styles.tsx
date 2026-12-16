@@ -12,8 +12,8 @@ export const DocsInlineCode = styled('code')(({ theme }) => `
     color: ${theme.palette.text.primary};
     font-family: ${fontFamilies.mono};
     font-size: 0.9em;
-    overflow-wrap: anywhere;
     padding: 0.12em 0.35em;
+    white-space: nowrap;
   }
 
   h2 &:not(pre code) {
