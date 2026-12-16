@@ -3,7 +3,7 @@ import type {
 } from '@codegena/oas3-core/ultimate-parser';
 import { factory, type Node as TsNode, type SourceFile } from 'typescript';
 
-import { createAstToString, createGroupSourceFile } from '../ast-utils';
+import { createGroupSourceFile, withSourceFileToString } from '../ast-utils';
 import type { TypescriptParserVisitorResult } from '../typescript-parser-visitor-result';
 import { collectImmediateGroupedResults } from './collect-immediate-grouped-results';
 
@@ -30,11 +30,10 @@ export function createSingleFileGroup(
 
   const sourceFile = createGroupSourceFile(fileName, [], groupedItems, aliases);
 
-  return {
+  return withSourceFileToString({
     fileName,
     groupedItems,
     relatedGroups: [],
     sourceFile,
-    toString: createAstToString(sourceFile, fileName),
-  };
+  });
 }

@@ -541,9 +541,9 @@ export type RecursiveChoice = {
       expect(await renderPayment('dependent-required-payment.jsonc', allTypes)).toBe(
         `${allTypes ? 'export ' : ''}type DependentRequiredPayment = {
     customerId: string;
-    cardToken?: string;
+    cardToken?: never;
     billingAddress?: string;
-    bankAccount?: string;
+    bankAccount?: never;
 } | {
     customerId: string;
     cardToken: string;
@@ -559,10 +559,34 @@ export type RecursiveChoice = {
       expect(logsCollection).toHaveLength(0);
     });
 
+    it('should intersect independent dependencies', async () => {
+      expect(await renderPayment('dependent-required-independent.jsonc', true)).toBe(
+        `export type DependentRequiredIndependent = {
+    customerId: string;
+    cardToken?: string;
+    billingAddress?: string;
+    discountCode?: string;
+    discountReason?: string;
+} & ({
+    cardToken?: never;
+} | {
+    cardToken: string;
+    billingAddress: string;
+}) & ({
+    discountCode?: never;
+} | {
+    discountCode: string;
+    discountReason: string;
+});`,
+      );
+      expect(logsCollection).toHaveLength(0);
+    });
+
     it('should render missing properties as required unknowns', async () => {
       expect(await renderPayment('dependent-required-missing.jsonc', true)).toBe(
         `export type DependentRequiredMissing = {
     customerId: string;
+    cardToken?: never;
 } | {
     customerId: string;
     cardToken: unknown;
@@ -577,7 +601,7 @@ export type RecursiveChoice = {
         `export type DependentRequiredPartial = {
     customerId: string;
     billingAddress: string;
-    cardToken?: string;
+    cardToken?: never;
     bankAccount?: string;
 } | {
     customerId: string;
@@ -588,12 +612,19 @@ export type RecursiveChoice = {
       );
     });
 
+    it('should make dependencies of a required trigger required as well', async () => {
+      expect(await renderPayment('dependent-required-required-key.jsonc', true)).toBe(
+        `export interface DependentRequiredRequiredKey {
+    customerId: string;
+    cardToken: string;
+    billingAddress: string;
+    bankAccount?: string;
+}`,
+      );
+      expect(logsCollection).toHaveLength(0);
+    });
+
     it.each([
-      [
-        'required-key',
-        'DependentRequiredRequiredKey',
-        'cardToken: string;\n    billingAddress?: string;',
-      ],
       [
         'required-values',
         'DependentRequiredRequiredValues',
@@ -638,9 +669,9 @@ export type RecursiveChoice = {
 
 export type Payment = {
     customerId: string;
-    cardToken?: string;
+    cardToken?: never;
     billingAddress?: Address;
-    bankAccount?: string;
+    bankAccount?: never;
 } | {
     customerId: string;
     cardToken: string;
@@ -662,7 +693,7 @@ export interface Address {
     it('should preserve skipped converters when processing a reference mixin', async () => {
       expect(await renderPayment('dependent-required-ref-mixin.jsonc', true)).toBe(
         `export type DependentRequiredRefMixin = (Customer & {
-    cardToken?: string;
+    cardToken?: never;
     billingAddress?: string;
 }) | (Customer & {
     cardToken: string;

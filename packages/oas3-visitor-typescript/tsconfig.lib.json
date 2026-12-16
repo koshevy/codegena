@@ -6,7 +6,7 @@
     "rewriteRelativeImportExtensions": true,
     "types": ["node"]
   },
-  "include": ["src/**/*.ts", "cli/**/*.ts", "greeting/**/*.ts", "prettier-options/**/*.ts"],
+  "include": ["src/**/*.ts", "cli/**/*.ts", "ast-utils/**/*.ts", "greeting/**/*.ts", "prettier-options/**/*.ts"],
   "exclude": [
     "**/*.spec.ts",
     "**/*.test.ts",

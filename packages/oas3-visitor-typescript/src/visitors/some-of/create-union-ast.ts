@@ -1,6 +1,7 @@
 import type { UnionTransitiveNode } from '@codegena/oas3-core/transitive-node';
 import {
   factory,
+  isIntersectionTypeNode,
   isUnionTypeNode,
   SyntaxKind,
   type Node as TsNode,
@@ -111,13 +112,19 @@ export function createUnionAst(
 
   const type = createUnionType(uniqueUnionType);
 
-  const typeWithMixin = transitiveNode.mixin
+  const mixinType = transitiveNode.mixin && getCombinedMemberType({
+    getAnotherByTransitiveNode,
+    part: transitiveNode.mixin,
+    transitiveNode,
+  });
+
+  const mixinMembers = mixinType && (
+    isIntersectionTypeNode(mixinType) ? mixinType.types : [mixinType]
+  );
+
+  const typeWithMixin = mixinMembers
     ? factory.createIntersectionTypeNode([
-        getCombinedMemberType({
-          getAnotherByTransitiveNode,
-          part: transitiveNode.mixin,
-          transitiveNode,
-        }),
+        ...mixinMembers,
         wrapUnionTypeForIntersection(type),
       ])
     : type;

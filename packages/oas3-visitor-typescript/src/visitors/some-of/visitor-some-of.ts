@@ -107,7 +107,7 @@ function createIntersectionAst({
   ));
 
   const mergedParts = parts.reduce<TransitiveNode[]>((result, part) => {
-    if (part.type === 'reference') {
+    if (part.type === 'reference' || part.type === 'union') {
       return [...result, part];
     }
 

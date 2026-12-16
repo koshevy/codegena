@@ -142,6 +142,20 @@ describe('visitor-if', () => {
 };`);
   });
 
+  it('should forbid a property whose schema is false in one branch', async () => {
+    const renderedResult = await renderIfSchemaByFileName(
+      'if-object-forbidden-property.json',
+    );
+
+    expect(renderedResult).toBe(`type IfObjectForbiddenProperty = {
+    paymentMethod: "card";
+    cardNumber: unknown;
+} | {
+    paymentMethod: "cash";
+    cardNumber?: never;
+};`);
+  });
+
   it('should not group the conditional result helper for default declarations', async () => {
     const microContext = createMicroContext();
 

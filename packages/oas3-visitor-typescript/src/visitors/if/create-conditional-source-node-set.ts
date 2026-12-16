@@ -45,7 +45,6 @@ function collectSourceNodes(
       transitiveNode.restItemsInTuple,
     );
   }
-
   else if (transitiveNode.type === 'conditional') {
     if (typeof transitiveNode.condition !== 'string') {
       children.push(transitiveNode.condition);
@@ -57,11 +56,9 @@ function collectSourceNodes(
       transitiveNode.negativeResult,
     );
   }
-
   else if (transitiveNode.type === 'reference') {
     children.push(transitiveNode.ref, transitiveNode.mixin);
   }
-
   else if (transitiveNode.type === 'structure') {
     children.push(
       transitiveNode.additionalProperties,
@@ -69,8 +66,10 @@ function collectSourceNodes(
       ...(transitiveNode.propertyPatterns ?? []).map(([, node]) => node),
     );
   }
-
-  else if (transitiveNode.type === 'union') {
+  else if (
+    transitiveNode.type === 'union'
+    || transitiveNode.type === 'intersection'
+  ) {
     children.push(transitiveNode.mixin);
   }
 

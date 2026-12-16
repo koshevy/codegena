@@ -130,6 +130,25 @@ describe.each([
     expect(renderedType).toBe(expectedResult);
   });
 
+  it('should forbid properties and patterned keys whose schema is false', async () => {
+    const renderedType = await renderSchemaByFileName(
+      'object-forbidden-properties.jsonc',
+      'CashPayment',
+      isInline,
+    );
+
+    const namedResult = `type CashPayment = Record<\`card_\${string}\`, never> & {
+    paymentMethod: unknown;
+    cardNumber?: never;
+};`;
+
+    const expectedResult = isInline
+      ? namedResult.slice('type CashPayment = '.length, -1)
+      : namedResult;
+
+    expect(renderedType).toBe(expectedResult);
+  });
+
   it('should create intersection type with patterns and properties', async () => {
     const renderedType = await renderSchemaByFileName(
       'object-mixed-complex.jsonc',

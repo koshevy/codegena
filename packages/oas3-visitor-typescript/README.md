@@ -85,3 +85,11 @@ const graph = await convertSourceToGraph(
 ```
 
 See the [graph conversion examples](__examples__/README.md) for complete specifications.
+
+## Change generated files
+
+`jsonSchemaToTypescript` returns one group per generated file. A group's
+`toString()` prints the `sourceFile` it holds when called, so you can assign a
+transformed TypeScript `SourceFile` to `group.sourceFile` and print it with
+Codegena's formatting. Use `printTypescriptSourceFile(sourceFile)` to print a
+source file you build yourself in the same style.

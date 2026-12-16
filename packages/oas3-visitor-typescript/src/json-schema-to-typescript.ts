@@ -21,10 +21,12 @@ export type JsonSchemaToTypescriptProps = ExtractTransitiveNodesFromSchemaProps 
 export function jsonSchemaToTypescript(
   props: JsonSchemaToTypescriptProps,
 ): Promise<UltimateParserVisitorResultGroup<SourceFile, TsNode>[]>;
+
 export function jsonSchemaToTypescript(
   props: JsonSchemaToTypescriptProps,
   additionalVisitors: UltimateParserVisitor[],
 ): Promise<UltimateParserVisitorResultGroup[]>;
+
 export async function jsonSchemaToTypescript(
   {
     mode,

@@ -1,0 +1,32 @@
+{
+  "type": "object",
+  "properties": {
+    "customerId": {
+      "type": "string"
+    },
+    "cardToken": {
+      "type": "string"
+    },
+    "billingAddress": {
+      "type": "string"
+    },
+    "discountCode": {
+      "type": "string"
+    },
+    "discountReason": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "customerId"
+  ],
+  "dependentRequired": {
+    "cardToken": [
+      "billingAddress"
+    ],
+    "discountCode": [
+      "discountReason"
+    ]
+  },
+  "additionalProperties": false
+}

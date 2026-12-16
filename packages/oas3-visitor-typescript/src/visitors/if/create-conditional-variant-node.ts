@@ -1,10 +1,10 @@
 import type {
   ArrayTransitiveNode,
+  CombinedTransitiveNode,
   ConditionalTransitiveNode,
   RefTransitiveNode,
   StructureTransitiveNode,
   TransitiveNode,
-  UnionTransitiveNode,
 } from '@codegena/oas3-core/transitive-node';
 
 import {
@@ -80,8 +80,8 @@ function cloneConditionalVariantNode(
     );
   }
 
-  if (transitiveNode.type === 'union') {
-    return cloneUnionTransitiveNode(
+  if (transitiveNode.type === 'union' || transitiveNode.type === 'intersection') {
+    return cloneCombinedTransitiveNode(
       transitiveNode,
       cacheKey,
       sourceNodes,
@@ -260,12 +260,12 @@ function cloneStructureTransitiveNode(
   return clonedNode;
 }
 
-function cloneUnionTransitiveNode(
-  transitiveNode: UnionTransitiveNode,
+function cloneCombinedTransitiveNode(
+  transitiveNode: CombinedTransitiveNode,
   cacheKey: string,
   sourceNodes: Set<TransitiveNode>,
   clonedNodes: Map<TransitiveNode, TransitiveNode>,
-): UnionTransitiveNode {
+): CombinedTransitiveNode {
   const clonedNode = createCachedConditionalVariantNode(
     transitiveNode,
     cacheKey,

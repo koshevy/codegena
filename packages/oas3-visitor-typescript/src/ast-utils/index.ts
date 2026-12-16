@@ -21,3 +21,5 @@ export * from './deserialize-json-value-to-type-node';
 export * from './deduplicate-identical-type-members';
 export * from './print-declaration-statement';
 export * from './add-export-modifier';
+export * from './print-typescript-source-file';
+export * from './with-source-file-to-string';

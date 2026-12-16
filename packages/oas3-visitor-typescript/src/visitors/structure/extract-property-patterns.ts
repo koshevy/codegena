@@ -1,7 +1,10 @@
 import { defaultLogger, type Logger } from '@codegena/oas3-core/logger';
-import type { StructureTransitiveNode } from '@codegena/oas3-core/transitive-node';
+import type {
+  StructureTransitiveNode,
+  TransitiveNode,
+} from '@codegena/oas3-core/transitive-node';
 import { getNodeErrorText } from '@codegena/oas3-core/transitive-parser';
-import { factory, type TypeNode } from 'typescript';
+import { factory, SyntaxKind, type TypeNode } from 'typescript';
 
 import {
   areTypesSimplyEqual,
@@ -153,34 +156,13 @@ export function extractPropertyPatterns({
 
   propertyPatterns?.forEach(([regexp, nestedTransitiveNode]) => {
     const keyType = regexToTemplate(regexp);
-    let valueTypeIdentifier: TypeNode;
-
-    try {
-      const valueType = getAnotherByTransitiveNode(nestedTransitiveNode);
-
-      valueTypeIdentifier = extractTransitiveNodeIdentifier(
-        nestedTransitiveNode,
-        valueType,
-        transitiveNode,
-      );
-    }
-    catch (error) {
-      logger?.warn(
-        { error, node },
-        [
-          'Error occurred at parsing of:',
-          `${jsonPath.join('.')}.propertyPatterns.${String(regexp)}`,
-          'Used unknown type as a fallback.',
-          getNodeErrorText(
-            nestedTransitiveNode.source.getOriginalFileContent(),
-            nestedTransitiveNode.source.node,
-            nestedTransitiveNode.source.sourceFileId,
-          ),
-        ].join('\n'),
-      );
-
-      valueTypeIdentifier = createFallbackType();
-    }
+    const valueTypeIdentifier = resolvePatternValueType(
+      regexp,
+      nestedTransitiveNode,
+      transitiveNode,
+      getAnotherByTransitiveNode,
+      logger,
+    );
 
     if (areTypesSimplyEqual(createFallbackKeyType(), keyType)
       || areTypesSimplyEqual(createDefaultKeyType(), keyType)
@@ -256,4 +238,43 @@ export function extractPropertyPatterns({
   }
 
   return null;
+}
+
+function resolvePatternValueType(
+  regexp: RegExp,
+  property: TransitiveNode,
+  structure: StructureTransitiveNode,
+  getAnotherByTransitiveNode: VisitorFnProps['getAnotherByTransitiveNode'],
+  logger: Logger,
+): TypeNode {
+  if (property.isNever) {
+    return factory.createKeywordTypeNode(SyntaxKind.NeverKeyword);
+  }
+
+  try {
+    return extractTransitiveNodeIdentifier(
+      property,
+      getAnotherByTransitiveNode(property),
+      structure,
+    );
+  }
+  catch (error) {
+    const { node, jsonPath } = structure.source;
+
+    logger.warn(
+      { error, node },
+      [
+        'Error occurred at parsing of:',
+        `${jsonPath.join('.')}.propertyPatterns.${String(regexp)}`,
+        'Used unknown type as a fallback.',
+        getNodeErrorText(
+          property.source.getOriginalFileContent(),
+          property.source.node,
+          property.source.sourceFileId,
+        ),
+      ].join('\n'),
+    );
+
+    return createFallbackType();
+  }
 }

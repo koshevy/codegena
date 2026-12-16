@@ -11,11 +11,16 @@ export function createCachedConditionalVariantNode<
   transitiveNode: TTransitiveNode,
   cacheKey: string,
 ): TTransitiveNode {
+  const baseCacheKey = transitiveNode.options?.[transitiveNodeCacheKeyOption];
+  const variantCacheKey = typeof baseCacheKey === 'string'
+    ? JSON.stringify([cacheKey, baseCacheKey])
+    : cacheKey;
+
   return {
     ...transitiveNode,
     options: {
       ...transitiveNode.options,
-      [transitiveNodeCacheKeyOption]: cacheKey,
+      [transitiveNodeCacheKeyOption]: variantCacheKey,
     },
   };
 }
