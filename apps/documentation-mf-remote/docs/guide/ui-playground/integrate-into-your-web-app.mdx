@@ -2,16 +2,12 @@
 title: Integrate into your web app
 ---
 
-import { DocsAlert } from '@codegena/ui-unified/docs';
+import { DocsTabs } from '@codegena/ui-unified/docs';
+import CodeBlock from '@theme/CodeBlock';
 
 Your developer portal or internal dashboard may already show the API with Swagger UI, Redoc or another OpenAPI
 viewer. Add the Codegena Playground next to it, and your users can explore the TypeScript generated from the same
 specification, with its files, relations and warnings.
-
-<DocsAlert severity="warning">
-  The Playground packages are not published to npm yet. This page describes the API that the Codegena site uses
-  today. It may change before the first public release.
-</DocsAlert>
 
 ## Use as a React component
 
@@ -19,7 +15,8 @@ specification, with its files, relations and warnings.
 built in, so there is no stylesheet to import. It needs two things:
 
 - `graph`: the graph payload of your specification. Build it with the CLI, for example
-  `npx oas3ts graph api.json --silent=true > api.graph.json`.
+  `npx oas3ts graph api.json --silent=true > api.graph.json`, or
+  [convert the specification in the browser](#converting-specs-to-graph-right-in-browser).
 - `sourceSchemaText`: the text of the same specification.
 
 ```tsx
@@ -30,66 +27,135 @@ export function ApiPlayground({ graph, specificationText }) {
 }
 ```
 
-The editors run on Monaco, so set it up once in your build:
+The editors run on Monaco, which needs its workers and features wired into your build. Codegena ships the
+wiring for two bundler families:
 
-- **Webpack or Rspack.** Add the options from `@codegena/ui-unified/monaco-webpack` to the build configuration,
-  and call `initializeMonaco` from `@codegena/ui-unified/monaco-bootstrap` before the Playground mounts.
-- **Vite.** Merge `createMonacoViteConfig()` from `@codegena/ui-unified/monaco-vite` into the Vite config, and
+- **Webpack and Rspack.** Rspack is compatible with the Webpack plugin API, so one set of options serves both.
+  Add the options from `@codegena/ui-unified/monaco-webpack` to your config, and call `initializeMonaco` from
+  `@codegena/ui-unified/monaco-bootstrap` before the Playground mounts.
+- **Vite.** Merge `createMonacoViteConfig()` from `@codegena/ui-unified/monaco-vite` into your Vite config, and
   import `@codegena/ui-unified/monaco-workers` once before the Playground mounts.
 
-## Provide a branded theme
+export const webpackConfigExample = `import {
+  getMonacoBootstrapPath,
+  monacoFeatureRule,
+  monacoOptions,
+} from '@codegena/ui-unified/monaco-webpack';
+import MonacoWebpackPlugin from 'monaco-editor-webpack-plugin';
 
-The Playground follows a light or dark theme mode:
+export default {
+  // ...the rest of your config
+  resolve: {
+    alias: {
+      'monaco-editor/esm/vs/editor/editor.main.js$': getMonacoBootstrapPath(import.meta.dirname),
+    },
+  },
+  module: { rules: [monacoFeatureRule] },
+  plugins: [new MonacoWebpackPlugin(monacoOptions)],
+};`;
 
-- `defaultThemeMode` sets the mode for a first visit, before the user picks one.
-- To share the mode with your app, wrap the Playground in `PlaygroundAppearanceProvider` from
-  `@codegena/playground-ui/appearance` and pass it `mode` and `onModeChange`.
-- `hideHeaderThemeOptionsButton` hides the Playground's own theme switcher when your app has one.
+export const webpackEntryExample = `import { initializeMonaco } from '@codegena/ui-unified/monaco-bootstrap';
 
-<DocsAlert severity="secondary">Custom brand colors and fonts are not supported yet.</DocsAlert>
+initializeMonaco();
 
-## Custom styles and white labelling
+// ...then render the Playground`;
 
-These props fit the Playground header into your app:
+export const viteConfigExample = `import { createMonacoViteConfig } from '@codegena/ui-unified/monaco-vite';
+import { defineConfig, mergeConfig } from 'vite';
 
-- `homeLink` sets where the wordmark leads, with an `href` or an `onClick`.
-- `hideHeaderGithubIcon` hides the GitHub link.
-- `onSandwichButtonClick` adds a menu button that opens your own navigation.
-- `persistenceKey` sets the local storage key for the saved layout and preferences. Pass `null` to save nothing.
+export default mergeConfig(createMonacoViteConfig(), defineConfig({
+  // ...the rest of your config
+}));`;
 
-<DocsAlert severity="secondary">
-  Replacing the Codegena wordmark and overriding the Playground styles are not supported yet.
-</DocsAlert>
+export const viteEntryExample = `import '@codegena/ui-unified/monaco-workers';
 
-## Use as a Module Federation remote
+// ...then render the Playground`;
 
-The Playground also ships as the Module Federation remote `playground_mf_remote`. Its `./App` module converts the
-specification in the browser, so you don't need to build the graph yourself:
+<DocsTabs
+  ariaLabel="Monaco build setup"
+  items={[
+    {
+      label: 'Webpack / Rspack',
+      value: 'webpack',
+      content: <>
+        <p><strong><code>rspack.config.ts</code></strong></p>
+        <CodeBlock language="typescript">{webpackConfigExample}</CodeBlock>
+        <p><strong><code>main.ts</code></strong></p>
+        <CodeBlock language="typescript">{webpackEntryExample}</CodeBlock>
+      </>,
+    },
+    {
+      label: 'Vite',
+      value: 'vite',
+      content: <>
+        <p><strong><code>vite.config.ts</code></strong></p>
+        <CodeBlock language="typescript">{viteConfigExample}</CodeBlock>
+        <p><strong><code>main.ts</code></strong></p>
+        <CodeBlock language="typescript">{viteEntryExample}</CodeBlock>
+      </>,
+    },
+  ]}
+/>
 
-- `createAppRouter(appBuildId)` creates the router once. Pass it to `App`, and dispose of it when the remote
-  unmounts.
-- `App` takes the `router`, and optionally `appearance` (`mode` and `onModeChange`) and `onSandwichButtonClick`.
-- To open a specification, navigate to `/playground/<specUrl>`, where `specUrl` is the encoded URL of the
-  specification, such as `/playground/%2Fspecifications%2Fapi.json`.
+## Converting specs to graph right in browser
 
-The specification must be served from the same origin as your app. Your app must also serve the remote's compiled
-browser-service assets from its own origin, because the browser services reject handlers from other origins.
+You don't have to build the graph ahead of time. `@codegena/graph-core/conversion` converts a specification in
+the browser, so the Playground can open whatever specification your portal already serves.
 
-## Wrap in a React route
+Run the conversion in a Web Worker to keep the page responsive. The worker registers the visitors that generate
+code, and the page sends it the specification text and gets the graph back:
 
-To keep routing in your app, import `createSpecificationLoader` and `loadPlaygroundView` from the remote instead
-of `App`:
+export const conversionWorkerExample = `import { startGraphConversionWorker } from '@codegena/graph-core/conversion';
+import { TypescriptParserVisitor } from '@codegena/oas3-visitor-typescript';
 
-1. Add a route such as `/playground/:specUrl` to your router.
-2. Use `createSpecificationLoader(appBuildId)` as its loader. It reads `specUrl` from the route, converts the
-   specification and aborts the conversion when the user leaves.
-3. Render the component that `loadPlaygroundView()` resolves to, and pass it the loaded `specification`, the
-   `appearance` and `onSandwichButtonClick`.
+startGraphConversionWorker([new TypescriptParserVisitor()]);`;
 
-This is how the Codegena site embeds the Playground: its own `/playground/:specUrl` route loads the remote and
-keeps navigation in the site's router.
+export const conversionPageExample = `import { convertSourceToGraphInWorker } from '@codegena/graph-core/conversion';
+import { Playground } from '@codegena/playground-ui/playground';
+
+const sourceText = await fetch('/specifications/api.json').then((response) => response.text());
+
+const graph = await convertSourceToGraphInWorker({
+  worker: new Worker(new URL('./conversion-worker.ts', import.meta.url), { type: 'module' }),
+  sourceFileId: 'api.json',
+  sourceText,
+});
+
+// <Playground
+//   graph={graph}
+//   sourceSchemaText={sourceText}
+// />`;
+
+<DocsTabs
+  ariaLabel="In-browser conversion files"
+  items={[
+    {
+      label: 'conversion-worker.ts',
+      value: 'worker',
+      content: <CodeBlock language="typescript">{conversionWorkerExample}</CodeBlock>,
+    },
+    {
+      label: 'page.ts',
+      value: 'page',
+      content: <CodeBlock language="typescript">{conversionPageExample}</CodeBlock>,
+    },
+  ]}
+/>
+
+- `sourceFileId` names the specification in generated names and diagnostics, so keep it stable.
+- Each call uses its worker once and terminates it when the conversion finishes or the `signal` aborts. Create a
+  new worker for every conversion.
+- The specification never leaves the browser: only its text crosses the worker boundary.
+
+## White labelling (coming soon)
+
+Today the Playground keeps Codegena's look: its colors, fonts and wordmark. The next iteration makes the
+component fully customizable, so it can match your portal's brand and blend in with the rest of your UI.
+
+Follow the [roadmap](/roadmap-and-status) to see when it lands.
 
 ## Related
 
 - [Work locally](./work-locally.mdx)
 - [Graph payload](/core-features/graph/graph-payload)
+- [Browser and Node runtime](/core-features/architecture/browser-and-node-runtime)

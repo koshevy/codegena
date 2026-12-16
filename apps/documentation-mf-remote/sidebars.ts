@@ -9,6 +9,7 @@ import {
   FileText,
   FlaskConical,
   GitCompareArrows,
+  GraduationCap,
   Hammer,
   HandCoins,
   House,
@@ -25,6 +26,7 @@ import {
   ShieldCheck,
   Terminal,
   Users,
+  Workflow,
   Wrench,
   Zap,
 } from 'lucide-static';
@@ -34,6 +36,7 @@ import {
   article,
   articleWithStatus,
   brandIcon,
+  highlightedArticle,
   loadBrandAsset,
   sidebarIcon,
 } from './sidebar-items';
@@ -52,8 +55,8 @@ const sidebars: SidebarsConfig = {
       collapsible: false,
       items: [
         article('overview/why', CircleHelp),
+        highlightedArticle('overview/comparisons', GitCompareArrows),
         article('overview/roadmap-and-status', Map),
-        article('overview/comparisons', GitCompareArrows),
         article('overview/promising-areas', Zap),
         article('overview/faq', BookOpen),
         {
@@ -69,7 +72,6 @@ const sidebars: SidebarsConfig = {
         },
       ],
     },
-    coreFeaturesCategory,
     {
       type: 'category',
       label: 'Guide',
@@ -86,7 +88,15 @@ const sidebars: SidebarsConfig = {
             article('guide/ui-playground/integrate-into-your-web-app', AppWindow),
           ],
         },
-        article('guide/typescript-library', Package),
+        {
+          type: 'category',
+          label: 'TypeScript library',
+          customProps: sidebarIcon(Package),
+          items: [
+            article('guide/typescript-library/learn-the-api', GraduationCap),
+            article('guide/typescript-library/practical-cases', Workflow),
+          ],
+        },
         {
           type: 'category',
           label: 'Extend and contribute',
@@ -169,6 +179,7 @@ const sidebars: SidebarsConfig = {
         },
       ],
     },
+    coreFeaturesCategory,
     {
       type: 'category',
       label: 'Quality',

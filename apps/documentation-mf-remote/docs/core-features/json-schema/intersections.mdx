@@ -86,14 +86,33 @@ required without repeating its type: `Entity & { createdAt: unknown }` resolves 
 To get `interface Article extends Entity` instead, write the properties next to the [$ref](https://json-schema.org/understanding-json-schema/structuring#dollarref) rather than
 in an inline `allOf` member. See [Extending named objects](/core-features/json-schema/objects#extending-named-objects).
 
-## Larger compositions
+### Interfaces vs intersections
 
-The `allOf` keyword can combine object rules, key patterns and exclusions. The generated type joins them with `&`, and
-forbidden properties appear as optional `never` fields.
+Why not an interface, like in [Extending named objects](/core-features/json-schema/objects#extending-named-objects)?
+The second branch requires `createdAt` but doesn't say its type, so TypeScript would reject
+`interface Article extends Entity`:
 
-For a real case, see
-['InlineObjectCompositionPatterns' schema in our comprehensive example](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-example-specs/specifications/comprehensive.jsonc#L233).
-That schema is too large to show here, so open the link to see the source. Codegena turns it into this type:
+```text
+Interface 'Article' incorrectly extends interface 'Entity'.
+  Types of property 'createdAt' are incompatible.
+    Type 'unknown' is not assignable to type '`${number}-${number}-${number}T${number}:${number}:${number}${string}` | undefined'.
+```
+
+With `&`, the same code compiles, and `createdAt` becomes a required date.
+
+<DocsAlert severity="info">
+  Codegena handles real TypeScript errors like this one. Our [e2e tests](/quality/testing-and-quality-assurance) use it
+  the way you do: they install the package, generate code and compile it with TypeScript.
+</DocsAlert>
+
+## Hard cases with complex objects
+
+An intersection of many complex objects can drive a generator crazy: it has to combine every branch without losing any
+of them.
+
+For example, [InlineObjectCompositionPatterns](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-example-specs/specifications/comprehensive.jsonc#L233)
+from our comprehensive example joins eight `allOf` branches: rules for every key, rules for two key patterns, and
+exclusions with `not`. Codegena turns them into this type:
 
 <CodeBlock language="typescript">{inlineObjectCompositionExample}</CodeBlock>
 

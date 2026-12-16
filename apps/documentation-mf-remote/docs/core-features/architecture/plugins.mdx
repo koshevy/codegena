@@ -15,7 +15,7 @@ implements `UltimateParserVisitor`. You list plugins in the `--plugins` option, 
 ## What a plugin gets
 
 - Every transitive node, with its source location and resolved meaning.
-- The TypeScript results, through an optional [setPrimaryGroups](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-core/ultimate-parser/ultimate-parser-visitor.ts#L134) method, so it can import and reference the
+- The TypeScript results, through an optional [setPrimaryGroups](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-core/ultimate-parser/ultimate-parser-visitor.ts#L140) method, so it can import and reference the
   generated types.
 - The location of the source specification, passed to its constructor as `{ sourceLocation }`.
 

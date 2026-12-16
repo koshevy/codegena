@@ -2,10 +2,26 @@
 title: Contribute to the Codegena
 ---
 
-Read the repository's contribution guide and code style before changing a package. Find the owning Nx project and read its architecture decisions.
+Codegena is open to contributors of any experience level. To join, post a short message about yourself in
+[this discussion](https://github.com/koshevy/codegena/discussions/88).
 
-## Verify a change
+## Before you start
 
-Run the affected project's tests, lint, and build targets. UI changes also need coverage in the related E2E project. Run the dependency audit before submitting.
+- [CONTRIBUTING.md](https://github.com/koshevy/codegena/blob/codegena-4.x/CONTRIBUTING.md) shows where to start in the repository and sets the pull request rules. Agree on
+  your idea with a maintainer before you start, and open your pull request as a draft early.
+- [CODE_STYLE.md](https://github.com/koshevy/codegena/blob/codegena-4.x/CODE_STYLE.md) is the required guide to code structure, TypeScript and React conventions,
+  package boundaries, security and testing. It applies to people and AI assistants alike.
 
-Report a reproducible issue in the [repository](https://github.com/koshevy/codegena/issues), including the smallest specification that demonstrates it.
+## Pull request checks
+
+Every pull request runs the [pull request workflow](https://github.com/koshevy/codegena/blob/codegena-4.x/.github/workflows/pull-request.yml): security scans with
+CodeQL, Semgrep and `npm audit`, then `build`, `lint`, `test` and `e2e` for the affected projects. A pull
+request can't be merged until the workflow passes, so run the same Nx targets before you push:
+
+```sh
+# Run the workflow's Nx targets for the projects your branch affects
+npx nx affected --targets=build,lint,test,e2e --base=origin/master
+```
+
+To report a bug, open an [issue](https://github.com/koshevy/codegena/issues) with the smallest specification that
+reproduces it.

@@ -2,14 +2,47 @@
 title: Personal data privacy
 ---
 
-This documentation does not ask you to upload a specification or create an account.
+Codegena is built in the open, with no black boxes. All of its
+[source code](https://github.com/koshevy/codegena) is public, so any third-party auditor can review it and look for
+possible privacy violations.
 
-## Browser storage
+We also check the code ourselves: every pull request goes through static code analysis and a dependency audit, and a
+known vulnerability in a dependency blocks the merge. [Security](/quality/security) describes all the checks and how
+quickly we fix vulnerabilities.
 
-The documentation stores your theme preference in browser local storage. Clearing this site's storage removes that preference.
+Published packages can be checked too. They are stored on [npmjs.com](https://www.npmjs.com/search?q=%40codegena), a
+public platform. To look for undocumented behavior, build a package from its release tag and compare the result with
+the published version.
 
-## External services
+## What applies to you
 
-Following a GitHub or social link opens another service with its own privacy policy. Hosting infrastructure may process ordinary HTTP request data; deployment-specific details belong in the published site's privacy notice.
+Codegena comes as two types of products: npm packages and web apps (the Playground, the documentation and the site).
+You can run the web apps yourself or use them online at codegena.dev. The privacy terms depend on which one you use:
 
-Contact: [koshevy@gmail.com](mailto:koshevy@gmail.com).
+| Product | What is stored | What is sent | Who is responsible |
+| --- | --- | --- | --- |
+| npm packages | Generated files and a temporary graph cache, only on your computer | Nothing to us: no user data is collected, sent or analyzed | You |
+| Web apps, run locally | Local storage and browser database, under the domain chosen by the engineer who runs the app | Nothing: the data never leaves the browser | You or whoever runs the app |
+| Web apps, online at codegena.dev | Cookies, local storage and browser database | Analytics through Google Analytics and Sentry, unless you decline | Codegena, for the analytics; you can clear the locally stored data at any time |
+
+The CLI and the Playground contact other servers only to load a specification or schema: from a URL you give them, or
+one that your specification refers to.
+
+## Web apps you run locally
+
+The data stays in your browser, and you manage it completely: clear the site data to remove it. We accept no liability
+for web apps that you or someone else runs. See the [Terms of use](/quality/terms-of-use).
+
+## Analytics at codegena.dev
+
+The Google Analytics and Sentry clients on codegena.dev never collect or send sensitive data. Nothing on the site
+requires you to enter any.
+
+A notice asks for your choice on your first visit. Select **Disable analytics** to decline; the site works the same
+way without it. To change your choice later, clear the site data, and the notice appears again.
+
+## Related
+
+- [Security](/quality/security)
+- [Terms of use](/quality/terms-of-use)
+- [Contacts](/contacts)

@@ -39,7 +39,13 @@ export function DocsHomeCard({ item }: DocsHomeCardProps): ReactElement | null {
     return null;
   }
 
-  const { brand, description: customDescription, icon } = item.customProps ?? {};
+  const {
+    brand,
+    description: customDescription,
+    highlighted,
+    icon,
+  } = item.customProps ?? {};
+
   const fallbackDescription = item.type === 'category'
     ? describeCategory(item)
     : doc?.description;
@@ -67,6 +73,7 @@ export function DocsHomeCard({ item }: DocsHomeCardProps): ReactElement | null {
     <DocsHomeCardStyles
       className="pagination-nav__link"
       component={Link}
+      data-highlighted={highlighted === true ? true : undefined}
       to={href}
       variant="outlined"
     >

@@ -2,6 +2,42 @@
 title: Promising areas
 ---
 
-The schema and graph could support spec authoring, enrichment, and collaboration. An authoring tool could generate a draft specification, while enrichment could add missing descriptions or examples for review. Collaboration could make proposed schema changes easier to inspect against their generated output.
+**AI has changed how code gets written.** People write much less of it by hand and rely on what AI generates. That makes
+review the new bottleneck, and review itself has changed too: AI produces far more code than people used to write, and
+all of it has to be checked.
 
-See [Roadmap and status](/roadmap-and-status) for work already underway.
+## Review for the AI era
+
+Classic tools, such as GitHub code review and IDEs, were designed to help you read code, dive into details and leave
+feedback. The new generation should focus on relations, smooth navigation and search. And instead of feedback, you need
+patches, exclusions and persistent comments that survive from one iteration of changes to the next.
+
+| Aspect | Classic IDEs and review tools | AI-era review tools |
+| --- | --- | --- |
+| Main goal | Read the code and dive into details | Understand a large amount of generated code as a whole |
+| Focus | Files and changed lines | Relations between files, declarations and their source |
+| Navigation | From file to file and from symbol to symbol | Along a graph of relations |
+| Search | Mostly the code itself | Code, its source and warnings together |
+| Result of a review | Feedback for the author | Patches and exclusions |
+| Comments | Tied to a version of the code, often outdated once it changes | Persistent, kept for future iterations |
+
+Some of this already exists as a concept in Codegena's [Playground](/core-features/playground/exploration-tools): the
+relation graph, navigation and full search. The rest is still ahead, see [Roadmap and status](/roadmap-and-status).
+
+## Automation
+
+Another important need is end-to-end coding tools that bring together:
+
+- predictable code generation;
+- checks, patching and control;
+- different programming languages.
+
+## Where Codegena fits in
+
+Both directions come from the requirements we describe in [Why Codegena?](/overview/why), so this is where our focus is,
+and our [core features](/core-features/overview) are steps along the way.
+
+If you're on the same wavelength, let's get in touch:
+
+- [For contributors and allies](/guide/extend-and-contributing/contribute)
+- [For sponsors and potential investors](/for-investors-and-sponsors)

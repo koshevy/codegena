@@ -1,7 +1,7 @@
 import { fontFamilies } from '@codegena/ui-theme';
 import { GradientButton } from '@codegena/ui-unified/buttons';
 import type Link from '@docusaurus/core/lib/client/exports/Link';
-import { alpha, styled } from '@mui/material/styles';
+import { alpha, styled, type Theme } from '@mui/material/styles';
 
 import { getDocumentationSurfaceGradient } from '../appearance';
 
@@ -77,7 +77,7 @@ export const DocsHomeStyles = styled('div')(({ theme }) => `
   }
 
   .${docsHomeClasses.lead} {
-    font-size: 1.125rem;
+    font-size: 1.05rem;
   }
 
   .${docsHomeClasses.section} {
@@ -96,6 +96,22 @@ export const DocsHomeStyles = styled('div')(({ theme }) => `
   }
 
 `);
+
+/**
+ * The colors run forth and back, so the moving gradient repeats without a seam.
+ */
+function getLoopedGradient(
+  { palette }: Theme,
+  shade: 'light' | 'main',
+  opacity: number,
+): string {
+  const { info, primary, secondary } = palette;
+  const stops = [info, primary, secondary, primary, info]
+    .map((color) => alpha(color[shade], opacity))
+    .join(', ');
+
+  return `linear-gradient(90deg, ${stops})`;
+}
 
 // language=postcss
 export const DocsHomeCardStyles = styled(GradientButton<typeof Link>)(({ theme }) => {
@@ -210,11 +226,53 @@ export const DocsHomeCardStyles = styled(GradientButton<typeof Link>)(({ theme }
         }
       }
     }
+
+    &.MuiButton-outlined[data-highlighted]:not(.Mui-disabled) {
+      background-image: ${getLoopedGradient(theme, 'light', 0.5)};
+      border-color: transparent;
+
+      &,
+      &::before {
+        animation: docs-home-card-gradient 8s linear infinite;
+        background-size: 200% 100%;
+      }
+
+      &::before {
+        background-image: ${getLoopedGradient(theme, 'main', 1)};
+      }
+
+      & .${docsHomeClasses.description} {
+        color: ${alpha(theme.palette.text.primary, 0.85)};
+      }
+
+      @media (hover: hover) {
+        &:hover {
+          background-image: ${getLoopedGradient(theme, 'light', 0.7)};
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        &,
+        &::before {
+          animation: none;
+        }
+      }
+    }
   }
 
   @media (forced-colors: active) {
     & .${docsHomeClasses.icon}::after {
       background: CanvasText;
+    }
+  }
+
+  @keyframes docs-home-card-gradient {
+    from {
+      background-position: 200% 0;
+    }
+
+    to {
+      background-position: 0 0;
     }
   }
 `;

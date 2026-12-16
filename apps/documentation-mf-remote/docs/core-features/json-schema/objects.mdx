@@ -70,7 +70,7 @@ The [additionalProperties](https://json-schema.org/understanding-json-schema/ref
   "Translations": {
     "type": "object",
     "properties": { "default": { "type": "string" } },
-    "patternProperties": { "^[a-z]{2}$": { "type": "string" } }
+    "patternProperties": { "^title-[a-z]{2}$": { "type": "string" } }
   }
 }
 ```
@@ -78,7 +78,7 @@ The [additionalProperties](https://json-schema.org/understanding-json-schema/ref
 ```typescript
 export type Settings = Record<string, boolean>;
 
-export type Translations = Record<string, string> & {
+export type Translations = Record<`title-${string}`, string> & {
   default?: string;
 };
 ```
@@ -86,8 +86,9 @@ export type Translations = Record<string, string> & {
 </SchemaOutputTabs>
 
 Key and value constraints are kept independently, and named properties coexist with patterned ones.
-When a key pattern can be written as a template, the record key uses it, for example
-`` Record<`x-${string}`, string> ``. See [Regular expressions](/core-features/json-schema/regex).
+When a key pattern has fixed text, the record key keeps it as a template, such as `` `title-${string}` `` above.
+A pattern without fixed text, such as `^[a-z]{2}$`, leaves the key as `string`.
+See [Regular expressions](/core-features/json-schema/regex).
 
 ## Extending named objects
 
@@ -152,8 +153,8 @@ references themselves are resolved, see
 
 ## Dependent properties
 
-The [dependentRequired](https://json-schema.org/understanding-json-schema/reference/conditionals#dependentRequired) keyword says that one property requires others. Codegena produces one variant without the
-dependency and one where all the dependent properties are required.
+The [dependentRequired](https://json-schema.org/understanding-json-schema/reference/conditionals#dependentRequired) keyword says that one property requires others. Codegena produces one variant that
+forbids the property and one where all the dependent properties are required.
 
 <SchemaOutputTabs>
 
@@ -176,7 +177,7 @@ dependency and one where all the dependent properties are required.
 export type Payment =
   | {
       amount: number;
-      cardNumber?: string;
+      cardNumber?: never;
       billingAddress?: string;
     }
   | {
@@ -187,6 +188,10 @@ export type Payment =
 ```
 
 </SchemaOutputTabs>
+
+TypeScript now rejects a `cardNumber` without a `billingAddress`. With several independent
+dependencies, Codegena keeps the object and intersects it with one such pair of variants for each of them, so every
+dependency is checked on its own.
 
 <DocsAlert severity="warning">
   The [readOnly](https://json-schema.org/understanding-json-schema/reference/annotations) and [writeOnly](https://json-schema.org/understanding-json-schema/reference/annotations) keywords are read but not rendered yet:

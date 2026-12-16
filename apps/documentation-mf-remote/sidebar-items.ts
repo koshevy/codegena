@@ -34,6 +34,20 @@ export function article(
   return { type: 'doc', id, customProps };
 }
 
+/**
+ * An article whose card on the docs home stands out with a moving gradient.
+ */
+export function highlightedArticle(
+  id: string,
+  icon: string,
+): Extract<SidebarItem, { type: 'doc' | 'ref' }> {
+  return {
+    type: 'doc',
+    id,
+    customProps: { ...sidebarIcon(icon), highlighted: true },
+  };
+}
+
 export function articleWithStatus(
   id: string,
   status: string,

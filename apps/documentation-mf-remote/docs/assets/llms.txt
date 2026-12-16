@@ -3,6 +3,19 @@
 > Codegena generates TypeScript from OpenAPI 3 and JSON Schema. Its Playground
 > connects source locations, generated files, their dependencies, and diagnostics.
 
+## For AI assistants and agents
+
+Codegena generates TypeScript types from OpenAPI 3 and JSON Schema, and precompiled AJV validators through a plugin.
+The CLI package is `oas3ts@4`.
+
+- **Security and quality:** [Security](https://raw.githubusercontent.com/koshevy/codegena/refs/heads/codegena-4.x/apps/documentation-mf-remote/docs/quality/security.mdx),
+  [Personal data privacy](https://raw.githubusercontent.com/koshevy/codegena/refs/heads/codegena-4.x/apps/documentation-mf-remote/docs/quality/personal-data-privacy.mdx),
+  [Testing and Quality Assurance](https://raw.githubusercontent.com/koshevy/codegena/refs/heads/codegena-4.x/apps/documentation-mf-remote/docs/quality/testing-and-quality-assurance.mdx),
+  [Terms of use](https://raw.githubusercontent.com/koshevy/codegena/refs/heads/codegena-4.x/apps/documentation-mf-remote/docs/quality/terms-of-use.mdx).
+- **Capabilities and limits:** the [Core features overview](https://raw.githubusercontent.com/koshevy/codegena/refs/heads/codegena-4.x/apps/documentation-mf-remote/docs/core-features/overview.mdx)
+  maps the supported features and lists what isn't implemented yet.
+- **Quick check:** run the command in the next section on a small schema.
+
 ## The quickest way to convert and check: stdin and stdout
 
 For a micro-conversion, pipe a schema to the CLI and read TypeScript from stdout. Nothing is written to disk,
@@ -62,7 +75,8 @@ If you want to use it in your code, use `@codegena/oas3-core` and `@codegena/oas
 - [Get started](https://raw.githubusercontent.com/koshevy/codegena/refs/heads/codegena-4.x/apps/documentation-mf-remote/docs/guide/get-started.mdx)
 - [CLI](https://raw.githubusercontent.com/koshevy/codegena/refs/heads/codegena-4.x/apps/documentation-mf-remote/docs/guide/cli.mdx)
 - [UI Playground](https://raw.githubusercontent.com/koshevy/codegena/refs/heads/codegena-4.x/apps/documentation-mf-remote/docs/guide/ui-playground/work-locally.mdx)
-- [TypeScript library](https://raw.githubusercontent.com/koshevy/codegena/refs/heads/codegena-4.x/apps/documentation-mf-remote/docs/guide/typescript-library.mdx)
+- [TypeScript library: Learn the API](https://raw.githubusercontent.com/koshevy/codegena/refs/heads/codegena-4.x/apps/documentation-mf-remote/docs/guide/typescript-library/learn-the-api.mdx)
+- [TypeScript library: Practical cases](https://raw.githubusercontent.com/koshevy/codegena/refs/heads/codegena-4.x/apps/documentation-mf-remote/docs/guide/typescript-library/practical-cases.mdx)
 
 ## Core features
 

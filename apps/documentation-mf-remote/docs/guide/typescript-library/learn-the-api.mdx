@@ -1,0 +1,305 @@
+---
+title: Learn the API
+---
+
+import { DocsAlert, DocsTabs } from '@codegena/ui-unified/docs';
+import CodeBlock from '@theme/CodeBlock';
+
+Codegena's TypeScript libraries give you an API to build your own code generation logic. The generated result
+comes as objects, not text, so you decide how to work with it, whether your logic deals with a real or virtual
+file system, a graph analyzer or an AI agent.
+
+The packages work as layers:
+
+- [`@codegena/oas3-core`](https://www.npmjs.com/package/@codegena/oas3-core) reads OpenAPI and JSON Schema documents and resolves references and compositions.
+- [`@codegena/oas3-visitor-typescript`](https://www.npmjs.com/package/@codegena/oas3-visitor-typescript) renders the result as TypeScript.
+- [`@codegena/graph-core`](https://www.npmjs.com/package/@codegena/graph-core) turns the result into a graph of files, declarations and their relations.
+- [`@codegena/graph-search-core`](https://www.npmjs.com/package/@codegena/graph-search-core) searches that graph.
+
+## Generate and write files
+
+[`jsonSchemaToTypescript`](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-visitor-typescript/src/json-schema-to-typescript.ts#L21) is the simplest way to get generated code: a couple of lines turn a specification into
+TypeScript files, ready to be written to disk. It does what `oas3ts convert` does under the hood, but inside your
+own script:
+
+export const fromFileExample = `import { mkdir, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+
+import { jsonSchemaToTypescript } from '@codegena/oas3-visitor-typescript';
+
+const groups = await jsonSchemaToTypescript({
+  srcFilePath: 'specs/api.json',
+  mode: 'separateFiles',
+});
+
+await Promise.all(groups.map(async (group) => {
+  const outputPath = join('src/generated', group.fileName);
+
+  await mkdir(dirname(outputPath), { recursive: true });
+  await writeFile(outputPath, \`\${await group.toString()}\\n\`);
+}));`;
+
+export const fromTextExample = `import { jsonSchemaToTypescript } from '@codegena/oas3-visitor-typescript';
+
+const response = await fetch('https://example.com/openapi.json');
+
+const groups = await jsonSchemaToTypescript({
+  jsoncTextData: await response.text(),
+  srcFileId: 'api.json',
+  mode: 'singleFile',
+});`;
+
+<DocsTabs
+  ariaLabel="Generation examples"
+  items={[
+    {
+      label: 'From a file',
+      value: 'file',
+      content: <CodeBlock language="typescript">{fromFileExample}</CodeBlock>,
+    },
+    {
+      label: 'From URL',
+      value: 'url',
+      content: <CodeBlock language="typescript">{fromTextExample}</CodeBlock>,
+    },
+  ]}
+/>
+
+| Option | What it does |
+| --- | --- |
+| `mode` | `'separateFiles'` spreads declarations over folders. `'singleFile'` puts them in one `types.ts` |
+| `srcFilePath` | Reads the specification from disk |
+| `jsoncTextData` | Takes the specification as text instead of a path |
+| `srcFileId` | Names the specification in warnings, such as `api.json:18:23`, when you pass `jsoncTextData` |
+
+## Use UltimateParser directly
+
+`jsonSchemaToTypescript` is a wrapper. You can call [`UltimateParser`](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-core/ultimate-parser/ultimate-parser.ts#L32) from `@codegena/oas3-core` with
+[`TypescriptParserVisitor`](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-visitor-typescript/src/typescript-parser-visitor.ts#L40) yourself and get the same groups:
+
+```typescript
+import { extractTransitiveNodesFromSchema } from '@codegena/oas3-core/transitive-parser';
+import { UltimateParser } from '@codegena/oas3-core/ultimate-parser';
+import { TypescriptParserVisitor } from '@codegena/oas3-visitor-typescript';
+
+const nodes = extractTransitiveNodesFromSchema({ srcFilePath: 'specs/api.json' });
+const visitor = new TypescriptParserVisitor();
+const parser = new UltimateParser([visitor]);
+
+const groups = await parser.renderAllTransitiveNodesGrouped(visitor, nodes);
+```
+
+You can traverse these groups the same way as the generation result, with no extra logic.
+
+## Traverse the result
+
+Every [`UltimateParserVisitorResultGroup`](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-core/ultimate-parser/ultimate-parser-visitor.ts#L46) represents a file and groups a set of declarations, each
+one an [`UltimateParserVisitorResult`](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-core/ultimate-parser/ultimate-parser-visitor.ts#L20). The array of result groups lets you traverse it the way your
+task needs.
+
+For example, in the pet-store specification, find the files that import `Pet` and list their declarations:
+
+```typescript
+groups
+  .filter(({ relatedGroups }) => (
+    relatedGroups?.some(({ fileName }) => fileName === 'pets/_common/pet.ts')
+  ))
+  .forEach(({ fileName, groupedItems }) => {
+    console.log(fileName, groupedItems.map(({ identifierName }) => identifierName));
+  });
+// pets/show-pet-by-id/response-show-pet-by-id.ts ['ResponseShowPetById']
+// pets/create-pet/request-create-pet.ts ['RequestCreatePet']
+// pets/list/response-list-pets.ts ['ResponseListPets']
+// ...
+```
+
+### Graph view
+
+You can traverse the graph to analyse the design. For example, measure how tags (which represent domains) depend
+on each other, and check that dependencies between domains go in one direction only. This shows when a
+[cohesive](https://en.wikipedia.org/wiki/Cohesion_(computer_science)) design starts becoming
+[coupled](https://en.wikipedia.org/wiki/Coupling_(computer_programming)). The check is predictable: clear criteria
+and thresholds, no AI improvisation.
+
+```typescript
+import { readFile } from 'node:fs/promises';
+
+import { convertSourceToGraph } from '@codegena/graph-core/conversion';
+import { TypescriptParserVisitor } from '@codegena/oas3-visitor-typescript';
+
+// The first folder of a declaration is its tag. Types shared by several tags go to _common.
+const shared = '_common';
+const threshold = 0.75;
+
+// Generate the result as a graph of files, declarations and references
+const graph = await convertSourceToGraph({
+  sourceFileId: 'api.json',
+  sourceText: await readFile('specs/api.json', 'utf8'),
+  includeRedundantReferences: true, // keep every reference edge
+}, [new TypescriptParserVisitor()]);
+
+const domainOf = new Map(graph.nodes.flatMap(({ data, id }) => (
+  data.kind === 'item' && id.includes('/') ? [[id, id.split('/')[0]] as const] : []
+)));
+
+const relations = new Map<string, number>();
+
+graph.edges.forEach(({ data, source, target }) => {
+  const from = domainOf.get(source);
+  const to = domainOf.get(target);
+
+  if (data.relation === 'reference' && from && to) {
+    const relation = `${from} -> ${to}`;
+
+    relations.set(relation, (relations.get(relation) ?? 0) + 1);
+  }
+});
+
+const violations = [...relations.keys()].filter((relation) => {
+  const [from, to] = relation.split(' -> ');
+
+  return from !== to && to !== shared;
+});
+
+const coupled = [...new Set(domainOf.values())]
+  .filter((domain) => domain !== shared)
+  .map((domain) => {
+    const own = relations.get(`${domain} -> ${domain}`) ?? 0;
+    const fromShared = relations.get(`${domain} -> ${shared}`) ?? 0;
+
+    return { domain, ratio: fromShared / ((own + fromShared) || 1) };
+  })
+  .filter(({ ratio }) => ratio > threshold);
+// GitHub REST API: violations is [], coupled lists 8 of 45 domains,
+// such as apps (0.80) and orgs (0.76)
+```
+
+## Search API
+
+In [Integrate into your web app](/guide/ui-playground/integrate-into-your-web-app), we talked about the
+developer portal case. There, it can be a good idea to combine a search UI such as Algolia with powerful search
+over your generated SDK. This is where our Search API is useful.
+
+To look things up by name, index the graph with [`GraphPayloadMiniSearch`](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/graph-search-core/src/lib/graph-payload-mini-search.ts#L22):
+
+```typescript
+import { GraphPayloadMiniSearch, VisitHistory } from '@codegena/graph-search-core';
+
+// graph from the Graph view example above
+const search = new GraphPayloadMiniSearch(graph, new VisitHistory(graph, 'api'));
+const { suggestions } = search.getSearchSuggestions('Pet');
+// [{ kind: 'declaration', title: 'Pet', sourceLocation: { fileName: 'api.json', line: 88, col: 14 }, ... }]
+
+search.dispose();
+```
+
+Suggestions cover files, directories, declarations, specification lines and warnings, the same results as
+the Playground search.
+
+For more about search, see [Search](/core-features/graph/search).
+
+## Update generation results
+
+Change the result in one of three ways: rename files before generation with
+[`transformFilePath`](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-core/ultimate-parser/ultimate-parser-visitor.ts#L79), edit each `group.sourceFile` after it, or add visitors that generate extra
+files.
+
+export const renameExample = `const groups = await jsonSchemaToTypescript({
+  srcFilePath: 'specs/api.json',
+  mode: 'separateFiles',
+  typescriptVisitorOptions: {
+    transformFilePath: (fileName) => fileName.replace('/_common/', '/models/'),
+  },
+});
+// pets/_common/pet.ts is now pets/models/pet.ts, and its imports follow
+`;
+
+export const transformExample = `import {
+  factory,
+  isPropertySignature,
+  type Node,
+  type SourceFile,
+  SyntaxKind,
+  transform,
+  type TransformationContext,
+  visitEachChild,
+} from 'typescript';
+
+const makeReadonly = (context: TransformationContext) => (root: SourceFile) => {
+  const visit = (node: Node): Node => (
+    isPropertySignature(node)
+      ? factory.updatePropertySignature(
+          node,
+          [factory.createModifier(SyntaxKind.ReadonlyKeyword), ...(node.modifiers ?? [])],
+          node.name,
+          node.questionToken,
+          node.type,
+        )
+      : visitEachChild(node, visit, context)
+  );
+
+  return visitEachChild(root, visit, context);
+};
+
+groups.forEach((group) => {
+  [group.sourceFile] = transform(group.sourceFile, [makeReadonly]).transformed;
+});
+
+// toString() prints the transformed file
+await groups.find(({ fileName }) => fileName === 'pets/_common/pet.ts')?.toString();
+// export interface Pet {
+//   readonly id: number;
+//   readonly name: string;
+//   readonly tag?: string;
+// }
+`;
+
+export const pluginExample = `import { jsonSchemaToTypescript } from '@codegena/oas3-visitor-typescript';
+import TypescriptTypeguardParserVisitor
+  from '@codegena/oas3-visitor-typescript-plugins/ajv-validators';
+
+const groups = await jsonSchemaToTypescript(
+  { srcFilePath: 'specs/api.json', mode: 'separateFiles' },
+  [new TypescriptTypeguardParserVisitor({ sourceLocation: 'specs/api.json' })],
+);
+// ..., '_ajv-validators/pets/_common/is-pet.ts', ...
+`;
+
+<DocsTabs
+  ariaLabel="Ways to update generation results"
+  items={[
+    {
+      label: 'Rename files',
+      value: 'rename',
+      content: <CodeBlock language="typescript">{renameExample}</CodeBlock>,
+    },
+    {
+      label: 'Transform the AST',
+      value: 'transform',
+      content: <CodeBlock language="typescript">{transformExample}</CodeBlock>,
+    },
+    {
+      label: 'Add a plugin',
+      value: 'plugin',
+      content: <CodeBlock language="typescript">{pluginExample}</CodeBlock>,
+    },
+  ]}
+/>
+
+To print a `SourceFile` you build yourself, use
+[`printTypescriptSourceFile`](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-visitor-typescript/src/ast-utils/print-typescript-source-file.ts#L9).
+To write your own visitor, see [Create own plugin](/guide/extend-and-contributing/create-own-plugin).
+
+<DocsAlert severity="info">
+  AST changes apply only to the files you write.
+  [`convertSourceToGraph`](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/graph-core/conversion/convert-source-to-graph.ts#L24) runs its own generation, so
+  the graph and the Playground show the original code.
+</DocsAlert>
+
+## Related
+
+- [Practical cases](./practical-cases.mdx)
+- [Browser and Node runtime](/core-features/architecture/browser-and-node-runtime)
+- [Create own plugin](/guide/extend-and-contributing/create-own-plugin)
+- [Integrate into your web app](/guide/ui-playground/integrate-into-your-web-app)
+- [Library README](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-visitor-typescript/README.md)

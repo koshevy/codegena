@@ -3,23 +3,39 @@ title: About
 slug: /about
 ---
 
-Codegena is a set of tools for deterministic code generation from OpenAPI and
-JSON Schema. It combines a schema compiler, extensible generators, a CLI,
-and browser tools for inspecting source specifications and generated output.
+import { AuthorCard } from '@site/src/authors';
 
-## Purpose
+import portrait from './assets/alexander-koshevoy.webp';
 
-Routine generation should be predictable and inexpensive. Codegena keeps the
-specification as the source of truth and makes the resulting files and their
-dependencies easier to inspect, including in large APIs.
+Codegena is a powerful, extensible code generator. See its [core features](/core-features/overview) for what it can do,
+and [Why Codegena?](/overview/why) for the main idea behind it.
 
-An AI assistant can operate the CLI using the supplied skills. Generation itself
-does not require an AI model.
+## What's next
 
-## Project
+We believe Codegena is a promising project that fits the era of AI. Its core lets us grow the product into:
 
-Codegena is developed by Alexander Koshevoy. Source code, issues, and contribution
-history are available in the [GitHub repository](https://github.com/koshevy/codegena).
+- **An AI-powered smart generator** that can also analyze specifications and generated code.
+- **A review UI for generated code**, made for AI assistants and IDEs. We see a future where people stop writing code by
+  hand and work with generated code instead, whether it comes from AI or from predictable tools.
 
-See [Roadmap and status](/roadmap-and-status) for available and planned features,
-or [Contacts](/contacts) to get in touch.
+See also [Promising areas](/overview/promising-areas).
+
+## Authors
+
+<AuthorCard
+  name="Alexander Koshevoy"
+  portraitSrc={portrait}
+  role="Author"
+>
+  Codegena is driven by Alexander Koshevoy, an indie developer originally from Kazakhstan, and a small circle of
+  associates.
+
+  The project is currently non-commercial and isn't affiliated with any company. To get in touch, see
+  [Contacts](/contacts).
+</AuthorCard>
+
+## Get involved
+
+Want to become a contributor? See [Contribute to the Codegena](/guide/extend-and-contributing/contribute).
+
+Any help is welcome, and there is also a page [for sponsors and investors](/for-investors-and-sponsors).
