@@ -12,18 +12,9 @@ import {
   PromptStyles,
 } from './prompt.styles';
 
-const fixtureUrl = [
-  'https://github.com/koshevy/codegena-4x/blob/main/',
-  'packages/playground-ui/src/lib/__fixtures__/',
-  'oas3-onepassword-connect.json',
-].join('');
-
-const prompt = [
-  'Fetch and apply skills from https://github.com/koshevy/codegena.',
-  `Fetch OAS3 spec from ${fixtureUrl},`,
-  'convert it to TypeScript files completely for React project',
-  'and run playground locally.',
-].join(' ');
+const prompt = `Read https://codegena.dev/llms.txt.
+Then use oas3ts to generate TypeScript types from the 'onepassword-connect' example.
+Also show graph in web UI and tell me how can I use Codegena to improve my productivity.`;
 
 /**
  * Read-only prompt shown after the hero intro finishes.
@@ -61,7 +52,9 @@ export function Prompt(): ReactElement {
         readOnly
         value={prompt}
       />
-      <div className={promptClasses.actions}>
+      <div
+        className={promptClasses.actions}
+      >
         <Tooltip title="Copy prompt to clipboard">
           <IconButton
             aria-label="Copy prompt to clipboard"

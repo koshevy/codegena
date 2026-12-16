@@ -40,10 +40,22 @@ test('02.06 — embedded navigation selects examples and returns to the shared t
 
     const navigationLabels = isMobile
       ? ['Return to landing']
-      : ['Return to landing', 'Docs', 'Roadmap and status', 'Ideology', 'Blog', 'About',
-          'Contacts', 'GitHub', 'Get started'];
+      : [
+          'Return to landing',
+          'Docs',
+          'Roadmap and status',
+          'Comparisons',
+          'Blog',
+          'About',
+          'Contacts',
+          'GitHub',
+          'Get started',
+        ];
 
     await expect(navigation.getByRole('link')).toHaveText(navigationLabels);
+    await expect(navigation.getByRole('link', { name: 'Comparisons', exact: true })
+      .and(navigation.locator('[href="/docs/overview/comparisons"]')))
+      .toHaveCount(isMobile ? 0 : 1);
     await expect(page.getByRole('heading', { name: 'Theme', exact: true }))
       .toHaveCount(0);
 

@@ -16,9 +16,7 @@ interface EmbeddedMenuProps {
   open: boolean;
 }
 
-const embeddedLinks = menuItems
-  .filter(({ href }) => href !== '/playground')
-  .map((item) => item.href.startsWith('#') ? { ...item, href: `/${item.href}` } : item);
+const embeddedLinks = menuItems.filter(({ href }) => href !== '/playground');
 
 export function EmbeddedMenu({
   choices,
@@ -28,6 +26,7 @@ export function EmbeddedMenu({
 }: EmbeddedMenuProps): ReactElement {
   const navigationId = useId();
   const isCompact = useMediaQuery('(max-width: 700px) and (pointer: coarse)');
+
   const extendsIntoSafariChrome = useMediaQuery(safariPlaygroundPortrait)
     && globalThis.CSS?.supports('-webkit-touch-callout', 'none') === true;
 

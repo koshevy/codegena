@@ -13,10 +13,15 @@ import {
 
 const openingHeading = 'Code generation on steroids you\'ve always dreamed of.';
 const finalHeading = 'You don\'t need expensive models. You need deterministic tools.';
+
+const expectedPrompt = `Read https://codegena.dev/llms.txt.
+Then use oas3ts to generate TypeScript types from the 'onepassword-connect' example.
+Also show graph in web UI and tell me how can I use Codegena to improve my productivity.`;
+
 const navigationLabels = [
   'Docs',
   'Roadmap and status',
-  'Ideology',
+  'Comparisons',
   'Blog',
   'About',
   'Contacts',
@@ -204,7 +209,7 @@ test('01.02 — scrolling transforms the welcome into the next screen', async ({
   })).toBeVisible();
   await expect(page.getByRole('textbox', {
     name: 'Prompt to copy into your AI assistant',
-  })).toHaveValue(/Fetch and apply skills/);
+  })).toHaveValue(expectedPrompt);
   await expect(page.getByRole('button', {
     name: 'See more',
   })).toBeVisible();
@@ -398,6 +403,7 @@ test('01.06 — navigation presents the same links at wide and narrow widths', a
   page,
 }) => {
   const expectNoDiagnostics = observeLandingDiagnostics(page);
+
   const expectedLabels = navigationLabels.filter((name) => (
     !isMobile || name !== 'GitHub'
   ));
@@ -421,8 +427,8 @@ test('01.06 — navigation presents the same links at wide and narrow widths', a
     await expect(navigation.getByRole('link', { name })).toBeVisible();
   }
 
-  await expect(navigation.getByRole('link', { name: 'Ideology' }))
-    .toHaveAttribute('href', '#ideology');
+  await expect(navigation.getByRole('link', { name: 'Comparisons', exact: true }))
+    .toHaveAttribute('href', '/docs/overview/comparisons');
 
   const drawerNavigation = page.getByRole('navigation', {
     name: 'Navigation drawer',
@@ -453,6 +459,7 @@ test('01.06 — navigation presents the same links at wide and narrow widths', a
   const socialLinks = overlayContact.getByRole('navigation', {
     name: 'Social links',
   });
+
   const policies = page.getByRole('region', { name: 'Navigation overlay' })
     .getByRole('navigation', { name: 'Policies' });
 
@@ -494,8 +501,12 @@ test('01.06 — navigation presents the same links at wide and narrow widths', a
   await drawerToggle.click();
   await expect(drawerNavigation).toBeVisible();
 
-  await drawerNavigation.getByRole('link', { name: 'Docs' }).click();
+  await drawerNavigation.getByRole('link', { name: 'Comparisons', exact: true }).click();
   await expect(drawerNavigation).toBeHidden();
+  await expect(page).toHaveURL('/docs/overview/comparisons');
+  await expect(page.getByRole('heading', {
+    name: 'Comparisons', level: 1, exact: true,
+  })).toBeVisible();
 
   expectNoDiagnostics();
 });
@@ -512,10 +523,12 @@ test('01.03 — copy the complete prompt for an AI assistant', async ({
   const prompt = page.getByRole('textbox', {
     name: 'Prompt to copy into your AI assistant',
   });
+
   const copyButton = page.getByRole('button', {
     name: 'Copy prompt to clipboard',
   });
 
+  await expect(prompt).toHaveValue(expectedPrompt);
   await expect(copyButton).toBeVisible();
 
   await prompt.click();
@@ -526,8 +539,6 @@ test('01.03 — copy the complete prompt for an AI assistant', async ({
   })).toBeVisible();
 
   await copyButton.click();
-
-  const expectedPrompt = await prompt.inputValue();
 
   await expect.poll(async () => page.evaluate(() => navigator.clipboard.readText()))
     .toBe(expectedPrompt);

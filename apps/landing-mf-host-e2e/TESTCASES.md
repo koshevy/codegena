@@ -14,7 +14,7 @@
 | ✅ Implemented | 🟡 P1 | 01.03 — Copy the full AI assistant prompt from the hero icon button; its tooltip explains the action on keyboard focus. |
 | ✅ Implemented | 🟡 P1 | 01.04 — As the playground panel enters, the hero contour pattern and glow fill the gaps on both sides while the panel covers them. |
 | ✅ Implemented | 🔴 P0 | 01.05 — Use How to install to reach the complete AI prompt and the feature story. On a fresh visit, open the 1Password Connect specification directly from the hero Playground link. Check that the second screen peeks in without covering the hero controls. |
-| ✅ Implemented | 🟡 P1 | 01.06 — Find the shared navigation links in the header and overlay. On desktop, Get started and Playground appear above Theme with the same row spacing as the left; mobile starts beside the fixed close button and keeps GitHub in the social row. Check keyboard focus, the wordmark, and contact alignment. |
+| ✅ Implemented | 🟡 P1 | 01.06 — Find the shared navigation links in the header and overlay. On desktop, Get started and Playground appear above Theme with the same row spacing as the left; mobile starts beside the fixed close button and keeps GitHub in the social row. Check keyboard focus, the wordmark, and contact alignment. Follow Comparisons to the docs article. |
 | ✅ Implemented | 🟡 P1 | 01.08 — Choose Light from the header theme menu, reload, and retain that choice. Check the light welcome and overlay images. The desktop overlay shows a labeled theme column, while the phone overlay offers three icon toggles. The Unified UI title uses primary text color until the blob covers the screen, then turns white. Scroll back to restore primary text color. “Select example:” stays near-white. |
 | ✅ Implemented | 🟡 P1 | 01.09 — Open the theme menu with the keyboard and restore focus on Escape. Choose System and follow device color changes; explicit Dark and Light choices remain stable. |
 | ✅ Implemented | 🟡 P1 | 01.10 — On desktop, select Light, System, and Dark from the full-page menu. Each selection closes the menu and returns focus to its button; reopening retains the selected choice. The Theme heading matches the left column's font size. |
@@ -78,7 +78,7 @@
 | ✅ Implemented | 🟡 P1 | 03.02 — Reach the page footer. Check the wordmark, attribution, five link groups, and unlinked social labels. Check its image. |
 | ✅ Implemented | 🟡 P1 | 03.04 — Open the menu over Ideology and the footer. Their content stays visible and still until the overlay covers it. |
 | ✅ Implemented | 🟡 P1 | 01.11 — Open the header theme menu without moving the header or changing the page width; the document scrollbar overlays content. |
-| ✅ Implemented | 🔴 P0 | 02.06 — Open Playground's sandwich menu, confirm the shared wordmark and selected, disabled current example, switch examples, dismiss with Escape, and return to landing. Host and Playground share the saved theme. |
+| ✅ Implemented | 🔴 P0 | 02.06 — Open Playground's sandwich menu, confirm the shared wordmark and selected, disabled current example, switch examples, dismiss with Escape, and return to landing. Host and Playground share the saved theme. On desktop, check the Comparisons link to the docs. |
 | ✅ Implemented | 🔴 P0 | 02.06 — Hold the conversion worker download in both dark and light appearance. The converting placeholder and ready Playground retain the host's theme. |
 | ✅ Implemented | 🟡 P1 | 02.06 — Dolly buttons transition to the overlay's paper background; the glitch retains its dark-theme gradient in light appearance. |
 
