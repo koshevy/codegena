@@ -21,6 +21,7 @@ these secondary entrypoints:
 | `@codegena/ui-unified/docs` | Themed article callouts, comparison statuses, FAQ lists, illustration galleries, tabs, and inline code |
 | `@codegena/ui-unified/feedback` | Severity cards and labels, plus show/hide controls |
 | `@codegena/ui-unified/files` | File and directory detail headers |
+| `@codegena/ui-unified/gantt` | A read-only, themed Gantt chart whose rows double as anchors |
 | `@codegena/ui-unified/counts` | Outlined count badges and compact nested-item counts |
 | `@codegena/ui-unified/scrolling` | Themed scroll areas, scrollbar colors, and reveal highlights |
 | `@codegena/ui-unified/code-editor` | Editable and read-only editors with a configurable `mode` and an editor loading skeleton |

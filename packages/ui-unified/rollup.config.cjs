@@ -12,6 +12,7 @@ module.exports = createRollupConfig({
   },
   additionalAssetDirs: [],
   externalPackages: [
+    '@codegena/ui-unified/assets/gantt.css',
     ...getUnifiedExternalPackages(join(__dirname, '../../')),
     '@codegena/ui-theme',
     '@monaco-editor/react',

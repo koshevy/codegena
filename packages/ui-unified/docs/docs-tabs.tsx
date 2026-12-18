@@ -18,10 +18,20 @@ export interface DocsTab {
 
 export interface DocsTabsProps {
   ariaLabel: string;
+  className?: string;
   items: readonly [DocsTab, ...DocsTab[]];
+  /**
+   * Keep the contents of inactive panels mounted.
+   */
+  keepMounted?: boolean;
 }
 
-export function DocsTabs({ ariaLabel, items }: DocsTabsProps): ReactElement {
+export function DocsTabs({
+  ariaLabel,
+  className,
+  items,
+  keepMounted = true,
+}: DocsTabsProps): ReactElement {
   const id = useId();
   const [requestedValue, setRequestedValue] = useState(items[0].value);
   const selectedItem = items.find(({ value }) => value === requestedValue) ?? items[0];
@@ -33,7 +43,7 @@ export function DocsTabs({ ariaLabel, items }: DocsTabsProps): ReactElement {
   }, []);
 
   return (
-    <div>
+    <div className={className}>
       <DocsTabsStyles
         aria-label={ariaLabel}
         onChange={handleChange}
@@ -51,18 +61,24 @@ export function DocsTabs({ ariaLabel, items }: DocsTabsProps): ReactElement {
           />
         ))}
       </DocsTabsStyles>
-      {items.map(({ content, value }) => (
-        <DocsTabPanelStyles
-          aria-labelledby={`${id}-tab-${value}`}
-          hidden={selectedItem.value !== value}
-          id={`${id}-panel-${value}`}
-          key={value}
-          role="tabpanel"
-          tabIndex={0}
-        >
-          {content}
-        </DocsTabPanelStyles>
-      ))}
+      {items.map(({ content, value }) => {
+        const isHidden = selectedItem.value !== value;
+        const hasMountedContent = keepMounted || !isHidden;
+        const renderedContent = hasMountedContent ? content : null;
+
+        return (
+          <DocsTabPanelStyles
+            aria-labelledby={`${id}-tab-${value}`}
+            hidden={isHidden}
+            id={`${id}-panel-${value}`}
+            key={value}
+            role="tabpanel"
+            tabIndex={0}
+          >
+            {renderedContent}
+          </DocsTabPanelStyles>
+        );
+      })}
     </div>
   );
 }

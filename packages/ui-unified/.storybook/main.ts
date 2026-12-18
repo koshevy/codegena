@@ -18,6 +18,7 @@ const config: StorybookConfig = {
     '../docs/**/*.stories.@(ts|tsx)',
     '../feedback/**/*.stories.@(ts|tsx)',
     '../files/**/*.stories.@(ts|tsx)',
+    '../gantt/**/*.stories.@(ts|tsx)',
     '../counts/**/*.stories.@(ts|tsx)',
     '../scrolling/**/*.stories.@(ts|tsx)',
     '../code-editor/**/*.stories.@(ts|tsx)',

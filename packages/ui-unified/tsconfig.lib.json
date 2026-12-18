@@ -39,6 +39,8 @@
     "feedback/**/*.tsx",
     "files/**/*.ts",
     "files/**/*.tsx",
+    "gantt/**/*.ts",
+    "gantt/**/*.tsx",
     "counts/**/*.ts",
     "counts/**/*.tsx",
     "scrolling/**/*.ts",

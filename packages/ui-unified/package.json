@@ -24,7 +24,7 @@
         "executor": "nx:run-commands",
         "options": {
           "cwd": "packages/ui-unified",
-          "command": "eslint . && stylelint \"{panels,menus,buttons,icons,branding,feedback,files,counts,scrolling,code-editor,we-use-cookies,under-construction,docs,src}/**/*.{js,jsx,ts,tsx}\""
+          "command": "eslint . && stylelint \"{panels,menus,buttons,icons,branding,feedback,files,gantt,counts,scrolling,code-editor,we-use-cookies,under-construction,docs,src}/**/*.{js,jsx,ts,tsx}\""
         }
       },
       "build": {
@@ -82,6 +82,7 @@
       "default": "./icons.esm.js"
     },
     "./assets/codegena-favicon.svg": "./assets/codegena-favicon.svg",
+    "./assets/gantt.css": "./assets/gantt.css",
     "./branding": {
       "types": "./branding.d.ts",
       "default": "./branding.esm.js"
@@ -97,6 +98,10 @@
     "./files": {
       "types": "./files.d.ts",
       "default": "./files.esm.js"
+    },
+    "./gantt": {
+      "types": "./gantt.d.ts",
+      "default": "./gantt.esm.js"
     },
     "./counts": {
       "types": "./counts.d.ts",
@@ -170,7 +175,9 @@
     "@mui/icons-material": "5.x",
     "@mui/material": "5.x",
     "@rspack/core": "2.x",
+    "@svar-ui/react-gantt": "2.x",
     "clsx": "2.x",
+    "date-fns": "4.x",
     "lucide-react": "1.x",
     "monaco-editor": "0.x",
     "monaco-editor-webpack-plugin": "7.x",

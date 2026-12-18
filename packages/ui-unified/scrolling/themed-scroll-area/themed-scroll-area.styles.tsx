@@ -1,4 +1,4 @@
-import Box from '@mui/material/Box';
+import { Box } from '@mui/material';
 import { styled } from '@mui/material/styles';
 
 import { createScrollbarColors, scrollbarSize } from '../scrollbar-theme';
