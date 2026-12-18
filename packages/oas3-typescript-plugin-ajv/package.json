@@ -1,5 +1,5 @@
 {
-  "name": "@codegena/oas3-visitor-typescript-plugins",
+  "name": "@codegena/oas3-typescript-plugin-ajv",
   "version": "3.0.0",
   "engines": {
     "node": ">=22",
@@ -21,35 +21,35 @@
     "targets": {
       "build": {
         "outputs": [
-          "{workspaceRoot}/dist/oas3-visitor-typescript-plugins"
+          "{workspaceRoot}/dist/oas3-typescript-plugin-ajv"
         ]
       },
       "build-alias": {
         "executor": "@codegena/infr-nx:build-alias",
         "outputs": [
-          "{workspaceRoot}/dist/@codegena-preview/oas3-visitor-typescript-plugins"
+          "{workspaceRoot}/dist/@codegena-preview/oas3-typescript-plugin-ajv"
         ],
         "options": {
-          "buildDirectory": "dist/oas3-visitor-typescript-plugins",
-          "localAliases": ["@codegena-preview/oas3-visitor-typescript-plugins"]
+          "buildDirectory": "dist/oas3-typescript-plugin-ajv",
+          "localAliases": ["@codegena-preview/oas3-typescript-plugin-ajv"]
         }
       },
       "link-preview": {
         "executor": "nx:run-commands",
         "dependsOn": [
           "build-alias",
-          "@codegena/oas3-visitor-typescript:build-alias"
+          "@codegena/oas3-typescript:build-alias"
         ],
         "cache": false,
         "options": {
-          "command": "npm install --workspace @codegena-preview/oas3-visitor-typescript-plugins --workspace oas3ts --no-save --ignore-scripts --no-audit --no-fund && npm rebuild oas3ts --ignore-scripts"
+          "command": "npm install --workspace @codegena-preview/oas3-typescript-plugin-ajv --workspace oas3ts --no-save --ignore-scripts --no-audit --no-fund && npm rebuild oas3ts --ignore-scripts"
         }
       }
     }
   },
   "dependencies": {
     "@codegena/oas3-core": "*",
-    "@codegena/oas3-visitor-typescript": "*",
+    "@codegena/oas3-typescript": "*",
     "ajv": "^8.20.0",
     "ajv-draft-04": "^1.0.0",
     "ajv-formats": "^2.1.1",
@@ -61,6 +61,7 @@
   },
   "devDependencies": {
     "@codegena/infr-nx": "*",
+    "@codegena/oas3-example-specs": "*",
     "@nx/jest": "23.3.2",
     "@swc/core": "1.15.8",
     "@swc/jest": "~0.2.38",
@@ -79,12 +80,11 @@
     "jsonc-parser": "3.x",
     "typescript": "6.x"
   },
-  "description": "Additional TypeScript visitors for the oas3ts CLI.",
+  "description": "Precompiled AJV validators and type guards for the oas3ts CLI.",
   "imports": {
-    "#guard-template": "./ajv-validators/templates/guards.ts.ejs"
+    "#guard-template": "./src/templates/guards.ts.ejs"
   },
   "exports": {
-    ".": "./src/index.ts",
-    "./ajv-validators": "./ajv-validators/index.ts"
+    ".": "./src/index.ts"
   }
 }

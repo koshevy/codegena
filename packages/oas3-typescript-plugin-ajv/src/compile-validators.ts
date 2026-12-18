@@ -14,8 +14,9 @@ import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { RE2JS, RE2JSSyntaxException } from 're2js';
 
+import { addBinaryKeyword, replaceBinaryStrings } from './binary-keyword';
 import type { GuardGroup } from './create-guard-file';
-import type { GuardPlan, GuardSchema } from './get-guard-plan';
+import type { GuardCase, GuardPlan, GuardSchema } from './get-guard-plan';
 import {
   createValidatorModuleLinker, type ValidatorImport,
 } from './link-validator-modules';
@@ -23,6 +24,14 @@ import { parameterGroupSchema } from './parameter-group-schema';
 import {
   loadGuardSchema, readSchemaValue, schemaWithBase, schemaUriResolver,
 } from './schema-documents';
+
+const requireFromCompiler = createRequire(import.meta.url);
+
+// Give AJV's JSON Schema helpers ESM bindings in standalone output.
+const runtimeHelpers: [string, string][] = [
+  ['ajvEqual', 'ajv/dist/runtime/equal.js'],
+  ['ajvLength', 'ajv/dist/runtime/ucs2length.js'],
+];
 
 const re2Pattern = Object.assign(
   (pattern: string): RE2JS => {
@@ -47,26 +56,40 @@ function selectAjvConstructor(
 
   const dialect = document.$schema ?? document['jsonSchemaDialect'];
 
-  if (typeof dialect === 'string') {
-    if (dialect.includes('draft-04')) {
-      return AjvDraft04;
-    }
+  if (typeof dialect !== 'string') {
+    const version = document['openapi'];
+    const isOpenApi30 = typeof version === 'string' && version.startsWith('3.0.');
 
-    if (dialect.includes('2019-09')) {
-      return Ajv2019;
-    }
-
-    if (dialect === 'https://spec.openapis.org/oas/3.1/dialect/base'
-      || dialect.includes('2020-12')) {
-      return Ajv2020;
-    }
-
-    return Ajv;
+    return isOpenApi30 ? AjvDraft04 : Ajv2020;
   }
 
-  const version = document['openapi'];
+  if (dialect.includes('draft-04')) {
+    return AjvDraft04;
+  }
 
-  return typeof version === 'string' && version.startsWith('3.0.') ? AjvDraft04 : Ajv2020;
+  if (dialect.includes('2019-09')) {
+    return Ajv2019;
+  }
+
+  const isDraft2020 = dialect === 'https://spec.openapis.org/oas/3.1/dialect/base'
+    || dialect.includes('2020-12');
+
+  return isDraft2020 ? Ajv2020 : Ajv;
+}
+
+function readPointer(document: unknown, path: string[]): unknown {
+  return path.reduce<unknown>((node, key) => (
+    node && typeof node === 'object' ? Reflect.get(node, key) : undefined
+  ), document);
+}
+
+export interface GuardModule {
+  code: string;
+  exports: string[];
+  helpers: [string, string][];
+  usesFormats: boolean;
+  usesRe2Js: boolean;
+  validatorImports: ValidatorImport[];
 }
 
 export function createGuardCompiler(
@@ -77,11 +100,9 @@ export function createGuardCompiler(
   compileValidator(schema: GuardSchema): Promise<string>;
   registerGuard(group: GuardGroup): void;
   renderModule(
-    guards: Pick<UltimateParserVisitorResult, 'transitiveNode'>[], fileName?: string,
-  ): {
-    code: string; helpers: [string, string][]; usesFormats: boolean; usesRe2Js: boolean;
-    validatorImports: ValidatorImport[];
-  } | undefined;
+    guards: Pick<UltimateParserVisitorResult, 'transitiveNode'>[],
+    fileName?: string, group?: GuardGroup,
+  ): GuardModule | undefined;
 } {
   let root = origin.node;
 
@@ -93,13 +114,14 @@ export function createGuardCompiler(
     ? new URL(location)
     : pathToFileURL(location);
 
-  const document = readSchemaValue(getNodeValue(root), uri);
+  const document = replaceBinaryStrings(readSchemaValue(getNodeValue(root), uri));
   const Compiler = selectAjvConstructor(document);
 
-  const isOpenApiDraft04 = Compiler === AjvDraft04
+  const isDraft04 = Compiler === AjvDraft04;
+  const isOpenApiDraft04 = isDraft04
     && typeof document !== 'boolean' && typeof document['openapi'] === 'string';
-
-  const idKey = Compiler === AjvDraft04 && !isOpenApiDraft04 ? 'id' : '$id';
+  const requiresLegacyId = isDraft04 && !isOpenApiDraft04;
+  const idKey = requiresLegacyId ? 'id' : '$id';
 
   const links = createValidatorModuleLinker();
 
@@ -119,7 +141,9 @@ export function createGuardCompiler(
       regExp: re2Pattern,
     },
     uriResolver: schemaUriResolver,
-    loadSchema: (ref) => loadGuardSchema(ref, uri, idKey),
+    loadSchema: async (ref) => (
+      replaceBinaryStrings(await loadGuardSchema(ref, uri, idKey))
+    ),
   });
 
   if (isOpenApiDraft04) {
@@ -127,29 +151,23 @@ export function createGuardCompiler(
     compiler.opts.schemaId = '$id';
   }
 
-  const require = createRequire(import.meta.url);
-
   if (Compiler === Ajv) {
     compiler.addMetaSchema(
-      require('ajv/dist/refs/json-schema-draft-06.json') as AnySchemaObject,
+      requireFromCompiler('ajv/dist/refs/json-schema-draft-06.json') as AnySchemaObject,
     );
   }
 
-  // Give AJV's JSON Schema helpers ESM bindings in standalone output.
-  const runtime = {
-    ajvEqual: 'ajv/dist/runtime/equal.js',
-    ajvLength: 'ajv/dist/runtime/ucs2length.js',
-  };
-
-  Object.entries(runtime).forEach(([binding, path]) => {
+  runtimeHelpers.forEach(([binding, path]) => {
     const name = new Name(binding);
 
     compiler.scope.value('func', {
-      ref: require(path).default, code: _`(${name}.default ?? ${name})`,
+      ref: requireFromCompiler(path).default,
+      code: _`(${name}.default ?? ${name})`,
     });
   });
 
   addFormats(compiler);
+  addBinaryKeyword(compiler);
   compiler.addSchema(schemaWithBase(document, uri, idKey), uri.href);
 
   let parameterGroupCount = 0;
@@ -157,6 +175,12 @@ export function createGuardCompiler(
   const compiled = new WeakMap<GuardSchema, {
     reference: string; validator: string;
   }>();
+
+  function mapCaseToEntry({ schema }: GuardCase): [string, string][] {
+    const entry = schema && compiled.get(schema);
+
+    return entry ? [[entry.validator, entry.reference]] : [];
+  }
 
   function schemaReference(path: string[]): string {
     const pointer = path.map((key) => '/' + escapeFragment(key)).join('');
@@ -204,39 +228,47 @@ export function createGuardCompiler(
     registerGuard(group) {
       const [guard] = group.groupedItems;
       const plan = plansByNode.get(guard.transitiveNode);
-      const schema = plan?.cases[0].schema;
-      const entry = schema && !plan?.selectors && compiled.get(schema);
 
-      if (entry && guard.identifierName) {
-        links.register(entry.validator, guard.identifierName, group);
+      if (plan?.selectors || !guard.identifierName) {
+        return;
       }
+
+      const schema = plan?.cases[0].schema;
+      const entry = schema && compiled.get(schema);
+
+      if (!entry) {
+        return;
+      }
+
+      const value = 'type' in schema
+        ? undefined
+        : readPointer(document, schema.jsonPath);
+
+      links.register(entry.validator, guard.identifierName, group, value);
     },
 
-    renderModule(guards, fileName = '') {
-      const entries = guards.flatMap(({ transitiveNode }) => {
-        const plan = plansByNode.get(transitiveNode);
-
-        return (plan?.cases ?? []).flatMap(({ schema }) => {
-          const entry = schema && compiled.get(schema);
-
-          return entry ? [[entry.validator, entry.reference]] : [];
-        });
-      });
+    renderModule(guards, fileName = '', group?) {
+      const entries = guards.flatMap(({ transitiveNode }) => (
+        plansByNode.get(transitiveNode)?.cases.flatMap((entry) => mapCaseToEntry(entry))
+        ?? []
+      ));
 
       if (!entries.length) {
         return;
       }
 
-      const { code: module, imports: validatorImports } = links.render(
-        compiler, Object.fromEntries(entries), fileName,
+      const { code: module, exports, imports: validatorImports } = links.render(
+        compiler, Object.fromEntries(entries), fileName, group,
       );
 
-      const helpers = Object.entries(runtime).filter(([binding]) => (
+      const helpers = runtimeHelpers.filter(([binding]) => (
         module.includes(' = (' + binding + '.default ?? ')
       ));
 
       return {
-        helpers, validatorImports,
+        exports,
+        helpers,
+        validatorImports,
         usesFormats: module.includes(' = ajvFormats'),
         usesRe2Js: module.includes(re2Pattern.code),
         // The surrounding ES module owns strict mode and the public exports.

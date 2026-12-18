@@ -15,8 +15,8 @@ import {
   createSourceFile, factory, type Node, ScriptTarget, SyntaxKind,
 } from 'typescript';
 
-import { createGuardCompiler } from './compile-validators';
-import { createGuard } from './create-guard';
+import { createGuardCompiler, type GuardModule } from './compile-validators';
+import { createGuard, type GuardDeclaration } from './create-guard';
 import {
   createGuardFile, formatGuard, type GuardGroup,
 } from './create-guard-file';
@@ -26,7 +26,6 @@ import {
 import { renderGuards } from './render-guards';
 
 type Result = UltimateParserVisitorResult<Node>;
-type GuardModule = ReturnType<ReturnType<typeof createGuardCompiler>['renderModule']>;
 type GuardFile = GuardGroup & { relatedGroups: GuardGroup[] };
 type ParameterProperties = NonNullable<StructureTransitiveNode['properties']>;
 
@@ -59,7 +58,7 @@ export class TypescriptTypeguardParserVisitor implements
   private parameterGroups = new WeakSet<ParameterProperties>();
   private declarations = new WeakMap<
     ReturnType<typeof declarationKey>,
-    { type: Result; group: GuardGroup; fileName: string }
+    GuardDeclaration
   >();
 
   constructor(options?: { sourceLocation?: string }) {
@@ -81,9 +80,7 @@ export class TypescriptTypeguardParserVisitor implements
         ));
       }
 
-      this.declarations.set(declarationKey(transitiveNode), {
-        type, group, fileName: group.fileName,
-      });
+      this.declarations.set(declarationKey(transitiveNode), { type, group });
     }));
   }
 
@@ -100,9 +97,11 @@ export class TypescriptTypeguardParserVisitor implements
   ): Result {
     const { transitiveNode } = props;
 
-    if (isParameterStructure(transitiveNode)
+    const isUnregisteredParameterGroup = isParameterStructure(transitiveNode)
       && (!transitiveNode.properties
-        || !this.parameterGroups.has(transitiveNode.properties))) {
+        || !this.parameterGroups.has(transitiveNode.properties));
+
+    if (isUnregisteredParameterGroup) {
       return this.createFallbackType(transitiveNode);
     }
 
@@ -156,7 +155,7 @@ export class TypescriptTypeguardParserVisitor implements
     }
 
     const type = relatedType(guard);
-    const file = declarations.get(declarationKey(type.transitiveNode))?.fileName;
+    const file = declarations.get(declarationKey(type.transitiveNode))?.group.fileName;
 
     if (!file) {
       throw new Error('Missing output file for ' + type.identifierName);
@@ -178,7 +177,7 @@ export class TypescriptTypeguardParserVisitor implements
 
     const first = guards[0];
     const typeFile = first
-      && this.declarations.get(declarationKey(first.transitiveNode))?.fileName;
+      && this.declarations.get(declarationKey(first.transitiveNode))?.group.fileName;
     const { dir, base } = posix.parse(typeFile ?? 'types.ts');
     const fileName = posix.join('_ajv-validators', dir, 'is-' + base);
 
@@ -189,7 +188,7 @@ export class TypescriptTypeguardParserVisitor implements
     const guards = results.filter((item) => item.identifierName);
 
     const { conversion } = this;
-    const modules: GuardModule[] = [];
+    const modules: (GuardModule | undefined)[] = [];
 
     const groups = guards.map((guard, index) => (
       this.renderGuardFile(guard.relativeFilePath, [guard], () => modules[index])
@@ -202,9 +201,10 @@ export class TypescriptTypeguardParserVisitor implements
     groups.forEach((group) => compiler?.registerGuard(group));
 
     function linkGroup(group: GuardFile): void {
-      const module = compiler?.renderModule(group.groupedItems, group.fileName);
+      const module = compiler?.renderModule(group.groupedItems, group.fileName, group);
 
       modules.push(module);
+
       module?.validatorImports.forEach(({ group: importedGroup }) => {
         if (!group.relatedGroups.includes(importedGroup)) {
           group.relatedGroups.push(importedGroup);
@@ -230,7 +230,7 @@ export class TypescriptTypeguardParserVisitor implements
   }
 
   private renderGuardFile(
-    fileName: string, guards: Result[], readModule?: () => GuardModule,
+    fileName: string, guards: Result[], readModule?: () => GuardModule | undefined,
   ): GuardFile {
     const { conversion, declarations } = this;
     const relatedGroups: GuardGroup[] = [];
@@ -250,9 +250,7 @@ export class TypescriptTypeguardParserVisitor implements
       )));
 
       // Emit identical type imports only once when guards share a file.
-      const imports = new Set(statements.flat().map(
-        (node) => node.getText()),
-      );
+      const imports = new Set(statements.flat().map((node) => node.getText()));
 
       const bodies = await Promise.all(
         guards.map((guard) => guard.toString()),

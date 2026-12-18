@@ -27,7 +27,7 @@ import { <%= name %> as <%= alias %> } from <%= JSON.stringify(path) %>;
 <% } else { -%>
 export {};
 <% } -%>
-<% } else if (locals.code || locals.hasMatrixGuard) { -%>
+<% } else if (typeof locals.code === 'string' || locals.hasMatrixGuard) { -%>
 <% if (locals.hasMatrixGuard) { -%>
 function validateOne(
   guard: Pick<AjvValidateFunction, 'errors'>,
@@ -72,6 +72,10 @@ const <%= wrapper %> = {
 <% } -%>
 <% }); -%>
 <%= locals.code %>
+<% if (locals.exports?.length) { -%>
+
+export { <%= locals.exports.join(', ') %> };
+<% } -%>
 <% } else { -%>
 /**
 <% if (locals.hasUnsupportedPattern && !locals.selectors) { -%>
@@ -89,7 +93,7 @@ const <%= wrapper %> = {
  * @see {@link https://ajv.js.org/security.html#content-security-policy | AJV and CSP}
  */
 <% if (locals.selectors) { -%>
-<%= include('matrix-guard.ts.ejs', { ...locals, typeName }) %>
+<%= include('matrix-guard.ts.ejs', { typeName }) %>
 <% } else if (locals.validator) { -%>
 export const <%= locals.guardName %> = <%= locals.validator %> as
   ((value: unknown) => value is <%= typeName %>) & AjvValidateFunction<<%= typeName %>>;

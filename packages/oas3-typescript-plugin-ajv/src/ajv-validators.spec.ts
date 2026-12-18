@@ -154,12 +154,31 @@ describe('AJV validators', () => {
     ])).toEqual([true, false, false]);
   });
 
-  it('validates the declared string type for OpenAPI binary data', async () => {
+  it('accepts a Blob for OpenAPI binary data, as its TypeScript type says', async () => {
     const schema = { type: 'string', format: 'binary' };
 
-    const values = '[new Blob(["x"]), "x", {}]';
+    const values = '[new Blob(["x"]), "x", {}, new Uint8Array([1])]';
 
-    expect(await runGuard(schema, values)).toEqual([false, true, false]);
+    expect(await runGuard(schema, values)).toEqual([true, false, false, false]);
+  });
+
+  it('keeps binary data checks inside objects and next to other variants', async () => {
+    const schema = {
+      type: 'object',
+      properties: {
+        file: { type: 'string', format: 'binary' },
+        name: { type: 'string' },
+      },
+      required: ['file'],
+    };
+
+    const values = [
+      '[{ file: new Blob(["x"]), name: "a" }',
+      '{ file: "x" }',
+      '{ file: new Blob(["x"]), name: 1 }]',
+    ].join(', ');
+
+    expect(await runGuard(schema, values)).toEqual([true, false, false]);
   });
 
   it('validates draft-06 and minContains on an unversioned schema', async () => {

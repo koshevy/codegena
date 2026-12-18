@@ -8,8 +8,7 @@
     ]
   },
   "include": [
-    "src/**/*.ts",
-    "ajv-validators/**/*.ts"
+    "src/**/*.ts"
   ],
   "exclude": [
     "**/*.spec.ts",

@@ -9,7 +9,7 @@ const swcJestConfig = JSON.parse(
 swcJestConfig.swcrc = false;
 
 module.exports = {
-  displayName: '@codegena/oas3-visitor-typescript-plugins',
+  displayName: '@codegena/oas3-typescript-plugin-ajv',
   preset: '../../jest.preset.js',
   testEnvironment: 'node',
   transform: {

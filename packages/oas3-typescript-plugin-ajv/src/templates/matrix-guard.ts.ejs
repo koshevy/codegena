@@ -2,6 +2,7 @@
   { name: 'code', values: locals.selectors.codes, label: 'response status' },
   { name: 'contentType', values: locals.selectors.contentTypes, label: 'content type' },
 ].filter(({ values }) => values.length);
+
 const { guardName } = locals;
 const dispatchName = '$' + guardName;
 const cases = locals.cases.filter((entry) => !entry.hasUnsupportedPattern);
@@ -9,6 +10,7 @@ const cases = locals.cases.filter((entry) => !entry.hasUnsupportedPattern);
 const validatorFor = (entry) => entry ? entry.validator ?? 'null' : 'undefined';
 const validatorsFor = (entries) => entries.map(validatorFor).join(', ');
 const [first, second] = parameters;
+const casesBySelector = Map.groupBy(cases, (entry) => entry[first.name]);
 -%>
 export function <%= locals.guardName %><TSelectors extends [
 <% parameters.forEach(({ name, values }) => { -%>
@@ -30,7 +32,7 @@ export function <%= locals.guardName %><TSelectors extends [
       return validateAny(<%= guardName %>, value, <%= guardName %>Validators);
     }
 <% first.values.forEach((selector) => {
-  const entry = cases.find((item) => item[first.name] === selector);
+  const entry = casesBySelector.get(selector)?.[0];
 -%>
     case <%= JSON.stringify(selector) %>:
       return validateOne(<%= guardName %>, value, <%= validatorFor(entry) %>);
@@ -70,7 +72,7 @@ const <%= dispatchName %>Validators = [<%= validatorsFor(cases) %>];
 
 const <%= dispatchName %>ByCode = new Map([
 <% first.values.forEach((code) => {
-  const entries = cases.filter((entry) => entry.code === code);
+  const entries = casesBySelector.get(code) ?? [];
   const hasUnspecifiedContentType = entries.some((entry) => entry.contentType === undefined);
 -%>
   [<%= JSON.stringify(code) %>, {

@@ -3,5 +3,6 @@ const createRollupConfig = require(
 );
 
 module.exports = createRollupConfig({
-  additionalAssetDirs: ['ajv-validators/templates', 'ajv-validators/examples'],
+  rootExportOnly: true,
+  additionalAssetDirs: ['src/templates', 'examples'],
 });

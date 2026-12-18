@@ -1,12 +1,14 @@
-import type { AnySchema, AnySchemaObject } from 'ajv';
+import type { AnySchema, AnySchemaObject, Options } from 'ajv';
 import uri from 'fast-uri';
 import { parse, type ParseError } from 'jsonc-parser';
 import { readFile } from 'node:fs/promises';
 
-function checkReference(base: string, target: string): string {
-  const hasScheme = /^[a-z][a-z\d+.-]*:/i.test(base);
+type SchemaIdKey = NonNullable<Options['schemaId']>;
 
-  if (hasScheme && !/^file:/i.test(base) && /^file:/i.test(target)) {
+function checkReference(base: string, target: string): string {
+  const isRemoteBase = /^[a-z][a-z\d+.-]*:/i.test(base) && !/^file:/i.test(base);
+
+  if (isRemoteBase && /^file:/i.test(target)) {
     throw new Error('A remote schema cannot reference a local file');
   }
 
@@ -31,7 +33,7 @@ export function readSchemaValue(document: unknown, base: URL): AnySchema {
 }
 
 export function schemaWithBase(
-  document: AnySchema, base: URL, idKey: string, retrieval = base.href,
+  document: AnySchema, base: URL, idKey: SchemaIdKey, retrieval = base.href,
 ): AnySchema {
   if (typeof document === 'boolean') {
     return document;
@@ -53,21 +55,24 @@ export function schemaWithBase(
 }
 
 export async function loadGuardSchema(
-  reference: string, origin: URL, idKey: string,
+  reference: string, origin: URL, idKey: SchemaIdKey,
 ): Promise<AnySchemaObject> {
   let url = new URL(checkReference(origin.href, reference));
   let text: string;
 
+  const isHttp = url.protocol === 'http:' || url.protocol === 'https:';
+
   if (url.protocol === 'file:') {
     text = await readFile(url, 'utf8');
   }
-  else if (url.protocol === 'http:' || url.protocol === 'https:') {
+  else if (isHttp) {
     const response = await fetch(url);
 
     if (!response.ok) {
       await response.body?.cancel();
       throw new Error(`Cannot load schema ${url.pathname} (HTTP ${response.status})`);
     }
+
     url = new URL(response.url);
     text = await response.text();
   }

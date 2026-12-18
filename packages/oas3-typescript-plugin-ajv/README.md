@@ -1,4 +1,4 @@
-# AJV validators
+# Codegena AJV validators for TypeScript
 
 Generate precompiled AJV validators from your OpenAPI or JSON Schema document.
 Each `is…` export checks an `unknown` value and narrows its TypeScript type
@@ -13,13 +13,18 @@ when the check succeeds.
 
 ## 🚀 Generate and inspect
 
-Install the CLI and plugins package as described in the [package README](../README.md).
+Install the CLI and the AJV plugin.
+
+```sh
+npm install -D @codegena/oas3-typescript @codegena/oas3-typescript-plugin-ajv
+```
+
 To follow the examples below, save the [response matrix example](examples/response-matrices.json)
 as `response-matrices.json`.
 
 ```sh
 npx oas3ts convert response-matrices.json -o generated --mode=separateFiles \
-  --plugins=@codegena/oas3-visitor-typescript-plugins/ajv-validators
+  --plugins=@codegena/oas3-typescript-plugin-ajv
 ```
 
 In separate-files mode, validators mirror the generated type directories under
@@ -30,7 +35,7 @@ To explore the same validators and their references in the Playground, run:
 
 ```sh
 npx oas3ts graph response-matrices.json --format=web \
-  --plugins=@codegena/oas3-visitor-typescript-plugins/ajv-validators
+  --plugins=@codegena/oas3-typescript-plugin-ajv
 ```
 
 ## Types of generated validators
@@ -64,7 +69,7 @@ Omit a selector to try the schemas that match the selector you supplied.
 ```ts
 isResponseGetMixed({ count: 2 }, 200); // true: any media type for 200
 isResponseGetMixed({ reason: 'Unauthorized' }, undefined, 'application/json'); // true
-isResponseGetMixed('OK', 401, 'text/plain'); // false: this pair has no schema
+isResponseGetMixed('OK', 401, 'text/plain'); // false: this pair is undeclared
 ```
 
 An unsupported status or media type throws. When at least one alternative has a
@@ -134,8 +139,8 @@ if (!isResponseGetMixed({ count: 'two' }, 200, 'application/json')) {
 > Review generation warnings before using validators to reject input. A schema
 > compilation failure can produce a guard that accepts every value. An
 > unsupported RE2JS pattern makes the guard reject every value for that
-> schema or selected response alternative. OpenAPI `format: binary` checks
-> strings even where the generated TypeScript type is `Blob`.
+> schema or selected response alternative. For OpenAPI
+> `type: string, format: binary`, the generated guard checks for a `Blob`.
 
 ## Required runtime dependencies
 

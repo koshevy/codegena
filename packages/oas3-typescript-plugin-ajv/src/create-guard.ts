@@ -10,21 +10,27 @@ import {
   type Node, ScriptTarget,
 } from 'typescript';
 
-import { formatGuard } from './create-guard-file';
+import { formatGuard, type GuardGroup } from './create-guard-file';
 import type { GuardCase, GuardPlan, GuardSchema } from './get-guard-plan';
 import { renderGuards } from './render-guards';
 
+export interface GuardDeclaration {
+  type: UltimateParserVisitorResult<Node>;
+  group: GuardGroup;
+}
+
 export function createGuard(
   transitiveNode: TransitiveNode,
-  groupedType: { type: UltimateParserVisitorResult<Node>; fileName: string },
+  { type, group }: GuardDeclaration,
   plan: GuardPlan,
   compileValidator: (schema: GuardSchema) => Promise<string>,
   { language, logger }: { language: ProgrammingLanguageInfo; logger?: Logger },
 ): UltimateParserVisitorResult<Node> | null {
-  const { type, fileName } = groupedType;
   const { ast, identifierName: name } = type;
 
-  if (!name || !(isTypeAliasDeclaration(ast) || isInterfaceDeclaration(ast))) {
+  const isGuardableType = isTypeAliasDeclaration(ast) || isInterfaceDeclaration(ast);
+
+  if (!name || !isGuardableType) {
     return null;
   }
 
@@ -35,7 +41,7 @@ export function createGuard(
   }
 
   const relativeFilePath = posix.join(
-    '_ajv-validators', posix.dirname(fileName),
+    '_ajv-validators', posix.dirname(group.fileName),
     'is-' + posix.basename(type.relativeFilePath),
   );
 
@@ -46,7 +52,8 @@ export function createGuard(
   function declaration(text: string): Node {
     // Parsed JSDoc adds parent links that cannot be serialized in the graph.
     return createSourceFile(relativeFilePath, text, {
-      languageVersion: ScriptTarget.Latest, jsDocParsingMode: JSDocParsingMode.ParseNone,
+      languageVersion: ScriptTarget.Latest,
+      jsDocParsingMode: JSDocParsingMode.ParseNone,
     }).statements[0];
   }
 
@@ -71,6 +78,7 @@ export function createGuard(
         value !== undefined
       )).join(' ');
       const target = plan.selectors ? `${guardName} (${selector})` : guardName;
+
       const hasUnsupportedPattern = error instanceof RE2JSSyntaxException;
       const subject = plan.selectors ? 'This alternative' : 'It';
       const behavior = hasUnsupportedPattern ? 'rejects' : 'accepts';
@@ -98,7 +106,9 @@ export function createGuard(
   }
 
   const result: UltimateParserVisitorResult<Node> = {
-    ...language, transitiveNode, relativeFilePath,
+    ...language,
+    transitiveNode,
+    relativeFilePath,
     ast: declaration(wrapper),
     declarationType: 'Function',
     dependencies: [type],

@@ -1,5 +1,6 @@
 import type {
-  ContentTypeRecordTransitiveNode, JsonSchemaTransitiveNode, ResponseRecordTransitiveNode,
+  ContentTypeRecordTransitiveNode, JsonSchemaTransitiveNode,
+  ResponseHeadersRecordTransitiveNode, ResponseRecordTransitiveNode,
   StructureTransitiveNode, TransitiveNode,
 } from '@codegena/oas3-core/transitive-node';
 
@@ -15,6 +16,13 @@ export interface GuardPlan {
   cases: GuardCase[];
   selectors?: { codes: (number | string)[]; contentTypes: string[] };
 }
+
+const nodesWithoutGuards: readonly TransitiveNode['type'][] = [
+  'openApiDocument',
+  'entrypointRecord',
+  'responseContentRecord',
+  'contentTypeRecord',
+];
 
 function getPayloadCases(
   content: ContentTypeRecordTransitiveNode | undefined,
@@ -63,25 +71,26 @@ function getResponseCases({
 }
 
 function createPayloadPlan(cases: GuardCase[]): GuardPlan | undefined {
-  const { codes, contentTypes, hasSchema } = cases.reduce((plan, entry) => {
-    const { code, contentType, schema } = entry;
+  const { codes, contentTypes, hasSchema } = cases.reduce(
+    function collectSelectors(plan, { code, contentType, schema }) {
+      if (code !== undefined) {
+        plan.codes.add(code);
+      }
 
-    if (code !== undefined) {
-      plan.codes.add(code);
-    }
+      if (contentType !== undefined) {
+        plan.contentTypes.add(contentType);
+      }
 
-    if (contentType !== undefined) {
-      plan.contentTypes.add(contentType);
-    }
+      plan.hasSchema ||= schema !== undefined;
 
-    plan.hasSchema ||= schema !== undefined;
-
-    return plan;
-  }, {
-    codes: new Set<NonNullable<GuardCase['code']>>(),
-    contentTypes: new Set<string>(),
-    hasSchema: false,
-  });
+      return plan;
+    },
+    {
+      codes: new Set<NonNullable<GuardCase['code']>>(),
+      contentTypes: new Set<string>(),
+      hasSchema: false,
+    },
+  );
 
   if (!hasSchema) {
     return;
@@ -98,6 +107,22 @@ function createPayloadPlan(cases: GuardCase[]): GuardPlan | undefined {
   return { cases, selectors };
 }
 
+function getResponseHeadersPlan(node: ResponseHeadersRecordTransitiveNode): GuardPlan {
+  const { cases, selectors } = node.statuses.reduce<Required<GuardPlan>>(
+    (plan, status) => {
+      const code = toStatusSelector(status);
+
+      plan.cases.push({ code, schema: node.headers[status] });
+      plan.selectors.codes.push(code);
+
+      return plan;
+    },
+    { cases: [], selectors: { codes: [], contentTypes: [] } },
+  );
+
+  return { cases, selectors: cases.length > 1 ? selectors : undefined };
+}
+
 export function isParameterStructure(
   node: TransitiveNode,
 ): node is StructureTransitiveNode {
@@ -106,19 +131,7 @@ export function isParameterStructure(
 
 export function getGuardPlan(node: TransitiveNode): GuardPlan | undefined {
   if (node.type === 'responseHeadersRecord') {
-    const { cases, selectors } = node.statuses.reduce<Required<GuardPlan>>(
-      (plan, status) => {
-        const code = toStatusSelector(status);
-
-        plan.cases.push({ code, schema: node.headers[status] });
-        plan.selectors.codes.push(code);
-
-        return plan;
-      },
-      { cases: [], selectors: { codes: [], contentTypes: [] } },
-    );
-
-    return { cases, selectors: cases.length > 1 ? selectors : undefined };
+    return getResponseHeadersPlan(node);
   }
 
   if (node.type === 'requestRecord') {
@@ -129,12 +142,7 @@ export function getGuardPlan(node: TransitiveNode): GuardPlan | undefined {
     return createPayloadPlan(getResponseCases(node));
   }
 
-  if ([
-    'openApiDocument',
-    'entrypointRecord',
-    'responseContentRecord',
-    'contentTypeRecord',
-  ].includes(node.type)) {
+  if (nodesWithoutGuards.includes(node.type)) {
     return;
   }
 

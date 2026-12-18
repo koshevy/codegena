@@ -23,9 +23,10 @@ function getSchemaAndDeclaration(
 ): { schema?: Node; declaration: Node } {
   const schemaOwner = node.parent?.parent;
 
-  const hasSchemaProperty = jsonPath.at(-1) === 'schema';
+  const isNestedSchema = schemaOwner && jsonPath.at(-1) === 'schema'
+    && !isHeaderDeclaration(node, headerNode);
 
-  if (schemaOwner && hasSchemaProperty && !isHeaderDeclaration(node, headerNode)) {
+  if (isNestedSchema) {
     const mediaTypeName: unknown = schemaOwner.parent?.children?.[0]?.value;
     const contentProperty = schemaOwner.parent?.parent?.parent;
     const isMediaEntry = typeof mediaTypeName === 'string' && mediaTypeName.includes('/');
@@ -39,10 +40,23 @@ function getSchemaAndDeclaration(
   }
 
   const directSchema = findNodeAtLocation(node, ['schema']);
+
+  if (directSchema) {
+    return { schema: directSchema, declaration: node };
+  }
+
   const firstMedia = findNodeAtLocation(node, ['content'])?.children?.[0]?.children?.[1];
   const mediaSchema = firstMedia && findNodeAtLocation(firstMedia, ['schema']);
 
-  return { schema: directSchema ?? mediaSchema, declaration: node };
+  return { schema: mediaSchema, declaration: node };
+}
+
+function hasDifferentSource(
+  source: TransitiveNode['source'], variant: TransitiveNode['source'],
+): boolean {
+  return variant.sourceFileId !== source.sourceFileId
+    || variant.jsonPath.length !== source.jsonPath.length
+    || source.jsonPath.some((key, index) => key !== variant.jsonPath[index]);
 }
 
 export function parameterGroupSchema(
@@ -70,6 +84,7 @@ export function parameterGroupSchema(
     required: boolean;
   } {
     const { source } = parameter;
+
     const headerNode = findNodeAtLocation(group.source.node, [name])
       ?? findNodeAtLocation(group.source.node, ['requestBody', 'headers', name]);
 
@@ -80,17 +95,17 @@ export function parameterGroupSchema(
 
     // A merged header keeps the first definition's source. Preserve any alternatives.
     const alternatives = parameter.type === 'union'
-      ? parameter.referredTransitiveNodes?.filter(({ source: variant }) => (
-        variant.sourceFileId !== source.sourceFileId
-        || variant.jsonPath.length !== source.jsonPath.length
-        || source.jsonPath.some((key, index) => key !== variant.jsonPath[index])
-      )) ?? []
+      ? parameter.referredTransitiveNodes ?? []
       : [];
 
-    const schema = alternatives.length
-      ? { anyOf: [original, ...alternatives.map(({ source: alternative }) => (
-          schemaReference(getSchemaAndDeclaration(alternative, headerNode).schema)
-        ))] }
+    const alternateSchemas = alternatives
+      .filter(({ source: variant }) => hasDifferentSource(source, variant))
+      .map(({ source: variant }) => (
+        schemaReference(getSchemaAndDeclaration(variant, headerNode).schema)
+      ));
+
+    const schema = alternateSchemas.length
+      ? { anyOf: [original, ...alternateSchemas] }
       : original;
 
     const isRequired = parameter.isRequired
