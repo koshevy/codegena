@@ -1,5 +1,6 @@
 import { type GraphPayload, graphPayloadSchema } from '@codegena/graph-core';
 import { convertSourceToGraph } from '@codegena/graph-core/conversion';
+import { isYamlSourceFile } from '@codegena/oas3-core/transitive-parser';
 import { TypescriptParserVisitor } from '@codegena/oas3-typescript';
 import { createHash, randomUUID } from 'node:crypto';
 import { lstat, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
@@ -90,7 +91,9 @@ export async function loadGraph(
   const sourceFileId = typeof location === 'string' ? basename(location) : sourceId;
 
   const originalText = bytes.toString('utf8');
-  const sourceText = shouldFormatSource
+  const shouldFormatJsonc = shouldFormatSource && !isYamlSourceFile(sourceFileId);
+
+  const sourceText = shouldFormatJsonc
     ? formatPlaygroundSource(originalText)
     : originalText;
 

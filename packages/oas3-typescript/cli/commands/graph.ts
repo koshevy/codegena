@@ -1,6 +1,6 @@
 import type { CommandModule } from 'yargs';
 
-import type { CliOptions } from '../cli-options';
+import { type CliOptions, schemaArgumentDescription } from '../cli-options';
 import { formatGraphviz, loadGraph } from '../graph';
 import { getPlaygroundRoot, servePlayground, writePlaygroundGraph } from '../playground';
 import { getSchemaFileName, resolveSchemaLocation } from '../read-schema-source';
@@ -24,10 +24,7 @@ export function createGraphCommand(version: string): CommandModule<
     builder: (command) => command
       .positional('schema', {
         type: 'string',
-        describe: [
-          'File path or HTTP(S) URL to a JSON Schema or OpenAPI',
-          'specification. Omit it to read stdin',
-        ].join(' '),
+        describe: schemaArgumentDescription,
       })
       .option('format', {
         choices: ['json', 'web', 'graphviz'] as const,

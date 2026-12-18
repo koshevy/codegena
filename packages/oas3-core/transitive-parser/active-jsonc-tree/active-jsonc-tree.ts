@@ -15,6 +15,7 @@ import trim from 'lodash/trim';
 import type { ExpectingValue, ExpectedValueType } from './expecting-value';
 import type { FileReadingAdapter } from './file-reading-adapter';
 import { nodeFileReadingAdapter } from './file-reading-adapters';
+import { isYamlSourceFile } from './is-yaml-source-file';
 import { isAnchorName } from '../../json-schema';
 import { JsonParseError } from '../json-parse-error';
 import {
@@ -25,6 +26,7 @@ import {
   reconstructJsonc,
   type ReconstructedJsoncValue,
 } from '../reconstruct-jsonc-value';
+import { reconstructYaml } from '../reconstruct-yaml-value';
 import { getNodeErrorText } from '../utils';
 
 const schemaDataKeywords = new Set([
@@ -38,7 +40,7 @@ export type ActiveJsoncTreeOptions = (
   // When need to load file path
   | {
     /**
-     * Absolute path of a JSONC path to be loaded
+     * Path of a JSONC or YAML file to be loaded
      */
     srcFilePath: string;
   }
@@ -83,25 +85,9 @@ export class ActiveJsoncTree {
       this.srcFileId = options.srcFileId;
     }
 
-    const jsonc = parseTree(
-      this.jsoncTextData,
-      this.jsoncParseErrors,
-      jsoncParseOptions,
-    );
-
-    if (!jsonc || this.jsoncParseErrors.length) {
-      throw this.newJsoncError(
-        'Met syntax error when tried to parse JSON tree',
-        null,
-      );
-    }
-
-    this.reconstructedJsonc = reconstructJsonc(
-      jsonc,
-      this.srcFileId,
-      () => this.jsoncTextData,
-      [],
-    );
+    this.reconstructedJsonc = isYamlSourceFile(this.srcFileId)
+      ? reconstructYaml(this.jsoncTextData, this.srcFileId, { rejectCycles: true })
+      : this.parseJsonc(jsoncParseOptions);
 
     this.extractAnchors();
   }
@@ -141,6 +127,7 @@ export class ActiveJsoncTree {
     shouldWarnIfNotSet = false,
   ): ExpectingValue<T> | undefined {
     const normalizedPath = this.getNormalizedPath(path);
+
     const expectingValueTypes = Array.isArray(expectingValueType)
       ? expectingValueType
       : [expectingValueType];
@@ -283,6 +270,28 @@ export class ActiveJsoncTree {
 
   getSourceFileId(): string {
     return this.srcFileId;
+  }
+
+  private parseJsonc(jsoncParseOptions: JsoncParseOptions): ReconstructedJsoncValue {
+    const jsonc = parseTree(
+      this.jsoncTextData,
+      this.jsoncParseErrors,
+      jsoncParseOptions,
+    );
+
+    if (!jsonc || this.jsoncParseErrors.length) {
+      throw this.newJsoncError(
+        'Met syntax error when tried to parse JSON tree',
+        null,
+      );
+    }
+
+    return reconstructJsonc(
+      jsonc,
+      this.srcFileId,
+      () => this.jsoncTextData,
+      [],
+    );
   }
 
   private getNormalizedPath(

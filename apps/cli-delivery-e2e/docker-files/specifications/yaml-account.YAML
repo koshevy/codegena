@@ -1,0 +1,20 @@
+type: object
+x-options: &defaults
+  title: Account
+  required: [name]
+<<: *defaults
+required: [owner]
+properties:
+  owner: { $ref: '#/$defs/User' }
+  name: { type: string }
+  role:
+    type: unsupported
+$defs:
+  User:
+    type: object
+    properties:
+      id: { type: string }
+    required: [id]
+    description: >-
+      Registered account
+      user.

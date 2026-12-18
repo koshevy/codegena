@@ -1,4 +1,5 @@
 import { createTestingLogger } from '@codegena/oas3-core/logger';
+import { getNodePath, getNodeValue } from 'jsonc-parser';
 import set from 'lodash/set';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -17,6 +18,57 @@ function getReserveMechanicsJson(filePath: string): object {
 }
 
 describe('ActiveJsoncTree', () => {
+  describe('YAML input', () => {
+    it('selects YAML from the file path and keeps merged-value positions', () => {
+      const text = [
+        'defaults: &defaults { type: string }',
+        'entry:',
+        '  <<: *defaults',
+        '  $anchor: entry',
+      ].join('\n');
+      const readFile = jest.fn(() => text);
+      const tree = new ActiveJsoncTree(
+        { srcFilePath: 'virtual/schema.YAML' },
+        undefined,
+        undefined,
+        { readFile },
+      );
+
+      expect(readFile).toHaveBeenCalledWith('virtual/schema.YAML');
+      expect(tree.getData(['entry'])).toEqual({ 'type': 'string', '$anchor': 'entry' });
+      expect(tree.getNode(['entry', 'type'])).toMatchObject({
+        offset: text.indexOf('string'),
+        length: 'string'.length,
+        type: 'string',
+      });
+      expect(tree.getAnchor('entry')).toBe(tree.getReconstructedJsonc(['entry']));
+      expect(getNodePath(tree.getNode(['entry', 'type']))).toEqual(['entry', 'type']);
+      expect(getNodeValue(tree.getNode())).toEqual(tree.getData());
+    });
+
+    it('selects the parser from the file ID for loaded text', () => {
+      const tree = new ActiveJsoncTree({
+        jsoncTextData: 'type: string',
+        srcFileId: 'schema.yml',
+      });
+
+      expect(tree.getData(['type'])).toBe('string');
+      expect(() => new ActiveJsoncTree({
+        jsoncTextData: 'type: string',
+        srcFileId: 'schema.jsonc',
+      })).toThrow(JsonParseError);
+    });
+
+    it('rejects cyclic aliases with the location of the alias', () => {
+      const text = '&root\ntype: array\nitems: *root';
+
+      expect(() => new ActiveJsoncTree({
+        jsoncTextData: text,
+        srcFileId: 'schema.yml',
+      })).toThrow(/Cyclic YAML aliases cannot be converted[\s\S]*schema\.yml:3:8/);
+    });
+  });
+
   it('should read a source path through a supplied adapter', () => {
     const readFile = jest.fn(() => '{"type":"string"}');
     const jsoncTree = new ActiveJsoncTree(

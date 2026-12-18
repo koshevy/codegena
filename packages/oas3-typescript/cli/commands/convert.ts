@@ -2,7 +2,7 @@ import { createGreeting } from '@codegena/oas3-typescript/greeting';
 import type { CommandModule } from 'yargs';
 import { Parser } from 'yargs/helpers';
 
-import type { CliOptions } from '../cli-options';
+import { type CliOptions, schemaArgumentDescription } from '../cli-options';
 import { convertSchema, convertSchemaToStdout } from '../convert-schema';
 import { getElapsedSeconds, writeConversionSummary } from '../utils';
 
@@ -28,10 +28,7 @@ export function createConvertCommand(args: string[]): CommandModule<
         .positional('schema', {
           alias: 'schemaFilePath',
           type: 'string',
-          describe: [
-            'File path or HTTP(S) URL to a JSON Schema or OpenAPI',
-            'specification. Omit it to read stdin',
-          ].join(' '),
+          describe: schemaArgumentDescription,
         })
         .option('outputDir', {
           alias: 'o',

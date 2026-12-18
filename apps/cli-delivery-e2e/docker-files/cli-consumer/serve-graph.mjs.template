@@ -98,9 +98,11 @@ try {
   const snapshot = JSON.parse(bytes);
 
   if (source !== undefined) {
-    const expectedSource = JSON.stringify(JSON.parse(source), null, 2);
+    const expectedSource = /\.ya?ml$/i.test(fixture)
+      ? source
+      : `${JSON.stringify(JSON.parse(source), null, 2)}\n`;
 
-    assert.equal(snapshot.sourceSchemaText, `${expectedSource}\n`);
+    assert.equal(snapshot.sourceSchemaText, expectedSource);
     assert.ok(snapshot.graph.nodes.some((node) => node.id === 'user.ts::User'));
   }
 

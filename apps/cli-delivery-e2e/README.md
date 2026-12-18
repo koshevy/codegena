@@ -91,6 +91,12 @@ npm exec -- nx run cli-delivery-e2e:e2e --dontSkipTestsForWindows=true --testNam
   in a custom directory selected with `-o`.
   [Live Glide preview tests](src/plugins/preview-ajv-validators.spec.ts)
 
+- **PUB-10** converts YAML schemas with aliases, merges, and local references.
+  It checks folded schema descriptions and unquoted OpenAPI response codes, and serves
+  HTTP YAML in graph mode with declaration and warning positions in the original
+  source. Malformed YAML and cyclic aliases report their source locations.
+  [YAML tests](src/yaml.spec.ts) · [AJV guard generation](src/plugins/oas3-typescript-plugin-ajv.spec.ts)
+
 Jest removes its containers and registry storage unless you pass
 `--skipShootDownVirtualFs=true`. Run
 `npm exec -- nx run cli-delivery-e2e:docker-compose-build` to build the

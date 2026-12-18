@@ -170,6 +170,17 @@ describe('PUB-08 published AJV validators', () => {
     300_000,
   );
 
+  it('PUB-10 generates guards for YAML responses and query parameters', async () => {
+    const openapi = '/opt/e2e/specifications/yaml-openapi.yml';
+    const { stdout, stderr } = await runPublishedCli([
+      'convert', openapi, '--mode=stdout', '--silent', `--plugins=${plugin}`,
+    ]);
+
+    expect(stderr).toBe('');
+    expect(stdout).toContain('isQueryParametersListItems');
+    expect(stdout).toContain('isResponseListItems');
+  });
+
   it('reports the failing entry in a comma-separated plugin list', async () => {
     await expect(runPublishedCli([
       'graph', specs + '/pet-store.json', '--plugins', plugin + ',typescript',

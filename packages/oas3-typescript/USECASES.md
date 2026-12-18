@@ -28,6 +28,9 @@ schema and its nested, sibling, or referenced schemas.
   The [publication suite](../../apps/cli-delivery-e2e/README.md#cases)
   runs the installed CLI outside the repository and compiles its full output
   under TypeScript 5, 6, and 7.
+  The [YAML delivery cases](../../apps/cli-delivery-e2e/src/yaml.spec.ts) verify
+  inherited schema titles, explicit `required` overrides, and local references.
+  They also verify folded schema descriptions and unquoted OpenAPI response statuses.
   The [CLI help test](../../apps/cli-delivery-e2e/src/help.spec.ts) also checks
   that running `oas3ts` without arguments prints help and exits with code 1.
 - **Expected log** records diagnostic behavior, separate from the generated

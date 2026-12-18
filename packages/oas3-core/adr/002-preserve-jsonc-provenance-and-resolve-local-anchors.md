@@ -16,9 +16,12 @@ Convertors need one source-aware lookup interface. References must reach the rig
 > **`ActiveJsoncTree` owns source lookup and local anchor indexing; converted nodes retain the originating reconstructed value.**
 
 - **🌳 One parsed tree:** [`ActiveJsoncTree`](../transitive-parser/active-jsonc-tree/active-jsonc-tree.ts) accepts a path or loaded text/source ID.
-  - It parses JSONC, reconstructs values once, and exposes data, syntax nodes, paths, and source identity.
+  - It selects YAML for `.yaml` and `.yml` file names and JSONC for other extensions.
+    Both paths reconstruct values once and expose data, syntax nodes, paths, and source identity.
   - Its [file reader](../transitive-parser/active-jsonc-tree/file-reading-adapter.ts) handles path input. The default reads synchronously through Node.js 22+; callers in other runtimes can supply an adapter without changing the options contract.
-  - Invalid syntax raises `JsonParseError` before conversion.
+  - Invalid JSONC syntax raises `JsonParseError` before conversion. Invalid YAML
+    preserves the parser's diagnostics. Cyclic YAML aliases report the alias
+    location before schema conversion.
   - Optional `getDataAs` lookups return `undefined` without constructing a parse error for a missing path.
 - **⚓ Local anchors:** Valid `$anchor` and `$dynamicAnchor` names **MUST** be indexed before convertors run. `getAllAnchors` and `getAnchor` expose them. Data inside `const`, `default`, `enum`, or `examples` **MUST NOT** be treated as an anchor; malformed names produce a warning.
 - **🔗 Reference conversion:** [`SchemaConvertorRef`](../transitive-parser/schema-convertors/schema-convertor-ref.ts) uses nested conversion for `$ref` and supported `$dynamicRef` forms.
