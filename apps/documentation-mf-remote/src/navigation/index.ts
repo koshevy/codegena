@@ -1,6 +1,6 @@
-export { NavbarActions } from './navbar-actions';
+export { DocumentationFooter } from './documentation-footer';
+export { HomeBreadcrumb } from './home-breadcrumb';
 export { HostLink } from './host-link';
-export { PlaygroundLink } from './playground-link';
 export {
   DocumentationHostContext,
   type DocumentationHostProps,

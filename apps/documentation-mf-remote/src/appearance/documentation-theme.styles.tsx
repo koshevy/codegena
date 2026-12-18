@@ -1,14 +1,11 @@
 import { fontFamilies } from '@codegena/ui-theme';
-import {
-  getSiteHeaderCss,
-  getSiteNavigationLinkCss,
-} from '@codegena/ui-unified/branding';
 import { createScrollbarColors } from '@codegena/ui-unified/scrolling';
 import Box from '@mui/material/Box';
 import { alpha, styled } from '@mui/material/styles';
 import { ChevronUp } from 'lucide-static';
 
 import { getDocumentationContentsCss } from './documentation-contents.styles';
+import { getDocumentationNavbarCss } from './documentation-navbar.styles';
 import { getDocumentationTableCss } from './documentation-table.styles';
 import { externalLinkCss } from './external-link.styles';
 
@@ -199,7 +196,28 @@ export const DocumentationThemeStyles = styled(Box)(({ theme }) => {
     grid-column: 2;
   }
 
-  & .theme-doc-sidebar-item-link > .menu__link {
+  & .review-hero-vs {
+    fill: ${theme.palette.error.main};
+  }
+
+  & .menu__link[data-roadmap-status='Ready']::after {
+    color: ${theme.palette.success.dark};
+  }
+
+  & .menu__link[data-roadmap-status='Soon']::after {
+    color: ${theme.palette.secondary.dark};
+  }
+
+  & .menu__link[data-roadmap-status='Under consideration']::after {
+    color: ${theme.palette.warning.dark};
+  }
+
+  & .menu__link[data-roadmap-status='Probably never']::after {
+    color: ${theme.palette.error.dark};
+  }
+
+  & .theme-doc-sidebar-item-link > .menu__link,
+  & .theme-doc-sidebar-item-category .menu__link--sublist {
     font-size: calc(var(--documentation-article-font-size) * 0.875);
     font-weight: 400;
     line-height: 1.25;
@@ -211,73 +229,6 @@ export const DocumentationThemeStyles = styled(Box)(({ theme }) => {
 
   ${getDocumentationContentsCss(theme)}
 
-  & .navbar__brand {
-    margin-left: 0;
-    padding: 0;
-  }
-
-  & .navbar__brand svg {
-    width: 9.2rem;
-  }
-
-  & .navbar {
-    ${getSiteHeaderCss(theme)}
-    padding-inline: var(--ifm-navbar-padding-horizontal);
-    transition: background-color 180ms ease, border-bottom-color 180ms ease;
-  }
-
-  & .navbar__inner {
-    margin-inline: auto;
-    max-width: var(--documentation-max-width);
-  }
-
-  &[data-header-scrolled='false'] .navbar {
-    background-color: transparent;
-    border-bottom-color: transparent;
-  }
-
-  /* A filtered navbar would confine its fixed drawer to the header height. */
-  & .navbar::before {
-    backdrop-filter: blur(4px);
-    content: '';
-    inset: 0;
-    opacity: 1;
-    pointer-events: none;
-    position: absolute;
-    transition: opacity 180ms ease;
-    z-index: -1;
-  }
-
-  &[data-header-scrolled='false'] .navbar::before {
-    opacity: 0;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    & .navbar,
-    & .navbar::before {
-      transition: none;
-    }
-  }
-
-  & .navbar__link {
-    ${getSiteNavigationLinkCss(theme)}
-  }
-
-  & .navbar__link:hover,
-  & .navbar__link:focus-visible,
-  & .navbar__link--active {
-    color: ${theme.palette.info.dark};
-  }
-
-  & .navbar__link--active {
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.4rem;
-  }
-
-  @media (width <= 900px) {
-    & { --ifm-navbar-height: 68px; }
-    & .navbar { height: 68px; }
-  }
+  ${getDocumentationNavbarCss(theme)}
   `;
 });

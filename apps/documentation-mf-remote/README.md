@@ -22,6 +22,9 @@ Module Federation and the shared Monaco configuration. Docusaurus calls its
 extension hook `configureWebpack` for both bundlers; that name does not select
 Webpack.
 
+The Nx serve target uses an in-memory compiler cache because Rspack
+can fail to render the development HTML template when it reuses its disk cache.
+
 ## Embed the remote
 
 Register `documentation_mf_remote` with your federation host, pointing its
@@ -57,6 +60,8 @@ Its build includes the documentation assets; a second server is not required.
 ## Edit content
 
 - `docs/`: Article folders follow Overview, Guide, Quality, and Project info.
+- Import fenced code examples from the neighboring `code-examples/` directory.
+  Docusaurus renders these fragments inside articles and omits them from routing.
 - Articles include Roadmap and status, Get started, Core features, Extend,
   Contribute, Security, Personal data privacy, FAQ, About, and Contacts.
 - The Get started article renders a MUI callout and interactive Docusaurus
@@ -65,8 +70,9 @@ Its build includes the documentation assets; a second server is not required.
 - `sidebars.ts`: documentation order and article status labels.
 - `sidebar-icons/`: local third-party artwork for the Guide.
 - `legacy-article-paths.ts`: compatibility routes for moved articles.
-- `src/theme/`: Codegena adapters for the navbar, footer, code blocks, and
-  Docusaurus theme provider.
+- `documentation-theme-plugin.ts` generates the case-sensitive Docusaurus
+  theme entry files. The implementations live in `src/navigation/`,
+  `src/appearance/`, `src/blog/`, `src/code-block/`, and `src/dev-mode/`.
 
 The privacy and security pages are a starting point. Deployment-specific
 hosting and data-processing details must be reviewed before publication.

@@ -5,6 +5,9 @@ slug: /core-features/architecture/plugins
 
 import { DocsAlert } from '@codegena/ui-unified/docs';
 
+import CodeExampleLoadingPluginsSh from './code-examples/plugins-loading-plugins-sh.md';
+import CodeExampleLoadingPluginsTypescript from './code-examples/plugins-loading-plugins-typescript.md';
+
 A plugin is an additional [language visitor](/core-features/architecture/language-visitors). It runs after
 the built-in TypeScript visitor on the same transitive nodes, so it does not parse the specification again,
 and its output joins the same file set and the same graph.
@@ -26,7 +29,7 @@ import and reference edges, and in the Playground next to the types.
 
 ## Example: the AJV validators plugin
 
-`@codegena/oas3-visitor-typescript-plugins/ajv-validators` uses AJV under the hood to compile validators at
+The `@codegena/oas3-typescript-plugin-ajv` plugin uses AJV under the hood to compile validators at
 generation time and wraps them as type guards for every model, request, response matrix and parameter group. Most of these
 guards check ordinary types, such as `isPet` for a `Pet` model. Guards for response matrices can also narrow step by step:
 [Matrix types](/core-features/openapi/matrix-types) shows this advanced case.
@@ -35,25 +38,14 @@ See the [AJV validators plugin guide](/guide/plugins/ajv-validators) for usage.
 
 ## Loading plugins
 
-```sh
-# A plugin from an npm package
-npx oas3ts convert api.json --plugins=@codegena/oas3-visitor-typescript-plugins/ajv-validators
-
-# A plugin from a local file
-npx oas3ts convert api.json --plugins=./plugins/my-visitor.mjs
-```
+<CodeExampleLoadingPluginsSh />
 
 A path that starts with `./`, `../` or `/` is a local file. A relative path is resolved from the current working
 directory. Anything else is an npm package name.
 
 In code, pass plugin instances after the schema props:
 
-```typescript
-const groups = await jsonSchemaToTypescript(
-  { jsoncTextData, srcFileId: 'api.json', mode: 'separateFiles' },
-  [new MyVisitor()],
-);
-```
+<CodeExampleLoadingPluginsTypescript />
 
 <DocsAlert severity="info">
   The plugin packages are experimental.

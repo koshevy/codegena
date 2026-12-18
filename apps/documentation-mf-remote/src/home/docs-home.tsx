@@ -3,8 +3,9 @@ import { useDocsSidebar } from '@docusaurus/plugin-content-docs/client';
 import type { ReactElement, ReactNode } from 'react';
 
 import { wordmarkRows } from '../cli-examples';
+import { isPlannedStatus } from '../roadmap-status';
 import { DocsHomeCard } from './docs-home-card';
-import { docsHomeClasses, DocsHomeStyles } from './docs-home.styles';
+import { DocsCardGridStyles, docsHomeClasses, DocsHomeStyles } from './docs-home.styles';
 
 type CardItem = Extract<PropSidebarItem, { type: 'category' | 'link' }>;
 
@@ -48,9 +49,7 @@ function compareSections(left: PropSidebarItem, right: PropSidebarItem): number 
 }
 
 function isCardItem(item: PropSidebarItem): item is CardItem {
-  const isPlanned = typeof item.customProps?.['status'] === 'string';
-
-  return item.type !== 'html' && !isPlanned;
+  return item.type !== 'html' && !isPlannedStatus(item.customProps?.['status']);
 }
 
 function renderSection(section: PropSidebarItem): ReactElement | null {
@@ -71,7 +70,7 @@ function renderSection(section: PropSidebarItem): ReactElement | null {
       key={section.label}
     >
       <h2>{section.label}</h2>
-      <div className={docsHomeClasses.grid}>{renderedCards}</div>
+      <DocsCardGridStyles>{renderedCards}</DocsCardGridStyles>
     </section>
   );
 }
@@ -99,8 +98,14 @@ export function DocsHome({ children }: DocsHomeProps): ReactElement {
         >
           {renderedWordmark}
         </pre>
-        <h1 className={docsHomeClasses.title}>
-          <span className={docsHomeClasses.titleBrand}>Codegena </span>
+        <h1
+          className={docsHomeClasses.title}
+        >
+          <span
+            className={docsHomeClasses.titleBrand}
+          >
+            {'Codegena '}
+          </span>
           Documentation
         </h1>
         <div className={docsHomeClasses.lead}>{children}</div>

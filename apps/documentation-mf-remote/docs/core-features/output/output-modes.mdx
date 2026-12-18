@@ -3,7 +3,10 @@ title: Output modes
 slug: /core-features/output/output-modes
 ---
 
-import { SchemaOutputTabs } from '@site/src/schema-output-tabs';
+import CodeExampleOverviewSh from './code-examples/output-modes-overview-sh.md';
+import CodeExampleStdoutModeSh from './code-examples/output-modes-stdout-mode-sh.md';
+import CodeExampleStdoutModeTypescript from './code-examples/output-modes-stdout-mode-typescript.md';
+import { SchemaOutputTabs } from '../../../src/schema-output-tabs';
 
 Codegena writes the same declarations in one of two shapes. Pick the one that fits how you consume them. The CLI
 adds a third mode, `stdout`, which prints the single-file shape instead of writing it.
@@ -14,16 +17,7 @@ adds a third mode, `stdout`, which prints the single-file shape instead of writi
 | `singleFile` | Everything in `types.ts`, no imports | Small schemas, copying into another project |
 | `stdout` (CLI only) | The `singleFile` result printed to stdout, nothing written to disk | Pipes, quick conversions, AI assistants |
 
-```sh
-# One file per declaration (the default)
-npx oas3ts convert api.json -o generated --mode=separateFiles
-
-# Everything in generated/types.ts
-npx oas3ts convert api.json -o generated --mode=singleFile
-
-# One file printed to stdout, here redirected to types.ts
-npx oas3ts convert api.json --mode=stdout > types.ts
-```
+<CodeExampleOverviewSh />
 
 ## Separate files
 
@@ -43,26 +37,16 @@ operations are grouped in the document namespace by tag.
 
 ## Stdout mode
 
-`--mode=stdout` gives the same text as `singleFile`, printed to stdout. Warnings go to stderr, so the output can
+The `--mode=stdout` option gives the same text as `singleFile`, printed to stdout. Warnings go to stderr, so the output can
 be piped or redirected as it is. With the specification read from stdin, a schema is converted
 without any files:
 
 <SchemaOutputTabs generatedLabel="Output" sourceLabel="Command">
-
-```sh
-echo '{ "title": "Tag", "enum": ["new", "sale"] }' | npx oas3ts convert --mode=stdout --silent=true
-```
-
-```typescript
-/**
- * ## Tag
- */
-export type Tag = 'new' | 'sale';
-```
-
+  <CodeExampleStdoutModeSh />
+  <CodeExampleStdoutModeTypescript />
 </SchemaOutputTabs>
 
-`graph` accepts the same mode and prints the graph of that single file. See
+The `graph` command accepts the same mode and prints the graph of that single file. See
 [Direct stdio usage](/guide/cli#direct-stdio-usage) in the CLI guide.
 
 ## Compatibility

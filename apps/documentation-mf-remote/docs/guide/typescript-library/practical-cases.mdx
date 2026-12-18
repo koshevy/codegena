@@ -3,7 +3,13 @@ title: Practical cases
 ---
 
 import { DocsTabs } from '@codegena/ui-unified/docs';
-import CodeBlock from '@theme/CodeBlock';
+
+import CodeExampleMastraToolsTypescript from './code-examples/practical-cases-mastra-tools-typescript.md';
+import CodeExampleMastraAgentTypescript from './code-examples/practical-cases-mastra-agent-typescript.md';
+import CodeExampleNxGeneratorTypescript from './code-examples/practical-cases-nx-generator-typescript.md';
+import CodeExampleNxCommandsBash from './code-examples/practical-cases-nx-commands-bash.md';
+import CodeExamplePlopFileJavascript from './code-examples/practical-cases-plop-file-javascript.md';
+import CodeExamplePlopCommandsBash from './code-examples/practical-cases-plop-commands-bash.md';
 
 [Learn the API](./learn-the-api.mdx) shows what the libraries return and how to change it. This page puts that
 into the tools you already use: code generators and AI agents.
@@ -19,89 +25,24 @@ and the other returns the exact generated type with the types it uses. The agent
 declarations, imports them from your generated files in `src/generated`, and spends its tokens only on the code
 that can't be generated from templates.
 
-export const mastraTools = `import { readFile } from 'node:fs/promises';
-
-import { convertSourceToGraph } from '@codegena/graph-core/conversion';
-import { GraphPayloadMiniSearch, VisitHistory } from '@codegena/graph-search-core';
-import { TypescriptParserVisitor } from '@codegena/oas3-visitor-typescript';
-import { createTool } from '@mastra/core/tools';
-import { z } from 'zod';
-
-const graph = await convertSourceToGraph({
-  sourceFileId: 'api.json',
-  sourceText: await readFile('specs/api.json', 'utf8'),
-  includeRedundantReferences: true,
-}, [new TypescriptParserVisitor()]);
-
-const search = new GraphPayloadMiniSearch(graph, new VisitHistory(graph, 'api'));
-
-const declarations = new Map(graph.nodes.flatMap((node) => (
-  node.data.kind === 'item'
-    ? [[node.id, { file: node.parentId, code: node.data.text }] as const]
-    : []
-)));
-
-export const findApiTypes = createTool({
-  id: 'find-api-types',
-  description: 'Find generated API types by words from an operation, schema or path',
-  inputSchema: z.object({ query: z.string() }),
-  execute: async ({ query }) => search.getSearchSuggestions(query).suggestions
-    .filter(({ kind }) => kind === 'declaration')
-    .map(({ nodeId, title }) => ({ id: nodeId, name: title })),
-});
-
-export const getApiType = createTool({
-  id: 'get-api-type',
-  description: 'Get a generated API type with its file and the types it uses',
-  inputSchema: z.object({ id: z.string() }),
-  execute: async ({ id }) => ({
-    ...declarations.get(id),
-    uses: graph.edges
-      .filter(({ data, source }) => data.relation === 'reference' && source === id)
-      .map(({ target }) => declarations.get(target)),
-  }),
-});
-`;
-
-export const mastraAgent = `import { Agent } from '@mastra/core/agent';
-
-import { findApiTypes, getApiType } from './codegena-tools';
-
-export const httpClientAgent = new Agent({
-  id: 'http-client-agent',
-  name: 'HTTP client agent',
-  instructions: [
-    'You write the HTTP client layer of a TypeScript app.',
-    'API types are already generated in src/generated. Never write them yourself.',
-    'Find them with find-api-types, read them with get-api-type and import them from their files.',
-  ].join(' '),
-  model: 'anthropic/claude-sonnet-5-5',
-  tools: { findApiTypes, getApiType },
-});
-
-const response = await httpClientAgent.generate('Add a function that loads a pet by its ID.');
-
-console.log(response.text);
-`;
-
 <DocsTabs
   ariaLabel="Mastra"
   items={[
     {
       label: 'codegena-tools.ts',
       value: 'mastraTools',
-      content: <CodeBlock language="typescript">{mastraTools}</CodeBlock>,
+      content: <CodeExampleMastraToolsTypescript />,
     },
     {
       label: 'http-client-agent.ts',
       value: 'mastraAgent',
-      content: <CodeBlock language="typescript">{mastraAgent}</CodeBlock>,
+      content: <CodeExampleMastraAgentTypescript />,
     },
   ]}
 />
 
 For the pet-store specification, `find-api-types` with the query `show pet` finds `ResponseShowPetById`,
-`PathParametersShowPetById` and the `SwaggerPetstore` namespace. `get-api-type` then returns `ResponseShowPetById` from
+`PathParametersShowPetById` and the `SwaggerPetstore` namespace. The `get-api-type` tool then returns `ResponseShowPetById` from
 `pets/show-pet-by-id/response-show-pet-by-id.ts`, together with `Pet` and `Error`, which it uses. That is about
 ten lines for the agent to read.
 
@@ -113,61 +54,18 @@ Use a dedicated output directory and review it for stale files when the specific
 
 Register the generator in a [local Nx plugin](https://nx.dev/docs/kb/local-generators), then run it.
 
-export const nxGenerator = `import {
-  formatFiles,
-  joinPathFragments,
-  type Tree,
-} from '@nx/devkit';
-import { jsonSchemaToTypescript } from '@codegena/oas3-visitor-typescript';
-
-export interface ApiTypesGeneratorSchema {
-  outputDirectory: string;
-  spec: string;
-}
-
-export default async function apiTypesGenerator(
-  tree: Tree,
-  { outputDirectory, spec }: ApiTypesGeneratorSchema,
-): Promise<void> {
-  const groups = await jsonSchemaToTypescript({
-    jsoncTextData: tree.read(spec, 'utf-8') ?? '',
-    mode: 'separateFiles',
-    srcFileId: spec,
-  });
-
-  // Traverse or update groups here. See Learn the API.
-  const files = await Promise.all(groups.map(async (group) => ({
-    path: joinPathFragments(outputDirectory, group.fileName),
-    text: await group.toString(),
-  })));
-
-  files.forEach(({ path, text }) => {
-    tree.write(path, \`\${text}\\n\`);
-  });
-
-  await formatFiles(tree);
-}
-`;
-
-export const nxCommands = `# Preview the changes
-npx nx g @my-org/tools:api-types --spec=specs/api.json --outputDirectory=libs/api/src/generated --dry-run
-
-# Regenerate the types
-npx nx g @my-org/tools:api-types --spec=specs/api.json --outputDirectory=libs/api/src/generated
-`;
-
 <DocsTabs
   ariaLabel="Nx generator"
   items={[
     {
       label: 'generator.ts',
       value: 'nxGenerator',
-      content: <CodeBlock language="typescript">{nxGenerator}</CodeBlock>,
+      content: <CodeExampleNxGeneratorTypescript />,
     },
     {
       label: 'Commands',
       value: 'nxCommands',
-      content: <CodeBlock language="bash">{nxCommands}</CodeBlock>,
+      content: <CodeExampleNxCommandsBash />,
     },
   ]}
 />
@@ -180,51 +78,8 @@ This also catches newly generated files missing from the commit.
 
 [Plop](https://www.npmjs.com/package/plop) runs small generators from a `plopfile`. Register a custom action
 type that calls
-[`jsonSchemaToTypescript`](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-visitor-typescript/src/json-schema-to-typescript.ts#L21), then use it in a generator that asks for the specification and the
+[`jsonSchemaToTypescript`](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-typescript/src/json-schema-to-typescript.ts#L21), then use it in a generator that asks for the specification and the
 output folder. Run it and answer the prompts, or pass the answers right away.
-
-export const plopFile = `import { mkdir, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
-
-import { jsonSchemaToTypescript } from '@codegena/oas3-visitor-typescript';
-
-export default function (
-  /** @type {import('plop').NodePlopAPI} */
-  plop,
-) {
-  plop.setActionType('codegena', async ({ spec, outputDirectory }) => {
-    const groups = await jsonSchemaToTypescript({
-      srcFilePath: spec,
-      mode: 'separateFiles',
-    });
-
-    await Promise.all(groups.map(async (group) => {
-      const outputPath = join(outputDirectory, group.fileName);
-
-      await mkdir(dirname(outputPath), { recursive: true });
-      await writeFile(outputPath, \`\${await group.toString()}\\n\`);
-    }));
-
-    return \`\${groups.length} files written to \${outputDirectory}\`;
-  });
-
-  plop.setGenerator('api-types', {
-    description: 'Generate TypeScript types from an OpenAPI specification',
-    prompts: [
-      { type: 'input', name: 'spec', message: 'Specification path', default: 'specs/api.json' },
-      { type: 'input', name: 'outputDirectory', message: 'Output folder', default: 'src/generated' },
-    ],
-    actions: [{ type: 'codegena' }],
-  });
-}
-`;
-
-export const plopCommands = `# Ask for the specification and the output folder
-npx plop api-types
-
-# Skip the prompts
-npx plop api-types specs/api.json src/generated
-`;
 
 <DocsTabs
   ariaLabel="Plop"
@@ -232,12 +87,12 @@ npx plop api-types specs/api.json src/generated
     {
       label: 'plopfile.mjs',
       value: 'plopFile',
-      content: <CodeBlock language="javascript">{plopFile}</CodeBlock>,
+      content: <CodeExamplePlopFileJavascript />,
     },
     {
       label: 'Commands',
       value: 'plopCommands',
-      content: <CodeBlock language="bash">{plopCommands}</CodeBlock>,
+      content: <CodeExamplePlopCommandsBash />,
     },
   ]}
 />

@@ -5,49 +5,25 @@ slug: /core-features/json-schema/objects
 
 import { DocsAlert, DocsInlineCode } from '@codegena/ui-unified/docs';
 
-import { SchemaOutputTabs } from '@site/src/schema-output-tabs';
+import CodeExamplePropertiesAndRequirednessJson from './code-examples/objects-properties-and-requiredness-json.md';
+import CodeExamplePropertiesAndRequirednessTypescript from './code-examples/objects-properties-and-requiredness-typescript.md';
+import CodeExampleExtraAndPatternedKeysJson from './code-examples/objects-extra-and-patterned-keys-json.md';
+import CodeExampleExtraAndPatternedKeysTypescript from './code-examples/objects-extra-and-patterned-keys-typescript.md';
+import CodeExampleExtendingNamedObjectsJson from './code-examples/objects-extending-named-objects-json.md';
+import CodeExampleExtendingNamedObjectsTypescript from './code-examples/objects-extending-named-objects-typescript.md';
+import CodeExampleDependentPropertiesJson from './code-examples/objects-dependent-properties-json.md';
+import CodeExampleDependentPropertiesTypescript from './code-examples/objects-dependent-properties-typescript.md';
+import { SchemaOutputTabs } from '../../../src/schema-output-tabs';
 
-Objects are where most of a schema's meaning lives. For [type: object](https://json-schema.org/understanding-json-schema/reference/type), Codegena keeps named properties, requiredness,
-annotations, extra keys, patterned keys and property dependencies, and decides between an `interface` and a
-`type` alias for you.
+Objects are where most of a schema's meaning lives. For [type: object](https://json-schema.org/understanding-json-schema/reference/type), Codegena keeps named properties,
+requiredness, annotations, extra keys, patterned keys and property dependencies, and decides between an `interface`
+and a `type` alias for you.
 
 ## Properties and requiredness
 
 <SchemaOutputTabs>
-
-```json
-{
-  "User": {
-    "type": "object",
-    "description": "A registered user.",
-    "required": ["id", "email"],
-    "additionalProperties": false,
-    "properties": {
-      "id": { "type": "string", "description": "Unique identifier." },
-      "email": { "type": "string" },
-      "nickname": { "type": "string", "deprecated": true }
-    }
-  }
-}
-```
-
-```typescript
-/**
- * A registered user.
- */
-export interface User {
-  /**
-   * Unique identifier.
-   */
-  id: string;
-  email: string;
-  /**
-   * @deprecated
-   */
-  nickname?: string;
-}
-```
-
+  <CodeExamplePropertiesAndRequirednessJson />
+  <CodeExamplePropertiesAndRequirednessTypescript />
 </SchemaOutputTabs>
 
 Properties listed in [required](https://json-schema.org/understanding-json-schema/reference/object#required) lose their `?`. Annotations move to the member they describe; see
@@ -56,33 +32,13 @@ Properties listed in [required](https://json-schema.org/understanding-json-schem
 
 ## Extra and patterned keys
 
-The [additionalProperties](https://json-schema.org/understanding-json-schema/reference/object#additionalproperties) keyword describes values of keys not listed in [properties](https://json-schema.org/understanding-json-schema/reference/object#properties). The [patternProperties](https://json-schema.org/understanding-json-schema/reference/object#patternProperties) and
+The [additionalProperties](https://json-schema.org/understanding-json-schema/reference/object#additionalproperties) keyword describes values of keys not listed in [properties](https://json-schema.org/understanding-json-schema/reference/object#properties).
+The [patternProperties](https://json-schema.org/understanding-json-schema/reference/object#patternProperties) and
 [propertyNames](https://json-schema.org/understanding-json-schema/reference/object#propertyNames) keywords describe the keys themselves.
 
 <SchemaOutputTabs>
-
-```json
-{
-  "Settings": {
-    "type": "object",
-    "additionalProperties": { "type": "boolean" }
-  },
-  "Translations": {
-    "type": "object",
-    "properties": { "default": { "type": "string" } },
-    "patternProperties": { "^title-[a-z]{2}$": { "type": "string" } }
-  }
-}
-```
-
-```typescript
-export type Settings = Record<string, boolean>;
-
-export type Translations = Record<`title-${string}`, string> & {
-  default?: string;
-};
-```
-
+  <CodeExampleExtraAndPatternedKeysJson />
+  <CodeExampleExtraAndPatternedKeysTypescript />
 </SchemaOutputTabs>
 
 Key and value constraints are kept independently, and named properties coexist with patterned ones.
@@ -96,51 +52,8 @@ When an object schema sits next to a [$ref](https://json-schema.org/understandin
 `interface` that extends the named types. The object's own properties become the interface body.
 
 <SchemaOutputTabs>
-
-```json
-{
-  "Entity": {
-    "type": "object",
-    "required": ["id"],
-    "properties": {
-      "id": { "type": "string" },
-      "createdAt": { "type": "string", "format": "date-time" }
-    }
-  },
-  "Audited": {
-    "type": "object",
-    "properties": { "updatedBy": { "type": "string" } }
-  },
-  "Article": {
-    "$ref": "#/$defs/Entity",
-    "type": "object",
-    "required": ["title", "createdAt"],
-    "properties": {
-      "title": { "type": "string" },
-      "status": { "enum": ["draft", "published"] }
-    }
-  },
-  "AuditedArticle": {
-    "allOf": [{ "$ref": "#/$defs/Entity" }, { "$ref": "#/$defs/Audited" }],
-    "type": "object",
-    "required": ["title"],
-    "properties": { "title": { "type": "string" } }
-  }
-}
-```
-
-```typescript
-export interface Article extends Entity {
-  title: string;
-  createdAt: `${number}-${number}-${number}T${number}:${number}:${number}${string}`;
-  status?: 'draft' | 'published';
-}
-
-export interface AuditedArticle extends Entity, Audited {
-  title: string;
-}
-```
-
+  <CodeExampleExtendingNamedObjectsJson />
+  <CodeExampleExtendingNamedObjectsTypescript />
 </SchemaOutputTabs>
 
 A property that the base declares as optional can be made required in the derived schema by listing it in
@@ -157,36 +70,8 @@ The [dependentRequired](https://json-schema.org/understanding-json-schema/refere
 forbids the property and one where all the dependent properties are required.
 
 <SchemaOutputTabs>
-
-```json
-{
-  "Payment": {
-    "type": "object",
-    "required": ["amount"],
-    "properties": {
-      "amount": { "type": "number" },
-      "cardNumber": { "type": "string" },
-      "billingAddress": { "type": "string" }
-    },
-    "dependentRequired": { "cardNumber": ["billingAddress"] }
-  }
-}
-```
-
-```typescript
-export type Payment =
-  | {
-      amount: number;
-      cardNumber?: never;
-      billingAddress?: string;
-    }
-  | {
-      amount: number;
-      cardNumber: string;
-      billingAddress: string;
-    };
-```
-
+  <CodeExampleDependentPropertiesJson />
+  <CodeExampleDependentPropertiesTypescript />
 </SchemaOutputTabs>
 
 TypeScript now rejects a `cardNumber` without a `billingAddress`. With several independent
@@ -194,8 +79,10 @@ dependencies, Codegena keeps the object and intersects it with one such pair of 
 dependency is checked on its own.
 
 <DocsAlert severity="warning">
-  The [readOnly](https://json-schema.org/understanding-json-schema/reference/annotations) and [writeOnly](https://json-schema.org/understanding-json-schema/reference/annotations) keywords are read but not rendered yet:
-  properties do not become <DocsInlineCode>readonly</DocsInlineCode>, and request and response shapes are not split.
+  The [readOnly](https://json-schema.org/understanding-json-schema/reference/annotations) and
+  [writeOnly](https://json-schema.org/understanding-json-schema/reference/annotations)
+  keywords are read but not rendered yet: properties do not become <DocsInlineCode>readonly</DocsInlineCode>,
+  and request and response shapes are not split.
   See [Roadmap and status](/roadmap-and-status) to track when these features are ready.
 </DocsAlert>
 

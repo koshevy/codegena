@@ -1,18 +1,30 @@
 ---
 title: Zod
+description: Runtime Zod schemas from JSON Schema or OpenAPI types.
 ---
 
-A Zod integration would turn supported JSON Schema or OpenAPI types into
-runtime schemas that could validate values at application boundaries. It
-would be useful in codebases that already use Zod to parse requests or
-responses.
+import { DocsAlert } from '@codegena/ui-unified/docs';
 
-## Current direction
+[Zod](https://zod.dev) is the most powerful validation tool for TypeScript today. It's also the most wanted one: many
+people look for ways to convert between JSON Schema and Zod, and plenty of tools already do it. Zod 4 can even
+[convert to JSON Schema](https://zod.dev/json-schema) on its own.
 
-This integration has no scheduled implementation. The difficult part is
-preserving the original schema's behavior across references and composition
-keywords such as `oneOf`. Codegena's current TypeScript output describes the
-shape at compile time. See [AJV validators plugin](./ajv-validators.mdx) for the
-documentation on runtime validation.
+But we won't support a plugin for it, for three reasons:
 
-> **Status · Probably never**
+- **It doesn't solve our task.** Zod validation has far fewer features: no circular references, no `$ref`, no powerful
+  intersections, and so on. A Zod plugin would mislead you and weaken the data types we promise.
+- **A different concept.** Zod is code first, and we're spec first. It's great for validators written in code, but it's
+  always worse in the reverse direction.
+- **Redundant and misleading TypeScript types.** Zod works really well with TypeScript, but its types are different
+  ones. They conflict with ours and confuse when the two meet, or they have to be silenced with `as any` or
+  `as unknown`, which is sacrilege. In our case, Zod's type inference is simply redundant.
+
+<DocsAlert severity="error">
+  That's why we won't support Zod.
+</DocsAlert>
+
+## What we suggest instead
+
+- Use [precompiled AJV validators](/guide/plugins/ajv-validators). They're a much closer fit.
+- We're still looking for a better validator. Soon we'll share a manifest of what a modern JSON Schema validator should
+  be.

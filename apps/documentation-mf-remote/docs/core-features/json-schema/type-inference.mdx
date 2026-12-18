@@ -3,37 +3,16 @@ title: Type inference
 slug: /core-features/json-schema/type-inference
 ---
 
-import { SchemaOutputTabs } from '@site/src/schema-output-tabs';
+import CodeExampleOverviewJson from './code-examples/type-inference-overview-json.md';
+import CodeExampleOverviewTypescript from './code-examples/type-inference-overview-typescript.md';
+import { SchemaOutputTabs } from '../../../src/schema-output-tabs';
 
 The [type](https://json-schema.org/understanding-json-schema/reference/type) keyword is optional in JSON Schema, and many real schemas leave it out. When a schema has no `type`,
 Codegena infers it from the keywords that only make sense for one type.
 
 <SchemaOutputTabs>
-
-```json
-{
-  "NoTypeObject": { "required": ["id"], "properties": { "id": { "type": "string" } } },
-  "NoTypeArray": { "items": { "type": "number" } },
-  "NoTypeString": { "pattern": "^#[0-9a-f]{6}$" },
-  "NoTypeNumber": { "minimum": 0 },
-  "NoTypeEnum": { "enum": ["a", 1, true] }
-}
-```
-
-```typescript
-export interface NoTypeObject {
-  id: string;
-}
-
-export type NoTypeArray = number[];
-
-export type NoTypeString = `#${string}`;
-
-export type NoTypeNumber = number;
-
-export type NoTypeEnum = 'a' | 1 | true;
-```
-
+  <CodeExampleOverviewJson />
+  <CodeExampleOverviewTypescript />
 </SchemaOutputTabs>
 
 | Keywords | Inferred type |
@@ -42,7 +21,7 @@ export type NoTypeEnum = 'a' | 1 | true;
 | [items](https://json-schema.org/understanding-json-schema/reference/array#items), [prefixItems](https://json-schema.org/understanding-json-schema/reference/array#tupleValidation), [minItems](https://json-schema.org/understanding-json-schema/reference/array#length), [maxItems](https://json-schema.org/understanding-json-schema/reference/array#length) | [type: array](https://json-schema.org/understanding-json-schema/reference/type) |
 | [pattern](https://json-schema.org/understanding-json-schema/reference/string#regexp), [format](https://json-schema.org/understanding-json-schema/reference/type#format), [minLength](https://json-schema.org/understanding-json-schema/reference/string#length), [maxLength](https://json-schema.org/understanding-json-schema/reference/string#length) | [type: string](https://json-schema.org/understanding-json-schema/reference/type) |
 | [minimum](https://json-schema.org/understanding-json-schema/reference/numeric#range), [maximum](https://json-schema.org/understanding-json-schema/reference/numeric#range), [multipleOf](https://json-schema.org/understanding-json-schema/reference/numeric#multiples) | [type: number](https://json-schema.org/understanding-json-schema/reference/type) |
-| [const](https://json-schema.org/understanding-json-schema/reference/const#constant-values), [enum](https://json-schema.org/understanding-json-schema/reference/enum#enumerated-values) | the literal values |
+| [const](https://json-schema.org/understanding-json-schema/reference/const#constant-values), [enum](https://json-schema.org/understanding-json-schema/reference/enum#enumerated-values) | The literal values |
 
 Without any of these keywords the schema accepts any value and becomes `unknown`.
 

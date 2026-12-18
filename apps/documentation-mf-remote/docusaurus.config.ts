@@ -1,9 +1,14 @@
 import type { ThemeConfig } from '@docusaurus/preset-classic';
 import type { Config } from '@docusaurus/types';
+import { GlobExcludeDefault } from '@docusaurus/utils';
+import { createRequire } from 'node:module';
 
+import { documentationThemePlugin } from './documentation-theme-plugin';
 import { legacyArticlePaths } from './legacy-article-paths';
 import { configureDocumentationRspack } from './rspack.config.mjs';
 import { scopeDocumentationCss } from './scope-documentation-css.mjs';
+
+const require = createRequire(import.meta.url);
 
 const config: Config = {
   title: 'Codegena',
@@ -28,9 +33,13 @@ const config: Config = {
   storage: { type: 'localStorage', namespace: 'codegena-documentation' },
   presets: [
     ['classic', {
+      theme: {
+        customCss: require.resolve('@codegena/ui-theme/assets/golos-text.css'),
+      },
       docs: {
         routeBasePath: '/',
         sidebarPath: './sidebars.ts',
+        exclude: [...GlobExcludeDefault, '**/code-examples/**'],
       },
       blog: {
         blogTitle: 'Blog',
@@ -40,13 +49,15 @@ const config: Config = {
       sitemap: { ignorePatterns: Object.keys(legacyArticlePaths) },
     }],
   ],
+  themes: [documentationThemePlugin],
   plugins: [
     (context) => ({
       name: 'codegena-documentation-federation',
       contentLoaded: ({ actions: { addRoute } }) => {
         Object.entries(legacyArticlePaths).forEach(([path, destination]) => addRoute({
           path,
-          component: '@site/src/navigation/legacy-article-redirect',
+          // Docusaurus imports this from its generated route registry.
+          component: '../src/navigation/legacy-article-redirect',
           exact: true,
           props: { destination },
         }));

@@ -2,6 +2,8 @@
 title: Security
 ---
 
+import CodeExampleSecurityChecksSh from './code-examples/security-security-checks-sh.md';
+
 Codegena follows a zero-vulnerability policy: no change may add a package or version with a known vulnerability, at
 any severity. The full rules, including temporary exceptions for dependencies with no patch yet, are in the
 [security policy](https://github.com/koshevy/codegena/blob/codegena-4.x/CODE_STYLE.md#security).
@@ -20,7 +22,7 @@ start, where possible, while the code is still being written. The reasoning is i
 | --- | --- | --- | --- |
 | SAST | CodeQL | JavaScript, TypeScript and GitHub Actions code; findings go to GitHub code scanning | No |
 | SAST | Semgrep, `auto` rules | Common vulnerability patterns in the source, without tests and fixtures | Yes |
-| SAST | Semgrep, Codegena rules | npm scripts, Git hooks and standalone shell scripts, which the repository forbids | Yes |
+| SAST | Semgrep, Codegena rules | Package scripts, Git hooks and standalone shell scripts, which the repository forbids | Yes |
 | SAST | ESLint security rules | Browser, JWT and secure-coding mistakes, checked by each project's `lint` target | Yes |
 | SCA | `npm audit` | Every npm advisory, including development dependencies and low severity | Yes |
 | SCA | OSV Scanner, CycloneDX SBOM | Reports for review, saved as workflow artifacts | No |
@@ -31,13 +33,7 @@ tests and lint start only after the security job passes.
 
 Run the dependency audit and the Codegena Semgrep rules locally before you push:
 
-```sh
-# Audit npm dependencies
-npm audit
-
-# Scan with the Codegena Semgrep rules
-semgrep scan --config=packages/infr-nx/semgrep --error --disable-nosem --max-target-bytes=0
-```
+<CodeExampleSecurityChecksSh />
 
 ## Fix deadline
 

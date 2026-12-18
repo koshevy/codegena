@@ -4,6 +4,18 @@ title: Get started
 
 import { DocsAlert, DocsInlineCode } from '@codegena/ui-unified/docs';
 
+import CodeExampleUseWithAnAiAssistantText from './code-examples/get-started-use-with-an-ai-assistant-text.md';
+import CodeExampleYouNeedNodeJs22OrLaterAndNpm11OrLaterSh from './code-examples/get-started-you-need-node-js-22-or-later-and-npm-11-or-later-sh.md';
+import CodeExampleYouNeedNodeJs22OrLaterAndNpm11OrLaterSh2 from './code-examples/get-started-you-need-node-js-22-or-later-and-npm-11-or-later-sh-2.md';
+import CodeExampleYouNeedNodeJs22OrLaterAndNpm11OrLaterSh3 from './code-examples/get-started-you-need-node-js-22-or-later-and-npm-11-or-later-sh-3.md';
+import CodeExampleInstallGloballyUsingNpmSh from './code-examples/get-started-install-globally-using-npm-sh.md';
+import CodeExampleInstallGloballyUsingNpmSh2 from './code-examples/get-started-install-globally-using-npm-sh-2.md';
+import CodeExampleUseAsALibrarySh from './code-examples/get-started-use-as-a-library-sh.md';
+import CodeExampleUseAsALibraryTs from './code-examples/get-started-use-as-a-library-ts.md';
+import CodeExamplePluginsSh from './code-examples/get-started-plugins-sh.md';
+import CodeExamplePluginsSh2 from './code-examples/get-started-plugins-sh-2.md';
+import CodeExamplePluginsTs from './code-examples/get-started-plugins-ts.md';
+
 This page shows you how to start using it in **about two minutes of reading**.
 Still deciding whether Codegena is right for you? Read [Why Codegena?](/overview/why), then look through the
 [core features](/core-features/overview) to see what it can do in more depth.
@@ -12,14 +24,10 @@ Still deciding whether Codegena is right for you? Read [Why Codegena?](/overview
 
 Codegena publishes an [`llms.txt`](https://codegena.dev/llms.txt) file for AI assistants. Give it to Claude, Codex, Qwen or any other coding assistant and ask for what you need:
 
-```text
-Read https://codegena.dev/llms.txt.
-Then use oas3ts to generate TypeScript types from the 'onepassword-connect' example.
-Also show graph in web UI and tell me how can I use Codegena to improve my productivity.
-```
+<CodeExampleUseWithAnAiAssistantText />
 
 <DocsAlert severity="info">
-  <strong>codegena.dev</strong> is new, and search engines may not index it yet.
+  The site <strong>codegena.dev</strong> is new, and search engines may not index it yet.
   So mention <DocsInlineCode>llms.txt</DocsInlineCode> just for insurance.
 </DocsAlert>
 
@@ -30,29 +38,23 @@ Also show graph in web UI and tell me how can I use Codegena to improve my produ
 
   If you don't have them yet,
   [download Node.js](https://nodejs.org/en/download)
-  for your OS. npm comes with it.
+  for your OS. It includes npm.
 </DocsAlert>
 
 You don't need to install Codegena itself. Run the CLI with `npx` and check that it works:
 
-```sh
-npx oas3ts@4 --help
-```
+<CodeExampleYouNeedNodeJs22OrLaterAndNpm11OrLaterSh />
 
 <span id="generate-typescript" />Convert a specification to TypeScript.
 The schema can be a local path or an HTTP(S) URL:
 
-```sh
-npx oas3ts@4 convert ./openapi.json
-```
+<CodeExampleYouNeedNodeJs22OrLaterAndNpm11OrLaterSh2 />
 
 The generated files land in `./generated`. Use `-o <directory>` to write them somewhere else.
 
 Open the same specification as a graph in the Playground:
 
-```sh
-npx oas3ts@4 graph ./openapi.json --format=web
-```
+<CodeExampleYouNeedNodeJs22OrLaterAndNpm11OrLaterSh3 />
 
 Read the [CLI guide](./cli.mdx) for all commands and options.
 
@@ -60,44 +62,22 @@ Read the [CLI guide](./cli.mdx) for all commands and options.
 
 To get the `oas3ts` command without `npx`, install it globally:
 
-```sh
-npm i oas3ts@4 -g
-```
+<CodeExampleInstallGloballyUsingNpmSh />
 
 Then use as a global binary:
 
-```sh
-oas3ts --help
-```
+<CodeExampleInstallGloballyUsingNpmSh2 />
 
 
 ## Use as a library
 
 Call the generator from a build script or your own tool. Add the package to your project:
 
-```sh
-npm i -D @codegena/oas3-visitor-typescript
-```
+<CodeExampleUseAsALibrarySh />
 
-`jsonSchemaToTypescript` returns the generated files, and you decide where to write them:
+The `jsonSchemaToTypescript` function returns the generated files, and you decide where to write them:
 
-```ts
-import { mkdir, writeFile } from 'node:fs/promises';
-import { dirname, join, resolve } from 'node:path';
-import { jsonSchemaToTypescript } from '@codegena/oas3-visitor-typescript';
-
-const files = await jsonSchemaToTypescript({
-  srcFilePath: resolve('openapi.json'),
-  mode: 'separateFiles',
-});
-
-for (const file of files) {
-  const path = join('generated', file.fileName);
-
-  await mkdir(dirname(path), { recursive: true });
-  await writeFile(path, await file.toString());
-}
-```
+<CodeExampleUseAsALibraryTs />
 
 See the [TypeScript library guide](./typescript-library/learn-the-api.mdx) for the full API.
 
@@ -105,31 +85,15 @@ See the [TypeScript library guide](./typescript-library/learn-the-api.mdx) for t
 
 Plugins add more output to the same generation, such as runtime validators. Install them in your project:
 
-```sh
-npm i -D @codegena/oas3-visitor-typescript @codegena/oas3-visitor-typescript-plugins
-```
+<CodeExamplePluginsSh />
 
 With the CLI, pass plugins to `--plugins`. To use several, separate them with commas:
 
-```sh
-npx oas3ts convert ./openapi.json \
-  --plugins=@codegena/oas3-visitor-typescript-plugins/ajv-validators
-```
+<CodeExamplePluginsSh2 />
 
 In code, pass plugin instances as the second argument:
 
-```ts
-import { resolve } from 'node:path';
-import { jsonSchemaToTypescript } from '@codegena/oas3-visitor-typescript';
-import AjvValidators from '@codegena/oas3-visitor-typescript-plugins/ajv-validators';
-
-const srcFilePath = resolve('openapi.json');
-
-const files = await jsonSchemaToTypescript(
-  { srcFilePath, mode: 'separateFiles' },
-  [new AjvValidators({ sourceLocation: srcFilePath })],
-);
-```
+<CodeExamplePluginsTs />
 
 The built-in TypeScript generator runs first, then each plugin in order. Browse the available plugins in the [plugins overview](./plugins/overview.mdx).
 

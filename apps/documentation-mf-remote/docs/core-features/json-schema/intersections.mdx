@@ -4,38 +4,26 @@ slug: /core-features/json-schema/intersections
 ---
 
 import { DocsAlert } from '@codegena/ui-unified/docs';
-import CodeBlock from '@theme/CodeBlock';
 
+import CodeExampleInlineBranchesMergeIntoOneTypeTypescript from './code-examples/intersections-inline-branches-merge-into-one-type-typescript.md';
+import CodeExampleNamedBasesStayNamedJson from './code-examples/intersections-named-bases-stay-named-json.md';
+import CodeExampleNamedBasesStayNamedTypescript from './code-examples/intersections-named-bases-stay-named-typescript.md';
+import CodeExampleInterfacesVsIntersectionsText from './code-examples/intersections-interfaces-vs-intersections-text.md';
+import CodeExampleInlineBranchesJson from './code-examples/intersections-inline-branches-merge-into-one-type-json.md';
 import { inlineObjectCompositionExample } from '../../overview/code-examples';
+import { DocumentationCodeBlock } from '../../../src/code-block';
+import { SchemaOutputTabs } from '../../../src/schema-output-tabs';
 
-import { SchemaOutputTabs } from '@site/src/schema-output-tabs';
-
-The [allOf](https://json-schema.org/understanding-json-schema/reference/combining#allOf) keyword requires a value to match every branch. Merging the branches naively loses information:
-which properties are required, which base type was referenced, which values were excluded. Codegena merges
-branches in its intermediate model, where those details are still visible.
+The [allOf](https://json-schema.org/understanding-json-schema/reference/combining#allOf) keyword requires a value to
+match every branch. Merging the branches naively loses information: which properties are required, which base type
+was referenced, which values were excluded. Codegena merges branches in its intermediate model, where those details
+are still visible.
 
 ## Inline branches merge into one type
 
 <SchemaOutputTabs>
-
-```json
-{
-  "Inline": {
-    "allOf": [
-      { "type": "object", "properties": { "a": { "type": "string" } } },
-      { "type": "object", "required": ["a", "b"], "properties": { "b": { "type": "number" } } }
-    ]
-  }
-}
-```
-
-```typescript
-export interface Inline {
-  a: string;
-  b: number;
-}
-```
-
+  <CodeExampleInlineBranchesJson />
+  <CodeExampleInlineBranchesMergeIntoOneTypeTypescript />
 </SchemaOutputTabs>
 
 Property `a` comes from the first branch, but the second branch makes it required. The merged interface has both.
@@ -43,62 +31,25 @@ Property `a` comes from the first branch, but the second branch makes it require
 ## Named bases stay named
 
 <SchemaOutputTabs>
-
-```json
-{
-  "Entity": {
-    "type": "object",
-    "required": ["id"],
-    "properties": {
-      "id": { "type": "string" },
-      "createdAt": { "type": "string", "format": "date-time" }
-    }
-  },
-  "Article": {
-    "allOf": [
-      { "$ref": "#/$defs/Entity" },
-      {
-        "type": "object",
-        "required": ["title", "createdAt"],
-        "properties": {
-          "title": { "type": "string" },
-          "status": { "enum": ["draft", "published"] }
-        }
-      }
-    ]
-  }
-}
-```
-
-```typescript
-export type Article = Entity & {
-  title: string;
-  createdAt: unknown;
-  status?: 'draft' | 'published';
-};
-```
-
+  <CodeExampleNamedBasesStayNamedJson />
+  <CodeExampleNamedBasesStayNamedTypescript />
 </SchemaOutputTabs>
 
-`Entity` stays a reference, so the relation is visible in the code and in the graph. The `createdAt` property is made
-required without repeating its type: `Entity & { createdAt: unknown }` resolves to a required date-time string.
+`Entity` stays a reference, so the relation is visible in the code and in the graph. The second branch gives `createdAt`
+its own type, so the property is written next to the reference.
 
-To get `interface Article extends Entity` instead, write the properties next to the [$ref](https://json-schema.org/understanding-json-schema/structuring#dollarref) rather than
-in an inline `allOf` member. See [Extending named objects](/core-features/json-schema/objects#extending-named-objects).
+Without its own `createdAt` in the second branch, the result is `interface Article extends Entity`, and `createdAt` is an
+optional date. See [Extending named objects](/core-features/json-schema/objects#extending-named-objects).
 
 ### Interfaces vs intersections
 
 Why not an interface, like in [Extending named objects](/core-features/json-schema/objects#extending-named-objects)?
-The second branch requires `createdAt` but doesn't say its type, so TypeScript would reject
+In `Entity`, `createdAt` is a date string, but in the second branch it is a number, so TypeScript would reject
 `interface Article extends Entity`:
 
-```text
-Interface 'Article' incorrectly extends interface 'Entity'.
-  Types of property 'createdAt' are incompatible.
-    Type 'unknown' is not assignable to type '`${number}-${number}-${number}T${number}:${number}:${number}${string}` | undefined'.
-```
+<CodeExampleInterfacesVsIntersectionsText />
 
-With `&`, the same code compiles, and `createdAt` becomes a required date.
+With `&`, the same code compiles, and `createdAt` becomes an optional `never`: no value can be a string and a number at once.
 
 <DocsAlert severity="info">
   Codegena handles real TypeScript errors like this one. Our [e2e tests](/quality/testing-and-quality-assurance) use it
@@ -114,11 +65,13 @@ For example, [InlineObjectCompositionPatterns](https://github.com/koshevy/codege
 from our comprehensive example joins eight `allOf` branches: rules for every key, rules for two key patterns, and
 exclusions with `not`. Codegena turns them into this type:
 
-<CodeBlock language="typescript">{inlineObjectCompositionExample}</CodeBlock>
+<DocumentationCodeBlock language="typescript">{inlineObjectCompositionExample}</DocumentationCodeBlock>
 
 <DocsAlert severity="info">
-  Codegena also intersects value sets ([enum](https://json-schema.org/understanding-json-schema/reference/enum#enumerated-values) in two branches keeps the shared values),
-  array length limits and item types, and pushes properties shared by [oneOf](https://json-schema.org/understanding-json-schema/reference/combining#oneOf) or
+  Codegena also intersects value sets
+  ([enum](https://json-schema.org/understanding-json-schema/reference/enum#enumerated-values) in
+  two branches keeps the shared values),  array length limits and item types, and pushes properties shared by
+  [oneOf](https://json-schema.org/understanding-json-schema/reference/combining#oneOf) or
   [anyOf](https://json-schema.org/understanding-json-schema/reference/combining#anyOf) into each branch.
 </DocsAlert>
 

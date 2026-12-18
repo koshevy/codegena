@@ -5,7 +5,14 @@ slug: /core-features/openapi/responses-and-requests
 
 import { DocsAlert, DocsInlineCode } from '@codegena/ui-unified/docs';
 
-import { SchemaOutputTabs } from '@site/src/schema-output-tabs';
+import CodeExampleHowItLooksInUseTypescript from './code-examples/responses-and-requests-how-it-looks-in-use-typescript.md';
+import CodeExampleByTheWayGuardNarrowReturnEarlyTypescript from './code-examples/responses-and-requests-by-the-way-guard-narrow-return-early-typescript.md';
+import CodeExampleSourceAndResultJson from './code-examples/responses-and-requests-source-and-result-json.md';
+import CodeExampleSourceAndResultTypescript from './code-examples/responses-and-requests-source-and-result-typescript.md';
+import CodeExampleNarrowingTheResponseTypeTypescript from './code-examples/responses-and-requests-narrowing-the-response-type-typescript.md';
+import CodeExampleOneResponseForManyStatusesJson from './code-examples/responses-and-requests-one-response-for-many-statuses-json.md';
+import CodeExampleOneResponseForManyStatusesTypescript from './code-examples/responses-and-requests-one-response-for-many-statuses-typescript.md';
+import { SchemaOutputTabs } from '../../../src/schema-output-tabs';
 
 When you call an API, you need two things from its types: what to send and what can come back. Codegena gives every
 [operation](https://spec.openapis.org/oas/v3.1.2.html#operation-object) separate types for both.
@@ -17,33 +24,7 @@ the one you need.
 
 Take an operation `createPet`. It accepts a new pet and returns either the created pet or an error:
 
-```typescript
-// Automatically generated TypeScript type declarations
-import type {
-  PathParametersCreatePet,
-  RequestCreatePet,
-  ResponseCreatePet,
-} from './generated/pets';
-
-/**
-* This is an example of function consuming generated TypeScript type declarations.
-* It is usually also provided by plugins.
-*/
-async function createPet(
-  path: PathParametersCreatePet,
-  body: RequestCreatePet,
-): Promise<ResponseCreatePet<201>> {
-  const response = await fetch(`/owners/${path.ownerId}/pets`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
-
-  // Return without type guarding: it is bad!
-  // But this part is skipped to keep attention on generated type usage.
-  return response.json();
-}
-```
+<CodeExampleHowItLooksInUseTypescript />
 
 `RequestCreatePet` is the body to send. `ResponseCreatePet<201>` is the body that comes back with the status `201`.
 The example trusts the server and skips the status check to stay short.
@@ -68,24 +49,7 @@ The whole idea of TypeScript is writing type-safe code. It rests on three import
 
 Here are all three together:
 
-```typescript
-type Failure = { message: string };
-
-// Type guard: says what a passed check means for the type
-function isFailure(result: Pet | Failure): result is Failure {
-  return 'message' in result;
-}
-
-function describe(result: Pet | Failure): string {
-  if (isFailure(result)) {
-    // Narrowing: the result is Failure here
-    return `Failed: ${result.message}`; // Early return
-  }
-
-  // Only Pet is left here
-  return `Created: ${result.name}`;
-}
-```
+<CodeExampleByTheWayGuardNarrowReturnEarlyTypescript />
 
 Codegena's response types are made for this style: they start with every possible body and let you narrow from there.
 
@@ -103,74 +67,8 @@ generates from it.
 </DocsAlert>
 
 <SchemaOutputTabs sourceLabel="Source OpenAPI">
-
-```json
-{
-  "/owners/{ownerId}/pets": {
-    "post": {
-      "operationId": "createPet",
-      "tags": ["Pets"],
-      "parameters": [
-        { "name": "ownerId", "in": "path", "required": true, "schema": { "type": "string" } },
-        { "name": "dryRun", "in": "query", "schema": { "type": "boolean" } }
-      ],
-      "requestBody": {
-        "required": true,
-        "content": {
-          "application/json": { "schema": { "$ref": "#/components/schemas/NewPet" } }
-        }
-      },
-      "responses": {
-        "201": {
-          "description": "Created",
-          "headers": { "Location": { "schema": { "type": "string" } } },
-          "content": {
-            "application/json": { "schema": { "$ref": "#/components/schemas/Pet" } }
-          }
-        },
-        "400": {
-          "description": "Invalid data",
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "required": ["message"],
-                "properties": { "message": { "type": "string" } }
-              }
-            },
-            "text/plain": { "schema": { "type": "string" } }
-          }
-        }
-      }
-    }
-  }
-}
-```
-
-```typescript
-export type RequestCreatePet<
-  TContentType extends 'application/json' = 'application/json',
-> = TContentType extends 'application/json' ? NewPet : never;
-
-export type ResponseCreatePet<
-  TCode extends 201 | 400 = 201 | 400,
-  TContentType extends 'application/json' | 'text/plain' =
-    'application/json' | 'text/plain',
-> = TCode extends 201
-  ? TContentType extends 'application/json'
-    ? Pet
-    : never
-  : TCode extends 400
-    ? TContentType extends 'application/json'
-      ? {
-          message: string;
-        }
-      : TContentType extends 'text/plain'
-        ? string
-        : never
-    : unknown;
-```
-
+  <CodeExampleSourceAndResultJson />
+  <CodeExampleSourceAndResultTypescript />
 </SchemaOutputTabs>
 
 The whole operation produces these types:
@@ -218,11 +116,7 @@ the narrower the type:
 If you don't know the status in advance, narrow at runtime. The
 [AJV validators plugin](/guide/plugins/ajv-validators) generates a type guard for each response type:
 
-```typescript
-if (isResponseCreatePet(value, 201)) {
-  value; // Pet
-}
-```
+<CodeExampleNarrowingTheResponseTypeTypescript />
 
 A request has no status, so `RequestCreatePet` takes only a media type. You need it when an operation accepts several,
 such as JSON and a form.
@@ -233,17 +127,11 @@ See [Matrix types](/core-features/openapi/matrix-types) for narrowing step by st
 
 An API document does not have to list every status separately. Take an operation `getPet` with three responses:
 
-```json
-{
-  "200": { "description": "The pet" },
-  "4XX": { "description": "Any client error" },
-  "default": { "description": "Anything else" }
-}
-```
+<CodeExampleOneResponseForManyStatusesJson />
 
 - `200` is one exact status.
 - `4XX` is any status from 400 to 499: `400`, `404`, `422` and so on.
-- [default](https://spec.openapis.org/oas/v3.1.2.html#responses-default) is any status the document does not list, for
+- The [default](https://spec.openapis.org/oas/v3.1.2.html#responses-default) key is any status the document does not list, for
   example `500`.
 
 Codegena does not turn `4XX` into a hundred numbers. It keeps the name from the document, so you write it as a string:
@@ -257,11 +145,7 @@ Codegena does not turn `4XX` into a hundred numbers. It keeps the name from the 
 
 Guards work the same way. The server sends a real number, such as `404`, so check the range yourself and pass `'4XX'`:
 
-```typescript
-if (response.status >= 400 && response.status < 500 && isResponseGetPet(body, '4XX')) {
-  body; // The client error
-}
-```
+<CodeExampleOneResponseForManyStatusesTypescript />
 
 ## Less common cases
 

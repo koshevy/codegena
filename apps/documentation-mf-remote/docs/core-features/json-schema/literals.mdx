@@ -6,10 +6,16 @@ slug: /core-features/json-schema/literals
 
 import { DocsAlert } from '@codegena/ui-unified/docs';
 
-import { SchemaOutputTabs } from '@site/src/schema-output-tabs';
+import CodeExampleObjectsAndArraysJson from './code-examples/literals-objects-and-arrays-json.md';
+import CodeExampleObjectsAndArraysTypescript from './code-examples/literals-objects-and-arrays-typescript.md';
+import CodeExampleScalarsJson from './code-examples/literals-scalars-json.md';
+import CodeExampleScalarsTypescript from './code-examples/literals-scalars-typescript.md';
+import CodeExampleLiteralsInCompositionsJson from './code-examples/literals-literals-in-compositions-json.md';
+import CodeExampleLiteralsInCompositionsTypescript from './code-examples/literals-literals-in-compositions-typescript.md';
+import { SchemaOutputTabs } from '../../../src/schema-output-tabs';
 
-The [const](https://json-schema.org/understanding-json-schema/reference/const#constant-values) and [enum](https://json-schema.org/understanding-json-schema/reference/enum#enumerated-values) keywords describe exact values. Codegena turns them into literal types, and not only for strings
-and numbers: any JSON value, including objects and arrays, keeps its exact shape.
+The [const](https://json-schema.org/understanding-json-schema/reference/const#constant-values) and [enum](https://json-schema.org/understanding-json-schema/reference/enum#enumerated-values) keywords describe exact values. Codegena turns them into literal types,
+and not only for strings and numbers: any JSON value, including objects and arrays, keeps its exact shape.
 
 ## Objects and arrays
 
@@ -17,40 +23,8 @@ An object `const` becomes an object literal type. An `enum` of objects becomes a
 of arrays becomes a union of tuples.
 
 <SchemaOutputTabs>
-
-```json
-{
-  "DefaultChannel": { "const": { "kind": "manual", "priority": 1 } },
-  "Channel": {
-    "enum": [
-      { "kind": "email", "enabled": true },
-      { "kind": "email", "enabled": true },
-      { "kind": "phone", "enabled": false }
-    ]
-  },
-  "Pair": { "enum": [["email", 2], [false, null]] }
-}
-```
-
-```typescript
-export type DefaultChannel = {
-  kind: 'manual';
-  priority: 1;
-};
-
-export type Channel =
-  | {
-      kind: 'email';
-      enabled: true;
-    }
-  | {
-      kind: 'phone';
-      enabled: false;
-    };
-
-export type Pair = ['email', 2] | [false, null];
-```
-
+  <CodeExampleObjectsAndArraysJson />
+  <CodeExampleObjectsAndArraysTypescript />
 </SchemaOutputTabs>
 
 The duplicate `email` channel appears once. Values are compared by their contents, not by position in the
@@ -59,23 +33,8 @@ document.
 ## Scalars
 
 <SchemaOutputTabs>
-
-```json
-{
-  "Status": { "type": "string", "enum": ["draft", "published", "archived"] },
-  "Version": { "const": 2 },
-  "Untyped": { "enum": [false, null, -1] }
-}
-```
-
-```typescript
-export type Status = 'draft' | 'published' | 'archived';
-
-export type Version = 2;
-
-export type Untyped = false | null | -1;
-```
-
+  <CodeExampleScalarsJson />
+  <CodeExampleScalarsTypescript />
 </SchemaOutputTabs>
 
 A literal wins over the declared [type: string](https://json-schema.org/understanding-json-schema/reference/type): `Status` is a union of three strings, not `string`. A schema with
@@ -90,29 +49,8 @@ Together, `const` and `enum` form one set of allowed values. Composition keyword
 - An empty set becomes `never`.
 
 <SchemaOutputTabs>
-
-```json
-{
-  "PublishedStatus": {
-    "allOf": [
-      { "enum": ["draft", "published", "archived"] },
-      { "enum": ["published", "deleted"] }
-    ]
-  },
-  "ActiveStatus": {
-    "type": "string",
-    "enum": ["active", "disabled"],
-    "not": { "const": "disabled" }
-  }
-}
-```
-
-```typescript
-export type PublishedStatus = 'published';
-
-export type ActiveStatus = 'active';
-```
-
+  <CodeExampleLiteralsInCompositionsJson />
+  <CodeExampleLiteralsInCompositionsTypescript />
 </SchemaOutputTabs>
 
 <DocsAlert severity="info">

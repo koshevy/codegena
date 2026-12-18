@@ -2,13 +2,13 @@ import type { SidebarsConfig } from '@docusaurus/plugin-content-docs';
 import {
   AppWindow,
   BookOpen,
-  Bot,
   BrainCircuit,
   CircleHelp,
   CodeXml,
   FileText,
   FlaskConical,
   GitCompareArrows,
+  GitPullRequest,
   GraduationCap,
   Hammer,
   HandCoins,
@@ -112,7 +112,9 @@ const sidebars: SidebarsConfig = {
           customProps: sidebarIcon(Plug),
           items: [
             article('guide/plugins/overview', BookOpen),
-            article('guide/plugins/ajv-validators', brandIcon('ajv.svg')),
+            articleWithStatus(
+              'guide/plugins/ajv-validators', 'Ready', brandIcon('ajv.svg'),
+            ),
             articleWithStatus(
               'guide/plugins/mocks-extractor',
               'Soon',
@@ -123,8 +125,11 @@ const sidebars: SidebarsConfig = {
               'Soon',
               brandIcon('tanstack.svg'),
             ),
-            articleWithStatus('guide/plugins/alovajs', 'Soon', brandIcon('alova.svg')),
+            articleWithStatus('guide/plugins/ky', 'Soon', brandIcon('ky.svg')),
             articleWithStatus('guide/plugins/undici', 'Soon', brandIcon('nodejs.svg')),
+            articleWithStatus(
+              'guide/plugins/axios', 'Soon', brandIcon('axios.svg'),
+            ),
             articleWithStatus(
               'guide/plugins/hono-proxy', 'Under consideration', brandIcon('hono.svg'),
             ),
@@ -138,7 +143,6 @@ const sidebars: SidebarsConfig = {
               'Probably never',
               brandIcon('zod.svg'),
             ),
-            article('guide/plugins/create-your-own-plugins', CodeXml),
           ],
         },
         {
@@ -146,7 +150,6 @@ const sidebars: SidebarsConfig = {
           label: 'Tools',
           customProps: sidebarIcon(Wrench),
           items: [
-            article('guide/tools/playground-standalone', Monitor),
             articleWithStatus(
               'guide/tools/plugin-for-codex',
               'Soon',
@@ -163,17 +166,9 @@ const sidebars: SidebarsConfig = {
               brandIcon('vscode.svg'),
             ),
             articleWithStatus(
-              'guide/tools/spec-generation-ai-agent',
-              'Under consideration',
-              sidebarIcon(Bot),
-            ),
-            articleWithStatus(
               'guide/tools/collaboration-tools',
               'Under consideration',
-              sidebarIcon(Users),
-            ),
-            articleWithStatus(
-              'guide/tools/enricher-ai-agent', 'Under consideration', sidebarIcon(Bot),
+              sidebarIcon(GitPullRequest),
             ),
           ],
         },

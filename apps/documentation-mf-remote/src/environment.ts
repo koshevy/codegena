@@ -1,11 +1,5 @@
 import type { DevModeEnv } from '@codegena/util-dev-mode';
 
-declare const CODEGENA_BUILD_ID: string;
-
-export const appBuildId = process.env['NODE_ENV'] === 'production'
-  ? CODEGENA_BUILD_ID
-  : `dev-${crypto.randomUUID()}`;
-
 const searchParams = new URLSearchParams(
   typeof window === 'undefined' ? '' : window.location.search,
 );

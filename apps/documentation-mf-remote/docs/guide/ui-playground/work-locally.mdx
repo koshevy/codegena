@@ -5,7 +5,9 @@ toc_max_heading_level: 4
 
 import { DocsAlert, DocsIllustration, DocsTerminal } from '@codegena/ui-unified/docs';
 import { DeclarationTypeIcon } from '@codegena/ui-unified/icons';
-import { webModeOutput } from '@site/src/cli-examples';
+
+import CodeExampleOpenASpecificationBash from './code-examples/work-locally-open-a-specification-bash.md';
+import { webModeOutput } from '../../../src/cli-examples';
 
 import playgroundDark from '../assets/playground-dark.png';
 import playgroundDirCollapsed from '../assets/playground-dir-collapsed.png';
@@ -57,15 +59,7 @@ Everything runs in the browser, you can run it locally.
 Run the CLI in [web mode](/guide/cli#web-mode). It converts the specification on your machine and opens the result
 in a local Playground.
 
-```bash
-# Convert the 1Password example from Codegena's example specifications
-# and open it in a local Playground.
-# You can use your local spec file instead using absolute or relative path
-# (starting from / or ./).
-npx oas3ts graph \
-  https://raw.githubusercontent.com/koshevy/codegena/codegena-4.x/packages/oas3-example-specs/specifications/oas3-onepassword-connect.json \
-  --format=web
-```
+<CodeExampleOpenASpecificationBash />
 
 Replace the URL with a path to your own file, such as `api.json`. More specifications to try are in
 [oas3-example-specs](https://github.com/koshevy/codegena/tree/codegena-4.x/packages/oas3-example-specs/specifications).

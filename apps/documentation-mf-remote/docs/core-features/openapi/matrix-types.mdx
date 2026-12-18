@@ -6,6 +6,10 @@ slug: /core-features/openapi/matrix-types
 
 import { DocsAlert } from '@codegena/ui-unified/docs';
 
+import CodeExampleStartWithAGuardTypescript from './code-examples/matrix-types-start-with-a-guard-typescript.md';
+import CodeExampleNarrowStepByStepTypescript from './code-examples/matrix-types-narrow-step-by-step-typescript.md';
+import CodeExampleNarrowStepByStepTypescript2 from './code-examples/matrix-types-narrow-step-by-step-typescript-2.md';
+
 A matrix type holds every body an operation can return, and lets you narrow it to one. You can do it with type arguments,
 as [Responses and requests](/core-features/openapi/responses-and-requests#narrowing-the-response-type) shows. This page is
 about the other way: narrowing real data with type guards.
@@ -17,24 +21,9 @@ The examples use the same `createPet` operation. It returns a `Pet` with the sta
 
 Data from the network is `unknown`. A type guard checks it and tells TypeScript what it is:
 
-```typescript
-import {
-  isResponseCreatePet,
-} from './generated/_ajv-validators/pets/is-response-create-pet';
-import type { Pet } from './generated/pets';
+<CodeExampleStartWithAGuardTypescript />
 
-async function readPet(response: Response): Promise<Pet> {
-  const body: unknown = await response.json();
-
-  if (response.status !== 201 || !isResponseCreatePet(body, 201)) {
-    throw new Error('The pet was not created');
-  }
-
-  return body; // Pet
-}
-```
-
-`isResponseCreatePet` comes from the [AJV validators plugin](/guide/plugins/ajv-validators). Like the type, it takes a
+The `isResponseCreatePet` guard comes from the [AJV validators plugin](/guide/plugins/ajv-validators). Like the type, it takes a
 [status code](https://spec.openapis.org/oas/v3.1.2.html#responses-code) and a
 [media type](https://spec.openapis.org/oas/v3.1.2.html#response-content), and you can leave out either one:
 
@@ -49,37 +38,12 @@ async function readPet(response: Response): Promise<Pet> {
 
 You can also start with the whole response and remove one case at a time:
 
-```typescript
-function describe(body: unknown): string {
-  if (!isResponseCreatePet(body)) {
-    return 'Unexpected response';
-  }
-
-  // Pet | { message: string } | string
-  if (isResponseCreatePet(body, 201)) {
-    return `Created: ${body.name}`;
-  }
-
-  // { message: string } | string
-  if (isResponseCreatePet(body, 400, 'text/plain')) {
-    return body;
-  }
-
-  // { message: string }
-  return body.message;
-}
-```
+<CodeExampleNarrowStepByStepTypescript />
 
 The first check matters most. After it, TypeScript knows all the possible bodies, so each failed check removes one of
 them. Without it, `body` is still `unknown`, and a failed check tells you nothing:
 
-```typescript
-if (isResponseCreatePet(body, 201)) {
-  body; // Pet
-} else {
-  body; // unknown
-}
-```
+<CodeExampleNarrowStepByStepTypescript2 />
 
 ## How to read the type
 

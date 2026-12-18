@@ -1,20 +1,13 @@
 ---
 title: TanstackQuery
+description: Typed TanStack Query helpers from OpenAPI operations.
 ---
 
-This integration is intended to generate typed TanStack Query helpers from
-OpenAPI operations. A read operation can supply the inputs for building a
-query key and a query function. A write operation can supply the input and
-result types for a mutation.
+import { DocsAlert } from '@codegena/ui-unified/docs';
 
-## Example workflow
+[TanStack Query](https://tanstack.com/query) is the de facto modern mainstream way to work with an API, especially in
+React. That's why this plugin is high on our list, and it's coming soon.
 
-A component that reads `GET /pets/{petId}` would supply the pet ID as a typed
-parameter. The generated query helper would include that ID in the cache key.
-The application would configure authentication and decide how long results
-remain fresh.
-
-After a mutation, the application would still choose which queries to
-invalidate. That relationship usually depends on how the app uses its data.
-
-> **Status · Soon**
+<DocsAlert severity="secondary">
+  The plugin is in progress. Track it in [Roadmap and status](/roadmap-and-status#tanstackquery).
+</DocsAlert>

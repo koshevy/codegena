@@ -6,7 +6,8 @@ slug: /core-features/playground/embedding
 
 import { DocsAlert } from '@codegena/ui-unified/docs';
 
-import { HostLink } from '@site/src/navigation';
+import CodeExampleAsAReactComponentTsx from './code-examples/embedding-as-a-react-component-tsx.md';
+import { HostLink } from '../../../src/navigation';
 
 The <HostLink path="/playground">Playground</HostLink> is not tied to the Codegena site. It is a React component that takes a graph payload, and it is also
 published as a Module Federation remote. Use whichever fits your host.
@@ -21,18 +22,7 @@ published as a Module Federation remote. Use whichever fits your host.
 
 ## As a React component
 
-```tsx
-import { Playground } from '@codegena/playground-ui/playground';
-
-<Playground
-  graph={graph}
-  sourceSchemaText={sourceText}
-  defaultGeneratedView="graph"
-  defaultThemeMode="dark"
-  persistenceKey="my-app-playground"
-  onSandwichButtonClick={openHostMenu}
-/>;
-```
+<CodeExampleAsAReactComponentTsx />
 
 | Prop | Purpose |
 | --- | --- |
@@ -62,5 +52,4 @@ the background through the PWA service worker.
 - [Reusable parts](/core-features/playground/reusable-parts)
 - [Appearance](/core-features/playground/appearance)
 - [Browser and Node runtime](/core-features/architecture/browser-and-node-runtime)
-- [Playground standalone](/guide/tools/playground-standalone)
 - <HostLink path="/playground">Open the Playground</HostLink>

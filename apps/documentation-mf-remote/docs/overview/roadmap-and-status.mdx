@@ -1,66 +1,338 @@
 ---
 title: Roadmap and status
 slug: /roadmap-and-status
+hide_table_of_contents: true
 ---
 
-Codegena's generator, exploration tools, and integrations have different levels
-of readiness. This page separates available features from planned work.
+import { DocsAlert } from '@codegena/ui-unified/docs';
+import { ThemedGantt } from '@codegena/ui-unified/gantt';
+import Link from '@docusaurus/core/lib/client/exports/Link';
 
-## Available
+export const plannedFrom = new Date(2026, 11, 16);
 
-- **TypeScript generation:** Convert OpenAPI and JSON Schema through the CLI
-  or browser Playground.
-- **Output organisation:** Group related declarations into files and domain
-  directories, with shared types and barrel exports.
-- **Exploration:** Browse generated files, inspect dependencies, search source
-  and output together, and follow warnings to their source locations.
-- **Extensions:** Adapt output with EJS templates and AST-based visitors.
+export const alphaDueDate = new Date(2026, 11, 15);
 
-See [Get started](/guide/get-started) for a first conversion and [Core features](/core-features/overview)
-for the supported workflows.
+export const alphaDelayedTo = new Date(2026, 11, 20);
 
-## In development
+export const stablePrepareFrom = new Date(2026, 11, 20);
 
-- **IDE plugins:** Bring generation and exploration into VS Code and other IDEs.
-- **Documentation:** Expand the usage guides and examples alongside the tools.
+export const playgroundGapsEnd = new Date(2027, 3, 15);
 
-## Planned
+export const roadmap = [
+  {
+    id: 'v4-alpha-release',
+    name: 'V4 alpha release',
+    start: new Date(2026, 9, 1),
+    end: alphaDueDate,
+    delayedTo: alphaDelayedTo,
+    children: [
+      {
+        id: 'json-schema-gaps',
+        name: 'JSON Schema generator gaps',
+        start: alphaDueDate,
+        end: alphaDueDate,
+        delayedTo: alphaDelayedTo,
+        children: [
+          {
+            id: 'any-of-with-not',
+            name: 'Exact anyOf with a not branch',
+            start: alphaDueDate,
+            end: alphaDueDate,
+            delayedTo: alphaDelayedTo,
+          },
+          {
+            id: 'external-refs',
+            name: 'External $ref in the CLI',
+            href: '/overview/comparisons#external-ref-in-the-cli-by-default',
+            start: alphaDueDate,
+            end: alphaDueDate,
+            delayedTo: alphaDelayedTo,
+          },
+        ],
+      },
+      {
+        id: 'openapi-gaps',
+        name: 'OpenAPI 3 generator gaps',
+        start: alphaDueDate,
+        end: alphaDueDate,
+        delayedTo: alphaDelayedTo,
+        children: [
+          {
+            id: 'yaml-input',
+            name: 'YAML input (simple)',
+            href: '/overview/comparisons#source-aware-result-for-yaml',
+            start: alphaDueDate,
+            end: alphaDueDate,
+            delayedTo: alphaDelayedTo,
+          },
+          {
+            id: 'nullable',
+            name: 'OpenAPI 3.0 nullable',
+            href: '/overview/comparisons#nullable',
+            start: alphaDueDate,
+            end: alphaDueDate,
+            delayedTo: alphaDelayedTo,
+          },
+          {
+            id: 'discriminator',
+            name: 'discriminator',
+            href: '/overview/comparisons#discriminator',
+            start: alphaDueDate,
+            end: alphaDueDate,
+            delayedTo: alphaDelayedTo,
+          },
+          {
+            id: 'read-only-write-only',
+            name: 'readOnly / writeOnly',
+            href: '/overview/comparisons#readonly',
+            start: alphaDueDate,
+            end: alphaDueDate,
+            delayedTo: alphaDelayedTo,
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'v4-stable-release-prepare',
+    name: 'Preparing the V4 stable release',
+    dependsOn: ['v4-alpha-release'],
+    children: [
+      {
+        id: 'essential-plugins',
+        name: 'Essential plugins',
+        children: [
+          {
+            id: 'mocks-extractor',
+            name: 'Mocks extractor',
+            href: '/guide/plugins/mocks-extractor',
+            start: stablePrepareFrom,
+            end: new Date(2027, 0, 15),
+          },
+          {
+            id: 'tanstackquery',
+            name: 'TanStack Query',
+            href: '/guide/plugins/tanstack-query',
+            start: stablePrepareFrom,
+            end: new Date(2027, 0, 15),
+          },
+          { id: 'ky', name: 'Ky', href: '/guide/plugins/ky', start: stablePrepareFrom, end: new Date(2027, 0, 15) },
+          {
+            id: 'undici',
+            name: 'Undici',
+            href: '/guide/plugins/undici',
+            start: stablePrepareFrom,
+            end: new Date(2027, 0, 15),
+          },
+          {
+            id: 'axios',
+            name: 'Axios',
+            href: '/guide/plugins/axios',
+            start: stablePrepareFrom,
+            end: new Date(2027, 0, 20),
+          },
+            ],
+      },
+      {
+        id: 'second-stage-plugins',
+        name: 'Second-stage plugins',
+        children: [
+          {
+            id: 'nx',
+            name: 'Nx',
+            href: '/guide/plugins/nx',
+            start: new Date(2027, 0, 15),
+            end: new Date(2027, 1, 1),
+            dependsOn: ['mocks-extractor', 'tanstackquery', 'ky', 'undici', 'axios'],
+          },
+      {
+            id: 'hono-proxy',
+            name: 'Hono proxy (research)',
+            href: '/guide/plugins/hono-proxy',
+            start: new Date(2027, 1, 1),
+            end: new Date(2027, 2, 1),
+          },
+          { id: 'zod', name: 'Zod', href: '/guide/plugins/zod', note: 'Never' },
+        ],
+      },
+      {
+        id: 'generator-diagnostics',
+        name: 'Unified generator warnings, notices and errors',
+        start: new Date(2027, 2, 1),
+        end: new Date(2027, 2, 27),
+        dependsOn: ['essential-plugins', 'second-stage-plugins'],
+      },
+      {
+        id: 'playground-gaps',
+        name: 'Playground gaps',
+        dependsOn: ['essential-plugins', 'second-stage-plugins'],
+        children: [
+          {
+            id: 'fatal-errors',
+            name: 'Show fatal errors',
+            start: new Date(2027, 2, 1),
+            end: new Date(2027, 3, 1),
+          },
+          {
+            id: 'real-time-reconversion',
+            name: 'Real-time reconversion',
+            start: new Date(2027, 2, 1),
+            end: new Date(2027, 3, 1),
+          },
+          {
+            id: 'white-labelling',
+            name: 'White labelling',
+            href: '/guide/ui-playground/integrate-into-your-web-app#white-labelling-coming-soon',
+            start: new Date(2027, 3, 1),
+            end: playgroundGapsEnd,
+          },
+        ],
+      },
+      {
+        id: 'communication',
+        name: 'Communication and PR',
+        children: [
+          { id: 'discord', name: 'Discord channel', start: stablePrepareFrom, end: new Date(2027, 0, 15) },
+          {
+            id: 'collaborators-team',
+            name: 'Introduce a team of collaborators',
+            start: stablePrepareFrom,
+            end: new Date(2027, 0, 15),
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'v4-post-stable-improvement',
+    name: 'Improvements after the V4 stable release',
+    dependsOn: ['v4-stable-release-prepare'],
+    children: [
+      {
+        id: 'core-features',
+        name: 'Core features',
+        children: [
+          {
+            id: 'yaml-source-aware',
+            name: 'YAML input (true source aware)',
+            start: new Date(2027, 1, 1),
+            end: new Date(2027, 1, 15),
+            dependsOn: ['nx'],
+          },
+          {
+            id: 'faster-generation',
+            name: 'Faster generation',
+            start: new Date(2027, 1, 15),
+            end: new Date(2027, 3, 3),
+            dependsOn: ['yaml-source-aware'],
+          },
+        ],
+      },
+      {
+        id: 'tools',
+        name: 'Plugins for external apps',
+        dependsOn: ['playground-gaps'],
+        children: [
+          {
+            id: 'extension-for-vscode',
+            name: 'Extension for VS Code',
+            href: '/guide/tools/extension-for-vscode',
+            start: new Date(2027, 2, 15),
+            end: playgroundGapsEnd,
+          },
+          {
+            id: 'plugin-for-codex',
+            name: 'Plugin for Codex',
+            href: '/guide/tools/plugin-for-codex',
+            start: playgroundGapsEnd,
+            end: new Date(2027, 4, 1),
+          },
+          {
+            id: 'plugin-for-claude',
+            name: 'Plugin for Claude',
+            href: '/guide/tools/plugin-for-claude',
+            start: playgroundGapsEnd,
+            end: new Date(2027, 4, 1),
+          },
+        ],
+      },
+      {
+        id: 'playground-improvement',
+        name: 'Playground improvements',
+        dependsOn: ['playground-gaps'],
+        children: [
+          {
+            id: 'result-patching',
+            name: 'Result patching',
+            start: playgroundGapsEnd,
+            end: new Date(2027, 4, 1),
+          },
+          {
+            id: 'diff-with-previous-state',
+            name: 'Diff with previous state',
+            start: playgroundGapsEnd,
+            end: new Date(2027, 4, 29),
+          },
+          {
+            id: 'collaboration',
+            name: 'Collaboration',
+            start: playgroundGapsEnd,
+            end: new Date(2027, 4, 29),
+          },
+          {
+            id: 'collaboration-tools',
+            name: 'Code review UI tools',
+            href: '/guide/tools/collaboration-tools',
+            start: playgroundGapsEnd,
+            end: new Date(2027, 5, 29),
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'long-term-activities',
+    name: 'Long-term activities',
+    children: [
+      {
+        id: 'validator-manifesto',
+        name: 'RnD: Manifesto for a modern JSON Schema validator',
+        start: new Date(2026, 9, 1),
+        end: new Date(2027, 1, 1),
+      },
+      {
+        id: 'smart-generator',
+        name: 'AI-powered smart generator',
+        start: new Date(2027, 5, 29),
+        dependsOn: ['v4-post-stable-improvement'],
+        note: 'No date yet',
+      },
+      {
+        id: 'additional-languages',
+        name: 'Additional languages',
+        start: new Date(2027, 5, 29),
+        dependsOn: ['v4-post-stable-improvement'],
+        note: 'No date yet',
+      },
+    ],
+  },
+];
 
-- **Additional languages:** Extend generation beyond TypeScript where there is
-  demand and a suitable contributor or implementation.
+The roadmap is planned until the end of Q2 2027. It also covers the work left over from the "V4 alpha release" stage.
 
-These are development directions, without committed release dates. Use
-[Contacts](/contacts) to discuss a requirement or [Contribute](/guide/extend-and-contributing/contribute) to
-help with implementation.
+<DocsAlert severity="secondary">
+  We are currently focused on <strong>"Preparing the V4 stable release"</strong>
+  so that Codegena is fully production ready.
+  This stage unlocks "Improvements after the V4 stable release" with advanced features.
+</DocsAlert>
 
-### Plugins
+Some "Long-term activities" run in parallel, and others are not refined yet.
 
-- <span className="anchor" id="mocks-extractor" />
-  [Mocks extractor](/guide/plugins/mocks-extractor) · Soon
-- <span className="anchor" id="tanstackquery" />
-  [TanstackQuery](/guide/plugins/tanstack-query) · Soon
-- <span className="anchor" id="alovajs" />
-  [AlovaJS](/guide/plugins/alovajs) · Soon
-- <span className="anchor" id="undici" />
-  [Undici](/guide/plugins/undici) · Soon
-- <span className="anchor" id="hono-proxy" />
-  [Hono proxy](/guide/plugins/hono-proxy) · Under consideration
-- <span className="anchor" id="nx" />
-  [NX](/guide/plugins/nx) · Soon
-- <span className="anchor" id="zod" />
-  [Zod](/guide/plugins/zod) · Probably never
+Creating [a GitHub issue](https://github.com/koshevy/codegena/issues/new) is a way to influence this roadmap.
 
-### Tools
-
-- <span className="anchor" id="plugin-for-codex" />
-  [Plugin for Codex](/guide/tools/plugin-for-codex) · Soon
-- <span className="anchor" id="plugin-for-claude" />
-  [Plugin for Claude](/guide/tools/plugin-for-claude) · Soon
-- <span className="anchor" id="extension-for-vscode" />
-  [Extension for VSCode](/guide/tools/extension-for-vscode) · Soon
-- <span className="anchor" id="spec-generation-ai-agent" />
-  [Spec generation AI agent](/guide/tools/spec-generation-ai-agent) · Under consideration
-- <span className="anchor" id="collaboration-tools" />
-  [Collaboration tools](/guide/tools/collaboration-tools) · Under consideration
-- <span className="anchor" id="enricher-ai-agent" />
-  [Enricher AI agent](/guide/tools/enricher-ai-agent) · Under consideration
+<ThemedGantt
+  ariaLabel="Codegena roadmap"
+  items={roadmap}
+  linkComponent={Link}
+  plannedFrom={plannedFrom}
+/>

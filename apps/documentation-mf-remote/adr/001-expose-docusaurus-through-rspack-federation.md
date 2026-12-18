@@ -25,11 +25,14 @@ decision-makers: Codegena project maintainers
   MUI components and their theme provider stay inside the documentation view;
   sharing MUI subpaths requires matching host configuration.
 - **🧭 Router:** The exposed App wraps Docusaurus in its private Router 5
-  context and HelmetProvider. Its `basename` defaults to `/`; the landing host
+  context. Its `basename` defaults to `/`. The landing host
   supplies `/docs` and explicit navigation callbacks and location. A history
   adapter forwards actions to the host and mirrors that location. Only the
   standalone app creates a BrowserRouter. Router 5 MUST remain private;
   sharing it with the workspace's Router 7 would break both APIs.
+- **Page metadata.** Docusaurus manages titles and metadata through its own Head
+  components. Its standalone entry points supply Helmet context. The federation
+  entry supplies the same provider version when the host mounts the remote.
 - **🔌 Initialization:** The host calls `initializeDocumentation(path)` before
   rendering. This prepares Docusaurus's navigation runtime and preloads its
   initial route. Rspack's `ProvidePlugin` replaces Docusaurus Link's

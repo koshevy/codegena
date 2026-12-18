@@ -23,6 +23,27 @@ function scopeDocumentRule(rule) {
   }
 }
 
+function removeSvarCdnFonts(root) {
+  root.walkAtRules('font-face', (rule) => {
+    const file = rule.source?.input.file ?? '';
+    const isSvarStylesheet = /[/\\]node_modules[/\\]@svar-ui[/\\]/.test(file);
+
+    if (!isSvarStylesheet) {
+      return;
+    }
+
+    const usesCdn = rule.nodes?.some((node) => (
+      node.type === 'decl'
+      && node.prop === 'src'
+      && node.value.includes('https://cdn.svar.dev/fonts/')
+    ));
+
+    if (usesCdn) {
+      rule.remove();
+    }
+  });
+}
+
 /**
  * Keep loaded documentation CSS inactive after the host leaves docs or blog.
  * Imports and named assets remain global; visual rules follow the owned wrapper.
@@ -41,6 +62,7 @@ function wrapDocumentationCss(root, { AtRule }) {
     params: `(html:has([class~="${documentationRootClassName}"]))`,
   });
 
+  removeSvarCdnFonts(root);
   root.walkRules(scopeDocumentRule);
 
   root.each((node) => {
@@ -53,7 +75,9 @@ function wrapDocumentationCss(root, { AtRule }) {
     }
   });
 
-  root.append(scope);
+  if (scope.nodes?.length) {
+    root.append(scope);
+  }
 }
 
 export const scopeDocumentationCss = {

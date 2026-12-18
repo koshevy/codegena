@@ -3,6 +3,9 @@ title: Graph UI
 slug: /core-features/graph/graph-ui
 ---
 
+import CodeExampleThemingTsx from './code-examples/graph-ui-theming-tsx.md';
+import CodeExampleCodegenaGraphSearchUiTsx from './code-examples/graph-ui-codegena-graph-search-ui-tsx.md';
+
 Codegena is meant to be [a groundwork for tooling](/overview/why#two-abilities-one-architecture): every feature,
 from a declaration to a warning, can be shown in a UI. That only helps if such UI is easy to build and keep up, so
 the graph UI is conventional on purpose. It is built on well-known libraries, with MUI as the base, and themed
@@ -44,14 +47,7 @@ The components take colors from the MUI theme, such as `palette.primary`, `palet
 `palette.divider`, and set no colors of their own. Put them inside a `ThemeProvider`, and they follow your theme
 in light and dark mode:
 
-```tsx
-import { ThemeProvider } from '@mui/material';
-import { CodegenaGraphView } from '@codegena/graph-ui';
-
-<ThemeProvider theme={myTheme}>
-  <CodegenaGraphView graph={graph} height="100%" />
-</ThemeProvider>;
-```
+<CodeExampleThemingTsx />
 
 To get the same look as the Playground, use the Codegena light and dark themes from `@codegena/ui-theme`. See
 [Appearance](/core-features/playground/appearance).
@@ -60,8 +56,8 @@ To get the same look as the Playground, use the Codegena light and dark themes f
 
 `CodegenaGraphView` is a React Flow view of the graph:
 
-- generated files are containers, and their declarations are child nodes in source order;
-- `import` and `reference` relations are separate edges;
+- Generated files are containers, and their declarations are child nodes in source order.
+- The `import` and `reference` relations are separate edges.
 - ELK places the containers from their import relations and measured heights, asynchronously.
 
 The payload carries no coordinates; layout belongs to the view. Props such as `onSelectChange`,
@@ -72,19 +68,7 @@ The payload carries no coordinates; layout belongs to the view. Props such as `o
 A floating search field with a suggestion drawer. Each result kind has its own presentation, including numbered
 code excerpts with the match highlighted.
 
-```tsx
-import {
-  GraphSearch,
-  SearchSuggestionsSourceProvider,
-  type SearchSuggestionsSource,
-} from '@codegena/graph-search-ui';
-
-const source: SearchSuggestionsSource = (query) => search.getSearchSuggestions(query);
-
-<SearchSuggestionsSourceProvider source={source}>
-  <GraphSearch onAutocompleteSelect={(item) => revealItem(item)} />
-</SearchSuggestionsSourceProvider>;
-```
+<CodeExampleCodegenaGraphSearchUiTsx />
 
 The component reports the chosen item; the host decides how to navigate to it. Any function that returns
 suggestions can be the source, so the UI works with the local index, the background search or your own data.

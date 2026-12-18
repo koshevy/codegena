@@ -4,14 +4,16 @@ slug: /core-features/architecture/browser-and-node-runtime
 ---
 
 import { DocsTabs } from '@codegena/ui-unified/docs';
-import CodeBlock from '@theme/CodeBlock';
+
+import CodeExampleWorkerExampleTypescript from './code-examples/browser-and-node-runtime-worker-example-typescript.md';
+import CodeExamplePageExampleTypescript from './code-examples/browser-and-node-runtime-page-example-typescript.md';
 
 The generator is not tied to a server. The same conversion API runs in Node.js and in the browser, which is
 how the Playground converts specifications locally, without uploading them anywhere.
 
 ## One API, two inputs
 
-`jsonSchemaToTypescript` and `convertSourceToGraph` accept either loaded text with a source ID or a file path.
+Both `jsonSchemaToTypescript` and `convertSourceToGraph` accept either loaded text with a source ID or a file path.
 
 - In Node.js 22+, a path is read with the built-in file system.
 - In the browser, fetch or import the text first and pass it with a stable `srcFileId`. That ID is used in
@@ -22,22 +24,8 @@ logging has no terminal dependencies.
 
 ## Conversion in a worker
 
-Converting a large specification takes time. `@codegena/graph-core/conversion` can run it in a Web Worker so
-the page stays responsive:
-
-export const workerExample = `import { startGraphConversionWorker } from '@codegena/graph-core/conversion';
-import { TypescriptParserVisitor } from '@codegena/oas3-visitor-typescript';
-
-startGraphConversionWorker([new TypescriptParserVisitor()]);`;
-
-export const pageExample = `import { convertSourceToGraphInWorker } from '@codegena/graph-core/conversion';
-
-const graph = await convertSourceToGraphInWorker({
-  worker: new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' }),
-  sourceFileId,
-  sourceText,
-  signal: abortController.signal,
-});`;
+Converting a large specification takes time. The `@codegena/graph-core/conversion` module can run it in a
+Web Worker so the page stays responsive:
 
 <DocsTabs
   ariaLabel="Worker conversion files"
@@ -45,12 +33,12 @@ const graph = await convertSourceToGraphInWorker({
     {
       label: 'worker.ts',
       value: 'worker',
-      content: <CodeBlock language="typescript">{workerExample}</CodeBlock>,
+      content: <CodeExampleWorkerExampleTypescript />,
     },
     {
       label: 'page.ts',
       value: 'page',
-      content: <CodeBlock language="typescript">{pageExample}</CodeBlock>,
+      content: <CodeExamplePageExampleTypescript />,
     },
   ]}
 />

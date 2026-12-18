@@ -1,1 +1,1 @@
-void import('./bootstrap');
+void import('@docusaurus/core/lib/client/clientEntry');

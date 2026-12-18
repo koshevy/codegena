@@ -1,17 +1,15 @@
 ---
 title: NX
+description: Codegena conversion as an Nx workspace target.
 ---
 
-The Nx integration is intended to run Codegena conversion as a workspace
-target. A project would identify its specification, generation options, and
-output directory so the rest of the workspace can use the generated types.
+import { DocsAlert } from '@codegena/ui-unified/docs';
 
-## Inputs and outputs
+[Nx](https://nx.dev) is one of the most powerful tools for scaffolding, with its own generators engine. So this one
+won't be a Codegena plugin: we're building an [Nx plugin](https://nx.dev/docs/features/nx-plugins) that lets you run
+Codegena and its plugins in an Nx workspace. See the [Nx plugin registry](https://nx.dev/docs/plugin-registry) for
+other Nx plugins.
 
-Consider a client generated from `openapi.json` and a separate file of shared
-schemas. Both files would be inputs to the target. The generated TypeScript
-directory would be its output, allowing dependent tasks to consume the
-declarations. A change to either source file should cause generation to run
-again.
-
-> **Status · Soon**
+<DocsAlert severity="secondary">
+  The plugin is in progress. Track it in [Roadmap and status](/roadmap-and-status#nx).
+</DocsAlert>

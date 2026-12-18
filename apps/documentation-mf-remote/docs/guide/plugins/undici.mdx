@@ -1,17 +1,13 @@
 ---
 title: Undici
+description: Typed HTTP calls for Node.js from OpenAPI operations.
 ---
 
-The Undici integration is intended to generate typed HTTP calls for Node.js
-from OpenAPI operations. The generated code would describe how to build
-requests and interpret responses. The caller would configure the dispatcher,
-origin, and credentials.
+import { DocsAlert } from '@codegena/ui-unified/docs';
 
-## Handle different responses
+[Undici](https://undici.nodejs.org/) is the best solution for Node-only clients, and Node.js supports it officially.
+The plugin for it is coming soon.
 
-A download endpoint might return a file on success and JSON describing an
-error. The generated types should keep those branches distinct so a caller
-can stream the successful response and parse the error body separately.
-OpenAPI's status codes and content types supply that information.
-
-> **Status · Soon**
+<DocsAlert severity="secondary">
+  The plugin is in progress. Track it in [Roadmap and status](/roadmap-and-status#undici).
+</DocsAlert>

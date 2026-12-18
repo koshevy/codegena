@@ -11,7 +11,12 @@ export const legacyArticlePaths: Readonly<Record<string, string>> = {
     '/guide/extend-and-contributing/create-own-plugin',
   '/faq': '/overview/faq',
   '/guide/cli/output-modes': '/guide/cli',
+  '/guide/plugins/create-your-own-plugins':
+    '/guide/extend-and-contributing/create-own-plugin',
   '/guide/library': '/guide/typescript-library/learn-the-api',
+  '/guide/tools/enricher-ai-agent': '/overview/promising-areas',
+  '/guide/tools/playground-standalone': '/guide/ui-playground/work-locally',
+  '/guide/tools/spec-generation-ai-agent': '/overview/promising-areas',
   '/guide/typescript-library': '/guide/typescript-library/learn-the-api',
   '/guide/ui-playground': '/guide/ui-playground/work-locally',
   '/overview/core-features': '/core-features/overview',
@@ -21,5 +26,5 @@ export const legacyArticlePaths: Readonly<Record<string, string>> = {
   '/project-info/about': '/about',
   '/project-info/contacts': '/contacts',
   '/security': '/quality/security',
-  '/tools/playground-standalone': '/guide/tools/playground-standalone',
+  '/tools/playground-standalone': '/guide/ui-playground/work-locally',
 };

@@ -5,18 +5,14 @@ slug: /core-features/architecture/transitive-nodes
 
 import { DocsAlert } from '@codegena/ui-unified/docs';
 
+import CodeExampleOverviewText from './code-examples/transitive-nodes-overview-text.md';
+import CodeExampleConvertorsJson from './code-examples/transitive-nodes-convertors-json.md';
+
 A generator that maps schema keywords straight to code has to solve every combination of keywords in the
-target language. Codegena splits the work in two. `@codegena/oas3-core` interprets the schema into a
+target language. Codegena splits the work in two. The `@codegena/oas3-core` package interprets the schema into a
 language-neutral model of **transitive nodes**. A language visitor then renders those nodes as code.
 
-```text
-JSON / JSONC source
-  → reconstructed values (with source positions)
-  → transitive nodes          @codegena/oas3-core
-  → language visitors         @codegena/oas3-visitor-typescript, plugins
-  → result groups (files)
-  → graph payload             @codegena/graph-core
-```
+<CodeExampleOverviewText />
 
 ## What a transitive node is
 
@@ -60,13 +56,7 @@ A convertor does not have to do everything itself. It can call `processNestedSch
 the other convertors, and then build its own result from what they return. The same list runs again for that part, so
 this works recursively at any depth. Take this schema:
 
-```json
-{
-  "title": "Tags",
-  "type": "array",
-  "items": { "type": "string" }
-}
-```
+<CodeExampleConvertorsJson />
 
 1. The annotations convertor reads `title`. It knows nothing about arrays, so it passes the same schema to the other
    convertors, leaving itself out.

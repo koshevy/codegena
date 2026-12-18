@@ -5,19 +5,18 @@ slug: /core-features/graph/graph-payload
 
 import { DocsAlert } from '@codegena/ui-unified/docs';
 
+import CodeExampleShapeTypescript from './code-examples/graph-payload-shape-typescript.md';
+import CodeExampleExampleJson from './code-examples/graph-payload-example-json.md';
+import CodeExampleExampleJson2 from './code-examples/graph-payload-example-json-2.md';
+import CodeExampleBuildingAGraphInCodeTypescript from './code-examples/graph-payload-building-a-graph-in-code-typescript.md';
+
 Generated code is usually just files. Codegena also returns a **graph payload**: one JSON structure that
 connects generated files, their declarations, the relations between them, the schema each declaration came
 from, and every warning. It is the base for the Playground, search and other tools.
 
 ## Shape
 
-```typescript
-interface GraphPayload {
-  nodes: GraphPayloadNode[];
-  edges: GraphPayloadEdge[];
-  logs: GraphPayloadLog[];
-}
-```
+<CodeExampleShapeTypescript />
 
 | Node kind | Represents | Key data |
 | --- | --- | --- |
@@ -35,32 +34,12 @@ Declaration IDs are stable and readable: `person.ts::Company`.
 
 ## Example
 
-`npx oas3ts graph schema.json` writes the payload to stdout. A declaration node from a schema where `Person`
+The command `npx oas3ts graph schema.json` writes the payload to stdout. A declaration node from a schema where `Person`
 and `Company` refer to each other:
 
-```json
-{
-  "id": "person.ts::Company",
-  "parentId": "person.ts",
-  "extent": "parent",
-  "data": {
-    "kind": "item",
-    "label": "Company",
-    "identifierName": "Company",
-    "declarationType": "Interface",
-    "programmingLanguage": "TypeScript",
-    "line": 6,
-    "col": 0,
-    "sourceLocation": { "fileName": "refs.json", "line": 50, "col": 16 },
-    "logs": [],
-    "text": "export interface Company { … }"
-  }
-}
-```
+<CodeExampleExampleJson />
 
-```json
-{ "id": "examples.ts->person.ts", "source": "examples.ts", "target": "person.ts", "data": { "relation": "import" } }
-```
+<CodeExampleExampleJson2 />
 
 ## Design choices
 
@@ -84,15 +63,7 @@ and `Company` refer to each other:
 
 ## Building a graph in code
 
-```typescript
-import { convertSourceToGraph } from '@codegena/graph-core/conversion';
-import { TypescriptParserVisitor } from '@codegena/oas3-visitor-typescript';
-
-const graph = await convertSourceToGraph(
-  { sourceFileId: 'api.json', sourceText },
-  [new TypescriptParserVisitor()],
-);
-```
+<CodeExampleBuildingAGraphInCodeTypescript />
 
 ## Related
 

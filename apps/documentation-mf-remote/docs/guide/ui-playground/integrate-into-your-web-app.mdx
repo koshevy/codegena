@@ -3,7 +3,16 @@ title: Integrate into your web app
 ---
 
 import { DocsTabs } from '@codegena/ui-unified/docs';
-import CodeBlock from '@theme/CodeBlock';
+
+import CodeExampleUseAsAReactComponentTsx from './code-examples/integrate-into-your-web-app-use-as-a-react-component-tsx.md';
+import CodeExampleWebpackConfigExampleTypescript from './code-examples/integrate-into-your-web-app-webpack-config-example-typescript.md';
+import CodeExampleWebpackEntryExampleTypescript from './code-examples/integrate-into-your-web-app-webpack-entry-example-typescript.md';
+import CodeExampleViteConfigExampleTypescript from './code-examples/integrate-into-your-web-app-vite-config-example-typescript.md';
+import CodeExampleViteEntryExampleTypescript from './code-examples/integrate-into-your-web-app-vite-entry-example-typescript.md';
+import CodeExampleConversionWorkerExampleTypescript from './code-examples/integrate-into-your-web-app-conversion-worker-example-typescript.md';
+import CodeExampleConversionPageExampleTypescript from './code-examples/integrate-into-your-web-app-conversion-page-example-typescript.md';
+import CodeExampleRunAsStandaloneOrModuleFederationRemoteBash from './code-examples/integrate-into-your-web-app-run-as-standalone-or-module-federation-remote-bash.md';
+import CodeExampleRunAsStandaloneOrModuleFederationRemoteBash2 from './code-examples/integrate-into-your-web-app-run-as-standalone-or-module-federation-remote-bash-2.md';
 
 Your developer portal or internal dashboard may already show the API with Swagger UI, Redoc or another OpenAPI
 viewer. Add the Codegena Playground next to it, and your users can explore the TypeScript generated from the same
@@ -14,18 +23,12 @@ specification, with its files, relations and warnings.
 `Playground` from `@codegena/playground-ui/playground` is the whole Playground in one component. Its styles are
 built in, so there is no stylesheet to import. It needs two things:
 
-- `graph`: the graph payload of your specification. Build it with the CLI, for example
+- The `graph` prop: the graph payload of your specification. Build it with the CLI, for example
   `npx oas3ts graph api.json --silent=true > api.graph.json`, or
   [convert the specification in the browser](#converting-specs-to-graph-right-in-browser).
-- `sourceSchemaText`: the text of the same specification.
+- The `sourceSchemaText` prop: the text of the same specification.
 
-```tsx
-import { Playground } from '@codegena/playground-ui/playground';
-
-export function ApiPlayground({ graph, specificationText }) {
-  return <Playground graph={graph} sourceSchemaText={specificationText} />;
-}
-```
+<CodeExampleUseAsAReactComponentTsx />
 
 The editors run on Monaco, which needs its workers and features wired into your build. Codegena ships the
 wiring for two bundler families:
@@ -36,41 +39,6 @@ wiring for two bundler families:
 - **Vite.** Merge `createMonacoViteConfig()` from `@codegena/ui-unified/monaco-vite` into your Vite config, and
   import `@codegena/ui-unified/monaco-workers` once before the Playground mounts.
 
-export const webpackConfigExample = `import {
-  getMonacoBootstrapPath,
-  monacoFeatureRule,
-  monacoOptions,
-} from '@codegena/ui-unified/monaco-webpack';
-import MonacoWebpackPlugin from 'monaco-editor-webpack-plugin';
-
-export default {
-  // ...the rest of your config
-  resolve: {
-    alias: {
-      'monaco-editor/esm/vs/editor/editor.main.js$': getMonacoBootstrapPath(import.meta.dirname),
-    },
-  },
-  module: { rules: [monacoFeatureRule] },
-  plugins: [new MonacoWebpackPlugin(monacoOptions)],
-};`;
-
-export const webpackEntryExample = `import { initializeMonaco } from '@codegena/ui-unified/monaco-bootstrap';
-
-initializeMonaco();
-
-// ...then render the Playground`;
-
-export const viteConfigExample = `import { createMonacoViteConfig } from '@codegena/ui-unified/monaco-vite';
-import { defineConfig, mergeConfig } from 'vite';
-
-export default mergeConfig(createMonacoViteConfig(), defineConfig({
-  // ...the rest of your config
-}));`;
-
-export const viteEntryExample = `import '@codegena/ui-unified/monaco-workers';
-
-// ...then render the Playground`;
-
 <DocsTabs
   ariaLabel="Monaco build setup"
   items={[
@@ -79,9 +47,9 @@ export const viteEntryExample = `import '@codegena/ui-unified/monaco-workers';
       value: 'webpack',
       content: <>
         <p><strong><code>rspack.config.ts</code></strong></p>
-        <CodeBlock language="typescript">{webpackConfigExample}</CodeBlock>
+        <CodeExampleWebpackConfigExampleTypescript />
         <p><strong><code>main.ts</code></strong></p>
-        <CodeBlock language="typescript">{webpackEntryExample}</CodeBlock>
+        <CodeExampleWebpackEntryExampleTypescript />
       </>,
     },
     {
@@ -89,9 +57,9 @@ export const viteEntryExample = `import '@codegena/ui-unified/monaco-workers';
       value: 'vite',
       content: <>
         <p><strong><code>vite.config.ts</code></strong></p>
-        <CodeBlock language="typescript">{viteConfigExample}</CodeBlock>
+        <CodeExampleViteConfigExampleTypescript />
         <p><strong><code>main.ts</code></strong></p>
-        <CodeBlock language="typescript">{viteEntryExample}</CodeBlock>
+        <CodeExampleViteEntryExampleTypescript />
       </>,
     },
   ]}
@@ -99,32 +67,11 @@ export const viteEntryExample = `import '@codegena/ui-unified/monaco-workers';
 
 ## Converting specs to graph right in browser
 
-You don't have to build the graph ahead of time. `@codegena/graph-core/conversion` converts a specification in
-the browser, so the Playground can open whatever specification your portal already serves.
+You don't have to build the graph ahead of time. The `@codegena/graph-core/conversion` module converts a specification
+in the browser, so the Playground can open whatever specification your portal already serves.
 
 Run the conversion in a Web Worker to keep the page responsive. The worker registers the visitors that generate
 code, and the page sends it the specification text and gets the graph back:
-
-export const conversionWorkerExample = `import { startGraphConversionWorker } from '@codegena/graph-core/conversion';
-import { TypescriptParserVisitor } from '@codegena/oas3-visitor-typescript';
-
-startGraphConversionWorker([new TypescriptParserVisitor()]);`;
-
-export const conversionPageExample = `import { convertSourceToGraphInWorker } from '@codegena/graph-core/conversion';
-import { Playground } from '@codegena/playground-ui/playground';
-
-const sourceText = await fetch('/specifications/api.json').then((response) => response.text());
-
-const graph = await convertSourceToGraphInWorker({
-  worker: new Worker(new URL('./conversion-worker.ts', import.meta.url), { type: 'module' }),
-  sourceFileId: 'api.json',
-  sourceText,
-});
-
-// <Playground
-//   graph={graph}
-//   sourceSchemaText={sourceText}
-// />`;
 
 <DocsTabs
   ariaLabel="In-browser conversion files"
@@ -132,20 +79,46 @@ const graph = await convertSourceToGraphInWorker({
     {
       label: 'conversion-worker.ts',
       value: 'worker',
-      content: <CodeBlock language="typescript">{conversionWorkerExample}</CodeBlock>,
+      content: <CodeExampleConversionWorkerExampleTypescript />,
     },
     {
       label: 'page.ts',
       value: 'page',
-      content: <CodeBlock language="typescript">{conversionPageExample}</CodeBlock>,
+      content: <CodeExampleConversionPageExampleTypescript />,
     },
   ]}
 />
 
-- `sourceFileId` names the specification in generated names and diagnostics, so keep it stable.
+- The `sourceFileId` option names the specification in generated names and diagnostics, so keep it stable.
 - Each call uses its worker once and terminates it when the conversion finishes or the `signal` aborts. Create a
   new worker for every conversion.
 - The specification never leaves the browser: only its text crosses the worker boundary.
+
+## Run as standalone or module-federation remote
+
+The Playground app also runs without the CLI: as a standalone web app, or as a Module Federation remote in your own
+host. Build it from source:
+
+<CodeExampleRunAsStandaloneOrModuleFederationRemoteBash />
+
+The build goes to `dist/apps/playground-mf-remote`. It's a static web app, so any static server that falls back to
+`index.html` can serve it:
+
+<CodeExampleRunAsStandaloneOrModuleFederationRemoteBash2 />
+
+The root address opens an example schema. To open your own specification, copy it into the build folder, for example
+as `api.json`, and open `http://localhost:8080/playground/%2Fapi.json`. The specification must come from the same
+origin as the Playground.
+
+The same build is a Module Federation remote: `remoteEntry.js` and `mf-manifest.json` describe
+`playground_mf_remote`, which exposes `./App`.
+
+See [Embedding](/core-features/playground/embedding#as-a-module-federation-remote)
+for how a host mounts it.
+
+The host has to serve the browser-service files of the build from its own origin:
+`service-worker.js`, `service-worker-companion.js`, `graph-search-api.js`, `specification-api.js`,
+`specification-conversion-worker.js` and the `services` folder.
 
 ## White labelling (coming soon)
 

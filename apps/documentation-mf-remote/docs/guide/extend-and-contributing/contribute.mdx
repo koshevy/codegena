@@ -2,6 +2,8 @@
 title: Contribute to the Codegena
 ---
 
+import CodeExamplePullRequestChecksSh from './code-examples/contribute-pull-request-checks-sh.md';
+
 Codegena is open to contributors of any experience level. To join, post a short message about yourself in
 [this discussion](https://github.com/koshevy/codegena/discussions/88).
 
@@ -18,10 +20,7 @@ Every pull request runs the [pull request workflow](https://github.com/koshevy/c
 CodeQL, Semgrep and `npm audit`, then `build`, `lint`, `test` and `e2e` for the affected projects. A pull
 request can't be merged until the workflow passes, so run the same Nx targets before you push:
 
-```sh
-# Run the workflow's Nx targets for the projects your branch affects
-npx nx affected --targets=build,lint,test,e2e --base=origin/master
-```
+<CodeExamplePullRequestChecksSh />
 
 To report a bug, open an [issue](https://github.com/koshevy/codegena/issues) with the smallest specification that
 reproduces it.

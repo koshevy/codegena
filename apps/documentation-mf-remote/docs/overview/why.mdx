@@ -4,7 +4,7 @@ sidebar_label: Why?
 ---
 
 import { DocsAlert, DocsIllustration, DocsTabs } from '@codegena/ui-unified/docs';
-import CodeBlock from '@theme/CodeBlock';
+import { DocumentationCodeBlock } from '../../src/code-block';
 
 import {
 apiRequestExample,
@@ -14,6 +14,10 @@ inlineObjectCompositionExample,
 import playgroundNavigation from './assets/playground-navigation.gif';
 import playgroundSearch from './assets/playground-search.png';
 import playgroundUiIntroduce from './assets/playground-ui-introduce.png';
+
+Right now, Codegena is the most powerful OpenAPI to TypeScript generator. See for yourself in [Comparisons](/overview/comparisons).
+
+## Motivation
 
 Generated code is hard to work with as a whole. It arrives as a bulk of files with no explanation: nothing links the source schema, its place in that schema, and the code that came out of it. No tool gives a complete view:
 
@@ -38,11 +42,11 @@ Codegena provides two things:
 
 We treat these two as inseparable. A generator that only maps source to result can't support such tooling. It needs an intermediate format that links:
 
-- the parsed semantics of JSON Schema and OpenAPI;
-- the syntax constructions of the source (JSON today, YAML soon);
-- the syntax constructions of the result;
-- file system nodes (files and directories);
-- logged payloads: warnings, errors and notes.
+- The parsed semantics of JSON Schema and OpenAPI.
+- The syntax constructions of the source (JSON today, YAML soon).
+- The syntax constructions of the result.
+- File system nodes (files and directories).
+- Logged payloads: warnings, errors and notes.
 
 <DocsIllustration
   ariaLabel="Playground structure"
@@ -67,7 +71,7 @@ All of these are bound together in a single graph. Two core libraries implement 
 
 | Package | What it does |
 | --- | --- |
-| [`@codegena/oas3-core`](https://www.npmjs.com/package/@codegena/oas3-core) | The semantic layer. Defines its two key concepts: `TransitiveNode` (parsed schema semantics) and `UltimateParserVisitorResult` (generated code). Provides `SchemaConvertorAbstract` and `UltimateParser` as an intermediate implementation. The ultimate implementation comes from `@codegena/oas3-visitor-typescript` or from your own custom one. Also provides the logger and other shared functionality. |
+| [`@codegena/oas3-core`](https://www.npmjs.com/package/@codegena/oas3-core) | The semantic layer. Defines its two key concepts: `TransitiveNode` (parsed schema semantics) and `UltimateParserVisitorResult` (generated code). Provides `SchemaConvertorAbstract` and `UltimateParser` as an intermediate implementation. The ultimate implementation comes from `@codegena/oas3-typescript` or from your own custom one. Also provides the logger and other shared functionality. |
 | [`@codegena/graph-core`](https://www.npmjs.com/package/@codegena/graph-core) | Ties the parts together with the final results of code generation. |
 
 Plugins integrate with these two packages. Every extended generation result becomes part of the same cross-connected graph.
@@ -97,7 +101,7 @@ They refer back to themselves. A naive generator handles each case alone. Combin
           Codegena puts the seven types in that cycle in one file and
           imports <code>ZeroLevel</code> and <code>EighthLevel</code> from separate files.
         </p>
-        <CodeBlock language="typescript">{firstLevelExample}</CodeBlock>
+        <DocumentationCodeBlock language="typescript">{firstLevelExample}</DocumentationCodeBlock>
       </>,
     },
     {
@@ -111,7 +115,7 @@ They refer back to themselves. A naive generator handles each case alone. Combin
           type combines those rules with <code>&amp;</code>. The two properties
           the schema forbids appear as optional <code>never</code> fields.
         </p>
-        <CodeBlock language="typescript">{inlineObjectCompositionExample}</CodeBlock>
+        <DocumentationCodeBlock language="typescript">{inlineObjectCompositionExample}</DocumentationCodeBlock>
       </>,
     },
     {
@@ -125,7 +129,7 @@ They refer back to themselves. A naive generator handles each case alone. Combin
           values. For request IDs and timestamps, it uses template literal
           types to describe the patterns those strings can match.
         </p>
-        <CodeBlock language="typescript">{apiRequestExample}</CodeBlock>
+        <DocumentationCodeBlock language="typescript">{apiRequestExample}</DocumentationCodeBlock>
       </>,
     },
   ]}
@@ -135,9 +139,9 @@ They refer back to themselves. A naive generator handles each case alone. Combin
 
 The Playground is the first UI built on the graph, and it answers the problems listed at the top. It lets you:
 
-- navigate between items and imports;
-- reveal the relations between them;
-- use detailed search.
+- Navigate between items and imports.
+- Reveal the relations between them.
+- Use detailed search.
 
 <DocsIllustration
   ariaLabel="Playground navigation"

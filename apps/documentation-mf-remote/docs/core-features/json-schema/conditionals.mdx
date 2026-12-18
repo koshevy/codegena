@@ -6,44 +6,20 @@ slug: /core-features/json-schema/conditionals
 
 import { DocsAlert } from '@codegena/ui-unified/docs';
 
-import { SchemaOutputTabs } from '@site/src/schema-output-tabs';
+import CodeExampleOverviewJson from './code-examples/conditionals-overview-json.md';
+import CodeExampleOverviewTypescript from './code-examples/conditionals-overview-typescript.md';
+import CodeExampleASelectableGenericJson from './code-examples/conditionals-a-selectable-generic-json.md';
+import CodeExampleASelectableGenericTypescript from './code-examples/conditionals-a-selectable-generic-typescript.md';
+import CodeExampleASelectableGenericTypescript2 from './code-examples/conditionals-a-selectable-generic-typescript-2.md';
+import { SchemaOutputTabs } from '../../../src/schema-output-tabs';
 
-The [if](https://json-schema.org/understanding-json-schema/reference/conditionals#ifthenelse), [then](https://json-schema.org/understanding-json-schema/reference/conditionals#ifthenelse) and [else](https://json-schema.org/understanding-json-schema/reference/conditionals#ifthenelse) keywords make part of a schema depend on a value. Codegena turns them into a union of two
-variants: one where the condition holds and `then` applies, and one where it does not and `else` applies.
+The [if](https://json-schema.org/understanding-json-schema/reference/conditionals#ifthenelse), [then](https://json-schema.org/understanding-json-schema/reference/conditionals#ifthenelse) and [else](https://json-schema.org/understanding-json-schema/reference/conditionals#ifthenelse) keywords make part of a schema depend on a value.
+Codegena turns them into a union of two variants: one where the condition holds and `then` applies,
+and one where it does not and `else` applies.
 
 <SchemaOutputTabs>
-
-```json
-{
-  "Delivery": {
-    "type": "object",
-    "required": ["method"],
-    "properties": {
-      "method": { "enum": ["pickup", "courier"] },
-      "address": { "type": "string" },
-      "store": { "type": "string" }
-    },
-    "if": { "properties": { "method": { "const": "courier" } } },
-    "then": { "required": ["address"] },
-    "else": { "required": ["store"] }
-  }
-}
-```
-
-```typescript
-export type Delivery =
-  | {
-      method: 'courier';
-      address: string;
-      store?: string;
-    }
-  | {
-      method: 'pickup';
-      address?: string;
-      store: string;
-    };
-```
-
+  <CodeExampleOverviewJson />
+  <CodeExampleOverviewTypescript />
 </SchemaOutputTabs>
 
 The condition narrows the first variant to `method: 'courier'`. The second variant gets what is left after
@@ -66,75 +42,14 @@ The option `useConditionalIfThenElseDeclaration` emits a generic declaration ins
 </DocsAlert>
 
 <SchemaOutputTabs>
-
-```json
-{
-  "title": "Delivery",
-  "type": "object",
-  "required": ["method"],
-  "properties": { "method": { "enum": ["courier", "pickup"] } },
-  "if": { "properties": { "method": { "const": "courier" } } },
-  "then": { "required": ["address"], "properties": { "address": { "type": "string" } } },
-  "else": { "required": ["store"], "properties": { "store": { "type": "string" } } }
-}
-```
-
-```typescript
-/**
- * ## Delivery
- */
-export type Delivery<
-  TPart extends 'base' | 'if' | 'then' | 'else' | 'result',
-  TRealPart extends Delivery<'base', TRealPart> = {
-    method: 'courier' | 'pickup';
-  },
-> = TPart extends 'base'
-  ? {
-      method: 'courier' | 'pickup';
-    }
-  : TPart extends 'if'
-    ? {
-        method?: 'courier';
-      }
-    : TPart extends 'then'
-      ? {
-          address: string;
-        }
-      : TPart extends 'else'
-        ? {
-            store: string;
-          }
-        : TPart extends 'result'
-          ? ConditionalResultType<
-              Delivery<'base', TRealPart>,
-              TRealPart,
-              Delivery<'if', TRealPart>,
-              Delivery<'then', TRealPart>,
-              Delivery<'else', TRealPart>
-            >
-          : never;
-
-type ConditionalResultType<
-  TBasePart,
-  TRealPart extends TBasePart,
-  TConditionPart,
-  TPositiveCase,
-  TNegativeCase,
-> = TRealPart & (TRealPart extends TConditionPart ? TPositiveCase : TNegativeCase);
-```
-
+  <CodeExampleASelectableGenericJson />
+  <CodeExampleASelectableGenericTypescript />
 </SchemaOutputTabs>
 
 The first argument selects a part. With `result`, the second argument is the actual shape of the value, and
 the matching branch is added to it:
 
-```typescript
-type CourierDelivery = Delivery<'result', { method: 'courier' }>;
-// { method: 'courier' } & { address: string }
-
-type PickupDelivery = Delivery<'result', { method: 'pickup' }>;
-// { method: 'pickup' } & { store: string }
-```
+<CodeExampleASelectableGenericTypescript2 />
 
 ## Related
 

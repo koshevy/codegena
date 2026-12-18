@@ -3,7 +3,9 @@ title: Search
 slug: /core-features/graph/search
 ---
 
-`@codegena/graph-search-core` indexes a graph payload together with its source specification and answers
+import CodeExampleLocalOrInTheBackgroundTypescript from './code-examples/search-local-or-in-the-background-typescript.md';
+
+The `@codegena/graph-search-core` package indexes a graph payload together with its source specification and answers
 queries in the browser. It finds files, directories, declarations, warnings and text in the specification
 itself.
 
@@ -26,18 +28,7 @@ Recently visited items rank higher. Visit history is scoped to one specification
 - **Background search.** For large graphs, a search handler runs behind the PWA service worker and is called
   over a virtual HTTP route with `GraphSearchClient`. The page never blocks while indexing.
 
-```typescript
-import { GraphPayloadMiniSearch, VisitHistory } from '@codegena/graph-search-core';
-
-const history = new VisitHistory(graph, ownerSpecId);
-history.start();
-
-const search = new GraphPayloadMiniSearch(graph, history, {
-  sourceSpecification: { fileName: 'schema.jsonc', text: sourceText },
-});
-
-const { suggestions, isTruncated } = search.getSearchSuggestions('ApiRequest');
-```
+<CodeExampleLocalOrInTheBackgroundTypescript />
 
 The engine only returns suggestions. What happens when one is chosen is up to the host, which keeps it reusable
 outside the Playground.

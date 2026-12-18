@@ -4,6 +4,8 @@ title: Testing and Quality Assurance
 
 import { DocsAlert } from '@codegena/ui-unified/docs';
 
+import CodeExampleChecksInCiSh from './code-examples/testing-and-quality-assurance-checks-in-ci-sh.md';
+
 Codegena's testing policy is to
 [grow features through tests](https://github.com/koshevy/codegena/blob/codegena-4.x/CODE_STYLE.md#-grow-features-through-tests). Every feature starts with a failing
 test that describes the expected behavior, and the test stays as regression coverage. Every UI bug is reproduced by a
@@ -21,7 +23,7 @@ builds on it. Together they catch many human mistakes while the code is still be
 forgotten `return`, or an `any` that hides a wrong type.
 
 Lint runs in every pull request for the affected projects, and turning a rule off requires
-[explicit approval](https://github.com/koshevy/codegena/blob/codegena-4.x/CODE_STYLE.md#rule-76).
+[explicit approval](https://github.com/koshevy/codegena/blob/codegena-4.x/CODE_STYLE.md#rule-77).
 
 <DocsAlert severity="info">
   We believe that strict type safety is an important first step toward robust services.
@@ -34,23 +36,14 @@ change affects. A separate job tests the site in Safari on an iPhone 17 simulato
 
 Some checks are not part of this workflow and run on demand:
 
-```sh
-# Test the published CLI on Windows Node.js
-npm exec -- nx run cli-delivery-e2e:e2e --dontSkipTestsForWindows=true --testNamePattern=PUB-02
-
-# Test the site's server rendering
-npm exec -- nx run landing-mf-host-e2e:e2e-ssr
-
-# Audit the site with Lighthouse
-npm exec -- nx run landing-mf-host-e2e:e2e-quality
-```
+<CodeExampleChecksInCiSh />
 
 ## E2E applications
 
 | Application | What it tests | Technologies |
 | --- | --- | --- |
 | [cli-delivery-e2e](https://github.com/koshevy/codegena/tree/codegena-4.x/apps/cli-delivery-e2e) | The published CLI and plugins, from installation to compiled code | Jest, Docker Compose, Verdaccio; Wine for Windows |
-| [oas3-visitor-typescript-e2e](https://github.com/koshevy/codegena/tree/codegena-4.x/apps/oas3-visitor-typescript-e2e) | The library and CLI under their alternative npm names | Jest |
+| [oas3-typescript-e2e](https://github.com/koshevy/codegena/tree/codegena-4.x/apps/oas3-typescript-e2e) | The library and CLI under the canonical and alternate npm names | Jest |
 | [ui-unified-e2e](https://github.com/koshevy/codegena/tree/codegena-4.x/apps/ui-unified-e2e) | Shared UI components | Playwright, Storybook |
 | [playground-ui-e2e](https://github.com/koshevy/codegena/tree/codegena-4.x/apps/playground-ui-e2e) | Playground workflows: editors, graph, file list and panels | Playwright, Storybook |
 | [playground-mf-remote-e2e](https://github.com/koshevy/codegena/tree/codegena-4.x/apps/playground-mf-remote-e2e) | The Playground app, also when opened from the CLI | Playwright on desktop and emulated iPhone 15 |
@@ -62,7 +55,7 @@ npm exec -- nx run landing-mf-host-e2e:e2e-quality
 A `TESTCASES.md` file lists a project's test cases, each with a priority from P0 to P2 and a status, so planned but
 missing coverage is visible too. The browser E2E apps use it for user journeys, and libraries can use it for any kind of test:
 the [PWA catalog](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/pwa/TESTCASES.md) covers routing and service workers with unit and browser tests. The
-TypeScript generator keeps its cases in [USECASES.md](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-visitor-typescript/USECASES.md).
+TypeScript generator keeps its cases in [USECASES.md](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-typescript/USECASES.md).
 
 When behavior changes, the matching catalog must be updated with it.
 
@@ -71,7 +64,7 @@ These architecture decision records explain the policy:
 - [Develop features test-first across the testing pyramid](https://github.com/koshevy/codegena/blob/codegena-4.x/adr/011-develop-features-test-first-across-the-testing-pyramid.md)
 - [Test composed browser UI through Storybook and Playwright](https://github.com/koshevy/codegena/blob/codegena-4.x/adr/008-test-composed-ui-through-storybook-and-playwright.md)
 - [Classify browser tests by schema scenario and workflow](https://github.com/koshevy/codegena/blob/codegena-4.x/apps/playground-ui-e2e/adr/001-classify-browser-tests-by-scenario-and-workflow.md)
-- [Audit generation with topology-based use cases](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-visitor-typescript/adr/005-audit-generation-with-topology-based-use-cases.md)
+- [Audit generation with topology-based use cases](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-typescript/adr/005-audit-generation-with-topology-based-use-cases.md)
 
 ## Report a bug
 

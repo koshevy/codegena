@@ -5,7 +5,14 @@ slug: /core-features/json-schema/unions
 
 import { DocsAlert, DocsInlineCode } from '@codegena/ui-unified/docs';
 
-import { SchemaOutputTabs } from '@site/src/schema-output-tabs';
+import CodeExampleSeveralTypesInTypeJson from './code-examples/unions-several-types-in-type-json.md';
+import CodeExampleSeveralTypesInTypeTypescript from './code-examples/unions-several-types-in-type-typescript.md';
+import CodeExampleAnyofJson from './code-examples/unions-anyof-json.md';
+import CodeExampleAnyofTypescript from './code-examples/unions-anyof-typescript.md';
+import CodeExampleOneofJson from './code-examples/unions-oneof-json.md';
+import CodeExampleOneofTypescript from './code-examples/unions-oneof-typescript.md';
+import CodeExampleOneofTypescript2 from './code-examples/unions-oneof-typescript-2.md';
+import { SchemaOutputTabs } from '../../../src/schema-output-tabs';
 
 JSON Schema has three ways to say "one of several types": an array in [type](https://json-schema.org/understanding-json-schema/reference/type), [anyOf](https://json-schema.org/understanding-json-schema/reference/combining#anyOf) and [oneOf](https://json-schema.org/understanding-json-schema/reference/combining#oneOf).
 All three become TypeScript unions, but `oneOf` needs more care.
@@ -13,15 +20,8 @@ All three become TypeScript unions, but `oneOf` needs more care.
 ## Several types in `type`
 
 <SchemaOutputTabs>
-
-```json
-{ "Id": { "type": ["string", "integer"] } }
-```
-
-```typescript
-export type Id = number | string;
-```
-
+  <CodeExampleSeveralTypesInTypeJson />
+  <CodeExampleSeveralTypesInTypeTypescript />
 </SchemaOutputTabs>
 
 ## `anyOf`
@@ -30,28 +30,8 @@ The `anyOf` keyword allows a value that matches one or more branches. That is ex
 branches are kept as they are. Identical branches appear once.
 
 <SchemaOutputTabs>
-
-```json
-{
-  "Contact": {
-    "anyOf": [
-      { "type": "object", "required": ["email"], "properties": { "email": { "type": "string" } } },
-      { "type": "object", "required": ["phone"], "properties": { "phone": { "type": "string" } } }
-    ]
-  }
-}
-```
-
-```typescript
-export type Contact =
-  | {
-      email: string;
-    }
-  | {
-      phone: string;
-    };
-```
-
+  <CodeExampleAnyofJson />
+  <CodeExampleAnyofTypescript />
 </SchemaOutputTabs>
 
 ## `oneOf`
@@ -60,30 +40,8 @@ The `oneOf` keyword requires exactly one branch to match. A plain TypeScript uni
 both `radius` and `side`. Codegena makes inline branches exclude each other:
 
 <SchemaOutputTabs>
-
-```json
-{
-  "Shape": {
-    "oneOf": [
-      { "type": "object", "required": ["radius"], "properties": { "radius": { "type": "number" } } },
-      { "type": "object", "required": ["side"], "properties": { "side": { "type": "number" } } }
-    ]
-  }
-}
-```
-
-```typescript
-export type Shape =
-  | {
-      radius: number;
-      side?: never;
-    }
-  | {
-      side: number;
-      radius?: never;
-    };
-```
-
+  <CodeExampleOneofJson />
+  <CodeExampleOneofTypescript />
 </SchemaOutputTabs>
 
 Branches that are named references, such as `oneOf: [{ $ref: Circle }, { $ref: Square }]`, stay readable by
@@ -99,17 +57,7 @@ default: `Circle | Square`.
 
 With `completeOpposition`, the referenced version becomes:
 
-```typescript
-export type NamedShape =
-  | {
-      radius: number;
-      side?: never;
-    }
-  | {
-      side: number;
-      radius?: never;
-    };
-```
+<CodeExampleOneofTypescript2 />
 
 ## Shared parts
 

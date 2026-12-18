@@ -3,6 +3,8 @@ title: Language visitors
 slug: /core-features/architecture/language-visitors
 ---
 
+import CodeExampleSeveralVisitorsInOneRunTypescript from './code-examples/language-visitors-several-visitors-in-one-run-typescript.md';
+
 The part of Codegena that writes code is a **visitor**: an object that receives transitive nodes and returns
 code for them. [UltimateParser](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-core/ultimate-parser/ultimate-parser.ts#L32) in `@codegena/oas3-core` walks the nodes, contains cycles, and asks the
 visitor to render each one.
@@ -40,33 +42,26 @@ contract.
 
 ## Inside the TypeScript visitor
 
-The TypeScript implementation, [TypescriptParserVisitor](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-visitor-typescript/src/typescript-parser-visitor.ts#L40), is itself a chain of small visitor functions, tried in order: OpenAPI document,
-operation, request, response, response headers, content, `not`, `const`/`enum`, `if`, multi-type, `oneOf`/
-`anyOf`/`allOf`, reference, array, boolean, number, null, string and object. The first one that accepts a node
-renders it. Code is built as a TypeScript AST and printed at the end, then formatted.
+The TypeScript implementation, [TypescriptParserVisitor](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-typescript/src/typescript-parser-visitor.ts#L40), is itself a chain of small visitor functions,
+tried in order: OpenAPI document, operation, request, response, response headers, content, `not`, `const`/`enum`,
+`if`, multi-type, `oneOf`/`anyOf`/`allOf`, reference, array, boolean, number, null, string and object.
+The first one that accepts a node renders it. Code is built as a TypeScript AST and printed at the end, then formatted.
 
-The source of [these visitor functions](https://github.com/koshevy/codegena/tree/codegena-4.x/packages/oas3-visitor-typescript/src/visitors) is on GitHub.
+The source of [these visitor functions](https://github.com/koshevy/codegena/tree/codegena-4.x/packages/oas3-typescript/src/visitors) is on GitHub.
 
 ## Several visitors in one run
 
-The main exported function of `@codegena/oas3-visitor-typescript` is
-[jsonSchemaToTypescript](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-visitor-typescript/src/json-schema-to-typescript.ts#L21). It reads a schema and returns the generated files.
+The main exported function of `@codegena/oas3-typescript` is
+[jsonSchemaToTypescript](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-typescript/src/json-schema-to-typescript.ts#L21). It reads a schema and returns the generated files.
 It always runs the TypeScript visitor, and you can pass extra visitors after the schema props:
 
-```typescript
-import { jsonSchemaToTypescript } from '@codegena/oas3-visitor-typescript';
+<CodeExampleSeveralVisitorsInOneRunTypescript />
 
-const files = await jsonSchemaToTypescript(
-  { jsoncTextData, srcFileId: 'api.json', mode: 'separateFiles' },
-  [new MyVisitor()],
-);
-```
-
-The extra visitors render the same transitive nodes, and a visitor can receive the TypeScript results first, through `setPrimaryGroups`, to link to them. This is how
-[plugins](/core-features/architecture/plugins) work.
+The extra visitors render the same transitive nodes, and a visitor can receive the TypeScript results first,
+through `setPrimaryGroups`, to link to them. This is how [plugins](/core-features/architecture/plugins) work.
 
 For a smaller implementation example, see
-[TypescriptTypeguardParserVisitor](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-visitor-typescript-plugins/ajv-validators/typescript-typeguard-parser-visitor.ts#L51)
+[TypescriptTypeguardParserVisitor](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-typescript-plugin-ajv/src/typescript-typeguard-parser-visitor.ts#L51)
 from the AJV validators plugin. It implements the same contract and links its guards to the TypeScript results.
 
 ## Related

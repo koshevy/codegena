@@ -4,11 +4,252 @@ title: Comparisons
 
 import { ComparisonStatus, DocsAlert, DocsInlineCode } from '@codegena/ui-unified/docs';
 
+import CodeExampleTextPatternsAsLiteralTypesSourceSchemaJson from './code-examples/comparisons/text-patterns-as-literal-types/source-schema-json.md';
+import CodeExampleTextPatternsAsLiteralTypesCodegenaTypescript from './code-examples/comparisons/text-patterns-as-literal-types/codegena-typescript.md';
+import CodeExampleTextPatternsAsLiteralTypesOpenapiTypescript from './code-examples/comparisons/text-patterns-as-literal-types/openapi-typescript.md';
+import CodeExampleTextPatternsAsLiteralTypesOrvalTypescript from './code-examples/comparisons/text-patterns-as-literal-types/orval-typescript.md';
+import CodeExampleTextPatternsAsLiteralTypesHeyApiTypescript from './code-examples/comparisons/text-patterns-as-literal-types/hey-api-typescript.md';
+import CodeExampleTextPatternsAsLiteralTypesKubbTypescript from './code-examples/comparisons/text-patterns-as-literal-types/kubb-typescript.md';
+import CodeExampleTextPatternsAsLiteralTypesOpenapiGeneratorTypescript from './code-examples/comparisons/text-patterns-as-literal-types/openapi-generator-typescript.md';
+import CodeExampleTextPatternsAsLiteralTypesJsonSchemaToTypescript from './code-examples/comparisons/text-patterns-as-literal-types/json-schema-to-typescript.md';
+import CodeExampleTextPatternsAsLiteralTypesQuicktypeTypescript from './code-examples/comparisons/text-patterns-as-literal-types/quicktype-typescript.md';
+import CodeExampleArrayTuplesSourceSchemaJson from './code-examples/comparisons/array-tuples/source-schema-json.md';
+import CodeExampleArrayTuplesCodegenaTypescript from './code-examples/comparisons/array-tuples/codegena-typescript.md';
+import CodeExampleArrayTuplesOpenapiTypescript from './code-examples/comparisons/array-tuples/openapi-typescript.md';
+import CodeExampleArrayTuplesOrvalTypescript from './code-examples/comparisons/array-tuples/orval-typescript.md';
+import CodeExampleArrayTuplesHeyApiTypescript from './code-examples/comparisons/array-tuples/hey-api-typescript.md';
+import CodeExampleArrayTuplesKubbTypescript from './code-examples/comparisons/array-tuples/kubb-typescript.md';
+import CodeExampleArrayTuplesOpenapiGeneratorTypescript from './code-examples/comparisons/array-tuples/openapi-generator-typescript.md';
+import CodeExampleArrayTuplesJsonSchemaToTypescript from './code-examples/comparisons/array-tuples/json-schema-to-typescript.md';
+import CodeExampleArrayTuplesQuicktypeTypescript from './code-examples/comparisons/array-tuples/quicktype-typescript.md';
+import CodeExampleExtraAndPatternedKeysSourceSchemaJson from './code-examples/comparisons/extra-and-patterned-keys/source-schema-json.md';
+import CodeExampleExtraAndPatternedKeysCodegenaTypescript from './code-examples/comparisons/extra-and-patterned-keys/codegena-typescript.md';
+import CodeExampleExtraAndPatternedKeysOpenapiTypescript from './code-examples/comparisons/extra-and-patterned-keys/openapi-typescript.md';
+import CodeExampleExtraAndPatternedKeysOrvalTypescript from './code-examples/comparisons/extra-and-patterned-keys/orval-typescript.md';
+import CodeExampleExtraAndPatternedKeysHeyApiTypescript from './code-examples/comparisons/extra-and-patterned-keys/hey-api-typescript.md';
+import CodeExampleExtraAndPatternedKeysKubbTypescript from './code-examples/comparisons/extra-and-patterned-keys/kubb-typescript.md';
+import CodeExampleExtraAndPatternedKeysOpenapiGeneratorTypescript from './code-examples/comparisons/extra-and-patterned-keys/openapi-generator-typescript.md';
+import CodeExampleExtraAndPatternedKeysJsonSchemaToTypescript from './code-examples/comparisons/extra-and-patterned-keys/json-schema-to-typescript.md';
+import CodeExampleExtraAndPatternedKeysQuicktypeTypescript from './code-examples/comparisons/extra-and-patterned-keys/quicktype-typescript.md';
+import CodeExampleExtendingNamedObjectsSourceSchemaJson from './code-examples/comparisons/extending-named-objects/source-schema-json.md';
+import CodeExampleExtendingNamedObjectsCodegenaTypescript from './code-examples/comparisons/extending-named-objects/codegena-typescript.md';
+import CodeExampleExtendingNamedObjectsOpenapiTypescript from './code-examples/comparisons/extending-named-objects/openapi-typescript.md';
+import CodeExampleExtendingNamedObjectsOrvalTypescript from './code-examples/comparisons/extending-named-objects/orval-typescript.md';
+import CodeExampleExtendingNamedObjectsHeyApiTypescript from './code-examples/comparisons/extending-named-objects/hey-api-typescript.md';
+import CodeExampleExtendingNamedObjectsKubbTypescript from './code-examples/comparisons/extending-named-objects/kubb-typescript.md';
+import CodeExampleExtendingNamedObjectsOpenapiGeneratorTypescript from './code-examples/comparisons/extending-named-objects/openapi-generator-typescript.md';
+import CodeExampleExtendingNamedObjectsJsonSchemaToTypescript from './code-examples/comparisons/extending-named-objects/json-schema-to-typescript.md';
+import CodeExampleExtendingNamedObjectsQuicktypeTypescript from './code-examples/comparisons/extending-named-objects/quicktype-typescript.md';
+import CodeExampleDependentPropertiesSourceSchemaJson from './code-examples/comparisons/dependent-properties/source-schema-json.md';
+import CodeExampleDependentPropertiesCodegenaTypescript from './code-examples/comparisons/dependent-properties/codegena-typescript.md';
+import CodeExampleDependentPropertiesOpenapiTypescript from './code-examples/comparisons/dependent-properties/openapi-typescript.md';
+import CodeExampleDependentPropertiesOrvalTypescript from './code-examples/comparisons/dependent-properties/orval-typescript.md';
+import CodeExampleDependentPropertiesHeyApiTypescript from './code-examples/comparisons/dependent-properties/hey-api-typescript.md';
+import CodeExampleDependentPropertiesKubbTypescript from './code-examples/comparisons/dependent-properties/kubb-typescript.md';
+import CodeExampleDependentPropertiesOpenapiGeneratorTypescript from './code-examples/comparisons/dependent-properties/openapi-generator-typescript.md';
+import CodeExampleDependentPropertiesJsonSchemaToTypescript from './code-examples/comparisons/dependent-properties/json-schema-to-typescript.md';
+import CodeExampleDependentPropertiesQuicktypeTypescript from './code-examples/comparisons/dependent-properties/quicktype-typescript.md';
+import CodeExampleUnionSeveralTypesInTypeSourceSchemaJson from './code-examples/comparisons/union-several-types-in-type/source-schema-json.md';
+import CodeExampleUnionSeveralTypesInTypeCodegenaTypescript from './code-examples/comparisons/union-several-types-in-type/codegena-typescript.md';
+import CodeExampleUnionSeveralTypesInTypeOpenapiTypescript from './code-examples/comparisons/union-several-types-in-type/openapi-typescript.md';
+import CodeExampleUnionSeveralTypesInTypeOrvalTypescript from './code-examples/comparisons/union-several-types-in-type/orval-typescript.md';
+import CodeExampleUnionSeveralTypesInTypeHeyApiTypescript from './code-examples/comparisons/union-several-types-in-type/hey-api-typescript.md';
+import CodeExampleUnionSeveralTypesInTypeKubbTypescript from './code-examples/comparisons/union-several-types-in-type/kubb-typescript.md';
+import CodeExampleUnionSeveralTypesInTypeOpenapiGeneratorTypescript from './code-examples/comparisons/union-several-types-in-type/openapi-generator-typescript.md';
+import CodeExampleUnionSeveralTypesInTypeJsonSchemaToTypescript from './code-examples/comparisons/union-several-types-in-type/json-schema-to-typescript.md';
+import CodeExampleUnionSeveralTypesInTypeQuicktypeTypescript from './code-examples/comparisons/union-several-types-in-type/quicktype-typescript.md';
+import CodeExampleUnionAnyofSourceSchemaJson from './code-examples/comparisons/union-anyof/source-schema-json.md';
+import CodeExampleUnionAnyofCodegenaTypescript from './code-examples/comparisons/union-anyof/codegena-typescript.md';
+import CodeExampleUnionAnyofOpenapiTypescript from './code-examples/comparisons/union-anyof/openapi-typescript.md';
+import CodeExampleUnionAnyofOrvalTypescript from './code-examples/comparisons/union-anyof/orval-typescript.md';
+import CodeExampleUnionAnyofHeyApiTypescript from './code-examples/comparisons/union-anyof/hey-api-typescript.md';
+import CodeExampleUnionAnyofKubbTypescript from './code-examples/comparisons/union-anyof/kubb-typescript.md';
+import CodeExampleUnionAnyofOpenapiGeneratorTypescript from './code-examples/comparisons/union-anyof/openapi-generator-typescript.md';
+import CodeExampleUnionAnyofJsonSchemaToTypescript from './code-examples/comparisons/union-anyof/json-schema-to-typescript.md';
+import CodeExampleUnionAnyofQuicktypeTypescript from './code-examples/comparisons/union-anyof/quicktype-typescript.md';
+import CodeExampleUnionOneofSourceSchemaJson from './code-examples/comparisons/union-oneof/source-schema-json.md';
+import CodeExampleUnionOneofCodegenaTypescript from './code-examples/comparisons/union-oneof/codegena-typescript.md';
+import CodeExampleUnionOneofOpenapiTypescript from './code-examples/comparisons/union-oneof/openapi-typescript.md';
+import CodeExampleUnionOneofOrvalTypescript from './code-examples/comparisons/union-oneof/orval-typescript.md';
+import CodeExampleUnionOneofHeyApiTypescript from './code-examples/comparisons/union-oneof/hey-api-typescript.md';
+import CodeExampleUnionOneofKubbTypescript from './code-examples/comparisons/union-oneof/kubb-typescript.md';
+import CodeExampleUnionOneofOpenapiGeneratorTypescript from './code-examples/comparisons/union-oneof/openapi-generator-typescript.md';
+import CodeExampleUnionOneofJsonSchemaToTypescript from './code-examples/comparisons/union-oneof/json-schema-to-typescript.md';
+import CodeExampleUnionOneofQuicktypeTypescript from './code-examples/comparisons/union-oneof/quicktype-typescript.md';
+import CodeExampleIntersectionInlineBranchesMergeIntoOneTypeSourceSchemaJson from './code-examples/comparisons/intersection-inline-branches-merge-into-one-type/source-schema-json.md';
+import CodeExampleIntersectionInlineBranchesMergeIntoOneTypeCodegenaTypescript from './code-examples/comparisons/intersection-inline-branches-merge-into-one-type/codegena-typescript.md';
+import CodeExampleIntersectionInlineBranchesMergeIntoOneTypeOpenapiTypescript from './code-examples/comparisons/intersection-inline-branches-merge-into-one-type/openapi-typescript.md';
+import CodeExampleIntersectionInlineBranchesMergeIntoOneTypeOrvalTypescript from './code-examples/comparisons/intersection-inline-branches-merge-into-one-type/orval-typescript.md';
+import CodeExampleIntersectionInlineBranchesMergeIntoOneTypeHeyApiTypescript from './code-examples/comparisons/intersection-inline-branches-merge-into-one-type/hey-api-typescript.md';
+import CodeExampleIntersectionInlineBranchesMergeIntoOneTypeKubbTypescript from './code-examples/comparisons/intersection-inline-branches-merge-into-one-type/kubb-typescript.md';
+import CodeExampleIntersectionInlineBranchesMergeIntoOneTypeOpenapiGeneratorTypescript from './code-examples/comparisons/intersection-inline-branches-merge-into-one-type/openapi-generator-typescript.md';
+import CodeExampleIntersectionInlineBranchesMergeIntoOneTypeJsonSchemaToTypescript from './code-examples/comparisons/intersection-inline-branches-merge-into-one-type/json-schema-to-typescript.md';
+import CodeExampleIntersectionInlineBranchesMergeIntoOneTypeQuicktypeTypescript from './code-examples/comparisons/intersection-inline-branches-merge-into-one-type/quicktype-typescript.md';
+import CodeExampleIntersectionNamedBasesStayNamedSourceSchemaJson from './code-examples/comparisons/intersection-named-bases-stay-named/source-schema-json.md';
+import CodeExampleIntersectionNamedBasesStayNamedCodegenaTypescript from './code-examples/comparisons/intersection-named-bases-stay-named/codegena-typescript.md';
+import CodeExampleIntersectionNamedBasesStayNamedOpenapiTypescript from './code-examples/comparisons/intersection-named-bases-stay-named/openapi-typescript.md';
+import CodeExampleIntersectionNamedBasesStayNamedOrvalTypescript from './code-examples/comparisons/intersection-named-bases-stay-named/orval-typescript.md';
+import CodeExampleIntersectionNamedBasesStayNamedHeyApiTypescript from './code-examples/comparisons/intersection-named-bases-stay-named/hey-api-typescript.md';
+import CodeExampleIntersectionNamedBasesStayNamedKubbTypescript from './code-examples/comparisons/intersection-named-bases-stay-named/kubb-typescript.md';
+import CodeExampleIntersectionNamedBasesStayNamedOpenapiGeneratorTypescript from './code-examples/comparisons/intersection-named-bases-stay-named/openapi-generator-typescript.md';
+import CodeExampleIntersectionNamedBasesStayNamedJsonSchemaToTypescript from './code-examples/comparisons/intersection-named-bases-stay-named/json-schema-to-typescript.md';
+import CodeExampleIntersectionNamedBasesStayNamedQuicktypeText from './code-examples/comparisons/intersection-named-bases-stay-named/quicktype-text.md';
+import CodeExampleIntersectionHardCasesWithComplexObjectsCodegenaTypescript from './code-examples/comparisons/intersection-hard-cases-with-complex-objects/codegena-typescript.md';
+import CodeExampleIntersectionHardCasesWithComplexObjectsOpenapiTypescript from './code-examples/comparisons/intersection-hard-cases-with-complex-objects/openapi-typescript.md';
+import CodeExampleIntersectionHardCasesWithComplexObjectsOrvalTypescript from './code-examples/comparisons/intersection-hard-cases-with-complex-objects/orval-typescript.md';
+import CodeExampleIntersectionHardCasesWithComplexObjectsHeyApiTypescript from './code-examples/comparisons/intersection-hard-cases-with-complex-objects/hey-api-typescript.md';
+import CodeExampleIntersectionHardCasesWithComplexObjectsKubbTypescript from './code-examples/comparisons/intersection-hard-cases-with-complex-objects/kubb-typescript.md';
+import CodeExampleIntersectionHardCasesWithComplexObjectsOpenapiGeneratorTypescript from './code-examples/comparisons/intersection-hard-cases-with-complex-objects/openapi-generator-typescript.md';
+import CodeExampleIntersectionHardCasesWithComplexObjectsJsonSchemaToTypescript from './code-examples/comparisons/intersection-hard-cases-with-complex-objects/json-schema-to-typescript.md';
+import CodeExampleIntersectionHardCasesWithComplexObjectsQuicktypeText from './code-examples/comparisons/intersection-hard-cases-with-complex-objects/quicktype-text.md';
+import CodeExampleNegationSourceSchemaJson from './code-examples/comparisons/negation/source-schema-json.md';
+import CodeExampleNegationCodegenaTypescript from './code-examples/comparisons/negation/codegena-typescript.md';
+import CodeExampleNegationOpenapiTypescript from './code-examples/comparisons/negation/openapi-typescript.md';
+import CodeExampleNegationOrvalTypescript from './code-examples/comparisons/negation/orval-typescript.md';
+import CodeExampleNegationHeyApiTypescript from './code-examples/comparisons/negation/hey-api-typescript.md';
+import CodeExampleNegationKubbTypescript from './code-examples/comparisons/negation/kubb-typescript.md';
+import CodeExampleNegationOpenapiGeneratorTypescript from './code-examples/comparisons/negation/openapi-generator-typescript.md';
+import CodeExampleNegationJsonSchemaToTypescript from './code-examples/comparisons/negation/json-schema-to-typescript.md';
+import CodeExampleNegationQuicktypeTypescript from './code-examples/comparisons/negation/quicktype-typescript.md';
+import CodeExampleConditionalsSourceSchemaJson from './code-examples/comparisons/conditionals/source-schema-json.md';
+import CodeExampleConditionalsCodegenaTypescript from './code-examples/comparisons/conditionals/codegena-typescript.md';
+import CodeExampleConditionalsOpenapiTypescript from './code-examples/comparisons/conditionals/openapi-typescript.md';
+import CodeExampleConditionalsOrvalTypescript from './code-examples/comparisons/conditionals/orval-typescript.md';
+import CodeExampleConditionalsHeyApiTypescript from './code-examples/comparisons/conditionals/hey-api-typescript.md';
+import CodeExampleConditionalsKubbTypescript from './code-examples/comparisons/conditionals/kubb-typescript.md';
+import CodeExampleConditionalsOpenapiGeneratorTypescript from './code-examples/comparisons/conditionals/openapi-generator-typescript.md';
+import CodeExampleConditionalsJsonSchemaToTypescript from './code-examples/comparisons/conditionals/json-schema-to-typescript.md';
+import CodeExampleConditionalsQuicktypeTypescript from './code-examples/comparisons/conditionals/quicktype-typescript.md';
+import CodeExampleRecursionAndCyclesSourceSchemaJson from './code-examples/comparisons/recursion-and-cycles/source-schema-json.md';
+import CodeExampleRecursionAndCyclesCodegenaTypescript from './code-examples/comparisons/recursion-and-cycles/codegena-typescript.md';
+import CodeExampleRecursionAndCyclesOpenapiTypescript from './code-examples/comparisons/recursion-and-cycles/openapi-typescript.md';
+import CodeExampleRecursionAndCyclesOrvalTypescript from './code-examples/comparisons/recursion-and-cycles/orval-typescript.md';
+import CodeExampleRecursionAndCyclesHeyApiTypescript from './code-examples/comparisons/recursion-and-cycles/hey-api-typescript.md';
+import CodeExampleRecursionAndCyclesKubbTypescript from './code-examples/comparisons/recursion-and-cycles/kubb-typescript.md';
+import CodeExampleRecursionAndCyclesOpenapiGeneratorTypescript from './code-examples/comparisons/recursion-and-cycles/openapi-generator-typescript.md';
+import CodeExampleRecursionAndCyclesJsonSchemaToTypescript from './code-examples/comparisons/recursion-and-cycles/json-schema-to-typescript.md';
+import CodeExampleRecursionAndCyclesQuicktypeTypescript from './code-examples/comparisons/recursion-and-cycles/quicktype-typescript.md';
+import CodeExampleLongRecursionsCodegenaTypescript from './code-examples/comparisons/long-recursions/codegena-typescript.md';
+import CodeExampleLongRecursionsOpenapiTypescript from './code-examples/comparisons/long-recursions/openapi-typescript.md';
+import CodeExampleLongRecursionsOrvalTypescript from './code-examples/comparisons/long-recursions/orval-typescript.md';
+import CodeExampleLongRecursionsHeyApiTypescript from './code-examples/comparisons/long-recursions/hey-api-typescript.md';
+import CodeExampleLongRecursionsKubbTypescript from './code-examples/comparisons/long-recursions/kubb-typescript.md';
+import CodeExampleLongRecursionsOpenapiGeneratorTypescript from './code-examples/comparisons/long-recursions/openapi-generator-typescript.md';
+import CodeExampleLongRecursionsJsonSchemaToTypescript from './code-examples/comparisons/long-recursions/json-schema-to-typescript.md';
+import CodeExampleLongRecursionsQuicktypeText from './code-examples/comparisons/long-recursions/quicktype-text.md';
+import CodeExampleDynamicReferencesSourceSchemaJson from './code-examples/comparisons/dynamic-references/source-schema-json.md';
+import CodeExampleDynamicReferencesCodegenaTypescript from './code-examples/comparisons/dynamic-references/codegena-typescript.md';
+import CodeExampleDynamicReferencesOpenapiTypescript from './code-examples/comparisons/dynamic-references/openapi-typescript.md';
+import CodeExampleDynamicReferencesOrvalTypescript from './code-examples/comparisons/dynamic-references/orval-typescript.md';
+import CodeExampleDynamicReferencesHeyApiTypescript from './code-examples/comparisons/dynamic-references/hey-api-typescript.md';
+import CodeExampleDynamicReferencesKubbTypescript from './code-examples/comparisons/dynamic-references/kubb-typescript.md';
+import CodeExampleDynamicReferencesOpenapiGeneratorTypescript from './code-examples/comparisons/dynamic-references/openapi-generator-typescript.md';
+import CodeExampleDynamicReferencesJsonSchemaToTypescript from './code-examples/comparisons/dynamic-references/json-schema-to-typescript.md';
+import CodeExampleDynamicReferencesQuicktypeTypescript from './code-examples/comparisons/dynamic-references/quicktype-typescript.md';
+import CodeExampleRequestsForEveryContentTypeSourceOpenapiJson from './code-examples/comparisons/requests-for-every-content-type/source-openapi-json.md';
+import CodeExampleRequestsForEveryContentTypeCodegenaTypescript from './code-examples/comparisons/requests-for-every-content-type/codegena-typescript.md';
+import CodeExampleRequestsForEveryContentTypeOpenapiTypescript from './code-examples/comparisons/requests-for-every-content-type/openapi-typescript.md';
+import CodeExampleRequestsForEveryContentTypeOrvalTypescript from './code-examples/comparisons/requests-for-every-content-type/orval-typescript.md';
+import CodeExampleRequestsForEveryContentTypeHeyApiTypescript from './code-examples/comparisons/requests-for-every-content-type/hey-api-typescript.md';
+import CodeExampleRequestsForEveryContentTypeKubbTypescript from './code-examples/comparisons/requests-for-every-content-type/kubb-typescript.md';
+import CodeExampleRequestsForEveryContentTypeOpenapiGeneratorTypescript from './code-examples/comparisons/requests-for-every-content-type/openapi-generator-typescript.md';
+import CodeExampleResponsesForEveryStatusAndContentTypeSourceOpenapiJson from './code-examples/comparisons/responses-for-every-status-and-content-type/source-openapi-json.md';
+import CodeExampleResponsesForEveryStatusAndContentTypeCodegenaTypescript from './code-examples/comparisons/responses-for-every-status-and-content-type/codegena-typescript.md';
+import CodeExampleResponsesForEveryStatusAndContentTypeOpenapiTypescript from './code-examples/comparisons/responses-for-every-status-and-content-type/openapi-typescript.md';
+import CodeExampleResponsesForEveryStatusAndContentTypeOrvalTypescript from './code-examples/comparisons/responses-for-every-status-and-content-type/orval-typescript.md';
+import CodeExampleResponsesForEveryStatusAndContentTypeHeyApiTypescript from './code-examples/comparisons/responses-for-every-status-and-content-type/hey-api-typescript.md';
+import CodeExampleResponsesForEveryStatusAndContentTypeKubbTypescript from './code-examples/comparisons/responses-for-every-status-and-content-type/kubb-typescript.md';
+import CodeExampleResponsesForEveryStatusAndContentTypeOpenapiGeneratorTypescript from './code-examples/comparisons/responses-for-every-status-and-content-type/openapi-generator-typescript.md';
+import CodeExampleParametersAndHeadersSourceOpenapiJson from './code-examples/comparisons/parameters-and-headers/source-openapi-json.md';
+import CodeExampleParametersAndHeadersCodegenaTypescript from './code-examples/comparisons/parameters-and-headers/codegena-typescript.md';
+import CodeExampleParametersAndHeadersOpenapiTypescript from './code-examples/comparisons/parameters-and-headers/openapi-typescript.md';
+import CodeExampleParametersAndHeadersOrvalTypescript from './code-examples/comparisons/parameters-and-headers/orval-typescript.md';
+import CodeExampleParametersAndHeadersHeyApiTypescript from './code-examples/comparisons/parameters-and-headers/hey-api-typescript.md';
+import CodeExampleParametersAndHeadersKubbTypescript from './code-examples/comparisons/parameters-and-headers/kubb-typescript.md';
+import CodeExampleParametersAndHeadersOpenapiGeneratorTypescript from './code-examples/comparisons/parameters-and-headers/openapi-generator-typescript.md';
+import CodeExampleNullableSourceOpenapiJson from './code-examples/comparisons/nullable/source-openapi-json.md';
+import CodeExampleNullableCodegenaTypescript from './code-examples/comparisons/nullable/codegena-typescript.md';
+import CodeExampleNullableOpenapiTypescript from './code-examples/comparisons/nullable/openapi-typescript.md';
+import CodeExampleNullableOrvalTypescript from './code-examples/comparisons/nullable/orval-typescript.md';
+import CodeExampleNullableHeyApiTypescript from './code-examples/comparisons/nullable/hey-api-typescript.md';
+import CodeExampleNullableKubbTypescript from './code-examples/comparisons/nullable/kubb-typescript.md';
+import CodeExampleNullableOpenapiGeneratorTypescript from './code-examples/comparisons/nullable/openapi-generator-typescript.md';
+import CodeExampleReadonlySourceOpenapiJson from './code-examples/comparisons/readonly/source-openapi-json.md';
+import CodeExampleReadonlyCodegenaTypescript from './code-examples/comparisons/readonly/codegena-typescript.md';
+import CodeExampleReadonlyOpenapiTypescript from './code-examples/comparisons/readonly/openapi-typescript.md';
+import CodeExampleReadonlyOrvalTypescript from './code-examples/comparisons/readonly/orval-typescript.md';
+import CodeExampleReadonlyHeyApiTypescript from './code-examples/comparisons/readonly/hey-api-typescript.md';
+import CodeExampleReadonlyKubbTypescript from './code-examples/comparisons/readonly/kubb-typescript.md';
+import CodeExampleReadonlyOpenapiGeneratorTypescript from './code-examples/comparisons/readonly/openapi-generator-typescript.md';
+import CodeExampleWriteonlySourceOpenapiJson from './code-examples/comparisons/writeonly/source-openapi-json.md';
+import CodeExampleWriteonlyCodegenaTypescript from './code-examples/comparisons/writeonly/codegena-typescript.md';
+import CodeExampleWriteonlyOpenapiTypescript from './code-examples/comparisons/writeonly/openapi-typescript.md';
+import CodeExampleWriteonlyOrvalTypescript from './code-examples/comparisons/writeonly/orval-typescript.md';
+import CodeExampleWriteonlyHeyApiTypescript from './code-examples/comparisons/writeonly/hey-api-typescript.md';
+import CodeExampleWriteonlyKubbTypescript from './code-examples/comparisons/writeonly/kubb-typescript.md';
+import CodeExampleWriteonlyOpenapiGeneratorTypescript from './code-examples/comparisons/writeonly/openapi-generator-typescript.md';
+import CodeExampleDiscriminatorSourceOpenapiJson from './code-examples/comparisons/discriminator/source-openapi-json.md';
+import CodeExampleDiscriminatorCodegenaTypescript from './code-examples/comparisons/discriminator/codegena-typescript.md';
+import CodeExampleDiscriminatorOpenapiTypescript from './code-examples/comparisons/discriminator/openapi-typescript.md';
+import CodeExampleDiscriminatorOrvalTypescript from './code-examples/comparisons/discriminator/orval-typescript.md';
+import CodeExampleDiscriminatorHeyApiTypescript from './code-examples/comparisons/discriminator/hey-api-typescript.md';
+import CodeExampleDiscriminatorKubbTypescript from './code-examples/comparisons/discriminator/kubb-typescript.md';
+import CodeExampleDiscriminatorOpenapiGeneratorTypescript from './code-examples/comparisons/discriminator/openapi-generator-typescript.md';
+import CodeExampleWebhooksSourceOpenapiJson from './code-examples/comparisons/webhooks/source-openapi-json.md';
+import CodeExampleWebhooksCodegenaTypescript from './code-examples/comparisons/webhooks/codegena-typescript.md';
+import CodeExampleWebhooksOpenapiTypescript from './code-examples/comparisons/webhooks/openapi-typescript.md';
+import CodeExampleWebhooksOrvalTypescript from './code-examples/comparisons/webhooks/orval-typescript.md';
+import CodeExampleWebhooksHeyApiTypescript from './code-examples/comparisons/webhooks/hey-api-typescript.md';
+import CodeExampleWebhooksKubbTypescript from './code-examples/comparisons/webhooks/kubb-typescript.md';
+import CodeExampleWebhooksOpenapiGeneratorTypescript from './code-examples/comparisons/webhooks/openapi-generator-typescript.md';
+import CodeExampleCallbacksSourceOpenapiJson from './code-examples/comparisons/callbacks/source-openapi-json.md';
+import CodeExampleCallbacksCodegenaTypescript from './code-examples/comparisons/callbacks/codegena-typescript.md';
+import CodeExampleCallbacksOpenapiTypescript from './code-examples/comparisons/callbacks/openapi-typescript.md';
+import CodeExampleCallbacksOrvalTypescript from './code-examples/comparisons/callbacks/orval-typescript.md';
+import CodeExampleCallbacksHeyApiTypescript from './code-examples/comparisons/callbacks/hey-api-typescript.md';
+import CodeExampleCallbacksKubbTypescript from './code-examples/comparisons/callbacks/kubb-typescript.md';
+import CodeExampleCallbacksOpenapiGeneratorTypescript from './code-examples/comparisons/callbacks/openapi-generator-typescript.md';
+import CodeExampleFileStructureCodegenaText from './code-examples/comparisons/file-structure/codegena-text.md';
+import CodeExampleFileStructureOpenapiTypescriptText from './code-examples/comparisons/file-structure/openapi-typescript-text.md';
+import CodeExampleFileStructureOrvalText from './code-examples/comparisons/file-structure/orval-text.md';
+import CodeExampleFileStructureHeyApiText from './code-examples/comparisons/file-structure/hey-api-text.md';
+import CodeExampleFileStructureKubbText from './code-examples/comparisons/file-structure/kubb-text.md';
+import CodeExampleFileStructureOpenapiGeneratorText from './code-examples/comparisons/file-structure/openapi-generator-text.md';
+import CodeExampleJsonAndJsoncSyntaxErrorDetailsSourceSchemaJsonc from './code-examples/comparisons/json-and-jsonc-syntax-error-details/source-schema-jsonc.md';
+import CodeExampleJsonAndJsoncSyntaxErrorDetailsCodegenaText from './code-examples/comparisons/json-and-jsonc-syntax-error-details/codegena-text.md';
+import CodeExampleJsonAndJsoncSyntaxErrorDetailsCodegenaText2 from './code-examples/comparisons/json-and-jsonc-syntax-error-details/codegena-text-2.md';
+import CodeExampleJsonAndJsoncSyntaxErrorDetailsOpenapiTypescriptText from './code-examples/comparisons/json-and-jsonc-syntax-error-details/openapi-typescript-text.md';
+import CodeExampleJsonAndJsoncSyntaxErrorDetailsOpenapiTypescriptText2 from './code-examples/comparisons/json-and-jsonc-syntax-error-details/openapi-typescript-text-2.md';
+import CodeExampleJsonAndJsoncSyntaxErrorDetailsOrvalText from './code-examples/comparisons/json-and-jsonc-syntax-error-details/orval-text.md';
+import CodeExampleJsonAndJsoncSyntaxErrorDetailsOrvalText2 from './code-examples/comparisons/json-and-jsonc-syntax-error-details/orval-text-2.md';
+import CodeExampleJsonAndJsoncSyntaxErrorDetailsHeyApiText from './code-examples/comparisons/json-and-jsonc-syntax-error-details/hey-api-text.md';
+import CodeExampleJsonAndJsoncSyntaxErrorDetailsHeyApiText2 from './code-examples/comparisons/json-and-jsonc-syntax-error-details/hey-api-text-2.md';
+import CodeExampleJsonAndJsoncSyntaxErrorDetailsKubbText from './code-examples/comparisons/json-and-jsonc-syntax-error-details/kubb-text.md';
+import CodeExampleJsonAndJsoncSyntaxErrorDetailsKubbText2 from './code-examples/comparisons/json-and-jsonc-syntax-error-details/kubb-text-2.md';
+import CodeExampleJsonAndJsoncSyntaxErrorDetailsOpenapiGeneratorText from './code-examples/comparisons/json-and-jsonc-syntax-error-details/openapi-generator-text.md';
+import CodeExampleJsonAndJsoncSyntaxErrorDetailsOpenapiGeneratorText2 from './code-examples/comparisons/json-and-jsonc-syntax-error-details/openapi-generator-text-2.md';
+import CodeExampleJsonAndJsoncSyntaxErrorDetailsJsonSchemaToTypescriptText from './code-examples/comparisons/json-and-jsonc-syntax-error-details/json-schema-to-typescript-text.md';
+import CodeExampleJsonAndJsoncSyntaxErrorDetailsJsonSchemaToTypescriptText2 from './code-examples/comparisons/json-and-jsonc-syntax-error-details/json-schema-to-typescript-text-2.md';
+import CodeExampleJsonAndJsoncSyntaxErrorDetailsQuicktypeText from './code-examples/comparisons/json-and-jsonc-syntax-error-details/quicktype-text.md';
+import CodeExampleJsonAndJsoncSyntaxErrorDetailsQuicktypeText2 from './code-examples/comparisons/json-and-jsonc-syntax-error-details/quicktype-text-2.md';
+import CodeExampleSourceAwareResultForYamlSourceSchemaYaml from './code-examples/comparisons/source-aware-result-for-yaml/source-schema-yaml.md';
+import CodeExampleSourceAwareResultForYamlCodegenaTypescript from './code-examples/comparisons/source-aware-result-for-yaml/codegena-typescript.md';
+import CodeExampleSourceAwareResultForYamlHeyApiTypescript from './code-examples/comparisons/source-aware-result-for-yaml/hey-api-typescript.md';
+import CodeExampleSourceAwareResultForYamlKubbTypescript from './code-examples/comparisons/source-aware-result-for-yaml/kubb-typescript.md';
+import CodeExampleSourceAwareResultForJsonSourceSchemaJson from './code-examples/comparisons/source-aware-result-for-json/source-schema-json.md';
+import CodeExampleSourceAwareResultForJsonCodegenaTypescript from './code-examples/comparisons/source-aware-result-for-json/codegena-typescript.md';
+import CodeExampleSourceAwareResultForJsonOpenapiTypescript from './code-examples/comparisons/source-aware-result-for-json/openapi-typescript.md';
+import CodeExampleSourceAwareResultForJsonOrvalTypescript from './code-examples/comparisons/source-aware-result-for-json/orval-typescript.md';
+import CodeExampleSourceAwareResultForJsonHeyApiTypescript from './code-examples/comparisons/source-aware-result-for-json/hey-api-typescript.md';
+import CodeExampleSourceAwareResultForJsonKubbTypescript from './code-examples/comparisons/source-aware-result-for-json/kubb-typescript.md';
+import CodeExampleSourceAwareResultForJsonOpenapiGeneratorJava from './code-examples/comparisons/source-aware-result-for-json/openapi-generator-java.md';
+import CodeExampleSourceAwareResultForJsonJsonSchemaToTypescript from './code-examples/comparisons/source-aware-result-for-json/json-schema-to-typescript.md';
+import CodeExampleSourceAwareResultForJsonQuicktypeTypescript from './code-examples/comparisons/source-aware-result-for-json/quicktype-typescript.md';
 import {
   ComparisonTab,
   ComparisonTableStyles,
   ComparisonTabs,
-} from '@site/src/comparisons';
+} from '../../src/comparisons';
 
 How Codegena compares with other tools that generate TypeScript from OpenAPI or JSON Schema.
 
@@ -44,7 +285,7 @@ You can't really extend or patch this part with plugins, so a missing JSON Schem
 | [Union: `anyOf`](#union-anyof) | <ComparisonStatus status="supported" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="incompletely" /> |
 | [Union: `oneOf`](#union-oneof) | <ComparisonStatus status="supported" /> | <ComparisonStatus status="incompletely" /> | <ComparisonStatus status="incompletely" /> | <ComparisonStatus status="incompletely" /> | <ComparisonStatus status="incompletely" /> | <ComparisonStatus status="incompletely" /> | <ComparisonStatus status="incompletely" /> | <ComparisonStatus status="notSupported" /> |
 | [Intersection: inline branches merge into one type](#intersection-inline-branches-merge-into-one-type) | <ComparisonStatus status="supported" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="incompletely" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="incompletely" /> | <ComparisonStatus status="incompletely" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="supported" /> |
-| [Intersection: named bases stay named](#intersection-named-bases-stay-named) | <ComparisonStatus status="supported" /> | <ComparisonStatus status="incompletely" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="incompletely" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="incompletely" /> | <ComparisonStatus status="incompletely" /> |
+| [Intersection: named bases stay named](#intersection-named-bases-stay-named) | <ComparisonStatus status="supported" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="error" /> |
 | [Intersection: hard cases with complex objects](#intersection-hard-cases-with-complex-objects) | <ComparisonStatus status="supported" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="incompletely" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="error" /> |
 | [Negation](#negation) | <ComparisonStatus status="supported" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="notSupported" /> |
 | [Conditionals](#conditionals) | <ComparisonStatus status="supported" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="notSupported" /> |
@@ -108,6 +349,8 @@ and [Learn the API](/guide/typescript-library/learn-the-api).
 | [JSON and JSONC syntax error details](#json-and-jsonc-syntax-error-details) | <ComparisonStatus status="supported" /> | <ComparisonStatus status="incompletely" /> | <ComparisonStatus status="incompletely" /> | <ComparisonStatus status="incompletely" /> | <ComparisonStatus status="incompletely" /> | <ComparisonStatus status="incompletely" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="notSupported" /> |
 | [Source-aware result for YAML](#source-aware-result-for-yaml) | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="incompletely" /> | <ComparisonStatus status="incompletely" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="notSupported" /> |
 | [Source-aware result for JSON](#source-aware-result-for-json) | <ComparisonStatus status="supported" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="incompletely" /> | <ComparisonStatus status="incompletely" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="notSupported" /> |
+| [External schemas and specifications](#external-schemas-and-specifications) | <ComparisonStatus status="incompletely" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="supported" /> |
+| [External `$ref` in the CLI by default](#external-ref-in-the-cli-by-default) | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="supported" /> |
 | [Result as an AST, not just text](#result-as-an-ast-not-just-text) | <ComparisonStatus status="supported" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="incompletely" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="notSupported" /> |
 | [One parsed schema for several languages](#one-parsed-schema-for-several-languages) | <ComparisonStatus status="supported" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="incompletely" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="incompletely" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="incompletely" /> |
 | [Custom file paths](#custom-file-paths) | <ComparisonStatus status="supported" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="incompletely" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="incompletely" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="notSupported" /> |
@@ -127,10 +370,14 @@ and [Learn the API](/guide/typescript-library/learn-the-api).
 
 ## Stress test
 
-Let's be honest: Codegena is still much slower than the others, and [here is why](#why-is-codegena-slower-than-others).
 We took the
 [GitHub REST API](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-example-specs/specifications/oas3-api-github-com.json):
 13.5 MB of JSON, 1,242 operations and 996 schemas. We used multi-file mode where a tool has it.
+
+At first glance, Codegena seems much slower than the others, and [here is why](#why-is-codegena-slower-than-others).
+But it processes all status codes and content types, while most other generators ignore most of them. So it has more types to
+explore, and exploring types is a complicated operation that affects performance. It also writes more than twice as many
+files as Kubb or OpenAPI Generator.
 
 | Tool | Time | Result |
 | --- | --- | --- |
@@ -195,124 +442,43 @@ so TypeScript catches a typo like `role: 'edtior'` right in your editor.
 
 <ComparisonTab label="Source schema">
 
-```json
-{
-  "title": "User",
-  "type": "object",
-  "properties": {
-    "id": { "type": "string", "pattern": "^user-[0-9]+$" },
-    "role": { "$ref": "#/definitions/UserRole" }
-  },
-  "required": ["id", "role"],
-  "definitions": {
-    "UserRole": { "type": "string", "pattern": "^(admin|editor)$" }
-  }
-}
-```
+<CodeExampleTextPatternsAsLiteralTypesSourceSchemaJson />
 
 </ComparisonTab>
 
 <ComparisonTab label="Codegena">
 
-```typescript
-export interface User {
-  id: `user-${string}`;
-  role: UserRole;
-}
-
-export type UserRole = 'admin' | 'editor';
-```
+<CodeExampleTextPatternsAsLiteralTypesCodegenaTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="openapi-typescript">
 
-```typescript
-export interface components {
-    schemas: {
-        /** User */
-        User: {
-            id: string;
-            role: components["schemas"]["UserRole"];
-        };
-        UserRole: string;
-    };
-}
-```
+<CodeExampleTextPatternsAsLiteralTypesOpenapiTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Orval">
 
-```typescript
-export type UserRole = string;
-
-export interface User {
-  /** @pattern ^user-[0-9]+$ */
-  id: string;
-  role: UserRole;
-}
-```
+<CodeExampleTextPatternsAsLiteralTypesOrvalTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Hey API">
 
-```typescript
-/**
- * User
- */
-export type User = {
-    id: string;
-    role: UserRole;
-};
-
-export type UserRole = string;
-```
+<CodeExampleTextPatternsAsLiteralTypesHeyApiTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Kubb">
 
-```typescript
-export type User = {
-  /**
-   * @pattern ^user-[0-9]+$
-   */
-  id: string;
-  /**
-   * @pattern ^(admin|editor)$
-   */
-  role: UserRole;
-}
-
-/**
- * @pattern ^(admin|editor)$
- */
-export type UserRole = string
-```
+<CodeExampleTextPatternsAsLiteralTypesKubbTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="OpenAPI Generator">
 
-```typescript
-/**
- *
- * @export
- * @interface User
- */
-export interface User {
-    /**
-     *
-     */
-    id: string;
-    /**
-     *
-     */
-    role: string;
-}
-```
+<CodeExampleTextPatternsAsLiteralTypesOpenapiGeneratorTypescript />
 
 </ComparisonTab>
 
@@ -320,27 +486,13 @@ export interface User {
   label="json-schema-to-typescript"
 >
 
-```typescript
-export type UserRole = string;
-
-export interface User {
-  id: string;
-  role: UserRole;
-  [k: string]: unknown;
-}
-```
+<CodeExampleTextPatternsAsLiteralTypesJsonSchemaToTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="quicktype">
 
-```typescript
-export interface User {
-    id:   string;
-    role: string;
-    [property: string]: unknown;
-}
-```
+<CodeExampleTextPatternsAsLiteralTypesQuicktypeTypescript />
 
 </ComparisonTab>
 
@@ -363,132 +515,43 @@ Codegena turns it into a [tuple](/core-features/json-schema/arrays-and-tuples) w
 
 <ComparisonTab label="Source schema">
 
-```json
-{
-  "Tags": { "type": "array", "items": { "type": "string" } },
-  "Point": {
-    "type": "array",
-    "prefixItems": [{ "type": "number" }, { "type": "number" }],
-    "items": false
-  },
-  "LogLine": {
-    "type": "array",
-    "prefixItems": [
-      { "type": "string", "format": "date-time" },
-      { "enum": ["info", "warn", "error"] }
-    ],
-    "items": { "type": "string" }
-  }
-}
-```
+<CodeExampleArrayTuplesSourceSchemaJson />
 
 </ComparisonTab>
 
 <ComparisonTab label="Codegena">
 
-```typescript
-export type LogLine = [
-  `${number}-${number}-${number}T${number}:${number}:${number}${string}`,
-  'info' | 'warn' | 'error',
-  ...string[],
-];
-
-export type Point = [number, number];
-
-export type Tags = string[];
-```
+<CodeExampleArrayTuplesCodegenaTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="openapi-typescript">
 
-```typescript
-export interface components {
-    schemas: {
-        Tags: string[];
-        Point: [
-            number,
-            number
-        ];
-        LogLine: [
-            string,
-            "info" | "warn" | "error"
-        ];
-    };
-}
-```
+<CodeExampleArrayTuplesOpenapiTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Orval">
 
-```typescript
-export type Tags = string[];
-
-export type Point = [number, number];
-
-export type LogLineItem1 = typeof LogLineItem1[keyof typeof LogLineItem1];
-
-export const LogLineItem1 = {
-  info: 'info',
-  warn: 'warn',
-  error: 'error',
-} as const;
-
-export type LogLine = [string, LogLineItem1, ...string[]];
-```
+<CodeExampleArrayTuplesOrvalTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Hey API">
 
-```typescript
-export type Tags = Array<string>;
-
-export type Point = [
-    number,
-    number
-];
-
-export type LogLine = [
-    string,
-    'info' | 'warn' | 'error',
-    string
-];
-```
+<CodeExampleArrayTuplesHeyApiTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Kubb">
 
-```typescript
-export type Tags = string[]
-
-export type Point = [number, number]
-
-export type LogLine = [string, 'info' | 'warn' | 'error', ...string[]]
-```
+<CodeExampleArrayTuplesKubbTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="OpenAPI Generator">
 
-```typescript
-export interface Example {
-    /**
-     *
-     */
-    tags: Array<string>;
-    /**
-     *
-     */
-    point: Array<any>;
-    /**
-     *
-     */
-    logLine: Array<string>;
-}
-```
+<CodeExampleArrayTuplesOpenapiGeneratorTypescript />
 
 </ComparisonTab>
 
@@ -496,24 +559,13 @@ export interface Example {
   label="json-schema-to-typescript"
 >
 
-```typescript
-export type Tags = string[];
-export type Point = never[];
-export type LogLine = string[];
-```
+<CodeExampleArrayTuplesJsonSchemaToTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="quicktype">
 
-```typescript
-export interface Example {
-    logLine: string[];
-    point:   number[];
-    tags:    string[];
-    [property: string]: unknown;
-}
-```
+<CodeExampleArrayTuplesQuicktypeTypescript />
 
 </ComparisonTab>
 
@@ -540,116 +592,43 @@ TypeScript catches a typo such as `titel-en`.
 
 <ComparisonTab label="Source schema">
 
-```json
-{
-  "Settings": {
-    "type": "object",
-    "additionalProperties": { "type": "boolean" }
-  },
-  "Translations": {
-    "type": "object",
-    "properties": { "default": { "type": "string" } },
-    "patternProperties": { "^title-[a-z]{2}$": { "type": "string" } }
-  }
-}
-```
+<CodeExampleExtraAndPatternedKeysSourceSchemaJson />
 
 </ComparisonTab>
 
 <ComparisonTab label="Codegena">
 
-```typescript
-export type Translations = Record<`title-${string}`, string> & {
-  default?: string;
-};
-
-export type Settings = Record<string, boolean>;
-```
+<CodeExampleExtraAndPatternedKeysCodegenaTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="openapi-typescript">
 
-```typescript
-export interface components {
-    schemas: {
-        Settings: {
-            [key: string]: boolean;
-        };
-        Translations: {
-            default?: string;
-        } & {
-            [key: string]: string;
-        };
-    };
-}
-```
+<CodeExampleExtraAndPatternedKeysOpenapiTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Orval">
 
-```typescript
-export interface Settings {[key: string]: boolean}
-
-export interface Translations {
-  default?: string;
-}
-```
+<CodeExampleExtraAndPatternedKeysOrvalTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Hey API">
 
-```typescript
-export type Settings = {
-    [key: string]: boolean;
-};
-
-export type Translations = {
-    default?: string;
-    [key: string]: string | undefined;
-};
-```
+<CodeExampleExtraAndPatternedKeysHeyApiTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Kubb">
 
-```typescript
-export type Settings = {
-  [key: string]: boolean;
-}
-
-export type Translations = {
-  default?: string;
-  [key: string]: unknown;
-}
-```
+<CodeExampleExtraAndPatternedKeysKubbTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="OpenAPI Generator">
 
-```typescript
-export interface Example {
-    /**
-     *
-     */
-    settings: { [key: string]: boolean; };
-    /**
-     *
-     */
-    translations: Translations;
-}
-
-export interface Translations {
-    /**
-     *
-     */
-    _default?: string;
-}
-```
+<CodeExampleExtraAndPatternedKeysOpenapiGeneratorTypescript />
 
 </ComparisonTab>
 
@@ -657,36 +636,13 @@ export interface Translations {
   label="json-schema-to-typescript"
 >
 
-```typescript
-export interface Settings {
-  [k: string]: boolean;
-}
-export interface Translations {
-  default?: string;
-  /**
-   * This interface was referenced by `Translations`'s JSON-Schema definition
-   * via the `patternProperty` "^title-[a-z]{2}$".
-   */
-  [k: string]: string | undefined;
-}
-```
+<CodeExampleExtraAndPatternedKeysJsonSchemaToTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="quicktype">
 
-```typescript
-export interface Example {
-    settings:     { [key: string]: boolean };
-    translations: Translations;
-    [property: string]: unknown;
-}
-
-export interface Translations {
-    default?: string;
-    [property: string]: unknown;
-}
-```
+<CodeExampleExtraAndPatternedKeysQuicktypeTypescript />
 
 </ComparisonTab>
 
@@ -711,6 +667,10 @@ next to a [$ref](https://json-schema.org/understanding-json-schema/structuring#d
   <DocsInlineCode style={{ whiteSpace: 'normal' }}>export interface AuditedArticle extends Entity, Audited</DocsInlineCode>.
   The others combine types with <DocsInlineCode>&</DocsInlineCode> or copy the properties, which makes
   the types harder to explore.
+
+  In some other cases, Codegena uses an intersection instead of inheritance. See
+  [Intersection: named bases stay named](#intersection-named-bases-stay-named) and
+  [Interfaces vs intersections](/core-features/json-schema/intersections#interfaces-vs-intersections).
 </DocsAlert>
 
 <ComparisonTabs
@@ -719,218 +679,43 @@ next to a [$ref](https://json-schema.org/understanding-json-schema/structuring#d
 
 <ComparisonTab label="Source schema">
 
-```json
-{
-  "Entity": {
-    "type": "object",
-    "required": ["id"],
-    "properties": {
-      "id": { "type": "string" },
-      "createdAt": { "type": "string", "format": "date-time" }
-    }
-  },
-  "Audited": {
-    "type": "object",
-    "properties": { "updatedBy": { "type": "string" } }
-  },
-  "Article": {
-    "$ref": "#/$defs/Entity",
-    "type": "object",
-    "required": ["title", "createdAt"],
-    "properties": {
-      "title": { "type": "string" },
-      "status": { "enum": ["draft", "published"] }
-    }
-  },
-  "AuditedArticle": {
-    "allOf": [{ "$ref": "#/$defs/Entity" }, { "$ref": "#/$defs/Audited" }],
-    "type": "object",
-    "required": ["title"],
-    "properties": { "title": { "type": "string" } }
-  }
-}
-```
+<CodeExampleExtendingNamedObjectsSourceSchemaJson />
 
 </ComparisonTab>
 
 <ComparisonTab label="Codegena">
 
-```typescript
-export interface AuditedArticle extends Entity, Audited {
-  title: string;
-}
-
-export interface Article extends Entity {
-  title: string;
-  createdAt: `${number}-${number}-${number}T${number}:${number}:${number}${string}`;
-  status?: 'draft' | 'published';
-}
-
-export interface Audited {
-  updatedBy?: string;
-}
-
-export interface Entity {
-  id: string;
-  createdAt?: `${number}-${number}-${number}T${number}:${number}:${number}${string}`;
-}
-```
+<CodeExampleExtendingNamedObjectsCodegenaTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="openapi-typescript">
 
-```typescript
-export interface components {
-    schemas: {
-        Entity: {
-            id: string;
-            /** Format: date-time */
-            createdAt?: string;
-        };
-        Audited: {
-            updatedBy?: string;
-        };
-        Article: components["schemas"]["Entity"];
-        AuditedArticle: {
-            title: string;
-        } & (components["schemas"]["Entity"] & components["schemas"]["Audited"]);
-    };
-}
-```
+<CodeExampleExtendingNamedObjectsOpenapiTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Orval">
 
-```typescript
-export interface Entity {
-  id: string;
-  createdAt?: string;
-}
-
-export interface Audited {
-  updatedBy?: string;
-}
-
-export type AuditedArticle = Entity & Audited & {
-  title: string;
-};
-
-export type Article = Entity;
-```
+<CodeExampleExtendingNamedObjectsOrvalTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Hey API">
 
-```typescript
-export type Entity = {
-    id: string;
-    createdAt?: string;
-};
-
-export type Audited = {
-    updatedBy?: string;
-};
-
-export type Article = Entity;
-
-export type AuditedArticle = Entity & Audited & {
-    title: string;
-};
-```
+<CodeExampleExtendingNamedObjectsHeyApiTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Kubb">
 
-```typescript
-export const articleStatusEnum = {
-  draft: 'draft',
-  published: 'published',
-} as const;
-
-export type ArticleStatusEnumKey = (typeof articleStatusEnum)[keyof typeof articleStatusEnum]
-
-export type Article = {
-  id: string;
-  /**
-   * Format: `date-time`
-   */
-  createdAt?: string;
-} & {
-  /**
-   * Format: `date-time`
-   */
-  createdAt: string;
-} & {
-  title: string;
-  status?: ArticleStatusEnumKey;
-}
-
-export type Audited = {
-  updatedBy?: string;
-}
-
-export type AuditedArticle = Entity & Audited & {
-  title: string;
-}
-
-export type Entity = {
-  id: string;
-  /**
-   * Format: `date-time`
-   */
-  createdAt?: string;
-}
-```
+<CodeExampleExtendingNamedObjectsKubbTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="OpenAPI Generator">
 
-```typescript
-export interface Article {
-}
-
-export interface Audited {
-    /**
-     *
-     */
-    updatedBy?: string;
-}
-
-export interface AuditedArticle {
-    /**
-     *
-     */
-    id: string;
-    /**
-     *
-     */
-    createdAt?: Date;
-    /**
-     *
-     */
-    updatedBy?: string;
-    /**
-     *
-     */
-    title: string;
-}
-
-export interface Entity {
-    /**
-     *
-     */
-    id: string;
-    /**
-     *
-     */
-    createdAt?: Date;
-}
-```
+<CodeExampleExtendingNamedObjectsOpenapiGeneratorTypescript />
 
 </ComparisonTab>
 
@@ -938,63 +723,13 @@ export interface Entity {
   label="json-schema-to-typescript"
 >
 
-```typescript
-export type AuditedArticle = Entity &
-  Audited & {
-    title: string;
-    [k: string]: unknown;
-  };
-
-export interface Entity {
-  id: string;
-  createdAt?: string;
-  [k: string]: unknown;
-}
-export interface Audited {
-  updatedBy?: string;
-  [k: string]: unknown;
-}
-export interface Article {
-  title: string;
-  status?: "draft" | "published";
-  [k: string]: unknown;
-}
-```
+<CodeExampleExtendingNamedObjectsJsonSchemaToTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="quicktype">
 
-```typescript
-export interface Article {
-    status?:   Status;
-    title:     string;
-    createdAt: Date;
-    id:        string;
-    [property: string]: unknown;
-}
-
-export type Status = "draft" | "published";
-
-export interface Audited {
-    updatedBy?: string;
-    [property: string]: unknown;
-}
-
-export interface AuditedArticle {
-    title:      string;
-    createdAt?: Date;
-    id:         string;
-    updatedBy?: string;
-    [property: string]: unknown;
-}
-
-export interface Schema {
-    createdAt?: Date;
-    id:         string;
-    [property: string]: unknown;
-}
-```
+<CodeExampleExtendingNamedObjectsQuicktypeTypescript />
 
 </ComparisonTab>
 
@@ -1014,111 +749,43 @@ both properties, so TypeScript rejects a `cardNumber` on its own.
 
 <ComparisonTab label="Source schema">
 
-```json
-{
-  "Payment": {
-    "type": "object",
-    "required": ["amount"],
-    "properties": {
-      "amount": { "type": "number" },
-      "cardNumber": { "type": "string" },
-      "billingAddress": { "type": "string" }
-    },
-    "dependentRequired": { "cardNumber": ["billingAddress"] }
-  }
-}
-```
+<CodeExampleDependentPropertiesSourceSchemaJson />
 
 </ComparisonTab>
 
 <ComparisonTab label="Codegena">
 
-```typescript
-export type Payment =
-  | {
-      amount: number;
-      cardNumber?: never;
-      billingAddress?: string;
-    }
-  | {
-      amount: number;
-      cardNumber: string;
-      billingAddress: string;
-    };
-```
+<CodeExampleDependentPropertiesCodegenaTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="openapi-typescript">
 
-```typescript
-export interface components {
-    schemas: {
-        Payment: {
-            amount: number;
-            cardNumber?: string;
-            billingAddress?: string;
-        };
-    };
-}
-```
+<CodeExampleDependentPropertiesOpenapiTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Orval">
 
-```typescript
-export interface Payment {
-  amount: number;
-  cardNumber?: string;
-  billingAddress?: string;
-}
-```
+<CodeExampleDependentPropertiesOrvalTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Hey API">
 
-```typescript
-export type Payment = {
-    amount: number;
-    cardNumber?: string;
-    billingAddress?: string;
-};
-```
+<CodeExampleDependentPropertiesHeyApiTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Kubb">
 
-```typescript
-export type Payment = {
-  amount: number;
-  cardNumber?: string;
-  billingAddress?: string;
-}
-```
+<CodeExampleDependentPropertiesKubbTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="OpenAPI Generator">
 
-```typescript
-export interface Payment {
-    /**
-     *
-     */
-    amount: number;
-    /**
-     *
-     */
-    cardNumber?: string;
-    /**
-     *
-     */
-    billingAddress?: string;
-}
-```
+<CodeExampleDependentPropertiesOpenapiGeneratorTypescript />
 
 </ComparisonTab>
 
@@ -1126,27 +793,13 @@ export interface Payment {
   label="json-schema-to-typescript"
 >
 
-```typescript
-export interface Payment {
-  amount: number;
-  cardNumber?: string;
-  billingAddress?: string;
-  [k: string]: unknown;
-}
-```
+<CodeExampleDependentPropertiesJsonSchemaToTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="quicktype">
 
-```typescript
-export interface Payment {
-    amount:          number;
-    billingAddress?: string;
-    cardNumber?:     string;
-    [property: string]: unknown;
-}
-```
+<CodeExampleDependentPropertiesQuicktypeTypescript />
 
 </ComparisonTab>
 
@@ -1168,62 +821,43 @@ A list in [type](https://json-schema.org/understanding-json-schema/reference/typ
 
 <ComparisonTab label="Source schema">
 
-```json
-{ "Id": { "type": ["string", "integer"] } }
-```
+<CodeExampleUnionSeveralTypesInTypeSourceSchemaJson />
 
 </ComparisonTab>
 
 <ComparisonTab label="Codegena">
 
-```typescript
-export type Id = number | string;
-```
+<CodeExampleUnionSeveralTypesInTypeCodegenaTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="openapi-typescript">
 
-```typescript
-export interface components {
-    schemas: {
-        Id: string | number;
-    };
-}
-```
+<CodeExampleUnionSeveralTypesInTypeOpenapiTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Orval">
 
-```typescript
-export type Id = string | number;
-```
+<CodeExampleUnionSeveralTypesInTypeOrvalTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Hey API">
 
-```typescript
-export type Id = string | number;
-```
+<CodeExampleUnionSeveralTypesInTypeHeyApiTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Kubb">
 
-```typescript
-export type Id = string | number
-```
+<CodeExampleUnionSeveralTypesInTypeKubbTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="OpenAPI Generator">
 
-```typescript
-export interface Id {
-}
-```
+<CodeExampleUnionSeveralTypesInTypeOpenapiGeneratorTypescript />
 
 </ComparisonTab>
 
@@ -1231,20 +865,13 @@ export interface Id {
   label="json-schema-to-typescript"
 >
 
-```typescript
-export type Id = string | number;
-```
+<CodeExampleUnionSeveralTypesInTypeJsonSchemaToTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="quicktype">
 
-```typescript
-export interface Example {
-    value?: number | string;
-    [property: string]: unknown;
-}
-```
+<CodeExampleUnionSeveralTypesInTypeQuicktypeTypescript />
 
 </ComparisonTab>
 
@@ -1263,99 +890,43 @@ The [anyOf](https://json-schema.org/understanding-json-schema/reference/combinin
 
 <ComparisonTab label="Source schema">
 
-```json
-{
-  "Contact": {
-    "anyOf": [
-      { "type": "object", "required": ["email"], "properties": { "email": { "type": "string" } } },
-      { "type": "object", "required": ["phone"], "properties": { "phone": { "type": "string" } } }
-    ]
-  }
-}
-```
+<CodeExampleUnionAnyofSourceSchemaJson />
 
 </ComparisonTab>
 
 <ComparisonTab label="Codegena">
 
-```typescript
-export type Contact =
-  | {
-      email: string;
-    }
-  | {
-      phone: string;
-    };
-```
+<CodeExampleUnionAnyofCodegenaTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="openapi-typescript">
 
-```typescript
-export interface components {
-    schemas: {
-        Contact: {
-            email: string;
-        } | {
-            phone: string;
-        };
-    };
-}
-```
+<CodeExampleUnionAnyofOpenapiTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Orval">
 
-```typescript
-export type Contact = {
-  email: string;
-} | {
-  phone: string;
-};
-```
+<CodeExampleUnionAnyofOrvalTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Hey API">
 
-```typescript
-export type Contact = {
-    email: string;
-} | {
-    phone: string;
-};
-```
+<CodeExampleUnionAnyofHeyApiTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Kubb">
 
-```typescript
-export type Contact = {
-  email: string;
-} | {
-  phone: string;
-}
-```
+<CodeExampleUnionAnyofKubbTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="OpenAPI Generator">
 
-```typescript
-export interface Contact {
-    /**
-     *
-     */
-    email: string;
-    /**
-     *
-     */
-    phone: string;
-}
-```
+<CodeExampleUnionAnyofOpenapiGeneratorTypescript />
 
 </ComparisonTab>
 
@@ -1363,29 +934,13 @@ export interface Contact {
   label="json-schema-to-typescript"
 >
 
-```typescript
-export type Contact =
-  | {
-      email: string;
-      [k: string]: unknown;
-    }
-  | {
-      phone: string;
-      [k: string]: unknown;
-    };
-```
+<CodeExampleUnionAnyofJsonSchemaToTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="quicktype">
 
-```typescript
-export interface Contact {
-    email?: string;
-    phone?: string;
-    [property: string]: unknown;
-}
-```
+<CodeExampleUnionAnyofQuicktypeTypescript />
 
 </ComparisonTab>
 
@@ -1407,106 +962,43 @@ mode makes them exclude each other too.
 
 <ComparisonTab label="Source schema">
 
-```json
-{
-  "Shape": {
-    "oneOf": [
-      { "type": "object", "required": ["radius"], "properties": { "radius": { "type": "number" } } },
-      { "type": "object", "required": ["side"], "properties": { "side": { "type": "number" } } }
-    ]
-  }
-}
-```
+<CodeExampleUnionOneofSourceSchemaJson />
 
 </ComparisonTab>
 
 <ComparisonTab label="Codegena">
 
-```typescript
-export type Shape =
-  | {
-      radius: number;
-      side?: never;
-    }
-  | {
-      side: number;
-      radius?: never;
-    };
-```
+<CodeExampleUnionOneofCodegenaTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="openapi-typescript">
 
-```typescript
-export interface components {
-    schemas: {
-        Shape: {
-            radius: number;
-        } | {
-            side: number;
-        };
-    };
-}
-```
+<CodeExampleUnionOneofOpenapiTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Orval">
 
-```typescript
-export type Shape = {
-  radius: number;
-} | {
-  side: number;
-};
-```
+<CodeExampleUnionOneofOrvalTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Hey API">
 
-```typescript
-export type Shape = {
-    radius: number;
-} | {
-    side: number;
-};
-```
+<CodeExampleUnionOneofHeyApiTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Kubb">
 
-```typescript
-export type Shape = {
-  radius: number;
-} | {
-  side: number;
-}
-```
+<CodeExampleUnionOneofKubbTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="OpenAPI Generator">
 
-```typescript
-export type Shape = ShapeOneOf | ShapeOneOf1;
-
-export interface ShapeOneOf {
-    /**
-     *
-     */
-    radius: number;
-}
-
-export interface ShapeOneOf1 {
-    /**
-     *
-     */
-    side: number;
-}
-```
+<CodeExampleUnionOneofOpenapiGeneratorTypescript />
 
 </ComparisonTab>
 
@@ -1514,29 +1006,13 @@ export interface ShapeOneOf1 {
   label="json-schema-to-typescript"
 >
 
-```typescript
-export type Shape =
-  | {
-      radius: number;
-      [k: string]: unknown;
-    }
-  | {
-      side: number;
-      [k: string]: unknown;
-    };
-```
+<CodeExampleUnionOneofJsonSchemaToTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="quicktype">
 
-```typescript
-export interface Shape {
-    radius?: number;
-    side?:   number;
-    [property: string]: unknown;
-}
-```
+<CodeExampleUnionOneofQuicktypeTypescript />
 
 </ComparisonTab>
 
@@ -1561,101 +1037,43 @@ interface where `a` is required.
 
 <ComparisonTab label="Source schema">
 
-```json
-{
-  "Inline": {
-    "allOf": [
-      { "type": "object", "properties": { "a": { "type": "string" } } },
-      { "type": "object", "required": ["a", "b"], "properties": { "b": { "type": "number" } } }
-    ]
-  }
-}
-```
+<CodeExampleIntersectionInlineBranchesMergeIntoOneTypeSourceSchemaJson />
 
 </ComparisonTab>
 
 <ComparisonTab label="Codegena">
 
-```typescript
-export interface Inline {
-  a: string;
-  b: number;
-}
-```
+<CodeExampleIntersectionInlineBranchesMergeIntoOneTypeCodegenaTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="openapi-typescript">
 
-```typescript
-export interface components {
-    schemas: {
-        Inline: {
-            a?: string;
-        } & {
-            b: number;
-        };
-    };
-}
-```
+<CodeExampleIntersectionInlineBranchesMergeIntoOneTypeOpenapiTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Orval">
 
-```typescript
-export type Inline = {
-  a?: string;
-} & {
-  b: number;
-} & Required<Pick<{
-  a?: string;
-} & {
-  b: number;
-}, 'a'>>;
-```
+<CodeExampleIntersectionInlineBranchesMergeIntoOneTypeOrvalTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Hey API">
 
-```typescript
-export type Inline = {
-    a?: string;
-} & {
-    b: number;
-};
-```
+<CodeExampleIntersectionInlineBranchesMergeIntoOneTypeHeyApiTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Kubb">
 
-```typescript
-export type Inline = {
-  a?: string;
-} & {
-  b: number;
-  a: string;
-}
-```
+<CodeExampleIntersectionInlineBranchesMergeIntoOneTypeKubbTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="OpenAPI Generator">
 
-```typescript
-export interface Inline {
-    /**
-     *
-     */
-    a?: string;
-    /**
-     *
-     */
-    b: number;
-}
-```
+<CodeExampleIntersectionInlineBranchesMergeIntoOneTypeOpenapiGeneratorTypescript />
 
 </ComparisonTab>
 
@@ -1663,27 +1081,13 @@ export interface Inline {
   label="json-schema-to-typescript"
 >
 
-```typescript
-export type Inline = {
-  a?: string;
-  [k: string]: unknown;
-} & {
-  b: number;
-  [k: string]: unknown;
-};
-```
+<CodeExampleIntersectionInlineBranchesMergeIntoOneTypeJsonSchemaToTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="quicktype">
 
-```typescript
-export interface Inline {
-    a: string;
-    b: number;
-    [property: string]: unknown;
-}
-```
+<CodeExampleIntersectionInlineBranchesMergeIntoOneTypeQuicktypeTypescript />
 
 </ComparisonTab>
 
@@ -1691,13 +1095,13 @@ export interface Inline {
 
 ### Intersection: named bases stay named
 
-`Article` refers to `Entity` and also makes its `createdAt` required. Codegena keeps both: the
-[name of the base type](/core-features/json-schema/intersections#named-bases-stay-named) and the required property.
+`Article` refers to `Entity` and also declares its own `createdAt`. Codegena keeps both: the
+[name of the base type](/core-features/json-schema/intersections#named-bases-stay-named) and the property.
 
 - <ComparisonStatus status="supported" /> Orval and Kubb keep both too.
-- <ComparisonStatus status="incompletely" /> Tools openapi-typescript, Hey API and json-schema-to-typescript keep the name, but `createdAt` stays optional.
-- <ComparisonStatus status="incompletely" /> The quicktype tool makes `createdAt` required, but copies the properties of `Entity` instead of naming it.
-- <ComparisonStatus status="notSupported" /> OpenAPI Generator copies the properties too, and `createdAt` stays optional.
+- <ComparisonStatus status="supported" /> Tools openapi-typescript, Hey API and json-schema-to-typescript keep both too.
+- <ComparisonStatus status="error" /> The quicktype tool gives up with an error.
+- <ComparisonStatus status="notSupported" /> OpenAPI Generator copies the properties, and `createdAt` becomes a number.
 
 <ComparisonTabs
   ariaLabel="Intersection: named bases stay named"
@@ -1705,184 +1109,43 @@ export interface Inline {
 
 <ComparisonTab label="Source schema">
 
-```json
-{
-  "Entity": {
-    "type": "object",
-    "required": ["id"],
-    "properties": {
-      "id": { "type": "string" },
-      "createdAt": { "type": "string", "format": "date-time" }
-    }
-  },
-  "Article": {
-    "allOf": [
-      { "$ref": "#/$defs/Entity" },
-      {
-        "type": "object",
-        "required": ["title", "createdAt"],
-        "properties": {
-          "title": { "type": "string" },
-          "status": { "enum": ["draft", "published"] }
-        }
-      }
-    ]
-  }
-}
-```
+<CodeExampleIntersectionNamedBasesStayNamedSourceSchemaJson />
 
 </ComparisonTab>
 
 <ComparisonTab label="Codegena">
 
-```typescript
-export type Article = Entity & {
-  title: string;
-  createdAt: unknown;
-  status?: 'draft' | 'published';
-};
-
-export interface Entity {
-  id: string;
-  createdAt?: `${number}-${number}-${number}T${number}:${number}:${number}${string}`;
-}
-```
+<CodeExampleIntersectionNamedBasesStayNamedCodegenaTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="openapi-typescript">
 
-```typescript
-export interface components {
-    schemas: {
-        Entity: {
-            id: string;
-            /** Format: date-time */
-            createdAt?: string;
-        };
-        Article: components["schemas"]["Entity"] & {
-            title: string;
-            /** @enum {unknown} */
-            status?: "draft" | "published";
-        };
-    };
-}
-```
+<CodeExampleIntersectionNamedBasesStayNamedOpenapiTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Orval">
 
-```typescript
-export type Article = Entity & {
-  title: string;
-  status?: ArticleStatus;
-} & Required<Pick<Entity & {
-  title: string;
-  status?: ArticleStatus;
-}, 'createdAt'>>;
-
-export type ArticleStatus = typeof ArticleStatus[keyof typeof ArticleStatus];
-
-export const ArticleStatus = {
-  draft: 'draft',
-  published: 'published',
-} as const;
-
-export interface Entity {
-  id: string;
-  createdAt?: string;
-}
-```
+<CodeExampleIntersectionNamedBasesStayNamedOrvalTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Hey API">
 
-```typescript
-export type Article = Entity & {
-    title: string;
-    status?: 'draft' | 'published';
-};
-
-export type Entity = {
-    id: string;
-    createdAt?: string;
-};
-```
+<CodeExampleIntersectionNamedBasesStayNamedHeyApiTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Kubb">
 
-```typescript
-export const articleStatusEnum = {
-  draft: 'draft',
-  published: 'published',
-} as const;
-
-export type ArticleStatusEnumKey = (typeof articleStatusEnum)[keyof typeof articleStatusEnum]
-
-export type Article = Entity & {
-  title: string;
-  status?: ArticleStatusEnumKey;
-  /**
-   * Format: `date-time`
-   */
-  createdAt: string;
-}
-
-export type Entity = {
-  id: string;
-  /**
-   * Format: `date-time`
-   */
-  createdAt?: string;
-}
-```
+<CodeExampleIntersectionNamedBasesStayNamedKubbTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="OpenAPI Generator">
 
-```typescript
-export interface Article {
-    /**
-     *
-     */
-    id: string;
-    /**
-     *
-     */
-    createdAt?: Date;
-    /**
-     *
-     */
-    title: string;
-    /**
-     *
-     */
-    status?: ArticleStatusEnum;
-}
-
-export const ArticleStatusEnum = {
-    Draft: 'draft',
-    Published: 'published',
-} as const;
-
-export type ArticleStatusEnum = typeof ArticleStatusEnum[keyof typeof ArticleStatusEnum];
-
-export interface Entity {
-    /**
-     *
-     */
-    id: string;
-    /**
-     *
-     */
-    createdAt?: Date;
-}
-```
+<CodeExampleIntersectionNamedBasesStayNamedOpenapiGeneratorTypescript />
 
 </ComparisonTab>
 
@@ -1890,35 +1153,13 @@ export interface Entity {
   label="json-schema-to-typescript"
 >
 
-```typescript
-export type Article = Entity & {
-  title: string;
-  status?: "draft" | "published";
-  [k: string]: unknown;
-};
-
-export interface Entity {
-  id: string;
-  createdAt?: string;
-  [k: string]: unknown;
-}
-```
+<CodeExampleIntersectionNamedBasesStayNamedJsonSchemaToTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="quicktype">
 
-```typescript
-export interface Article {
-    createdAt: Date;
-    id:        string;
-    status?:   Status;
-    title:     string;
-    [property: string]: unknown;
-}
-
-export type Status = "draft" | "published";
-```
+<CodeExampleIntersectionNamedBasesStayNamedQuicktypeText />
 
 </ComparisonTab>
 
@@ -1960,129 +1201,37 @@ It was converted completely, but only the target type `InlineObjectCompositionPa
 
 <ComparisonTab label="Codegena">
 
-```typescript
-export type InlineObjectCompositionPatterns = Record<
-  string,
-  {
-    isActivated: boolean;
-    forbiddenProperty?: never;
-    anotherForbiddenProperty?: never;
-    description: string;
-  }
-> &
-  Record<
-    `CORE_PROP_${string}`,
-    {
-      name: string;
-      isActivated?: boolean;
-      extendedOptions?: Record<string, unknown>;
-    }
-  > &
-  Record<
-    `EXTENDED_PROP_${string}`,
-    {
-      corePropertyRef: string;
-      isActivated?: boolean;
-    }
-  >;
-```
+<CodeExampleIntersectionHardCasesWithComplexObjectsCodegenaTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="openapi-typescript">
 
-```typescript
-export interface components {
-    schemas: {
-        InlineObjectCompositionPatterns: {
-            [key: string]: {
-                isActivated?: boolean;
-            };
-        } & {
-            [key: string]: {
-                description: string;
-            };
-        } & unknown & unknown & {
-            [key: string]: {
-                isActivated?: boolean;
-                name: string;
-            };
-        } & {
-            [key: string]: {
-                extendedOptions?: Record<string, never>;
-            };
-        } & {
-            [key: string]: unknown;
-        } & {
-            [key: string]: {
-                isActivated?: boolean;
-                corePropertyRef: string;
-            };
-        };
-    };
-}
-```
+<CodeExampleIntersectionHardCasesWithComplexObjectsOpenapiTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Orval">
 
-```typescript
-export type InlineObjectCompositionPatterns = {[key: string]: {
-  isActivated?: boolean;
-}} & {[key: string]: {
-  description: string;
-}} & unknown & unknown & unknown & unknown & unknown & unknown;
-```
+<CodeExampleIntersectionHardCasesWithComplexObjectsOrvalTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Hey API">
 
-```typescript
-export type InlineObjectCompositionPatterns = unknown;
-```
+<CodeExampleIntersectionHardCasesWithComplexObjectsHeyApiTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Kubb">
 
-```typescript
-export type InlineObjectCompositionPatterns = {
-  [key: string]: {
-    isActivated?: boolean;
-  };
-} & {
-  [key: string]: {
-    description: string;
-  };
-} & unknown & unknown & {
-  [key: string]: {
-    isActivated?: boolean;
-    name: string;
-  };
-} & {
-  [key: string]: {
-    extendedOptions?: object;
-  };
-} & {
-  [key: string]: unknown;
-} & {
-  [key: string]: {
-    isActivated?: boolean;
-    corePropertyRef: string;
-  };
-}
-```
+<CodeExampleIntersectionHardCasesWithComplexObjectsKubbTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="OpenAPI Generator">
 
-```typescript
-export interface InlineObjectCompositionPatterns {
-}
-```
+<CodeExampleIntersectionHardCasesWithComplexObjectsOpenapiGeneratorTypescript />
 
 </ComparisonTab>
 
@@ -2090,67 +1239,13 @@ export interface InlineObjectCompositionPatterns {
   label="json-schema-to-typescript"
 >
 
-```typescript
-export type ComprehensiveSchema =
-  | ({
-      [k: string]: {
-        isActivated?: boolean;
-        [k: string]: unknown;
-      };
-    } & {
-      [k: string]: {
-        description: string;
-        [k: string]: unknown;
-      };
-    } & {
-      /**
-       * This interface was referenced by `undefined`'s JSON-Schema definition
-       * via the `patternProperty` "^CORE_PROP_[A-Z0-9_]+$".
-       */
-      [k: string]: {
-        isActivated?: boolean;
-        name: string;
-        [k: string]: unknown;
-      };
-    } & {
-      /**
-       * This interface was referenced by `undefined`'s JSON-Schema definition
-       * via the `patternProperty` "^CORE_PROP_[A-Z0-9_]+$".
-       */
-      [k: string]: {
-        extendedOptions?: {
-          [k: string]: unknown;
-        };
-        [k: string]: unknown;
-      };
-    } & {
-      /**
-       * This interface was referenced by `undefined`'s JSON-Schema definition
-       * via the `patternProperty` "^CORE_PROP_[A-Z0-9_]+$".
-       */
-      [k: string]: {
-        [k: string]: unknown;
-      };
-    } & {
-      /**
-       * This interface was referenced by `undefined`'s JSON-Schema definition
-       * via the `patternProperty` "^EXTENDED_PROP_[A-Z0-9_]+$".
-       */
-      [k: string]: {
-        isActivated?: boolean;
-        corePropertyRef: string;
-        [k: string]: unknown;
-      };
-    })
-```
+<CodeExampleIntersectionHardCasesWithComplexObjectsJsonSchemaToTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="quicktype">
 
-```text
-Error: Trying to make an empty union - do you have an impossible type in your schema?.
-```
+<CodeExampleIntersectionHardCasesWithComplexObjectsQuicktypeText />
 
 </ComparisonTab>
 
@@ -2170,154 +1265,43 @@ TypeScript has no "everything except" type, so Codegena
 
 <ComparisonTab label="Source schema">
 
-```json
-{
-  "PublicProfile": {
-    "type": "object",
-    "properties": {
-      "name": { "type": "string" },
-      "password": { "type": "string" }
-    },
-    "not": { "required": ["password"] }
-  },
-  "NotNull": { "type": ["string", "null"], "not": { "type": "null" } },
-  "Role": { "enum": ["admin", "editor", "viewer"], "not": { "const": "admin" } }
-}
-```
+<CodeExampleNegationSourceSchemaJson />
 
 </ComparisonTab>
 
 <ComparisonTab label="Codegena">
 
-```typescript
-export interface PublicProfile {
-  name?: string;
-  password?: never;
-}
-
-export type NotNull = string;
-
-export type Role = 'editor' | 'viewer';
-```
+<CodeExampleNegationCodegenaTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="openapi-typescript">
 
-```typescript
-export interface components {
-    schemas: {
-        PublicProfile: {
-            name?: string;
-            password?: string;
-        };
-        NotNull: string | null;
-        /** @enum {unknown} */
-        Role: "admin" | "editor" | "viewer";
-    };
-}
-```
+<CodeExampleNegationOpenapiTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Orval">
 
-```typescript
-export interface PublicProfile {
-  name?: string;
-  password?: string;
-}
-
-/**
- * @nullable
- */
-export type NotNull = string | null;
-
-export type Role = typeof Role[keyof typeof Role];
-
-export const Role = {
-  admin: 'admin',
-  editor: 'editor',
-  viewer: 'viewer',
-} as const;
-```
+<CodeExampleNegationOrvalTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Hey API">
 
-```typescript
-export type PublicProfile = {
-    name?: string;
-    password?: string;
-};
-
-export type NotNull = string | null;
-
-export type Role = 'admin' | 'editor' | 'viewer';
-```
+<CodeExampleNegationHeyApiTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Kubb">
 
-```typescript
-export type PublicProfile = {
-  name?: string;
-  password?: string;
-}
-
-export type NotNull = string | null
-
-export const role = {
-  admin: 'admin',
-  editor: 'editor',
-  viewer: 'viewer',
-} as const;
-
-export type RoleKey = (typeof role)[keyof typeof role]
-
-export type Role = RoleKey
-```
+<CodeExampleNegationKubbTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="OpenAPI Generator">
 
-```typescript
-export interface Example {
-    /**
-     *
-     */
-    publicProfile: PublicProfile;
-    /**
-     *
-     */
-    notNull: string | null;
-    /**
-     *
-     */
-    role: Role;
-}
-
-export interface PublicProfile {
-    /**
-     *
-     */
-    name?: string;
-    /**
-     *
-     */
-    password?: string;
-}
-
-export const Role = {
-    Admin: 'admin',
-    Editor: 'editor',
-    Viewer: 'viewer',
-} as const;
-export type Role = typeof Role[keyof typeof Role];
-```
+<CodeExampleNegationOpenapiGeneratorTypescript />
 
 </ComparisonTab>
 
@@ -2325,37 +1309,13 @@ export type Role = typeof Role[keyof typeof Role];
   label="json-schema-to-typescript"
 >
 
-```typescript
-export type NotNull = string | null;
-export type Role = "admin" | "editor" | "viewer";
-
-export interface PublicProfile {
-  name?: string;
-  password?: string;
-  [k: string]: unknown;
-}
-```
+<CodeExampleNegationJsonSchemaToTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="quicktype">
 
-```typescript
-export interface Example {
-    notNull:       null | string;
-    publicProfile: PublicProfile;
-    role:          Role;
-    [property: string]: unknown;
-}
-
-export interface PublicProfile {
-    name?:     string;
-    password?: string;
-    [property: string]: unknown;
-}
-
-export type Role = "admin" | "editor" | "viewer";
-```
+<CodeExampleNegationQuicktypeTypescript />
 
 </ComparisonTab>
 
@@ -2375,134 +1335,43 @@ without an `address`.
 
 <ComparisonTab label="Source schema">
 
-```json
-{
-  "Delivery": {
-    "type": "object",
-    "required": ["method"],
-    "properties": {
-      "method": { "enum": ["pickup", "courier"] },
-      "address": { "type": "string" },
-      "store": { "type": "string" }
-    },
-    "if": { "properties": { "method": { "const": "courier" } } },
-    "then": { "required": ["address"] },
-    "else": { "required": ["store"] }
-  }
-}
-```
+<CodeExampleConditionalsSourceSchemaJson />
 
 </ComparisonTab>
 
 <ComparisonTab label="Codegena">
 
-```typescript
-export type Delivery =
-  | {
-      method: 'courier';
-      address: string;
-      store?: string;
-    }
-  | {
-      method: 'pickup';
-      address?: string;
-      store: string;
-    };
-```
+<CodeExampleConditionalsCodegenaTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="openapi-typescript">
 
-```typescript
-export interface components {
-    schemas: {
-        Delivery: {
-            /** @enum {unknown} */
-            method: "pickup" | "courier";
-            address?: string;
-            store?: string;
-        };
-    };
-}
-```
+<CodeExampleConditionalsOpenapiTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Orval">
 
-```typescript
-export type DeliveryMethod = typeof DeliveryMethod[keyof typeof DeliveryMethod];
-
-export const DeliveryMethod = {
-  pickup: 'pickup',
-  courier: 'courier',
-} as const;
-
-export interface Delivery {
-  method: DeliveryMethod;
-  address?: string;
-  store?: string;
-}
-```
+<CodeExampleConditionalsOrvalTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Hey API">
 
-```typescript
-export type Delivery = {
-    method: 'pickup' | 'courier';
-    address?: string;
-    store?: string;
-};
-```
+<CodeExampleConditionalsHeyApiTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Kubb">
 
-```typescript
-export const deliveryMethodEnum = {
-  pickup: 'pickup',
-  courier: 'courier',
-} as const;
-
-export type DeliveryMethodEnumKey = (typeof deliveryMethodEnum)[keyof typeof deliveryMethodEnum]
-
-export type Delivery = {
-  method: DeliveryMethodEnumKey;
-  address?: string;
-  store?: string;
-}
-```
+<CodeExampleConditionalsKubbTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="OpenAPI Generator">
 
-```typescript
-export interface Delivery {
-    /**
-     *
-     */
-    method: DeliveryMethodEnum;
-    /**
-     *
-     */
-    address?: string;
-    /**
-     *
-     */
-    store?: string;
-}
-
-export const DeliveryMethodEnum = {
-    Pickup: 'pickup',
-    Courier: 'courier',
-} as const;
-export type DeliveryMethodEnum = typeof DeliveryMethodEnum[keyof typeof DeliveryMethodEnum];
-```
+<CodeExampleConditionalsOpenapiGeneratorTypescript />
 
 </ComparisonTab>
 
@@ -2510,29 +1379,13 @@ export type DeliveryMethodEnum = typeof DeliveryMethodEnum[keyof typeof Delivery
   label="json-schema-to-typescript"
 >
 
-```typescript
-export interface Delivery {
-  method: "pickup" | "courier";
-  address?: string;
-  store?: string;
-  [k: string]: unknown;
-}
-```
+<CodeExampleConditionalsJsonSchemaToTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="quicktype">
 
-```typescript
-export interface Delivery {
-    address?: string;
-    method:   Method;
-    store?:   string;
-    [property: string]: unknown;
-}
-
-export type Method = "pickup" | "courier";
-```
+<CodeExampleConditionalsQuicktypeTypescript />
 
 </ComparisonTab>
 
@@ -2552,172 +1405,43 @@ Codegena turns each [reference](https://json-schema.org/understanding-json-schem
 
 <ComparisonTab label="Source schema">
 
-```json
-{
-  "TreeNode": {
-    "type": "object",
-    "required": ["value"],
-    "properties": {
-      "value": { "type": "string" },
-      "children": { "type": "array", "items": { "$ref": "#/$defs/TreeNode" } }
-    }
-  },
-  "Person": {
-    "type": "object",
-    "properties": { "name": { "type": "string" }, "employer": { "$ref": "#/$defs/Company" } }
-  },
-  "Company": {
-    "type": "object",
-    "properties": { "title": { "type": "string" }, "employees": { "type": "array", "items": { "$ref": "#/$defs/Person" } } }
-  }
-}
-```
+<CodeExampleRecursionAndCyclesSourceSchemaJson />
 
 </ComparisonTab>
 
 <ComparisonTab label="Codegena">
 
-```typescript
-export interface TreeNode {
-  value: string;
-  children?: TreeNode[];
-}
-
-export interface Person {
-  name?: string;
-  employer?: Company;
-}
-
-export interface Company {
-  title?: string;
-  employees?: Person[];
-}
-```
+<CodeExampleRecursionAndCyclesCodegenaTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="openapi-typescript">
 
-```typescript
-export interface components {
-    schemas: {
-        TreeNode: {
-            value: string;
-            children?: components["schemas"]["TreeNode"][];
-        };
-        Person: {
-            name?: string;
-            employer?: components["schemas"]["Company"];
-        };
-        Company: {
-            title?: string;
-            employees?: components["schemas"]["Person"][];
-        };
-    };
-}
-```
+<CodeExampleRecursionAndCyclesOpenapiTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Orval">
 
-```typescript
-export interface TreeNode {
-  value: string;
-  children?: TreeNode[];
-}
-
-export interface Company {
-  title?: string;
-  employees?: Person[];
-}
-
-export interface Person {
-  name?: string;
-  employer?: Company;
-}
-```
+<CodeExampleRecursionAndCyclesOrvalTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Hey API">
 
-```typescript
-export type TreeNode = {
-    value: string;
-    children?: Array<TreeNode>;
-};
-
-export type Person = {
-    name?: string;
-    employer?: Company;
-};
-
-export type Company = {
-    title?: string;
-    employees?: Array<Person>;
-};
-```
+<CodeExampleRecursionAndCyclesHeyApiTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Kubb">
 
-```typescript
-export type TreeNode = {
-  value: string;
-  children?: TreeNode[];
-}
-
-export type Person = {
-  name?: string;
-  employer?: Company;
-}
-
-export type Company = {
-  title?: string;
-  employees?: Person[];
-}
-```
+<CodeExampleRecursionAndCyclesKubbTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="OpenAPI Generator">
 
-```typescript
-export interface TreeNode {
-    /**
-     *
-     */
-    value: string;
-    /**
-     *
-     */
-    children?: Array<TreeNode>;
-}
-
-export interface Person {
-    /**
-     *
-     */
-    name?: string;
-    /**
-     *
-     */
-    employer?: Company;
-}
-
-export interface Company {
-    /**
-     *
-     */
-    title?: string;
-    /**
-     *
-     */
-    employees?: Array<Person>;
-}
-```
+<CodeExampleRecursionAndCyclesOpenapiGeneratorTypescript />
 
 </ComparisonTab>
 
@@ -2725,49 +1449,13 @@ export interface Company {
   label="json-schema-to-typescript"
 >
 
-```typescript
-export interface TreeNode {
-  value: string;
-  children?: TreeNode[];
-  [k: string]: unknown;
-}
-
-export interface Person {
-  name?: string;
-  employer?: Company;
-  [k: string]: unknown;
-}
-
-export interface Company {
-  title?: string;
-  employees?: Person[];
-  [k: string]: unknown;
-}
-```
+<CodeExampleRecursionAndCyclesJsonSchemaToTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="quicktype">
 
-```typescript
-export interface PersonElement {
-    employer?: Company;
-    name?:     string;
-    [property: string]: unknown;
-}
-
-export interface Company {
-    employees?: PersonElement[];
-    title?:     string;
-    [property: string]: unknown;
-}
-
-export interface TreeNode {
-    children?: TreeNode[];
-    value:     string;
-    [property: string]: unknown;
-}
-```
+<CodeExampleRecursionAndCyclesQuicktypeTypescript />
 
 </ComparisonTab>
 
@@ -2806,295 +1494,37 @@ It was converted completely, but only the levels from `FirstLevel` to `SeventhLe
 
 <ComparisonTab label="Codegena">
 
-```typescript
-import type { ZeroLevel } from './zero-level';
-import type { EighthLevel } from './eighth-level';
-
-export interface FirstLevel extends ZeroLevel {
-  id: string;
-  children?: SecondLevel;
-}
-
-export interface SecondLevel {
-  relatedItem?: FirstLevel | SecondLevel | ThirdLevel;
-}
-
-export interface ThirdLevel extends SecondLevel {
-  relatedItem: FirstLevel | SecondLevel | ThirdLevel;
-  anotherRelatedItem?: FirstLevel | SecondLevel | ThirdLevel | FourthLevel;
-}
-
-export interface FourthLevel extends ThirdLevel {
-  anotherRelatedItem: FirstLevel | SecondLevel | ThirdLevel | FourthLevel;
-  abstractProperty: Record<`abstract-${string}`, unknown>;
-  extendedRelatedItem?: FirstLevel | SecondLevel | ThirdLevel | FourthLevel | FifthLevel;
-}
-
-export interface FifthLevel {
-  extendedRelatedItem?:
-    FirstLevel | SecondLevel | ThirdLevel | FourthLevel | FifthLevel | SixthLevel;
-}
-
-export interface SixthLevel {
-  extendedRelatedItem?: FirstLevel | SeventhLevel;
-}
-
-export interface SeventhLevel {
-  extendedRelatedItem?:
-    | FirstLevel
-    | SecondLevel
-    | ThirdLevel
-    | FourthLevel
-    | FifthLevel
-    | SixthLevel
-    | SeventhLevel
-    | EighthLevel;
-}
-```
+<CodeExampleLongRecursionsCodegenaTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="openapi-typescript">
 
-```typescript
-export interface components {
-    schemas: {
-        FirstLevel: components["schemas"]["ZeroLevel"];
-        SecondLevel: {
-            relatedItem?: components["schemas"]["FirstLevel"] | components["schemas"]["SecondLevel"] | components["schemas"]["ThirdLevel"];
-        };
-        ThirdLevel: components["schemas"]["SecondLevel"];
-        FourthLevel: components["schemas"]["ThirdLevel"];
-        FifthLevel: {
-            extendedRelatedItem?: components["schemas"]["FirstLevel"] | components["schemas"]["SecondLevel"] | components["schemas"]["SecondLevel"] | components["schemas"]["ThirdLevel"] | components["schemas"]["FourthLevel"] | components["schemas"]["FifthLevel"] | components["schemas"]["SixthLevel"];
-        };
-        SixthLevel: {
-            extendedRelatedItem?: components["schemas"]["FirstLevel"] | components["schemas"]["SeventhLevel"];
-        };
-        SeventhLevel: {
-            extendedRelatedItem?: components["schemas"]["FirstLevel"] | components["schemas"]["SecondLevel"] | components["schemas"]["SecondLevel"] | components["schemas"]["ThirdLevel"] | components["schemas"]["FourthLevel"] | components["schemas"]["FifthLevel"] | components["schemas"]["SixthLevel"] | components["schemas"]["SeventhLevel"] | components["schemas"]["EighthLevel"];
-        };
-    };
-}
-```
+<CodeExampleLongRecursionsOpenapiTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Orval">
 
-```typescript
-export type FirstLevel = ZeroLevel;
-
-export interface SecondLevel {
-  relatedItem?: ZeroLevel | SecondLevel;
-}
-
-export type ThirdLevel = SecondLevel;
-
-export type FourthLevel = SecondLevel;
-
-export interface SeventhLevel {
-  extendedRelatedItem?: ZeroLevel | SecondLevel | FifthLevel | SixthLevel | SeventhLevel | NinthLevel;
-}
-
-export interface SixthLevel {
-  extendedRelatedItem?: ZeroLevel | SeventhLevel;
-}
-
-export interface FifthLevel {
-  extendedRelatedItem?: ZeroLevel | SecondLevel | FifthLevel | SixthLevel;
-}
-```
+<CodeExampleLongRecursionsOrvalTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Hey API">
 
-```typescript
-export type FirstLevel = ZeroLevel;
-
-export type SecondLevel = {
-    relatedItem?: FirstLevel | SecondLevel | ThirdLevel;
-};
-
-export type ThirdLevel = SecondLevel;
-
-export type FourthLevel = ThirdLevel;
-
-export type FifthLevel = {
-    extendedRelatedItem?: FirstLevel | SecondLevel | ThirdLevel | FourthLevel | FifthLevel | SixthLevel;
-};
-
-export type SixthLevel = {
-    extendedRelatedItem?: FirstLevel | SeventhLevel;
-};
-
-export type SeventhLevel = {
-    extendedRelatedItem?: FirstLevel | SecondLevel | ThirdLevel | FourthLevel | FifthLevel | SixthLevel | SeventhLevel | NinthLevel;
-};
-```
+<CodeExampleLongRecursionsHeyApiTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Kubb">
 
-```typescript
-export type FirstLevel = {
-  id?: string;
-  abstractProperty?: object;
-} & {
-  id: string;
-} & {
-  children?: SecondLevel;
-}
-
-export type SecondLevel = {
-  relatedItem?: FirstLevel | SecondLevel | ThirdLevel;
-}
-
-export type ThirdLevel = {
-  relatedItem?: FirstLevel | SecondLevel | ThirdLevel;
-} & {
-  relatedItem: FirstLevel | SecondLevel | ThirdLevel;
-} & {
-  anotherRelatedItem?: FirstLevel | SecondLevel | ThirdLevel | FourthLevel;
-}
-
-export type FourthLevel = ({
-  relatedItem?: FirstLevel | SecondLevel | ThirdLevel;
-} & {
-  anotherRelatedItem?: FirstLevel | SecondLevel | ThirdLevel | FourthLevel;
-  relatedItem: FirstLevel | SecondLevel | ThirdLevel;
-}) & {
-  anotherRelatedItem: FirstLevel | SecondLevel | ThirdLevel | FourthLevel;
-} & {
-  abstractProperty: object;
-  extendedRelatedItem?: FirstLevel | SecondLevel | ThirdLevel | FourthLevel | FifthLevel;
-}
-
-export type FifthLevel = {
-  extendedRelatedItem?: FirstLevel | SecondLevel | ThirdLevel | FourthLevel | FifthLevel | SixthLevel;
-}
-
-export type SixthLevel = {
-  extendedRelatedItem?: FirstLevel | SeventhLevel;
-}
-
-export type SeventhLevel = {
-  extendedRelatedItem?: FirstLevel | SecondLevel | ThirdLevel | FourthLevel | FifthLevel | SixthLevel | SeventhLevel | EighthLevel;
-}
-```
+<CodeExampleLongRecursionsKubbTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="OpenAPI Generator">
 
-```typescript
-export interface FirstLevel {
-}
-
-export interface SecondLevel {
-    /**
-     *
-     */
-    relatedItem?: SecondLevelRelatedItem;
-}
-
-export interface SecondLevelRelatedItem {
-    /**
-     *
-     */
-    id?: string;
-    /**
-     *
-     */
-    abstractProperty?: any | null;
-    /**
-     *
-     */
-    relatedItem?: SecondLevelRelatedItem;
-}
-
-export interface ThirdLevel {
-}
-
-export interface FourthLevel {
-}
-
-export interface FifthLevel {
-    /**
-     *
-     */
-    extendedRelatedItem?: FifthLevelExtendedRelatedItem;
-}
-
-export interface FifthLevelExtendedRelatedItem {
-    /**
-     *
-     */
-    id?: string;
-    /**
-     *
-     */
-    abstractProperty?: any | null;
-    /**
-     *
-     */
-    relatedItem?: SecondLevelRelatedItem;
-    /**
-     *
-     */
-    extendedRelatedItem?: SixthLevelExtendedRelatedItem;
-}
-
-export interface SixthLevel {
-    /**
-     *
-     */
-    extendedRelatedItem?: SixthLevelExtendedRelatedItem;
-}
-
-export interface SixthLevelExtendedRelatedItem {
-    /**
-     *
-     */
-    id?: string;
-    /**
-     *
-     */
-    abstractProperty?: any | null;
-    /**
-     *
-     */
-    extendedRelatedItem?: SeventhLevelExtendedRelatedItem;
-}
-
-export interface SeventhLevel {
-    /**
-     *
-     */
-    extendedRelatedItem?: SeventhLevelExtendedRelatedItem;
-}
-
-export interface SeventhLevelExtendedRelatedItem {
-    /**
-     *
-     */
-    id?: string;
-    /**
-     *
-     */
-    abstractProperty?: any | null;
-    /**
-     *
-     */
-    relatedItem?: SecondLevelRelatedItem;
-    /**
-     *
-     */
-    extendedRelatedItem?: SeventhLevelExtendedRelatedItem;
-}
-```
+<CodeExampleLongRecursionsOpenapiGeneratorTypescript />
 
 </ComparisonTab>
 
@@ -3102,204 +1532,13 @@ export interface SeventhLevelExtendedRelatedItem {
   label="json-schema-to-typescript"
 >
 
-```typescript
-export interface FirstLevel {
-  children?: SecondLevel;
-  [k: string]: unknown;
-}
-
-export interface SecondLevel {
-  relatedItem?: FirstLevel1 | SecondLevel | ThirdLevel;
-  [k: string]: unknown;
-}
-
-export interface FirstLevel1 {
-  children?: SecondLevel;
-  [k: string]: unknown;
-}
-
-export interface ThirdLevel {
-  anotherRelatedItem?:
-    | FirstLevel2
-    | SecondLevel
-    | ThirdLevel1
-    | FourthLevel
-    | {
-        [k: string]: unknown;
-      };
-  [k: string]: unknown;
-}
-
-export interface FirstLevel2 {
-  children?: SecondLevel;
-  [k: string]: unknown;
-}
-
-export interface ThirdLevel1 {
-  anotherRelatedItem?:
-    | FirstLevel2
-    | SecondLevel
-    | ThirdLevel1
-    | FourthLevel
-    | {
-        [k: string]: unknown;
-      };
-  [k: string]: unknown;
-}
-
-export interface FourthLevel {
-  abstractProperty: {
-    [k: string]: unknown;
-  };
-  extendedRelatedItem?:
-    | FirstLevel3
-    | SecondLevel
-    | ThirdLevel2
-    | FourthLevel1
-    | FifthLevel
-    | {
-        [k: string]: unknown;
-      };
-  [k: string]: unknown;
-}
-
-export interface FirstLevel3 {
-  children?: SecondLevel;
-  [k: string]: unknown;
-}
-
-export interface ThirdLevel2 {
-  anotherRelatedItem?:
-    | FirstLevel2
-    | SecondLevel
-    | ThirdLevel1
-    | FourthLevel
-    | {
-        [k: string]: unknown;
-      };
-  [k: string]: unknown;
-}
-
-export interface FourthLevel1 {
-  abstractProperty: {
-    [k: string]: unknown;
-  };
-  extendedRelatedItem?:
-    | FirstLevel3
-    | SecondLevel
-    | ThirdLevel2
-    | FourthLevel1
-    | FifthLevel
-    | {
-        [k: string]: unknown;
-      };
-  [k: string]: unknown;
-}
-
-export interface FifthLevel {
-  extendedRelatedItem?: FirstLevel4 | SecondLevel | ThirdLevel3 | FourthLevel2 | FifthLevel | SixthLevel;
-  [k: string]: unknown;
-}
-
-export interface FirstLevel4 {
-  children?: SecondLevel;
-  [k: string]: unknown;
-}
-
-export interface ThirdLevel3 {
-  anotherRelatedItem?:
-    | FirstLevel2
-    | SecondLevel
-    | ThirdLevel1
-    | FourthLevel
-    | {
-        [k: string]: unknown;
-      };
-  [k: string]: unknown;
-}
-
-export interface FourthLevel2 {
-  abstractProperty: {
-    [k: string]: unknown;
-  };
-  extendedRelatedItem?:
-    | FirstLevel3
-    | SecondLevel
-    | ThirdLevel2
-    | FourthLevel1
-    | FifthLevel
-    | {
-        [k: string]: unknown;
-      };
-  [k: string]: unknown;
-}
-
-export interface SixthLevel {
-  extendedRelatedItem?: FirstLevel5 | SeventhLevel;
-  [k: string]: unknown;
-}
-
-export interface FirstLevel5 {
-  children?: SecondLevel;
-  [k: string]: unknown;
-}
-
-export interface SeventhLevel {
-  extendedRelatedItem?:
-    | FirstLevel6
-    | SecondLevel
-    | ThirdLevel4
-    | FourthLevel3
-    | FifthLevel
-    | SixthLevel
-    | SeventhLevel
-    | {
-        [k: string]: unknown;
-      };
-  [k: string]: unknown;
-}
-
-export interface FirstLevel6 {
-  children?: SecondLevel;
-  [k: string]: unknown;
-}
-
-export interface ThirdLevel4 {
-  anotherRelatedItem?:
-    | FirstLevel2
-    | SecondLevel
-    | ThirdLevel1
-    | FourthLevel
-    | {
-        [k: string]: unknown;
-      };
-  [k: string]: unknown;
-}
-
-export interface FourthLevel3 {
-  abstractProperty: {
-    [k: string]: unknown;
-  };
-  extendedRelatedItem?:
-    | FirstLevel3
-    | SecondLevel
-    | ThirdLevel2
-    | FourthLevel1
-    | FifthLevel
-    | {
-        [k: string]: unknown;
-      };
-  [k: string]: unknown;
-}
-```
+<CodeExampleLongRecursionsJsonSchemaToTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="quicktype">
 
-```text
-Error: Trying to make an empty union - do you have an impossible type in your schema?.
-```
+<CodeExampleLongRecursionsQuicktypeText />
 
 </ComparisonTab>
 
@@ -3319,118 +1558,43 @@ Error: Trying to make an empty union - do you have an impossible type in your sc
 
 <ComparisonTab label="Source schema">
 
-```json
-{
-  "Money": {
-    "$anchor": "money",
-    "type": "object",
-    "properties": { "amount": { "type": "number" }, "currency": { "type": "string" } }
-  },
-  "Invoice": { "type": "object", "properties": { "total": { "$dynamicRef": "#money" } } }
-}
-```
+<CodeExampleDynamicReferencesSourceSchemaJson />
 
 </ComparisonTab>
 
 <ComparisonTab label="Codegena">
 
-```typescript
-export interface Invoice {
-  total?: Money;
-}
-
-export interface Money {
-  amount?: number;
-  currency?: string;
-}
-```
+<CodeExampleDynamicReferencesCodegenaTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="openapi-typescript">
 
-```typescript
-export interface components {
-    schemas: {
-        Money: {
-            amount?: number;
-            currency?: string;
-        };
-        Invoice: {
-            total?: unknown;
-        };
-    };
-}
-```
+<CodeExampleDynamicReferencesOpenapiTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Orval">
 
-```typescript
-export interface Money {
-  amount?: number;
-  currency?: string;
-}
-
-export interface Invoice {
-  total?: unknown;
-}
-```
+<CodeExampleDynamicReferencesOrvalTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Hey API">
 
-```typescript
-export type Money = {
-    amount?: number;
-    currency?: string;
-};
-
-export type Invoice = {
-    total?: unknown;
-};
-```
+<CodeExampleDynamicReferencesHeyApiTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Kubb">
 
-```typescript
-export type Money = {
-  amount?: number;
-  currency?: string;
-}
-
-export type Invoice = {
-  total?: Money;
-}
-```
+<CodeExampleDynamicReferencesKubbTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="OpenAPI Generator">
 
-```typescript
-export interface Money {
-    /**
-     *
-     */
-    amount?: number;
-    /**
-     *
-     */
-    currency?: string;
-}
-
-export interface Invoice {
-    /**
-     *
-     */
-    total?: any | null;
-}
-```
+<CodeExampleDynamicReferencesOpenapiGeneratorTypescript />
 
 </ComparisonTab>
 
@@ -3438,37 +1602,13 @@ export interface Invoice {
   label="json-schema-to-typescript"
 >
 
-```typescript
-export interface Money {
-  amount?: number;
-  currency?: string;
-  [k: string]: unknown;
-}
-
-export interface Invoice {
-  total?: {
-    [k: string]: unknown;
-  };
-  [k: string]: unknown;
-}
-```
+<CodeExampleDynamicReferencesJsonSchemaToTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="quicktype">
 
-```typescript
-export interface Invoice {
-    total?: unknown;
-    [property: string]: unknown;
-}
-
-export interface Money {
-    amount?:   number;
-    currency?: string;
-    [property: string]: unknown;
-}
-```
+<CodeExampleDynamicReferencesQuicktypeTypescript />
 
 </ComparisonTab>
 
@@ -3500,189 +1640,43 @@ Codegena keeps them all in [one type](/core-features/openapi/responses-and-reque
 
 <ComparisonTab label="Source OpenAPI">
 
-```json
-{
-  "paths": {
-    "/pets": {
-      "post": {
-        "operationId": "createPet",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": { "schema": { "$ref": "#/components/schemas/NewPet" } },
-            "application/x-www-form-urlencoded": { "schema": { "$ref": "#/components/schemas/PetForm" } },
-            "multipart/form-data": { "schema": { "$ref": "#/components/schemas/PetUpload" } },
-            "text/csv": { "schema": { "$ref": "#/components/schemas/PetCsv" } }
-          }
-        },
-        "responses": { "204": { "description": "Created" } }
-      }
-    }
-  },
-  "components": {
-    "schemas": {
-      "NewPet": {
-        "type": "object",
-        "required": ["name"],
-        "properties": { "name": { "type": "string" } }
-      },
-      "PetForm": {
-        "type": "object",
-        "required": ["nickname"],
-        "properties": { "nickname": { "type": "string" } }
-      },
-      "PetUpload": {
-        "type": "object",
-        "required": ["photo"],
-        "properties": { "photo": { "type": "string" } }
-      },
-      "PetCsv": { "type": "string" }
-    }
-  }
-}
-```
+<CodeExampleRequestsForEveryContentTypeSourceOpenapiJson />
 
 </ComparisonTab>
 
 <ComparisonTab label="Codegena">
 
-```typescript
-export type RequestCreatePet<
-  TContentType extends
-    | 'application/json'
-    | 'application/x-www-form-urlencoded'
-    | 'multipart/form-data'
-    | 'text/csv' =
-    | 'application/json'
-    | 'application/x-www-form-urlencoded'
-    | 'multipart/form-data'
-    | 'text/csv',
-> = TContentType extends 'application/json'
-  ? NewPet
-  : TContentType extends 'application/x-www-form-urlencoded'
-    ? PetForm
-    : TContentType extends 'multipart/form-data'
-      ? PetUpload
-      : TContentType extends 'text/csv'
-        ? PetCsv
-        : never;
-```
+<CodeExampleRequestsForEveryContentTypeCodegenaTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="openapi-typescript">
 
-```typescript
-export interface operations {
-    createPet: {
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["NewPet"];
-                "application/x-www-form-urlencoded": components["schemas"]["PetForm"];
-                "multipart/form-data": components["schemas"]["PetUpload"];
-                "text/csv": components["schemas"]["PetCsv"];
-            };
-        };
-    };
-}
-```
+<CodeExampleRequestsForEveryContentTypeOpenapiTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Orval">
 
-```typescript
-export const createPet = (
-    createPetBody: NewPet | PetForm | PetUpload | PetCsv, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<void>> => {
-    return axios.post(
-      `/pets`,
-      createPetBody,options
-    );
-  }
-```
+<CodeExampleRequestsForEveryContentTypeOrvalTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Hey API">
 
-```typescript
-export type CreatePetData = {
-    body: NewPet;
-    path?: never;
-    query?: never;
-    url: '/pets';
-};
-```
+<CodeExampleRequestsForEveryContentTypeHeyApiTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Kubb">
 
-```typescript
-export type CreatePetBodyJson = NewPet
-
-export type CreatePetBodyFormUrlEncoded = PetForm
-
-export type CreatePetBodyFormData = PetUpload
-
-export type CreatePetBodyCsv = PetCsv
-
-export type CreatePetBody = CreatePetBodyJson | CreatePetBodyFormUrlEncoded | CreatePetBodyFormData | CreatePetBodyCsv
-
-export type CreatePetOptions = {
-  body: CreatePetBodyJson;
-  path?: never;
-  query?: never;
-  headers?: never;
-  contentType?: 'application/json' | {
-    request: 'application/json';
-  };
-} | {
-  body: CreatePetBodyFormUrlEncoded;
-  path?: never;
-  query?: never;
-  headers?: never;
-  contentType: 'application/x-www-form-urlencoded' | {
-    request: 'application/x-www-form-urlencoded';
-  };
-} | {
-  body: CreatePetBodyFormData;
-  path?: never;
-  query?: never;
-  headers?: never;
-  contentType: 'multipart/form-data' | {
-    request: 'multipart/form-data';
-  };
-} | {
-  body: CreatePetBodyCsv;
-  path?: never;
-  query?: never;
-  headers?: never;
-  contentType: 'text/csv' | {
-    request: 'text/csv';
-  };
-}
-```
+<CodeExampleRequestsForEveryContentTypeKubbTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="OpenAPI Generator">
 
-```typescript
-export interface CreatePetRequest {
-    /**
-     *
-     */
-    newPet: NewPet;
-}
-
-export class DefaultApi extends runtime.BaseAPI {
-    async createPet(requestParameters: CreatePetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
-        await this.createPetRaw(requestParameters, initOverrides);
-    }
-}
-```
+<CodeExampleRequestsForEveryContentTypeOpenapiGeneratorTypescript />
 
 </ComparisonTab>
 
@@ -3711,304 +1705,43 @@ With Codegena, yes. [One type](/core-features/openapi/responses-and-requests) co
 
 <ComparisonTab label="Source OpenAPI">
 
-```json
-{
-  "paths": {
-    "/pets/{petId}": {
-      "put": {
-        "operationId": "savePet",
-        "parameters": [
-          { "name": "petId", "in": "path", "required": true, "schema": { "type": "string" } }
-        ],
-        "responses": {
-          "200": {
-            "description": "Updated",
-            "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/UpdatedPet" } },
-              "text/csv": { "schema": { "$ref": "#/components/schemas/PetCsv" } }
-            }
-          },
-          "201": {
-            "description": "Created",
-            "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/CreatedPet" } }
-            }
-          },
-          "400": {
-            "description": "Invalid data",
-            "content": {
-              "application/problem+json": { "schema": { "$ref": "#/components/schemas/InvalidPet" } },
-              "text/plain": { "schema": { "$ref": "#/components/schemas/ErrorText" } }
-            }
-          },
-          "401": {
-            "description": "Not signed in",
-            "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/LoginRequired" } }
-            }
-          },
-          "403": {
-            "description": "No access",
-            "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/AccessDenied" } }
-            }
-          }
-        }
-      }
-    }
-  },
-  "components": {
-    "schemas": {
-      "UpdatedPet": {
-        "type": "object",
-        "required": ["updatedAt"],
-        "properties": { "updatedAt": { "type": "string" } }
-      },
-      "PetCsv": { "type": "string" },
-      "CreatedPet": {
-        "type": "object",
-        "required": ["id"],
-        "properties": { "id": { "type": "string" } }
-      },
-      "InvalidPet": {
-        "type": "object",
-        "required": ["fields"],
-        "properties": { "fields": { "type": "array", "items": { "type": "string" } } }
-      },
-      "ErrorText": { "type": "string" },
-      "LoginRequired": {
-        "type": "object",
-        "required": ["loginUrl"],
-        "properties": { "loginUrl": { "type": "string" } }
-      },
-      "AccessDenied": {
-        "type": "object",
-        "required": ["role"],
-        "properties": { "role": { "type": "string" } }
-      }
-    }
-  }
-}
-```
+<CodeExampleResponsesForEveryStatusAndContentTypeSourceOpenapiJson />
 
 </ComparisonTab>
 
 <ComparisonTab label="Codegena">
 
-```typescript
-export type ResponseSavePet<
-  TCode extends 200 | 201 | 400 | 401 | 403 = 200 | 201 | 400 | 401 | 403,
-  TContentType extends
-    'application/json' | 'text/csv' | 'application/problem+json' | 'text/plain' =
-    'application/json' | 'text/csv' | 'application/problem+json' | 'text/plain',
-> = TCode extends 200
-  ? TContentType extends 'application/json'
-    ? UpdatedPet
-    : TContentType extends 'text/csv'
-      ? PetCsv
-      : never
-  : TCode extends 201
-    ? TContentType extends 'application/json'
-      ? CreatedPet
-      : never
-    : TCode extends 400
-      ? TContentType extends 'application/problem+json'
-        ? InvalidPet
-        : TContentType extends 'text/plain'
-          ? ErrorText
-          : never
-      : TCode extends 401
-        ? TContentType extends 'application/json'
-          ? LoginRequired
-          : never
-        : TCode extends 403
-          ? TContentType extends 'application/json'
-            ? AccessDenied
-            : never
-          : unknown;
-```
+<CodeExampleResponsesForEveryStatusAndContentTypeCodegenaTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="openapi-typescript">
 
-```typescript
-export interface operations {
-    savePet: {
-        responses: {
-            /** @description Updated */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UpdatedPet"];
-                    "text/csv": components["schemas"]["PetCsv"];
-                };
-            };
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CreatedPet"];
-                };
-            };
-            /** @description Invalid data */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["InvalidPet"];
-                    "text/plain": components["schemas"]["ErrorText"];
-                };
-            };
-            /** @description Not signed in */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LoginRequired"];
-                };
-            };
-            /** @description No access */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AccessDenied"];
-                };
-            };
-        };
-    };
-}
-```
+<CodeExampleResponsesForEveryStatusAndContentTypeOpenapiTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Orval">
 
-```typescript
-export const savePet = (
-    petId: string, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<UpdatedPet | PetCsv | CreatedPet>> => {
-    return axios.put(
-      `/pets/${petId}`,
-      undefined,options
-    );
-  }
-
-export type SavePetResult = AxiosResponse<UpdatedPet | PetCsv | CreatedPet>
-```
+<CodeExampleResponsesForEveryStatusAndContentTypeOrvalTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Hey API">
 
-```typescript
-export type SavePetErrors = {
-    /**
-     * Invalid data
-     */
-    400: InvalidPet;
-    /**
-     * Not signed in
-     */
-    401: LoginRequired;
-    /**
-     * No access
-     */
-    403: AccessDenied;
-};
-
-export type SavePetError = SavePetErrors[keyof SavePetErrors];
-
-export type SavePetResponses = {
-    /**
-     * Updated
-     */
-    200: UpdatedPet;
-    /**
-     * Created
-     */
-    201: CreatedPet;
-};
-
-export type SavePetResponse = SavePetResponses[keyof SavePetResponses];
-```
+<CodeExampleResponsesForEveryStatusAndContentTypeHeyApiTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Kubb">
 
-```typescript
-export type SavePetStatus200Json = UpdatedPet
-
-export type SavePetStatus200Csv = PetCsv
-
-export type SavePetStatus200 = SavePetStatus200Json | SavePetStatus200Csv
-
-export type SavePetStatus201 = CreatedPet
-
-export type SavePetStatus400ProblemJson = InvalidPet
-
-export type SavePetStatus400Plain = ErrorText
-
-export type SavePetStatus400 = SavePetStatus400ProblemJson | SavePetStatus400Plain
-
-export type SavePetStatus401 = LoginRequired
-
-export type SavePetStatus403 = AccessDenied
-
-export type SavePetResponses = {
-  '200': {
-    contentType: 'application/json';
-    data: SavePetStatus200Json;
-  } | {
-    contentType: 'text/csv';
-    data: SavePetStatus200Csv;
-  };
-  '201': SavePetStatus201;
-  '400': {
-    contentType: 'application/problem+json';
-    data: SavePetStatus400ProblemJson;
-  } | {
-    contentType: 'text/plain';
-    data: SavePetStatus400Plain;
-  };
-  '401': SavePetStatus401;
-  '403': SavePetStatus403;
-}
-
-/**
- * @description Union of all possible responses
- */
-export type SavePetResponse = SavePetStatus200 | SavePetStatus201
-```
+<CodeExampleResponsesForEveryStatusAndContentTypeKubbTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="OpenAPI Generator">
 
-```typescript
-export class DefaultApi extends runtime.BaseAPI {
-    async savePetRaw(requestParameters: SavePetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<UpdatedPet>> {
-        const requestOptions = await this.savePetRequestOpts(requestParameters);
-        const response = await this.request(requestOptions, initOverrides);
-
-        return new runtime.JSONApiResponse(response, (jsonValue) => UpdatedPetFromJSON(jsonValue));
-    }
-
-    async savePet(requestParameters: SavePetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<UpdatedPet> {
-        const response = await this.savePetRaw(requestParameters, initOverrides);
-        return await response.value();
-    }
-}
-```
+<CodeExampleResponsesForEveryStatusAndContentTypeOpenapiGeneratorTypescript />
 
 </ComparisonTab>
 
@@ -4035,300 +1768,43 @@ by status: `ResponseHeadersListPets<429>` has `Retry-After`.
 
 <ComparisonTab label="Source OpenAPI">
 
-```json
-{
-  "paths": {
-    "/shops/{shopId}/pets": {
-      "get": {
-        "operationId": "listPets",
-        "parameters": [
-          { "name": "shopId", "in": "path", "required": true, "schema": { "$ref": "#/components/schemas/ShopId" } },
-          { "name": "limit", "in": "query", "required": true, "schema": { "$ref": "#/components/schemas/Limit" } },
-          { "name": "sort", "in": "query", "schema": { "$ref": "#/components/schemas/Sort" } },
-          { "name": "X-Request-Id", "in": "header", "required": true, "schema": { "$ref": "#/components/schemas/RequestId" } },
-          { "name": "X-Client", "in": "header", "schema": { "$ref": "#/components/schemas/Client" } },
-          { "name": "session", "in": "cookie", "required": true, "schema": { "$ref": "#/components/schemas/Session" } }
-        ],
-        "responses": {
-          "200": {
-            "description": "Pets",
-            "headers": {
-              "X-Total-Count": { "required": true, "schema": { "$ref": "#/components/schemas/TotalCount" } }
-            }
-          },
-          "429": {
-            "description": "Too many requests",
-            "headers": {
-              "Retry-After": { "required": true, "schema": { "$ref": "#/components/schemas/RetryAfter" } }
-            }
-          }
-        }
-      }
-    }
-  },
-  "components": {
-    "schemas": {
-      "ShopId": { "type": "string" },
-      "Limit": { "type": "integer" },
-      "Sort": { "enum": ["name", "price"] },
-      "RequestId": { "type": "string" },
-      "Client": { "enum": ["web", "mobile"] },
-      "TotalCount": { "type": "integer" },
-      "RetryAfter": { "type": "integer" },
-      "Session": { "type": "string" }
-    }
-  }
-}
-```
+<CodeExampleParametersAndHeadersSourceOpenapiJson />
 
 </ComparisonTab>
 
 <ComparisonTab label="Codegena">
 
-```typescript
-export interface PathParametersListPets {
-  shopId: ShopId;
-}
-
-export interface QueryParametersListPets {
-  limit: Limit;
-  sort?: Sort;
-}
-
-export interface RequestHeadersListPets {
-  'X-Request-Id': RequestId;
-  'X-Client'?: Client;
-}
-
-export type ResponseHeadersListPets<TCode extends 200 | 429 = 200 | 429> =
-  TCode extends 200
-    ? {
-        'X-Total-Count'?: TotalCount;
-      }
-    : TCode extends 429
-      ? {
-          'Retry-After'?: RetryAfter;
-        }
-      : unknown;
-```
+<CodeExampleParametersAndHeadersCodegenaTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="openapi-typescript">
 
-```typescript
-export interface operations {
-    listPets: {
-        parameters: {
-            query: {
-                limit: components["schemas"]["Limit"];
-                sort?: components["schemas"]["Sort"];
-            };
-            header: {
-                "X-Request-Id": components["schemas"]["RequestId"];
-                "X-Client"?: components["schemas"]["Client"];
-            };
-            path: {
-                shopId: components["schemas"]["ShopId"];
-            };
-            cookie: {
-                session: components["schemas"]["Session"];
-            };
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Pets */
-            200: {
-                headers: {
-                    "X-Total-Count": components["schemas"]["TotalCount"];
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Too many requests */
-            429: {
-                headers: {
-                    "Retry-After": components["schemas"]["RetryAfter"];
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-}
-```
+<CodeExampleParametersAndHeadersOpenapiTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Orval">
 
-```typescript
-export type ListPetsParams = {
-  limit: Limit;
-  sort?: Sort;
-};
-
-export const listPets = (
-    shopId: ShopId,
-    params: ListPetsParams, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<void>> => {
-    return axios.get(
-      `/shops/${shopId}/pets`,{
-    ...options,
-        params: {...params, ...options?.params},}
-    );
-  }
-```
+<CodeExampleParametersAndHeadersOrvalTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Hey API">
 
-```typescript
-export type ListPetsData = {
-    body?: never;
-    headers: {
-        'X-Request-Id': RequestId;
-        'X-Client'?: Client;
-    };
-    path: {
-        shopId: ShopId;
-    };
-    query: {
-        limit: Limit;
-        sort?: Sort;
-    };
-    url: '/shops/{shopId}/pets';
-};
-```
+<CodeExampleParametersAndHeadersHeyApiTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Kubb">
 
-```typescript
-export type ListPetsPath = {
-  shopId: ShopId;
-}
-
-export type ListPetsQuery = {
-  limit: Limit;
-  sort?: SortKey;
-}
-
-export type ListPetsHeaders = {
-  'X-Request-Id': RequestId;
-  'X-Client'?: ClientKey;
-}
-
-export type ListPetsCookies = {
-  session: Session;
-}
-
-export type ListPetsStatus200Headers = {
-  'X-Total-Count': TotalCount;
-}
-
-export type ListPetsStatus429Headers = {
-  'Retry-After': RetryAfter;
-}
-```
+<CodeExampleParametersAndHeadersKubbTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="OpenAPI Generator">
 
-```typescript
-export interface ListPetsRequest {
-    /**
-     *
-     */
-    shopId: string;
-    /**
-     *
-     */
-    limit: number;
-    /**
-     *
-     */
-    xRequestId: string;
-    /**
-     *
-     */
-    session: string;
-    /**
-     *
-     */
-    sort?: Sort;
-    /**
-     *
-     */
-    xClient?: Client;
-}
-
-export class DefaultApi extends runtime.BaseAPI {
-    async listPetsRequestOpts(requestParameters: ListPetsRequest): Promise<runtime.RequestOpts> {
-        if (requestParameters['shopId'] == null) {
-            throw new runtime.RequiredError(
-                'shopId',
-                'Required parameter "shopId" was null or undefined when calling listPets().'
-            );
-        }
-
-        if (requestParameters['limit'] == null) {
-            throw new runtime.RequiredError(
-                'limit',
-                'Required parameter "limit" was null or undefined when calling listPets().'
-            );
-        }
-
-        if (requestParameters['xRequestId'] == null) {
-            throw new runtime.RequiredError(
-                'xRequestId',
-                'Required parameter "xRequestId" was null or undefined when calling listPets().'
-            );
-        }
-
-        if (requestParameters['session'] == null) {
-            throw new runtime.RequiredError(
-                'session',
-                'Required parameter "session" was null or undefined when calling listPets().'
-            );
-        }
-
-        const queryParameters: any = {};
-
-        if (requestParameters['limit'] != null) {
-            queryParameters['limit'] = requestParameters['limit'];
-        }
-
-        if (requestParameters['sort'] != null) {
-            queryParameters['sort'] = requestParameters['sort'];
-        }
-
-        const headerParameters: runtime.HTTPHeaders = {};
-
-        if (requestParameters['xRequestId'] != null) {
-            headerParameters['X-Request-Id'] = String(requestParameters['xRequestId']);
-        }
-
-        if (requestParameters['xClient'] != null) {
-            headerParameters['X-Client'] = String(requestParameters['xClient']);
-        }
-
-
-        let urlPath = `/shops/{shopId}/pets`;
-        urlPath = urlPath.replace('{shopId}', encodeURIComponent(String(requestParameters['shopId'])));
-
-        return {
-            path: urlPath,
-            method: 'GET',
-            headers: headerParameters,
-            query: queryParameters,
-        };
-    }
-}
-```
+<CodeExampleParametersAndHeadersOpenapiGeneratorTypescript />
 
 </ComparisonTab>
 
@@ -4351,129 +1827,43 @@ Codegena [doesn't support this yet](/core-features/overview#not-implemented-yet)
 
 <ComparisonTab label="Source OpenAPI">
 
-```json
-{
-  "openapi": "3.0.3",
-  "components": {
-    "schemas": {
-      "Profile": {
-        "type": "object",
-        "required": ["nickname", "role", "tags"],
-        "properties": {
-          "nickname": { "type": "string", "nullable": true },
-          "role": { "type": "string", "nullable": true, "enum": ["admin", "editor", null] },
-          "tags": {
-            "type": "array",
-            "nullable": true,
-            "items": { "type": "string", "nullable": true }
-          }
-        }
-      }
-    }
-  }
-}
-```
+<CodeExampleNullableSourceOpenapiJson />
 
 </ComparisonTab>
 
 <ComparisonTab label="Codegena">
 
-```typescript
-export interface Profile {
-  nickname: string;
-  role: 'admin' | 'editor' | null;
-  tags: string[];
-}
-```
+<CodeExampleNullableCodegenaTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="openapi-typescript">
 
-```typescript
-export interface components {
-    schemas: {
-        Profile: {
-            nickname: string | null;
-            /** @enum {string|null} */
-            role: "admin" | "editor" | null;
-            tags: (string | null)[] | null;
-        };
-    };
-}
-```
+<CodeExampleNullableOpenapiTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Orval">
 
-```typescript
-export type ProfileRole = typeof ProfileRole[keyof typeof ProfileRole] | null;
-
-export const ProfileRole = {
-  admin: 'admin',
-  editor: 'editor',
-} as const;
-
-export interface Profile {
-  /** @nullable */
-  nickname: string | null;
-  /** @nullable */
-  role: ProfileRole;
-  /** @nullable */
-  tags: (string | null)[] | null;
-}
-```
+<CodeExampleNullableOrvalTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Hey API">
 
-```typescript
-export type Profile = {
-    nickname: string | null;
-    role: 'admin' | 'editor' | null;
-    tags: Array<string | null> | null;
-};
-```
+<CodeExampleNullableHeyApiTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Kubb">
 
-```typescript
-export const profileRoleEnum = {
-  admin: 'admin',
-  editor: 'editor',
-} as const;
-
-export type ProfileRoleEnumKey = (typeof profileRoleEnum)[keyof typeof profileRoleEnum]
-
-export type Profile = {
-  nickname: string | null;
-  role: ProfileRoleEnumKey | null;
-  tags: (string | null)[] | null;
-}
-```
+<CodeExampleNullableKubbTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="OpenAPI Generator">
 
-```typescript
-export interface Profile {
-    nickname: string | null;
-    role: ProfileRoleEnum | null;
-    tags: Array<string | null> | null;
-}
-
-export const ProfileRoleEnum = {
-    Admin: 'admin',
-    Editor: 'editor',
-} as const;
-
-export type ProfileRoleEnum = typeof ProfileRoleEnum[keyof typeof ProfileRoleEnum];
-```
+<CodeExampleNullableOpenapiGeneratorTypescript />
 
 </ComparisonTab>
 
@@ -4498,192 +1888,43 @@ one type, so `id` is required in both.
 
 <ComparisonTab label="Source OpenAPI">
 
-```json
-{
-  "paths": {
-    "/articles": {
-      "post": {
-        "operationId": "createArticle",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": { "schema": { "$ref": "#/components/schemas/Article" } }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Created",
-            "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/Article" } }
-            }
-          }
-        }
-      }
-    }
-  },
-  "components": {
-    "schemas": {
-      "Article": {
-        "type": "object",
-        "required": ["id", "title"],
-        "properties": { "id": { "type": "string", "readOnly": true }, "title": { "type": "string" } }
-      }
-    }
-  }
-}
-```
+<CodeExampleReadonlySourceOpenapiJson />
 
 </ComparisonTab>
 
 <ComparisonTab label="Codegena">
 
-```typescript
-export interface Article {
-  id: string;
-  title: string;
-}
-
-export type RequestCreateArticle<
-  TContentType extends 'application/json' = 'application/json',
-> = TContentType extends 'application/json' ? Article : never;
-
-export type ResponseCreateArticle<
-  TCode extends 201 = 201,
-  TContentType extends 'application/json' = 'application/json',
-> = TCode extends 201
-  ? TContentType extends 'application/json'
-    ? Article
-    : never
-  : unknown;
-```
+<CodeExampleReadonlyCodegenaTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="openapi-typescript">
 
-```typescript
-export interface components {
-    schemas: {
-        Article: {
-            readonly id: string;
-            title: string;
-        };
-    };
-}
-
-export interface operations {
-    createArticle: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["Article"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Article"];
-                };
-            };
-        };
-    };
-}
-```
+<CodeExampleReadonlyOpenapiTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Orval">
 
-```typescript
-export interface Article {
-  readonly id: string;
-  title: string;
-}
-
-export const createArticle = (
-    article: NonReadonly<Article>, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<Article>> => {
-    return axios.post(
-      `/articles`,
-      article,options
-    );
-  }
-```
+<CodeExampleReadonlyOrvalTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Hey API">
 
-```typescript
-export type Article = {
-    readonly id: string;
-    title: string;
-};
-
-export type ArticleWritable = {
-    title: string;
-};
-
-export type CreateArticleData = {
-    body: ArticleWritable;
-    path?: never;
-    query?: never;
-    url: '/articles';
-};
-
-export type CreateArticleResponses = {
-    /**
-     * Created
-     */
-    201: Article;
-};
-```
+<CodeExampleReadonlyHeyApiTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Kubb">
 
-```typescript
-export type Article = {
-  readonly id: string;
-  title: string;
-}
-
-export type CreateArticleStatus201 = Article
-
-export type CreateArticleBody = Omit<NonNullable<Article>, 'id'>
-```
+<CodeExampleReadonlyKubbTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="OpenAPI Generator">
 
-```typescript
-export interface Article {
-    readonly id: string;
-    title: string;
-}
-
-export interface CreateArticleRequest {
-    article: Omit<Article, 'id'>;
-}
-
-export class DefaultApi extends runtime.BaseAPI {
-    async createArticle(requestParameters: CreateArticleRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Article> {
-        const response = await this.createArticleRaw(requestParameters, initOverrides);
-        return await response.value();
-    }
-}
-```
+<CodeExampleReadonlyOpenapiGeneratorTypescript />
 
 </ComparisonTab>
 
@@ -4708,203 +1949,43 @@ Codegena [doesn't support this yet](/core-features/overview#not-implemented-yet)
 
 <ComparisonTab label="Source OpenAPI">
 
-```json
-{
-  "paths": {
-    "/accounts": {
-      "post": {
-        "operationId": "createAccount",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": { "schema": { "$ref": "#/components/schemas/Account" } }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Created",
-            "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/Account" } }
-            }
-          }
-        }
-      }
-    }
-  },
-  "components": {
-    "schemas": {
-      "Account": {
-        "type": "object",
-        "required": ["email", "password"],
-        "properties": {
-          "email": { "type": "string" },
-          "password": { "type": "string", "writeOnly": true }
-        }
-      }
-    }
-  }
-}
-```
+<CodeExampleWriteonlySourceOpenapiJson />
 
 </ComparisonTab>
 
 <ComparisonTab label="Codegena">
 
-```typescript
-export interface Account {
-  email: string;
-  password: string;
-}
-
-export type RequestCreateAccount<
-  TContentType extends 'application/json' = 'application/json',
-> = TContentType extends 'application/json' ? Account : never;
-
-export type ResponseCreateAccount<
-  TCode extends 201 = 201,
-  TContentType extends 'application/json' = 'application/json',
-> = TCode extends 201
-  ? TContentType extends 'application/json'
-    ? Account
-    : never
-  : unknown;
-```
+<CodeExampleWriteonlyCodegenaTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="openapi-typescript">
 
-```typescript
-export type $Write<T> = {
-    readonly $write: T;
-};
-
-export type Readable<T> = T extends $Write<any> ? never : T extends $Read<infer U> ? Readable<U> : T extends (infer E)[] ? Readable<E>[] : T extends object ? {
-    [K in keyof T as NonNullable<T[K]> extends $Write<any> ? never : K]: Readable<T[K]>;
-} : T;
-
-export interface components {
-    schemas: {
-        Account: {
-            email: string;
-            password: $Write<string>;
-        };
-    };
-}
-
-export interface operations {
-    createAccount: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["Account"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Account"];
-                };
-            };
-        };
-    };
-}
-```
+<CodeExampleWriteonlyOpenapiTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Orval">
 
-```typescript
-export interface Account {
-  email: string;
-  password: string;
-}
-
-export const createAccount = (
-    account: Account, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<Account>> => {
-    return axios.post(
-      `/accounts`,
-      account,options
-    );
-  }
-```
+<CodeExampleWriteonlyOrvalTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Hey API">
 
-```typescript
-export type Account = {
-    email: string;
-};
-
-export type AccountWritable = {
-    email: string;
-    password: string;
-};
-
-export type CreateAccountData = {
-    body: AccountWritable;
-    path?: never;
-    query?: never;
-    url: '/accounts';
-};
-
-export type CreateAccountResponses = {
-    /**
-     * Created
-     */
-    201: Account;
-};
-```
+<CodeExampleWriteonlyHeyApiTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Kubb">
 
-```typescript
-export type Account = {
-  email: string;
-  password: string;
-}
-
-export type CreateAccountStatus201 = Omit<NonNullable<Account>, 'password'>
-
-export type CreateAccountBody = Account
-```
+<CodeExampleWriteonlyKubbTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="OpenAPI Generator">
 
-```typescript
-export interface Account {
-    email: string;
-    password: string;
-}
-
-export interface CreateAccountRequest {
-    account: Account;
-}
-
-export class DefaultApi extends runtime.BaseAPI {
-    async createAccount(requestParameters: CreateAccountRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Account> {
-        const response = await this.createAccountRaw(requestParameters, initOverrides);
-        return await response.value();
-    }
-}
-```
+<CodeExampleWriteonlyOpenapiGeneratorTypescript />
 
 </ComparisonTab>
 
@@ -4927,169 +2008,43 @@ the same for `Dog`, and it works.
 
 <ComparisonTab label="Source OpenAPI">
 
-```json
-{
-  "components": {
-    "schemas": {
-      "Pet": {
-        "oneOf": [{ "$ref": "#/components/schemas/Cat" }, { "$ref": "#/components/schemas/Dog" }],
-        "discriminator": {
-          "propertyName": "petType",
-          "mapping": { "cat": "#/components/schemas/Cat", "dog": "#/components/schemas/Dog" }
-        }
-      },
-      "Cat": {
-        "type": "object",
-        "required": ["petType", "indoor"],
-        "properties": { "petType": { "type": "string" }, "indoor": { "type": "boolean" } }
-      },
-      "Dog": {
-        "type": "object",
-        "required": ["petType", "breed"],
-        "properties": { "petType": { "type": "string" }, "breed": { "type": "string" } }
-      }
-    }
-  }
-}
-```
+<CodeExampleDiscriminatorSourceOpenapiJson />
 
 </ComparisonTab>
 
 <ComparisonTab label="Codegena">
 
-```typescript
-export type Pet = Cat | Dog;
-
-export interface Cat {
-  petType: string;
-  indoor: boolean;
-}
-
-export interface Dog {
-  petType: string;
-  breed: string;
-}
-```
+<CodeExampleDiscriminatorCodegenaTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="openapi-typescript">
 
-```typescript
-export interface components {
-    schemas: {
-        Pet: components["schemas"]["Cat"] | components["schemas"]["Dog"];
-        Cat: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            petType: "cat";
-            indoor: boolean;
-        };
-        Dog: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            petType: "dog";
-            breed: string;
-        };
-    };
-}
-```
+<CodeExampleDiscriminatorOpenapiTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Orval">
 
-```typescript
-export type CatPetType = typeof CatPetType[keyof typeof CatPetType];
-
-export const CatPetType = {
-  cat: 'cat',
-} as const;
-
-export interface Cat {
-  petType: CatPetType;
-  indoor: boolean;
-}
-
-export type DogPetType = typeof DogPetType[keyof typeof DogPetType];
-
-export const DogPetType = {
-  dog: 'dog',
-} as const;
-
-export interface Dog {
-  petType: DogPetType;
-  breed: string;
-}
-
-export type Pet = Cat | Dog;
-```
+<CodeExampleDiscriminatorOrvalTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Hey API">
 
-```typescript
-export type Pet = ({
-    petType: 'cat';
-} & Cat) | ({
-    petType: 'dog';
-} & Dog);
-
-export type Cat = {
-    petType: string;
-    indoor: boolean;
-};
-
-export type Dog = {
-    petType: string;
-    breed: string;
-};
-```
+<CodeExampleDiscriminatorHeyApiTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Kubb">
 
-```typescript
-export type Pet = Cat & {
-  petType: 'cat';
-} | Dog & {
-  petType: 'dog';
-}
-
-export type Cat = {
-  petType: string;
-  indoor: boolean;
-}
-
-export type Dog = {
-  petType: string;
-  breed: string;
-}
-```
+<CodeExampleDiscriminatorKubbTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="OpenAPI Generator">
 
-```typescript
-export type Pet = { petType: 'cat' } & Cat | { petType: 'dog' } & Dog;
-
-export interface Cat {
-    petType: string;
-    indoor: boolean;
-}
-
-export interface Dog {
-    petType: string;
-    breed: string;
-}
-```
+<CodeExampleDiscriminatorOpenapiGeneratorTypescript />
 
 </ComparisonTab>
 
@@ -5113,207 +2068,43 @@ the types that only the webhook uses.
 
 <ComparisonTab label="Source OpenAPI">
 
-```json
-{
-  "webhooks": {
-    "petAdopted": {
-      "post": {
-        "operationId": "onPetAdopted",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": { "schema": { "$ref": "#/components/schemas/Adoption" } }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Received",
-            "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/Receipt" } }
-            }
-          }
-        }
-      }
-    }
-  },
-  "components": {
-    "schemas": {
-      "Adoption": {
-        "type": "object",
-        "required": ["petId", "adoptedAt"],
-        "properties": { "petId": { "type": "string" }, "adoptedAt": { "type": "string" } }
-      },
-      "Receipt": {
-        "type": "object",
-        "required": ["id"],
-        "properties": { "id": { "type": "string" } }
-      }
-    }
-  }
-}
-```
+<CodeExampleWebhooksSourceOpenapiJson />
 
 </ComparisonTab>
 
 <ComparisonTab label="Codegena">
 
-```typescript
-// Nothing about the webhook. The only data type here belongs to another operation:
-
-export interface Pet {
-  name: string;
-}
-```
+<CodeExampleWebhooksCodegenaTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="openapi-typescript">
 
-```typescript
-export interface webhooks {
-    petAdopted: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["onPetAdopted"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-}
-
-export interface components {
-    schemas: {
-        Adoption: {
-            petId: string;
-            adoptedAt: string;
-        };
-        Receipt: {
-            id: string;
-        };
-    };
-}
-
-export interface operations {
-    onPetAdopted: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["Adoption"];
-            };
-        };
-        responses: {
-            /** @description Received */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Receipt"];
-                };
-            };
-        };
-    };
-}
-```
+<CodeExampleWebhooksOpenapiTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Orval">
 
-```typescript
-// Nothing about the webhook. These are only its data types:
-
-export interface Adoption {
-  petId: string;
-  adoptedAt: string;
-}
-
-export interface Receipt {
-  id: string;
-}
-```
+<CodeExampleWebhooksOrvalTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Hey API">
 
-```typescript
-export type Webhooks = OnPetAdoptedWebhookRequest;
-
-export type Adoption = {
-    petId: string;
-    adoptedAt: string;
-};
-
-export type Receipt = {
-    id: string;
-};
-
-export type OnPetAdoptedWebhookPayload = Adoption;
-
-export type OnPetAdoptedWebhookRequest = {
-    body: OnPetAdoptedWebhookPayload;
-    key: 'petAdopted';
-    path?: never;
-    query?: never;
-};
-```
+<CodeExampleWebhooksHeyApiTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Kubb">
 
-```typescript
-// Nothing about the webhook. These are only its data types:
-
-export type Adoption = {
-  petId: string;
-  adoptedAt: string;
-}
-
-export type Receipt = {
-  id: string;
-}
-```
+<CodeExampleWebhooksKubbTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="OpenAPI Generator">
 
-```typescript
-export interface Adoption {
-    petId: string;
-    adoptedAt: string;
-}
-
-export interface Receipt {
-    id: string;
-}
-
-export interface OnPetAdoptedRequest {
-    adoption: Adoption;
-}
-
-export class DefaultApi extends runtime.BaseAPI {
-    async onPetAdopted(requestParameters: OnPetAdoptedRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Receipt> {
-        const response = await this.onPetAdoptedRaw(requestParameters, initOverrides);
-        return await response.value();
-    }
-}
-```
+<CodeExampleWebhooksOpenapiGeneratorTypescript />
 
 </ComparisonTab>
 
@@ -5333,135 +2124,43 @@ Nobody handles this one. Codegena [doesn't support it yet](/core-features/overvi
 
 <ComparisonTab label="Source OpenAPI">
 
-```json
-{
-  "paths": {
-    "/subscriptions": {
-      "post": {
-        "operationId": "subscribe",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": { "schema": { "$ref": "#/components/schemas/Subscription" } }
-          }
-        },
-        "responses": { "204": { "description": "Subscribed" } },
-        "callbacks": {
-          "petAdopted": {
-            "{$request.body#/callbackUrl}": {
-              "post": {
-                "operationId": "onPetAdopted",
-                "requestBody": {
-                  "required": true,
-                  "content": {
-                    "application/json": { "schema": { "$ref": "#/components/schemas/Adoption" } }
-                  }
-                },
-                "responses": { "204": { "description": "Received" } }
-              }
-            }
-          }
-        }
-      }
-    }
-  },
-  "components": {
-    "schemas": {
-      "Subscription": {
-        "type": "object",
-        "required": ["callbackUrl"],
-        "properties": { "callbackUrl": { "type": "string" } }
-      },
-      "Adoption": {
-        "type": "object",
-        "required": ["petId", "adoptedAt"],
-        "properties": { "petId": { "type": "string" }, "adoptedAt": { "type": "string" } }
-      }
-    }
-  }
-}
-```
+<CodeExampleCallbacksSourceOpenapiJson />
 
 </ComparisonTab>
 
 <ComparisonTab label="Codegena">
 
-```typescript
-// Nothing about the callback. The only data type here belongs to the request:
-
-export interface Subscription {
-  callbackUrl: string;
-}
-```
+<CodeExampleCallbacksCodegenaTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="openapi-typescript">
 
-```typescript
-// Nothing about the callback. This is only its data type:
-
-export interface components {
-    schemas: {
-        Adoption: {
-            petId: string;
-            adoptedAt: string;
-        };
-    };
-}
-```
+<CodeExampleCallbacksOpenapiTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Orval">
 
-```typescript
-// Nothing about the callback. This is only its data type:
-
-export interface Adoption {
-  petId: string;
-  adoptedAt: string;
-}
-```
+<CodeExampleCallbacksOrvalTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Hey API">
 
-```typescript
-// Nothing about the callback. This is only its data type:
-
-export type Adoption = {
-    petId: string;
-    adoptedAt: string;
-};
-```
+<CodeExampleCallbacksHeyApiTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Kubb">
 
-```typescript
-// Nothing about the callback. This is only its data type:
-
-export type Adoption = {
-  petId: string;
-  adoptedAt: string;
-}
-```
+<CodeExampleCallbacksKubbTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="OpenAPI Generator">
 
-```typescript
-// Nothing about the callback. This is only its data type:
-
-export interface Adoption {
-    petId: string;
-    adoptedAt: string;
-}
-```
+<CodeExampleCallbacksOpenapiGeneratorTypescript />
 
 </ComparisonTab>
 
@@ -5491,332 +2190,37 @@ to the nearest `_common`.
 
 <ComparisonTab label="Codegena">
 
-```text
-generated/
-├── _common/
-│   ├── error-response.ts
-│   ├── file.ts
-│   └── index.ts
-├── activity/
-│   ├── activity-get-api-requests-response.ts
-│   ├── api-request.ts
-│   ├── index.ts
-│   ├── query-parameters-activity-get-api-requests.ts
-│   ├── response-activity-get-api-requests.ts
-│   └── response-headers-activity-get-api-requests.ts
-├── files/
-│   ├── get-all-inside-item/
-│   │   ├── files-get-all-files-inside-item-response.ts
-│   │   ├── index.ts
-│   │   ├── path-parameters-files-get-all-files-inside-item.ts
-│   │   ├── query-parameters-files-get-all-files-inside-item.ts
-│   │   └── response-files-get-all-files-inside-item.ts
-│   ├── get-content/
-│   │   ├── files-get-content-response.ts
-│   │   ├── index.ts
-│   │   ├── path-parameters-files-get-content.ts
-│   │   ├── response-files-get-content.ts
-│   │   └── response-headers-files-get-content.ts
-│   └── get-file-details/
-│       ├── index.ts
-│       ├── path-parameters-files-get-file-details.ts
-│       ├── query-parameters-files-get-file-details.ts
-│       └── response-files-get-file-details.ts
-├── health/
-│   ├── check-liveness/
-│   │   ├── health-check-liveness-response.ts
-│   │   ├── index.ts
-│   │   └── response-health-check-liveness.ts
-│   └── server-state-check/
-│       ├── health-server-state-check-response.ts
-│       ├── index.ts
-│       ├── response-health-server-state-check.ts
-│       └── service-dependency.ts
-├── items/
-│   ├── _common/
-│   │   ├── field.ts
-│   │   ├── full-item.ts
-│   │   ├── generator-recipe.ts
-│   │   ├── index.ts
-│   │   └── item.ts
-│   ├── create-new-item/
-│   │   ├── index.ts
-│   │   ├── path-parameters-items-create-new-item.ts
-│   │   ├── request-items-create-new-item.ts
-│   │   └── response-items-create-new-item.ts
-│   ├── delete-item-by-id/
-│   │   ├── index.ts
-│   │   ├── path-parameters-items-delete-item-by-id.ts
-│   │   └── response-items-delete-item-by-id.ts
-│   ├── get-all/
-│   │   ├── index.ts
-│   │   ├── items-get-all-response.ts
-│   │   ├── path-parameters-items-get-all.ts
-│   │   ├── query-parameters-items-get-all.ts
-│   │   └── response-items-get-all.ts
-│   ├── get-details-by-id/
-│   │   ├── index.ts
-│   │   ├── path-parameters-items-get-details-by-id.ts
-│   │   └── response-items-get-details-by-id.ts
-│   ├── update-item-details/
-│   │   ├── index.ts
-│   │   ├── path-parameters-items-update-item-details.ts
-│   │   ├── request-items-update-item-details.ts
-│   │   └── response-items-update-item-details.ts
-│   └── update-subset-attributes/
-│       ├── index.ts
-│       ├── patch.ts
-│       ├── path-parameters-items-update-subset-attributes.ts
-│       ├── request-items-update-subset-attributes.ts
-│       └── response-items-update-subset-attributes.ts
-├── metrics/
-│   ├── index.ts
-│   ├── metrics-query-server-metrics-response.ts
-│   └── response-metrics-query-server-metrics.ts
-├── vaults/
-│   ├── _common/
-│   │   ├── index.ts
-│   │   └── vault.ts
-│   ├── get-details/
-│   │   ├── index.ts
-│   │   ├── path-parameters-vaults-get-details.ts
-│   │   └── response-vaults-get-details.ts
-│   └── list-all/
-│       ├── index.ts
-│       ├── query-parameters-vaults-list-all.ts
-│       ├── response-vaults-list-all.ts
-│       └── vaults-list-all-response.ts
-└── index.ts
-```
+<CodeExampleFileStructureCodegenaText />
 
 </ComparisonTab>
 
 <ComparisonTab label="openapi-typescript">
 
-```text
-generated/
-└── api.ts
-```
+<CodeExampleFileStructureOpenapiTypescriptText />
 
 </ComparisonTab>
 
 <ComparisonTab label="Orval">
 
-```text
-generated/
-├── activity/
-│   ├── activity-get-api-requests.ts
-│   └── index.ts
-├── files/
-│   ├── files-get-all-files-inside-item.ts
-│   ├── files-get-content.ts
-│   ├── files-get-file-details.ts
-│   └── index.ts
-├── health/
-│   ├── health-check-liveness.ts
-│   ├── health-server-state-check.ts
-│   └── index.ts
-├── items/
-│   ├── index.ts
-│   ├── items-create-new-item.ts
-│   ├── items-delete-item-by-id.ts
-│   ├── items-get-all.ts
-│   ├── items-get-details-by-id.ts
-│   ├── items-update-item-details.ts
-│   ├── items-update-subset-attributes.ts
-│   └── items.helpers.ts
-├── metrics/
-│   ├── index.ts
-│   └── metrics-query-server-metrics.ts
-├── model/
-│   ├── activity/
-│   │   ├── aPIRequest.ts
-│   │   ├── aPIRequestAction.ts
-│   │   ├── aPIRequestActor.ts
-│   │   ├── aPIRequestResource.ts
-│   │   ├── aPIRequestResourceItem.ts
-│   │   ├── aPIRequestResourceType.ts
-│   │   ├── aPIRequestResourceVault.ts
-│   │   ├── aPIRequestResult.ts
-│   │   ├── activityGetApiRequestsParams.ts
-│   │   ├── activityGetApiRequestsResponse.ts
-│   │   └── index.ts
-│   ├── files/
-│   │   ├── filesGetAllFilesInsideItemParams.ts
-│   │   ├── filesGetAllFilesInsideItemResponse.ts
-│   │   ├── filesGetContentResponse.ts
-│   │   ├── filesGetFileDetailsParams.ts
-│   │   └── index.ts
-│   ├── health/
-│   │   ├── healthCheckLivenessResponse.ts
-│   │   ├── healthServerStateCheckResponse.ts
-│   │   ├── index.ts
-│   │   └── serviceDependency.ts
-│   ├── items/
-│   │   ├── field.ts
-│   │   ├── fieldPurpose.ts
-│   │   ├── fieldSection.ts
-│   │   ├── fieldType.ts
-│   │   ├── fullItem.ts
-│   │   ├── fullItemSectionsItem.ts
-│   │   ├── generatorRecipe.ts
-│   │   ├── generatorRecipeCharacterSetsItem.ts
-│   │   ├── index.ts
-│   │   ├── item.ts
-│   │   ├── itemCategory.ts
-│   │   ├── itemState.ts
-│   │   ├── itemUrlsItem.ts
-│   │   ├── itemVault.ts
-│   │   ├── itemsGetAllParams.ts
-│   │   ├── itemsGetAllResponse.ts
-│   │   ├── patch.ts
-│   │   ├── patchItem.ts
-│   │   ├── patchItemOp.ts
-│   │   └── patchItemValue.ts
-│   ├── metrics/
-│   │   ├── index.ts
-│   │   └── metricsQueryServerMetricsResponse.ts
-│   ├── vaults/
-│   │   ├── index.ts
-│   │   ├── vault.ts
-│   │   ├── vaultType.ts
-│   │   ├── vaultsListAllParams.ts
-│   │   └── vaultsListAllResponse.ts
-│   ├── errorResponse.ts
-│   ├── file.ts
-│   ├── fileSection.ts
-│   └── index.ts
-├── vaults/
-│   ├── index.ts
-│   ├── vaults-get-details.ts
-│   └── vaults-list-all.ts
-└── index.ts
-```
+<CodeExampleFileStructureOrvalText />
 
 </ComparisonTab>
 
 <ComparisonTab label="Hey API">
 
-```text
-generated/
-├── client/
-│   ├── client.gen.ts
-│   ├── index.ts
-│   ├── types.gen.ts
-│   └── utils.gen.ts
-├── core/
-│   ├── auth.gen.ts
-│   ├── bodySerializer.gen.ts
-│   ├── params.gen.ts
-│   ├── pathSerializer.gen.ts
-│   ├── queryKeySerializer.gen.ts
-│   ├── serverSentEvents.gen.ts
-│   ├── types.gen.ts
-│   └── utils.gen.ts
-├── client.gen.ts
-├── index.ts
-├── sdk.gen.ts
-└── types.gen.ts
-```
+<CodeExampleFileStructureHeyApiText />
 
 </ComparisonTab>
 
 <ComparisonTab label="Kubb">
 
-```text
-generated/
-└── types/
-    ├── activity/
-    │   ├── ActivityGetApiRequests.ts
-    │   └── index.ts
-    ├── files/
-    │   ├── FilesGetAllFilesInsideItem.ts
-    │   ├── FilesGetContent.ts
-    │   ├── FilesGetFileDetails.ts
-    │   └── index.ts
-    ├── health/
-    │   ├── HealthCheckLiveness.ts
-    │   ├── HealthServerStateCheck.ts
-    │   └── index.ts
-    ├── items/
-    │   ├── ItemsCreateNewItem.ts
-    │   ├── ItemsDeleteItemById.ts
-    │   ├── ItemsGetAll.ts
-    │   ├── ItemsGetDetailsById.ts
-    │   ├── ItemsUpdateItemDetails.ts
-    │   ├── ItemsUpdateSubsetAttributes.ts
-    │   └── index.ts
-    ├── metrics/
-    │   ├── MetricsQueryServerMetrics.ts
-    │   └── index.ts
-    ├── vaults/
-    │   ├── VaultsGetDetails.ts
-    │   ├── VaultsListAll.ts
-    │   └── index.ts
-    ├── APIRequest.ts
-    ├── ActivityGetApiRequestsResponse.ts
-    ├── ErrorResponse.ts
-    ├── Field.ts
-    ├── File.ts
-    ├── FilesGetAllFilesInsideItemResponse.ts
-    ├── FilesGetContentResponse.ts
-    ├── FullItem.ts
-    ├── GeneratorRecipe.ts
-    ├── HealthCheckLivenessResponse.ts
-    ├── HealthServerStateCheckResponse.ts
-    ├── Item.ts
-    ├── ItemsGetAllResponse.ts
-    ├── MetricsQueryServerMetricsResponse.ts
-    ├── Patch.ts
-    ├── ServiceDependency.ts
-    ├── Vault.ts
-    ├── VaultsListAllResponse.ts
-    └── index.ts
-```
+<CodeExampleFileStructureKubbText />
 
 </ComparisonTab>
 
 <ComparisonTab label="OpenAPI Generator">
 
-```text
-generated/
-├── .openapi-generator/
-│   ├── FILES
-│   └── VERSION
-├── apis/
-│   ├── ActivityApi.ts
-│   ├── FilesApi.ts
-│   ├── HealthApi.ts
-│   ├── ItemsApi.ts
-│   ├── MetricsApi.ts
-│   ├── VaultsApi.ts
-│   └── index.ts
-├── docs/  # 25 Markdown files
-├── models/
-│   ├── APIRequest.ts
-│   ├── APIRequestActor.ts
-│   ├── APIRequestResource.ts
-│   ├── APIRequestResourceVault.ts
-│   ├── ErrorResponse.ts
-│   ├── Field.ts
-│   ├── FieldSection.ts
-│   ├── FileSection.ts
-│   ├── FullItem.ts
-│   ├── FullItemAllOfSections.ts
-│   ├── GeneratorRecipe.ts
-│   ├── HealthServerStateCheckResponse.ts
-│   ├── Item.ts
-│   ├── ItemUrlsInner.ts
-│   ├── ItemVault.ts
-│   ├── ModelFile.ts
-│   ├── PatchInner.ts
-│   ├── ServiceDependency.ts
-│   ├── Vault.ts
-│   └── index.ts
-├── .openapi-generator-ignore
-├── index.ts
-└── runtime.ts
-```
+<CodeExampleFileStructureOpenapiGeneratorText />
 
 </ComparisonTab>
 
@@ -5849,21 +2253,7 @@ Tools that read only OpenAPI get the same schema inside an OpenAPI document, so 
 
 <ComparisonTab label="Source schema">
 
-```jsonc
-// A user of the admin panel
-{
-  "title": "User"
-  "type": "object",
-  "properties": {
-    "id": { "type": "string", "pattern": "^user-[0-9]+$" },
-    "role": { "$ref": "#/definitions/UserRole" }
-  },
-  "required": ["id", "role"],
-  "definitions": {
-    "UserRole": { "type": "string", "pattern": "^(admin|editor)$" }
-  }
-}
-```
+<CodeExampleJsonAndJsoncSyntaxErrorDetailsSourceSchemaJsonc />
 
 </ComparisonTab>
 
@@ -5871,29 +2261,11 @@ Tools that read only OpenAPI get the same schema inside an OpenAPI document, so 
 
 JSON, without the comment:
 
-```text
-JsonParseError: Error occurred at JSON parsing time with a message:
-Met syntax error when tried to parse JSON tree
-Encountered at:
-user.json:3:3
-  2 |   "title": "User"
-> 3 |   "type": "object",
-    |   ^
-  4 |   "properties": {
-```
+<CodeExampleJsonAndJsoncSyntaxErrorDetailsCodegenaText />
 
 JSONC, with the comment:
 
-```text
-JsonParseError: Error occurred at JSON parsing time with a message:
-Met syntax error when tried to parse JSON tree
-Encountered at:
-user.jsonc:4:3
-  3 |   "title": "User"
-> 4 |   "type": "object",
-    |   ^
-  5 |   "properties": {
-```
+<CodeExampleJsonAndJsoncSyntaxErrorDetailsCodegenaText2 />
 
 </ComparisonTab>
 
@@ -5901,23 +2273,11 @@ user.jsonc:4:3
 
 JSON, without the comment:
 
-```text
-JSONError: Expected ',' or '}' after property value in JSON at position 561 (line 30 column 9)
-
-  28 |       "User": {
-  29 |         "title": "User"
-> 30 |         "type": "object",
-     |         ^
-  31 |         "properties": {
-  32 |           "id": {
-  33 |             "type": "string",
-```
+<CodeExampleJsonAndJsoncSyntaxErrorDetailsOpenapiTypescriptText />
 
 JSONC, with the comment:
 
-```text
-Error: end of the stream or a document separator is expected in "./" (3:12)
-```
+<CodeExampleJsonAndJsoncSyntaxErrorDetailsOpenapiTypescriptText2 />
 
 </ComparisonTab>
 
@@ -5927,30 +2287,11 @@ Orval prints the error, but the call itself doesn't fail.
 
 JSON, without the comment:
 
-```text
-🛑 missed comma between flow collection entries (30:9)
-
- 27 |     "schemas": {
- 28 |       "User": {
- 29 |         "title": "User"
- 30 |         "type": "object",
---------------^
- 31 |         "properties": {
- 32 |           "id": {
-```
+<CodeExampleJsonAndJsoncSyntaxErrorDetailsOrvalText />
 
 JSONC, with the comment:
 
-```text
-🛑 end of the stream or a document separator is expected (3:12)
-
- 1 | // A user of the admin panel
- 2 | {
- 3 |   "openapi": "3.1.0",
-----------------^
- 4 |   "info": {
- 5 |     "title": "Example",
-```
+<CodeExampleJsonAndJsoncSyntaxErrorDetailsOrvalText2 />
 
 </ComparisonTab>
 
@@ -5958,23 +2299,11 @@ JSONC, with the comment:
 
 JSON, without the comment:
 
-```text
-ParserError: Error parsing openapi.json: missed comma between flow collection entries (30:9)
-
- 27 |     "schemas": {
- 28 |       "User": {
- 29 |         "title": "User"
- 30 |         "type": "object",
---------------^
- 31 |         "properties": {
- 32 |           "id": {
-```
+<CodeExampleJsonAndJsoncSyntaxErrorDetailsHeyApiText />
 
 JSONC, with the comment:
 
-```text
-SyntaxError: "openapi.jsonc" is not a valid JSON Schema
-```
+<CodeExampleJsonAndJsoncSyntaxErrorDetailsHeyApiText2 />
 
 </ComparisonTab>
 
@@ -5982,34 +2311,11 @@ SyntaxError: "openapi.jsonc" is not a valid JSON Schema
 
 JSON, without the comment:
 
-```text
-AggregateError: Build failed with 1 error
-
-YAMLException: missed comma between flow collection entries (30:9)
-
- 27 |     "schemas": {
- 28 |       "User": {
- 29 |         "title": "User"
- 30 |         "type": "object",
---------------^
- 31 |         "properties": {
- 32 |           "id": {
-```
+<CodeExampleJsonAndJsoncSyntaxErrorDetailsKubbText />
 
 JSONC, with the comment:
 
-```text
-AggregateError: Build failed with 1 error
-
-YAMLException: end of the stream or a document separator is expected (3:12)
-
- 1 | // A user of the admin panel
- 2 | {
- 3 |   "openapi": "3.1.0",
-----------------^
- 4 |   "info": {
- 5 |     "title": "Example",
-```
+<CodeExampleJsonAndJsoncSyntaxErrorDetailsKubbText2 />
 
 </ComparisonTab>
 
@@ -6019,17 +2325,11 @@ Run from the command line. The stack traces and repeated messages are cut.
 
 JSON, without the comment:
 
-```text
-JsonParseException: Unexpected character ('"' (code 34)): was expecting comma to separate Object entries
- at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 30, column: 9]
-```
+<CodeExampleJsonAndJsoncSyntaxErrorDetailsOpenapiGeneratorText />
 
 JSONC, with the comment:
 
-```text
-JsonParseException: Unexpected character ('/' (code 47)): maybe a (non-standard) comment? (not recognized as one since Feature 'ALLOW_COMMENTS' not enabled for parser)
- at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]
-```
+<CodeExampleJsonAndJsoncSyntaxErrorDetailsOpenapiGeneratorText2 />
 
 </ComparisonTab>
 
@@ -6039,15 +2339,11 @@ JsonParseException: Unexpected character ('/' (code 47)): maybe a (non-standard)
 
 JSON, without the comment:
 
-```text
-TypeError: Error parsing JSON in file "user.json"
-```
+<CodeExampleJsonAndJsoncSyntaxErrorDetailsJsonSchemaToTypescriptText />
 
 JSONC, with the comment:
 
-```text
-TypeError: Error parsing JSON in file "user.jsonc"
-```
+<CodeExampleJsonAndJsoncSyntaxErrorDetailsJsonSchemaToTypescriptText2 />
 
 </ComparisonTab>
 
@@ -6055,15 +2351,11 @@ TypeError: Error parsing JSON in file "user.jsonc"
 
 JSON, without the comment:
 
-```text
-Error: Internal error: Defined value expected, but got undefined
-```
+<CodeExampleJsonAndJsoncSyntaxErrorDetailsQuicktypeText />
 
 JSONC, with the comment:
 
-```text
-Error: Internal error: Defined value expected, but got undefined
-```
+<CodeExampleJsonAndJsoncSyntaxErrorDetailsQuicktypeText2 />
 
 </ComparisonTab>
 
@@ -6092,92 +2384,25 @@ Kubb and Hey API get the same schema inside an OpenAPI document, so their positi
 
 <ComparisonTab label="Source schema">
 
-```yaml
-title: User
-type: object
-properties:
-  id:
-    type: string
-    pattern: '^user-[0-9]+$'
-  role:
-    $ref: '#/definitions/UserRole'
-required:
-  - id
-  - role
-definitions:
-  UserRole:
-    type: string
-    pattern: ^(admin|editor)$
-```
+<CodeExampleSourceAwareResultForYamlSourceSchemaYaml />
 
 </ComparisonTab>
 
 <ComparisonTab label="Codegena">
 
-```typescript
-import { jsonSchemaToTypescript } from '@codegena/oas3-visitor-typescript';
-
-await jsonSchemaToTypescript({
-  srcFilePath: 'user.yaml',
-  mode: 'singleFile',
-});
-// JsonParseError: Error occurred at JSON parsing time with a message:
-// Met syntax error when tried to parse JSON tree
-// Encountered at:
-// user.yaml:1:1
-// > 1 | title: User
-//     | ^
-//   2 | type: object
-```
+<CodeExampleSourceAwareResultForYamlCodegenaTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Hey API">
 
-```typescript
-import { createClient } from '@hey-api/openapi-ts';
-
-const [context] = await createClient({
-  input: 'openapi.yaml',
-  output: 'generated',
-  dryRun: true,
-});
-
-context.gen.symbols
-  .query({ resource: 'definition' })
-  .forEach(({ name, meta }) => {
-    console.log(name, meta?.resourceId);
-  });
-// User #/components/schemas/User
-// UserRole #/components/schemas/UserRole
-```
+<CodeExampleSourceAwareResultForYamlHeyApiTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Kubb">
 
-```typescript
-import { readFile } from 'node:fs/promises';
-
-import { adapterOas } from '@kubb/adapter-oas';
-import { pluginTs } from '@kubb/plugin-ts';
-import { createKubb } from 'kubb';
-
-const source = await readFile('openapi.yaml', 'utf8');
-const { files } = await createKubb({
-  input: 'openapi.yaml',
-  output: { path: 'generated' },
-  plugins: [pluginTs()],
-}).build();
-
-files.flatMap(({ sources }) => sources).forEach(({ name, pointer = '' }) => {
-  const place = adapterOas().locate?.(source, { kind: 'document', pointer });
-
-  console.log(name, pointer, place);
-});
-// User #/components/schemas/User { start: 319, end: 323 }
-// UserRole #/components/schemas/UserRole { start: 560, end: 568 }
-```
+<CodeExampleSourceAwareResultForYamlKubbTypescript />
 
 </ComparisonTab>
 
@@ -6205,123 +2430,43 @@ inside the JSON, and the exact offset and length of the text.
 
 <ComparisonTab label="Source schema">
 
-```json
-{
-  "title": "User",
-  "type": "object",
-  "properties": {
-    "id": { "type": "string", "pattern": "^user-[0-9]+$" },
-    "role": { "$ref": "#/definitions/UserRole" }
-  },
-  "required": ["id", "role"],
-  "definitions": {
-    "UserRole": { "type": "string", "pattern": "^(admin|editor)$" }
-  }
-}
-```
+<CodeExampleSourceAwareResultForJsonSourceSchemaJson />
 
 </ComparisonTab>
 
 <ComparisonTab label="Codegena">
 
-```typescript
-import { jsonSchemaToTypescript } from '@codegena/oas3-visitor-typescript';
-
-const [file] = await jsonSchemaToTypescript({
-  srcFilePath: 'user.json',
-  mode: 'singleFile',
-});
-
-file.groupedItems.forEach(({ identifierName, transitiveNode }) => {
-  const { jsonPath, node, sourceFileId } = transitiveNode.source;
-
-  console.log(identifierName, sourceFileId, jsonPath, node.offset, node.length);
-});
-// User user.json [] 0 295
-// UserRole user.json ['definitions', 'UserRole'] 238 51
-```
+<CodeExampleSourceAwareResultForJsonCodegenaTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="openapi-typescript">
 
-```typescript
-import { readFile } from 'node:fs/promises';
-
-import openapiTS from 'openapi-typescript';
-
-const nodes = await openapiTS(await readFile('openapi.json', 'utf8'));
-
-nodes.forEach(({ pos, end }) => {
-  console.log(pos, end);
-});
-// -1 -1, five times
-```
+<CodeExampleSourceAwareResultForJsonOpenapiTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Orval">
 
-```typescript
-import { generate } from 'orval';
-
-const result = await generate({ input: 'openapi.json', output: 'api.ts' });
-
-console.log(result);
-// undefined
-```
+<CodeExampleSourceAwareResultForJsonOrvalTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Hey API">
 
-```typescript
-import { createClient } from '@hey-api/openapi-ts';
-
-const [context] = await createClient({
-  input: 'openapi.json',
-  output: 'generated',
-  dryRun: true,
-});
-
-context.gen.symbols
-  .query({ resource: 'definition' })
-  .forEach(({ name, meta }) => {
-    console.log(name, meta?.resourceId);
-  });
-// User #/components/schemas/User
-// UserRole #/components/schemas/UserRole
-```
+<CodeExampleSourceAwareResultForJsonHeyApiTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Kubb">
 
-```typescript
-import { pluginTs } from '@kubb/plugin-ts';
-import { createKubb } from 'kubb';
-
-const { files } = await createKubb({
-  input: 'openapi.json',
-  output: { path: 'generated' },
-  plugins: [pluginTs()],
-}).build();
-
-files.flatMap(({ sources }) => sources).forEach(({ name, pointer }) => {
-  console.log(name, pointer);
-});
-// User #/components/schemas/User
-// UserRole #/components/schemas/UserRole
-```
+<CodeExampleSourceAwareResultForJsonKubbTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="OpenAPI Generator">
 
-```java
-// The method that runs the generation in the Java library
-List<File> generate();
-```
+<CodeExampleSourceAwareResultForJsonOpenapiGeneratorJava />
 
 </ComparisonTab>
 
@@ -6329,39 +2474,39 @@ List<File> generate();
   label="json-schema-to-typescript"
 >
 
-```typescript
-import { compileFromFile } from 'json-schema-to-typescript';
-
-const result = await compileFromFile('user.json');
-
-console.log(typeof result);
-// string
-```
+<CodeExampleSourceAwareResultForJsonJsonSchemaToTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="quicktype">
 
-```typescript
-import { readFile } from 'node:fs/promises';
-
-import { InputData, JSONSchemaInput, quicktype } from 'quicktype-core';
-
-const schema = new JSONSchemaInput(undefined);
-const inputData = new InputData();
-
-await schema.addSource({ name: 'User', schema: await readFile('user.json', 'utf8') });
-inputData.addInput(schema);
-
-const result = await quicktype({ inputData, lang: 'typescript' });
-
-console.log(Object.keys(result), result.annotations);
-// ['lines', 'annotations'] []
-```
+<CodeExampleSourceAwareResultForJsonQuicktypeTypescript />
 
 </ComparisonTab>
 
 </ComparisonTabs>
+
+### External schemas and specifications
+
+Whether a tool can follow a `$ref` to another file or URL, such as `./schemas/pets.json#/$defs/Pet`.
+
+Codegena leaves this to a custom function, `externalSchemaResolver`, which finds the schema and returns it already
+parsed. A `$ref` to a whole file, with no `#/` part, is still an error.
+
+- <ComparisonStatus status="supported" /> Tools openapi-typescript, Hey API, Kubb, OpenAPI Generator,
+  json-schema-to-typescript and quicktype follow files and URLs on their own.
+- <ComparisonStatus status="supported" /> Orval does it too, once the files are listed in `externalRefs.allow`.
+
+### External `$ref` in the CLI by default
+
+Whether the same `$ref`s work from the command line, with no extra settings.
+
+Codegena can't do this yet: the CLI writes `unknown` in place of the external type. It is
+[on the roadmap](/overview/roadmap-and-status#external-refs).
+
+- <ComparisonStatus status="supported" /> Tools openapi-typescript, Hey API, Kubb, OpenAPI Generator,
+  json-schema-to-typescript and quicktype do it by default.
+- <ComparisonStatus status="notSupported" /> Orval stops with an error until the files are allowed in its config.
 
 ### Result as an AST, not just text
 

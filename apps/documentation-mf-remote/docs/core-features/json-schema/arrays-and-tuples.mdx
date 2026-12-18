@@ -3,44 +3,18 @@ title: Arrays and tuples
 slug: /core-features/json-schema/arrays-and-tuples
 ---
 
-import { SchemaOutputTabs } from '@site/src/schema-output-tabs';
+import CodeExampleOverviewJson from './code-examples/arrays-and-tuples-overview-json.md';
+import CodeExampleOverviewTypescript from './code-examples/arrays-and-tuples-overview-typescript.md';
+import CodeExampleLengthLimitsJson from './code-examples/arrays-and-tuples-length-limits-json.md';
+import CodeExampleLengthLimitsTypescript from './code-examples/arrays-and-tuples-length-limits-typescript.md';
+import { SchemaOutputTabs } from '../../../src/schema-output-tabs';
 
 A plain [type: array](https://json-schema.org/understanding-json-schema/reference/type) becomes `T[]`. Tuples, rest items and length limits become TypeScript tuple types, so the compiler
 checks positions and lengths too.
 
 <SchemaOutputTabs>
-
-```json
-{
-  "Tags": { "type": "array", "items": { "type": "string" } },
-  "Point": {
-    "type": "array",
-    "prefixItems": [{ "type": "number" }, { "type": "number" }],
-    "items": false
-  },
-  "LogLine": {
-    "type": "array",
-    "prefixItems": [
-      { "type": "string", "format": "date-time" },
-      { "enum": ["info", "warn", "error"] }
-    ],
-    "items": { "type": "string" }
-  }
-}
-```
-
-```typescript
-export type Tags = string[];
-
-export type Point = [number, number];
-
-export type LogLine = [
-  `${number}-${number}-${number}T${number}:${number}:${number}${string}`,
-  'info' | 'warn' | 'error',
-  ...string[],
-];
-```
-
+  <CodeExampleOverviewJson />
+  <CodeExampleOverviewTypescript />
 </SchemaOutputTabs>
 
 Items in [prefixItems](https://json-schema.org/understanding-json-schema/reference/array#tupleValidation) keep their order, and [items](https://json-schema.org/understanding-json-schema/reference/array#items) describes the rest. Setting `items: false` closes the tuple.
@@ -51,20 +25,8 @@ The older tuple form (`items` as an array with [additionalItems](https://json-sc
 The [minItems](https://json-schema.org/understanding-json-schema/reference/array#length) and [maxItems](https://json-schema.org/understanding-json-schema/reference/array#length) limits are expanded into tuples when the numbers are small:
 
 <SchemaOutputTabs>
-
-```json
-{
-  "TopThree": { "type": "array", "items": { "type": "string" }, "minItems": 1, "maxItems": 3 },
-  "AtLeastTwo": { "type": "array", "items": { "type": "integer" }, "minItems": 2 }
-}
-```
-
-```typescript
-export type TopThree = [string] | [string, string] | [string, string, string];
-
-export type AtLeastTwo = [number, number, ...number[]];
-```
-
+  <CodeExampleLengthLimitsJson />
+  <CodeExampleLengthLimitsTypescript />
 </SchemaOutputTabs>
 
 By default `maxItems` below 10 and `minItems` below 20 are expanded. Above that the type stays `T[]`.

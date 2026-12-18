@@ -6,27 +6,21 @@ slug: /core-features/json-schema/regex
 
 import { DocsAlert, DocsInlineCode } from '@codegena/ui-unified/docs';
 
-import { SchemaOutputTabs } from '@site/src/schema-output-tabs';
+import CodeExampleOverviewJson from './code-examples/regex-overview-json.md';
+import CodeExampleOverviewTypescript from './code-examples/regex-overview-typescript.md';
+import CodeExamplePatternedKeysJson from './code-examples/regex-patterned-keys-json.md';
+import CodeExamplePatternedKeysTypescript from './code-examples/regex-patterned-keys-typescript.md';
+import CodeExampleSafetyText from './code-examples/regex-safety-text.md';
+import { SchemaOutputTabs } from '../../../src/schema-output-tabs';
 
-Most generators turn [pattern](https://json-schema.org/understanding-json-schema/reference/string#regexp) into `string` and stop there. Codegena reads the regular expression and
-builds a TypeScript template literal type from it. Fixed text stays fixed, alternatives become unions,
-and the parts TypeScript cannot describe become `${string}`.
+Most generators turn [pattern](https://json-schema.org/understanding-json-schema/reference/string#regexp)
+into `string` and stop there. Codegena reads the regular expression and builds a TypeScript template literal
+type from it. Fixed text stays fixed, alternatives become unions, and the parts TypeScript cannot describe
+become `${string}`.
 
 <SchemaOutputTabs>
-
-```json
-{
-  "EventName": {
-    "type": "string",
-    "pattern": "^(property|event)\\.(invoke|assign)\\.[a-z0-9]+$"
-  }
-}
-```
-
-```typescript
-export type EventName = `${'property' | 'event'}.${'invoke' | 'assign'}.${string}`;
-```
-
+  <CodeExampleOverviewJson />
+  <CodeExampleOverviewTypescript />
 </SchemaOutputTabs>
 
 The compiler now rejects `'property.update.x'` and accepts `'event.assign.x'`, before any test runs.
@@ -51,30 +45,13 @@ The compiler now rejects `'property.update.x'` and accepts `'event.assign.x'`, b
 
 ## Patterned keys
 
-The same conversion applies to object keys described by [patternProperties](https://json-schema.org/understanding-json-schema/reference/object#patternProperties) and [propertyNames](https://json-schema.org/understanding-json-schema/reference/object#propertyNames):
+The same conversion applies to object keys described by
+[patternProperties](https://json-schema.org/understanding-json-schema/reference/object#patternProperties)
+and [propertyNames](https://json-schema.org/understanding-json-schema/reference/object#propertyNames):
 
 <SchemaOutputTabs>
-
-```json
-{
-  "Headers": {
-    "type": "object",
-    "patternProperties": { "^x-[a-z-]+$": { "type": "string" } }
-  },
-  "Labels": {
-    "type": "object",
-    "propertyNames": { "pattern": "^label-" },
-    "additionalProperties": { "type": "string" }
-  }
-}
-```
-
-```typescript
-export type Headers = Record<`x-${string}`, string>;
-
-export type Labels = Record<`label-${string}`, string>;
-```
-
+  <CodeExamplePatternedKeysJson />
+  <CodeExamplePatternedKeysTypescript />
 </SchemaOutputTabs>
 
 When a key pattern consists only of a bounded character class, such as `^[a-z]{2}$`, there is no useful
@@ -85,13 +62,12 @@ keys combine with named properties.
 
 <DocsAlert severity="info">
   Codegena checks every pattern for catastrophic backtracking (ReDoS) with
-  <DocsInlineCode>recheck</DocsInlineCode> before using it. An unsafe pattern, such as <DocsInlineCode>^(a+)+$</DocsInlineCode>,
-  becomes <DocsInlineCode>string</DocsInlineCode> with a warning instead of being executed.
+  <DocsInlineCode>recheck</DocsInlineCode> before using it. An unsafe pattern, such as
+  <DocsInlineCode>^(a+)+$</DocsInlineCode>, becomes
+  <DocsInlineCode>string</DocsInlineCode> with a warning instead of being executed.
 </DocsAlert>
 
-```text
-WARN: Unable to safely parse string pattern. Used string as a fallback.
-```
+<CodeExampleSafetyText />
 
 The [AJV validators plugin](/guide/plugins/ajv-validators) runs patterns with RE2JS, which has no
 backtracking. A few JavaScript features, such as lookarounds and backreferences, are not supported by RE2.

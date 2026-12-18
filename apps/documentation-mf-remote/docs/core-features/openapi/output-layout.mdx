@@ -3,6 +3,13 @@ title: Output layout
 slug: /core-features/openapi/output-layout
 ---
 
+import CodeExampleExampleText from './code-examples/output-layout-example-text.md';
+import CodeExampleNavigatingFromTheRootTypescript from './code-examples/output-layout-navigating-from-the-root-typescript.md';
+import CodeExampleChangingFilePathsTypescript from './code-examples/output-layout-changing-file-paths-typescript.md';
+import CodeExampleWhatPluginsAddSh from './code-examples/output-layout-what-plugins-add-sh.md';
+import CodeExampleWhatPluginsAddText from './code-examples/output-layout-what-plugins-add-text.md';
+import CodeExampleWhatPluginsAddTypescript from './code-examples/output-layout-what-plugins-add-typescript.md';
+
 A large API produces hundreds of declarations. Dumping them into one directory makes the output hard to read
 and review. In separate-file output, Codegena arranges files by the structure of the API itself: [tags](https://spec.openapis.org/oas/v3.1.2.html#operation-tags),
 [operation IDs](https://spec.openapis.org/oas/v3.1.2.html#operation-id) and how [components](https://spec.openapis.org/oas/v3.1.2.html#components-object) are shared.
@@ -28,36 +35,7 @@ create circular directories.
 
 A "Commerce API" with operations tagged `Catalog` and `Analytics`, and one untagged health check:
 
-```text
-generated/
-├── index.ts
-├── _common/
-│   ├── index.ts
-│   ├── shared-code.ts
-│   └── shared-metadata.ts
-├── analytics/
-│   ├── index.ts
-│   ├── report.ts
-│   └── response-get-report.ts
-├── catalog/
-│   ├── _common/
-│   │   ├── address.ts
-│   │   ├── index.ts
-│   │   └── item.ts
-│   ├── get/
-│   │   ├── index.ts
-│   │   └── response-get-catalog.ts
-│   ├── get-item/
-│   │   ├── index.ts
-│   │   ├── item-error.ts
-│   │   └── response-get-item.ts
-│   └── list-items/
-│       ├── index.ts
-│       └── response-list-items.ts
-└── get-health/
-    ├── index.ts
-    └── response-get-health.ts
-```
+<CodeExampleExampleText />
 
 `Item` and `Address` are shared inside the catalog, so they sit in `catalog/_common`. `ItemError` is used only
 by `getItem` and stays next to it.
@@ -67,12 +45,7 @@ by `getItem` and stays next to it.
 The root `index.ts` exposes a namespace that mirrors the directories, plus a flat `Lib` namespace with every
 component:
 
-```typescript
-import type CommerceApi from './generated';
-
-type Item = CommerceApi.Lib.Item;
-type CatalogResponse = CommerceApi.Catalog.GetItem.ResponseGetItem<200>;
-```
+<CodeExampleNavigatingFromTheRootTypescript />
 
 If a tag is itself called `Lib`, the library namespace becomes `LibApi`, then `LibApi1`. Each directory also
 has a barrel `index.ts` with named type exports, so you can import from any level.
@@ -82,22 +55,7 @@ has a barrel `index.ts` with named type exports, so you can import from any leve
 If the default names or directories do not suit your project, pass `transformFilePath`. It receives the path of each
 generated file and returns the path you want. For example, this adds `.types` to every file except `index.ts`:
 
-```typescript
-import { jsonSchemaToTypescript } from '@codegena/oas3-visitor-typescript';
-
-const files = await jsonSchemaToTypescript({
-  jsoncTextData: specText,
-  srcFileId: 'commerce.json',
-  mode: 'separateFiles',
-  typescriptVisitorOptions: {
-    transformFilePath: (filePath) => (
-      filePath.endsWith('index.ts')
-        ? filePath
-        : filePath.replace(/\.ts$/, '.types.ts')
-    ),
-  },
-});
-```
+<CodeExampleChangingFilePathsTypescript />
 
 | Default path | New path |
 | --- | --- |
@@ -115,41 +73,11 @@ This option works only in the TypeScript library. The CLI has no flag for it. If
 [Plugins](/core-features/architecture/plugins) put their own files next to the types. For example, run the same
 "Commerce API" with the [AJV validators plugin](/guide/plugins/ajv-validators):
 
-```sh
-npx oas3ts convert commerce.json -o generated \
-  --plugins=@codegena/oas3-visitor-typescript-plugins/ajv-validators
-```
+<CodeExampleWhatPluginsAddSh />
 
 The files from the example above stay exactly the same. The plugin adds one new directory, `_ajv-validators`:
 
-```text
-generated/
-├── index.ts
-├── _ajv-validators/
-│   ├── _common/
-│   │   ├── is-shared-code.ts
-│   │   └── is-shared-metadata.ts
-│   ├── analytics/
-│   │   ├── is-report.ts
-│   │   └── is-response-get-report.ts
-│   ├── catalog/
-│   │   ├── _common/
-│   │   │   ├── is-address.ts
-│   │   │   └── is-item.ts
-│   │   ├── get/
-│   │   │   └── is-response-get-catalog.ts
-│   │   ├── get-item/
-│   │   │   ├── is-item-error.ts
-│   │   │   └── is-response-get-item.ts
-│   │   └── list-items/
-│   │       └── is-response-list-items.ts
-│   └── get-health/
-│       └── is-response-get-health.ts
-├── _common/
-├── analytics/
-├── catalog/
-└── get-health/
-```
+<CodeExampleWhatPluginsAddText />
 
 Inside, the plugin repeats the directories of the types. Each type gets a file with its type guard, and the name starts
 with `is-`. So if you know where a type is, you know where its guard is:
@@ -162,9 +90,7 @@ with `is-`. So if you know where a type is, you know where its guard is:
 There are no `index.ts` files in `_ajv-validators`, and the root namespace does not include the guards. Import each guard
 from its own file:
 
-```typescript
-import { isItem } from './generated/_ajv-validators/catalog/_common/is-item';
-```
+<CodeExampleWhatPluginsAddTypescript />
 
 In single-file output, you get two files: `types.ts` and `_ajv-validators/is-types.ts`.
 

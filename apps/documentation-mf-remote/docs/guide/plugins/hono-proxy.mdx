@@ -1,17 +1,13 @@
 ---
 title: Hono proxy
+description: Forwarding routes from selected OpenAPI operations.
 ---
 
-The proposed Hono proxy would turn selected OpenAPI operations into forwarding
-routes. A project could expose a smaller API surface while retaining the
-upstream paths, methods, and response types described in the specification.
+import { DocsAlert } from '@codegena/ui-unified/docs';
 
-## What the application configures
+We're looking for more ways to use generation, beyond clients and validators. One idea to experiment with is a proxy
+like [Hono's](https://hono.dev/docs/helpers/proxy).
 
-The application would choose which operations to expose and provide the
-upstream origin, credentials, and forwarding rules. For instance, it could
-expose a read-only public catalog while keeping administrative operations
-private. Route generation would use the specification, while deployment
-policy would belong to the proxy application.
-
-> **Status · Under consideration**
+<DocsAlert severity="secondary">
+  This is still at the research stage. Track it in [Roadmap and status](/roadmap-and-status#hono-proxy).
+</DocsAlert>

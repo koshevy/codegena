@@ -6,44 +6,17 @@ slug: /core-features/json-schema/primitives
 
 import { DocsAlert, DocsInlineCode } from '@codegena/ui-unified/docs';
 
-import { SchemaOutputTabs } from '@site/src/schema-output-tabs';
+import CodeExampleOverviewJson from './code-examples/primitives-overview-json.md';
+import CodeExampleOverviewTypescript from './code-examples/primitives-overview-typescript.md';
+import { SchemaOutputTabs } from '../../../src/schema-output-tabs';
 
 The five JSON Schema scalar types map directly to TypeScript:
-  - [type: string](https://json-schema.org/understanding-json-schema/reference/type), [type: boolean](https://json-schema.org/understanding-json-schema/reference/type) and [type: null](https://json-schema.org/understanding-json-schema/reference/type) keep their names;
-  - both [type: number](https://json-schema.org/understanding-json-schema/reference/type) and [type: integer](https://json-schema.org/understanding-json-schema/reference/type) become `number`, because TypeScript has no separate integer type.
+  - The [type: string](https://json-schema.org/understanding-json-schema/reference/type), [type: boolean](https://json-schema.org/understanding-json-schema/reference/type) and [type: null](https://json-schema.org/understanding-json-schema/reference/type) types keep their names.
+  - Both [type: number](https://json-schema.org/understanding-json-schema/reference/type) and [type: integer](https://json-schema.org/understanding-json-schema/reference/type) become `number`, because TypeScript has no separate integer type.
 
 <SchemaOutputTabs>
-
-```json
-{
-  "title": "Account",
-  "type": "object",
-  "required": ["id", "name"],
-  "properties": {
-    "id": { "type": "integer" },
-    "name": { "type": "string" },
-    "balance": { "type": "number" },
-    "isActive": { "type": "boolean" },
-    "deletedAt": { "type": "null" },
-    "metadata": {}
-  }
-}
-```
-
-```typescript
-/**
- * ## Account
- */
-export interface Account {
-  id: number;
-  name: string;
-  balance?: number;
-  isActive?: boolean;
-  deletedAt?: null;
-  metadata?: unknown;
-}
-```
-
+  <CodeExampleOverviewJson />
+  <CodeExampleOverviewTypescript />
 </SchemaOutputTabs>
 
 ## Unconstrained schemas

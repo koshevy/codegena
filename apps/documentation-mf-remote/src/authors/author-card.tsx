@@ -1,4 +1,4 @@
-import type { ReactElement, ReactNode } from 'react';
+import type { CSSProperties, ReactElement, ReactNode } from 'react';
 
 import { authorCardClasses, AuthorCardStyles } from './author-card.styles';
 
@@ -12,15 +12,17 @@ export interface AuthorCardProps {
    * A cut-out portrait with a white sticker outline and a transparent background.
    */
   portraitSrc: string;
-  role: string;
 }
 
 export function AuthorCard({
   children,
   name,
   portraitSrc,
-  role,
 }: AuthorCardProps): ReactElement {
+  const portraitStyle: CSSProperties & { '--author-card-portrait': string } = {
+    '--author-card-portrait': `url(${JSON.stringify(portraitSrc)})`,
+  };
+
   return (
     <AuthorCardStyles>
       <div
@@ -29,19 +31,34 @@ export function AuthorCard({
         <div
           className={authorCardClasses.portrait}
         >
-          <img
-            alt={`Portrait of ${name}`}
-            src={portraitSrc}
-          />
+          <div
+            className={authorCardClasses.sticker}
+            style={portraitStyle}
+          >
+            <span
+              aria-hidden
+              className={authorCardClasses.echo}
+              data-tone="secondary"
+            />
+            <span
+              aria-hidden
+              className={authorCardClasses.echo}
+              data-tone="primary"
+            />
+            <span
+              aria-hidden
+              className={authorCardClasses.echo}
+              data-tone="info"
+            />
+            <img
+              alt={`Portrait of ${name}`}
+              src={portraitSrc}
+            />
+          </div>
         </div>
         <div
           className={authorCardClasses.text}
         >
-          <p
-            className={authorCardClasses.role}
-          >
-            {role}
-          </p>
           <h3
             className={authorCardClasses.name}
           >

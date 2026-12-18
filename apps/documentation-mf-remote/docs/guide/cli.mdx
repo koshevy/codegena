@@ -4,14 +4,23 @@ title: CLI
 
 import { DocsAlert, DocsInlineCode, DocsTerminal } from '@codegena/ui-unified/docs';
 
-import { convertOutput } from '@site/src/cli-examples';
-import { SchemaOutputTabs } from '@site/src/schema-output-tabs';
+import CodeExampleOverviewSh from './code-examples/cli-overview-sh.md';
+import CodeExampleGenerateTypesSh from './code-examples/cli-generate-types-sh.md';
+import CodeExampleExploreTheGraphSh from './code-examples/cli-explore-the-graph-sh.md';
+import CodeExampleExploreTheGraphText from './code-examples/cli-explore-the-graph-text.md';
+import CodeExampleWebModeSh from './code-examples/cli-web-mode-sh.md';
+import CodeExampleDirectStdioUsageSh from './code-examples/cli-direct-stdio-usage-sh.md';
+import CodeExampleDirectStdioUsageTs from './code-examples/cli-direct-stdio-usage-ts.md';
+import CodeExampleDirectStdioUsageSh2 from './code-examples/cli-direct-stdio-usage-sh-2.md';
+import CodeExamplePluginsSh from './code-examples/cli-plugins-sh.md';
+import { convertOutput } from '../../src/cli-examples';
+import { SchemaOutputTabs } from '../../src/schema-output-tabs';
 
-The `@codegena/oas3-visitor-typescript` package comes with a CLI. It installs one program under several names:
+The `@codegena/oas3-typescript` package comes with a CLI. It installs one program under several names:
 
   - `oas3ts`
   - `oapi3ts`
-  - `oas3-visitor-typescript`.
+  - `oas3-typescript`.
 
 They all run the same thing, and `oas3ts` is the main one, used
 throughout these docs. You already used it in [Get started](/guide/get-started); this guide covers it in detail.
@@ -22,45 +31,30 @@ throughout these docs. You already used it in [Get started](/guide/get-started);
   output={convertOutput}
 />
 
-All the help you need is built into the CLI. `--help` lists the commands and the options they share, and
-`--help` after a command shows that command's own options:
+All the help you need is built into the CLI. The `--help` option lists the commands and the options they
+share, and `--help` after a command shows that command's own options:
 
-```sh
-# Commands and shared options
-npx oas3ts --help
+<CodeExampleOverviewSh />
 
-# Options of convert
-npx oas3ts convert --help
+The `oas3ts` program has two subcommands:
 
-# Options of graph
-npx oas3ts graph --help
-```
-
-`oas3ts` has two subcommands:
-
-- [`convert`](#generate-types) writes TypeScript files;
-- [`graph`](#explore-the-graph) builds the graph of the result, to print it or open it in the Playground.
+- The [`convert`](#generate-types) command writes TypeScript files.
+- The [`graph`](#explore-the-graph) command builds the graph of the result, to print it or open it in the Playground.
 
 Both read a JSON Schema or OpenAPI specification from:
 
-- a local path;
-- an HTTP(S) URL;
-- stdin; see [Direct stdio usage](#direct-stdio-usage).
+- A local path.
+- An HTTP(S) URL.
+- The stdin stream. See [Direct stdio usage](#direct-stdio-usage).
 
 ## Requirements
 
-You need Node.js 22 or later and npm 11 or later. `npx` runs the CLI without installing it; see
+You need Node.js 22 or later and npm 11 or later. The `npx` command runs the CLI without installing it; see
 [Get started](/guide/get-started) for other ways to install it.
 
 ## Generate types
 
-```sh
-# Separate files in ./generated
-npx oas3ts convert api.json
-
-# One file from a URL, written to src/api
-npx oas3ts convert "https://petstore3.swagger.io/api/v3/openapi.json" -o src/api --mode=singleFile
-```
+<CodeExampleGenerateTypesSh />
 
 | Option | Default | Purpose |
 | --- | --- | --- |
@@ -86,19 +80,10 @@ What `convert` guarantees:
 
 ## Explore the graph
 
-`graph` builds the [graph payload](/core-features/graph/graph-payload) of the same result: files, declarations,
+The `graph` command builds the [graph payload](/core-features/graph/graph-payload) of the same result: files, declarations,
 their relations and the warnings.
 
-```sh
-# Save the graph payload as JSON
-npx oas3ts graph api.json --silent=true > api.graph.json
-
-# Open the graph of a remote specification in the Playground
-npx oas3ts graph "https://petstore3.swagger.io/api/v3/openapi.json" --format=web
-
-# Render the graph as SVG with Graphviz
-npx oas3ts graph api.json --format=graphviz | dot -Tsvg -o api.svg
-```
+<CodeExampleExploreTheGraphSh />
 
 | Format | Output |
 | --- | --- |
@@ -106,23 +91,15 @@ npx oas3ts graph api.json --format=graphviz | dot -Tsvg -o api.svg
 | `web` | Starts a local server with the Playground, prints its URL and opens it. Press Ctrl+C to stop. |
 | `graphviz` | Directed DOT on stdout: directories, files and declarations, linked by `placement`, `declares` and `import` |
 
-`graph` also takes `--mode`, with the same values as `convert`, and builds the graph of that output shape.
-`--mode=stdout` builds it from a single file and cannot be combined with `--format=web`.
+The `graph` command also takes `--mode`, with the same values as `convert`, and builds the graph of that output
+shape. The `--mode=stdout` option builds it from a single file and cannot be combined with `--format=web`.
 
 With `--format=web`, `--port` sets the local port of the Playground. It is `5338` by default, so the address stays
 the same between runs. Pass `--port=0` to pick a free port.
 
 A Graphviz fragment:
 
-```text
-digraph Codegena {
-  "get-pet" [label="get-pet", shape=folder];
-  "get-pet/pet.ts" [label="get-pet/pet.ts", shape=note];
-  "get-pet/pet.ts::Pet" [label="Pet", shape=ellipse];
-  "get-pet/pet.ts" -> "get-pet/pet.ts::Pet" [label="declares", style=dashed];
-  "get-pet/response-get-pet.ts" -> "get-pet/pet.ts" [label="import"];
-}
-```
+<CodeExampleExploreTheGraphText />
 
 The graph is cached in the system temporary directory, keyed by the checksum of the specification text, its file
 name and the CLI version, and reused when they match. With `--plugins`, it is rebuilt every time so plugin
@@ -130,17 +107,10 @@ changes take effect.
 
 ### Web mode
 
-`--format=web` opens the graph in the [UI Playground](/guide/ui-playground/work-locally), the same app as on this site, with
+The `--format=web` option opens the graph in the [UI Playground](/guide/ui-playground/work-locally), the same app as on this site, with
 your specification already loaded:
 
-```sh
-# Types only
-npx oas3ts graph api.json --format=web
-
-# Types and AJV validators
-npx oas3ts graph api.json --format=web \
-  --plugins=@codegena/oas3-visitor-typescript-plugins/ajv-validators
-```
+<CodeExampleWebModeSh />
 
 - The Playground ships inside the CLI package. The CLI serves it on `127.0.0.1`, port `5338` unless you pass
   `--port`, so your specification stays on your machine. If the port is busy, the CLI stops and asks for another
@@ -160,49 +130,17 @@ Both commands can read the specification from stdin and print the result to stdo
 the disk. Leave out the path, add `--mode=stdout`, and pass the specification through a heredoc or a pipe:
 
 <SchemaOutputTabs generatedLabel="Output" sourceLabel="Command">
-
-```sh
-npx oas3ts convert --mode=stdout --silent=true <<'EOF'
-{
-  "title": "Account",
-  "type": "object",
-  "properties": {
-    "id": { "type": "string" },
-    "status": { "$ref": "#/$defs/Status" },
-    "role": { "enum": ["member", "admin"] }
-  },
-  "required": ["id", "status"],
-  "$defs": {
-    "Status": { "enum": ["active", "disabled"] }
-  }
-}
-EOF
-```
-
-```ts
-/**
- * ## Account
- */
-export interface Account {
-  id: string;
-  status: Status;
-  role?: 'member' | 'admin';
-}
-
-export type Status = 'active' | 'disabled';
-```
-
+  <CodeExampleDirectStdioUsageSh />
+  <CodeExampleDirectStdioUsageTs />
 </SchemaOutputTabs>
 
-`--mode=stdout` always produces a single file, as `--mode=singleFile` does, and prints it instead of writing
+The `--mode=stdout` option always produces a single file, as `--mode=singleFile` does, and prints it instead of writing
 `types.ts`. Warnings go to stderr, so stdout holds only the code. When a plugin adds files, each one follows the
-types, headed by a `// file-name.ts` comment. `-o` is ignored.
+types, headed by a `// file-name.ts` comment. The `-o` option is ignored.
 
-`graph --mode=stdout` prints the graph payload of that single file:
+The command `graph --mode=stdout` prints the graph payload of that single file:
 
-```sh
-cat api.json | npx oas3ts graph --mode=stdout --silent=true > api.graph.json
-```
+<CodeExampleDirectStdioUsageSh2 />
 
 A specification read from stdin is named `schema.json` in warnings, and plugin paths are resolved
 from the current working directory.
@@ -218,7 +156,7 @@ Which stream gets what, in every mode:
 
 | Stream | Content |
 | --- | --- |
-| stdout | `convert`: warnings with code frames and the summary, or only the code with `--mode=stdout`. `graph`: only the JSON or DOT |
+| stdout | For `convert`: warnings with code frames and the summary, or only the code with `--mode=stdout`. For `graph`: only the JSON or DOT |
 | stderr | Errors, progress and Playground server messages. With `--mode=stdout`, also the warnings |
 
 Graph JSON and DOT always go to stdout, so `graph` works in pipes with or without `--silent`. Running `oas3ts`
@@ -235,17 +173,7 @@ Both commands accept `--plugins`: a comma-separated list of npm package entrypoi
 plugin package in the project where you run `oas3ts`. A path that starts with `./`, `../` or `/` is a local file;
 a relative path is resolved from the current working directory.
 
-```sh
-# Install the CLI and the plugin package in your project
-npm install -D @codegena/oas3-visitor-typescript @codegena/oas3-visitor-typescript-plugins
-
-# Generate types with AJV validators from a plugin package
-npx oas3ts convert api.json -o generated \
-  --plugins=@codegena/oas3-visitor-typescript-plugins/ajv-validators
-
-# Open the graph with a plugin from a local file
-npx oas3ts graph api.json --format=web --plugins=./plugins/my-visitor.mjs
-```
+<CodeExamplePluginsSh />
 
 The built-in TypeScript visitor runs first, then plugins in the order given. Plugin output is written next to the
 types, for example under `_ajv-validators/`, and appears in the graph with its own relations. A plugin must

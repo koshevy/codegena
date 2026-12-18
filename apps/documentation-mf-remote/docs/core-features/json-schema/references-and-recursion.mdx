@@ -4,11 +4,18 @@ slug: /core-features/json-schema/references-and-recursion
 ---
 
 import { DocsAlert, DocsInlineCode } from '@codegena/ui-unified/docs';
-import CodeBlock from '@theme/CodeBlock';
+
+import CodeExampleNamedReferencesJson from './code-examples/references-and-recursion-named-references-json.md';
+import CodeExampleNamedReferencesTypescript from './code-examples/references-and-recursion-named-references-typescript.md';
+import CodeExampleRecursionAndCyclesJson from './code-examples/references-and-recursion-recursion-and-cycles-json.md';
+import CodeExampleRecursionAndCyclesTypescript from './code-examples/references-and-recursion-recursion-and-cycles-typescript.md';
+import CodeExampleDynamicReferencesJson from './code-examples/references-and-recursion-dynamic-references-json.md';
+import CodeExampleDynamicReferencesTypescript from './code-examples/references-and-recursion-dynamic-references-typescript.md';
+import { DocumentationCodeBlock } from '../../../src/code-block';
 
 import { firstLevelExample } from '../../overview/code-examples';
 
-import { SchemaOutputTabs } from '@site/src/schema-output-tabs';
+import { SchemaOutputTabs } from '../../../src/schema-output-tabs';
 
 A [$ref](https://json-schema.org/understanding-json-schema/structuring#dollarref) becomes a reference to a named declaration, not a copy of its contents. Recursive and circular
 references are resolved without endless loops, and declarations in a cycle are placed together.
@@ -16,31 +23,8 @@ references are resolved without endless loops, and declarations in a cycle are p
 ## Named references
 
 <SchemaOutputTabs>
-
-```json
-{
-  "Money": {
-    "type": "object",
-    "properties": { "amount": { "type": "number" }, "currency": { "type": "string" } }
-  },
-  "Invoice": {
-    "type": "object",
-    "properties": { "total": { "$ref": "#/$defs/Money" } }
-  }
-}
-```
-
-```typescript
-export interface Invoice {
-  total?: Money;
-}
-
-export interface Money {
-  amount?: number;
-  currency?: string;
-}
-```
-
+  <CodeExampleNamedReferencesJson />
+  <CodeExampleNamedReferencesTypescript />
 </SchemaOutputTabs>
 
 Properties written next to a `$ref` are kept and combined with the referenced type: a named object
@@ -53,45 +37,8 @@ A schema can refer to itself, like `TreeNode` below. Two schemas can also refer 
 `Company`:
 
 <SchemaOutputTabs>
-
-```json
-{
-  "TreeNode": {
-    "type": "object",
-    "required": ["value"],
-    "properties": {
-      "value": { "type": "string" },
-      "children": { "type": "array", "items": { "$ref": "#/$defs/TreeNode" } }
-    }
-  },
-  "Person": {
-    "type": "object",
-    "properties": { "name": { "type": "string" }, "employer": { "$ref": "#/$defs/Company" } }
-  },
-  "Company": {
-    "type": "object",
-    "properties": { "title": { "type": "string" }, "employees": { "type": "array", "items": { "$ref": "#/$defs/Person" } } }
-  }
-}
-```
-
-```typescript
-export interface TreeNode {
-  value: string;
-  children?: TreeNode[];
-}
-
-export interface Person {
-  name?: string;
-  employer?: Company;
-}
-
-export interface Company {
-  title?: string;
-  employees?: Person[];
-}
-```
-
+  <CodeExampleRecursionAndCyclesJson />
+  <CodeExampleRecursionAndCyclesTypescript />
 </SchemaOutputTabs>
 
 In a single file, such references just work. In [separate-file output](/core-features/output/output-modes),
@@ -109,7 +56,7 @@ It describes a chain of levels. `FirstLevel` has `children` of type `SecondLevel
 `FirstLevel` or on to `ThirdLevel`, and so on up to `SeventhLevel`, which can refer back to any of them. In
 separate-file output, Codegena turns this chain into `first-level.ts`:
 
-<CodeBlock language="typescript">{firstLevelExample}</CodeBlock>
+<DocumentationCodeBlock language="typescript">{firstLevelExample}</DocumentationCodeBlock>
 
 You can start at any of these seven types, follow the references and come back to it. That is why they all share
 one file. `ZeroLevel` and `EighthLevel` are used here too, but they never refer back to the seven, so they keep
@@ -117,40 +64,22 @@ their own files and are imported as usual.
 
 ## Dynamic references
 
-The [$dynamicRef](https://json-schema.org/draft/2020-12/json-schema-core#dynamic-ref) keyword resolves against [$dynamicAnchor](https://json-schema.org/draft/2020-12/json-schema-core#anchor) and [$anchor](https://json-schema.org/understanding-json-schema/structuring#anchor) declared in the same document.
+The [$dynamicRef](https://json-schema.org/draft/2020-12/json-schema-core#dynamic-ref)
+keyword resolves against [$dynamicAnchor](https://json-schema.org/draft/2020-12/json-schema-core#anchor)
+and [$anchor](https://json-schema.org/understanding-json-schema/structuring#anchor) declared in the same document.
 
 <SchemaOutputTabs>
-
-```json
-{
-  "Money": {
-    "$anchor": "money",
-    "type": "object",
-    "properties": { "amount": { "type": "number" }, "currency": { "type": "string" } }
-  },
-  "Invoice": { "type": "object", "properties": { "total": { "$dynamicRef": "#money" } } }
-}
-```
-
-```typescript
-export interface Invoice {
-  total?: Money;
-}
-
-export interface Money {
-  amount?: number;
-  currency?: string;
-}
-```
-
+  <CodeExampleDynamicReferencesJson />
+  <CodeExampleDynamicReferencesTypescript />
 </SchemaOutputTabs>
 
 <DocsAlert severity="warning">
-  Current limits: a plain <DocsInlineCode>$ref</DocsInlineCode> to an anchor name (<DocsInlineCode>"#money"</DocsInlineCode>) stops the
-  conversion with an error; use a JSON Pointer or <DocsInlineCode>$dynamicRef</DocsInlineCode>. References to other files or
-  URLs are not resolved by the CLI.
+  Current limits: a plain <DocsInlineCode>$ref</DocsInlineCode> to an anchor name
+  (<DocsInlineCode>"#money"</DocsInlineCode>) stops the conversion with an error; use a JSON Pointer or
+  <DocsInlineCode>$dynamicRef</DocsInlineCode>. References to other files or URLs are not resolved by the CLI.
   Escaped names in a <DocsInlineCode>$ref</DocsInlineCode> path are not decoded: a reference to
-  <DocsInlineCode>#/$defs/billing~1address</DocsInlineCode> or <DocsInlineCode>#/$defs/unit%20price</DocsInlineCode> also
+  <DocsInlineCode>#/$defs/billing~1address</DocsInlineCode> or
+  <DocsInlineCode>#/$defs/unit%20price</DocsInlineCode> also
   stops the conversion.
 </DocsAlert>
 

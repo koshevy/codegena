@@ -1,17 +1,17 @@
-import { fontFamilies } from '@codegena/ui-theme';
 import { alpha, styled } from '@mui/material/styles';
 
 export const authorCardClasses = {
+  echo: 'AuthorCard__echo',
   name: 'AuthorCard__name',
   panel: 'AuthorCard__panel',
   portrait: 'AuthorCard__portrait',
-  role: 'AuthorCard__role',
+  sticker: 'AuthorCard__sticker',
   text: 'AuthorCard__text',
 } as const;
 
 // language=postcss
 export const AuthorCardStyles = styled('div')(({ theme }) => {
-  const { common, mode, text } = theme.palette;
+  const { common, info, mode, primary, secondary, text } = theme.palette;
   const shadowColor = alpha(common.black, mode === 'dark' ? 0.45 : 0.2);
 
   return `
@@ -32,14 +32,55 @@ export const AuthorCardStyles = styled('div')(({ theme }) => {
       margin-top: -5rem;
     }
 
-    .${authorCardClasses.portrait} img {
+    .${authorCardClasses.sticker} {
+      margin: 0 auto -10%;
+      position: relative;
+      width: 94%;
+    }
+
+    .${authorCardClasses.echo} {
+      inset: 0;
+      pointer-events: none;
+      position: absolute;
+    }
+
+    .${authorCardClasses.echo}::before {
+      background-color: var(--author-card-echo-color);
+      content: '';
+      inset: 0;
+      mask: var(--author-card-portrait) center / 100% 100% no-repeat;
+      position: absolute;
+    }
+
+    .${authorCardClasses.echo}[data-tone='info'] {
+      --author-card-echo-color: ${info.main};
+      filter: blur(1px);
+      opacity: 0.8;
+      transform: translate(max(-9px, -2cqw), -7px);
+    }
+
+    .${authorCardClasses.echo}[data-tone='primary'] {
+      --author-card-echo-color: ${primary.main};
+      filter: blur(3px);
+      opacity: 0.63;
+      transform: translate(max(-18px, -4cqw), -14px);
+    }
+
+    .${authorCardClasses.echo}[data-tone='secondary'] {
+      --author-card-echo-color: ${secondary.main};
+      filter: blur(6px);
+      opacity: 0.47;
+      transform: translate(max(-29px, -6cqw), -23px);
+    }
+
+    .${authorCardClasses.sticker} img {
       display: block;
       filter:
         drop-shadow(0 1px 2px ${alpha(common.black, 0.15)})
         drop-shadow(0 0.625rem 1.25rem ${shadowColor});
       height: auto;
-      margin: 0 auto -10%;
-      width: 94%;
+      position: relative;
+      width: 100%;
     }
 
     .${authorCardClasses.text} {
@@ -49,14 +90,6 @@ export const AuthorCardStyles = styled('div')(({ theme }) => {
 
     .${authorCardClasses.text} > :last-child {
       margin-bottom: 0;
-    }
-
-    .${authorCardClasses.role} {
-      font-family: ${fontFamilies.mono};
-      font-size: 0.8125rem;
-      letter-spacing: 0.08em;
-      margin-bottom: 0.25rem;
-      text-transform: uppercase;
     }
 
     .${authorCardClasses.name} {
@@ -78,7 +111,7 @@ export const AuthorCardStyles = styled('div')(({ theme }) => {
         width: min(19rem, 88%);
       }
 
-      .${authorCardClasses.portrait} img {
+      .${authorCardClasses.sticker} {
         margin-bottom: 0;
         width: 100%;
       }

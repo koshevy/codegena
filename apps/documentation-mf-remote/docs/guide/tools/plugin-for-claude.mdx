@@ -2,15 +2,12 @@
 title: Plugin for Claude
 ---
 
-The Claude plugin is intended to expose Codegena workflows in Claude. It
-would help a developer find the relevant parts of an API specification,
-inspect generated types, and understand which files a schema change affects.
+import { DocsAlert } from '@codegena/ui-unified/docs';
 
-## Example task
+This is a promising solution built on [Playground UI](/guide/ui-playground/work-locally). It's part of our
+[promising areas](/overview/promising-areas), so take a look to learn more.
 
-When an API adds a response status, Claude could identify the operation,
-show its current response variants, and help review the newly generated
-types. The specification and generated output would provide the evidence
-for the review.
-
-> **Status · Soon**
+<DocsAlert severity="secondary">
+  It's at the research and development stage. Track it in
+  [Roadmap and status](/roadmap-and-status#plugin-for-claude).
+</DocsAlert>

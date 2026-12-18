@@ -5,6 +5,12 @@ slug: /core-features/openapi/operations-and-naming
 
 import { DocsAlert } from '@codegena/ui-unified/docs';
 
+import CodeExampleOperationsWithoutAnIdText from './code-examples/operations-and-naming-operations-without-an-id-text.md';
+import CodeExampleRequestsAndResponsesTypescript from './code-examples/operations-and-naming-requests-and-responses-typescript.md';
+import CodeExampleOneNamespaceForTheWholeApiTypescript from './code-examples/operations-and-naming-one-namespace-for-the-whole-api-typescript.md';
+import CodeExampleOneNamespaceForTheWholeApiTypescript2 from './code-examples/operations-and-naming-one-namespace-for-the-whole-api-typescript-2.md';
+import CodeExampleOriginalInformationIsKeptTypescript from './code-examples/operations-and-naming-original-information-is-kept-typescript.md';
+
 An OpenAPI document is a set of HTTP [operations](https://spec.openapis.org/oas/v3.1.2.html#operation-object), not one big schema. Codegena reads each operation as an
 entry point with its method, [path](https://spec.openapis.org/oas/v3.1.2.html#paths-object), [parameters](https://spec.openapis.org/oas/v3.1.2.html#operation-parameters),
 [request](https://spec.openapis.org/oas/v3.1.2.html#operation-request-body) and [responses](https://spec.openapis.org/oas/v3.1.2.html#operation-responses), and gives every generated type a
@@ -35,9 +41,7 @@ the ID also has capital letters, as in `getOrder-byId`, or a digit next to a let
 
 Without an `operationId`, the name comes from the method and path, and Codegena tells you:
 
-```text
-WARN: OpenAPI operation GET /health/{cluster_id} has no operationId; used "GetHealthClusterId".
-```
+<CodeExampleOperationsWithoutAnIdText />
 
 ## Requests and responses
 
@@ -56,10 +60,7 @@ the key part of their names. For `createPet`:
 
 Such a type can refer to other types, like `Pet` from the components, or contain its declaration inline:
 
-```typescript
-const created: ResponseCreatePet<201> = { id: '1', name: 'Rex' }; // Pet
-const failed: ResponseCreatePet<400, 'application/json'> = { message: 'No name' }; // { message: string }
-```
+<CodeExampleRequestsAndResponsesTypescript />
 
 See [Responses and requests](/core-features/openapi/responses-and-requests) for how the bodies are extracted, and
 [Parameters and headers](/core-features/openapi/parameters-and-headers) for the rest.
@@ -70,27 +71,11 @@ Codegena wraps the types of the whole document in one TypeScript namespace. Its 
 "Artifacts API" becomes `ArtifactsApi`. In separate-file output, you will find it in the root `index.ts`, shortened
 here:
 
-```typescript
-export namespace ArtifactsApi {
-  export namespace Artifacts {
-    export type Artifact = _Artifacts.Artifact;
-    // ...
-  }
-  export namespace Lib {
-    export type Artifact = _Artifacts.Artifact;
-  }
-}
-
-export type { ArtifactsApi as default };
-```
+<CodeExampleOneNamespaceForTheWholeApiTypescript />
 
 So you can reach any type of the API through a single import:
 
-```typescript
-import type ArtifactsApi from './generated';
-
-const artifact: ArtifactsApi.Lib.Artifact = { id: '42' };
-```
+<CodeExampleOneNamespaceForTheWholeApiTypescript2 />
 
 In single-file output, the same namespace is a named export: `import type { ArtifactsApi }`. If the document has no
 `info.title`, the name comes from the source file: `pet-store.json` gives `PetStore`.
@@ -100,31 +85,7 @@ In single-file output, the same namespace is a named export: `import type { Arti
 Every operation namespace carries a TSDoc block with the source details, so you can find the operation in
 the specification from your editor:
 
-```typescript
-/**
- * #### Original info
- *
- * - Path: `/mixed`
- * - Method: `GET`
- * - Operation ID: `getMixed`
- * - Tags: `Matrix`
- */
-export namespace GetMixed {
-  export type QueryParameters = QueryParametersGetMixed;
-  export type Request = RequestGetMixed;
-  export type RequestHeaders = RequestHeadersGetMixed;
-  export type Response<
-    TCode extends 200 | 401 = 200 | 401,
-    TContentType extends 'application/json' | 'text/plain' | 'application/octet-stream' =
-      'application/json' | 'text/plain' | 'application/octet-stream',
-  > = ResponseGetMixed<TCode, TContentType>;
-  export namespace Lib {
-    export type RequestId = __RequestId;
-    export type Success = __Success;
-    export type Failure = __Failure;
-  }
-}
-```
+<CodeExampleOriginalInformationIsKeptTypescript />
 
 Each operation namespace exposes its parameters, request, response and headers, plus a `Lib` namespace with
 the [component schemas](https://spec.openapis.org/oas/v3.1.2.html#components-schemas) it uses. For descriptions,

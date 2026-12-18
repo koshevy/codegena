@@ -1,4 +1,4 @@
-import { type DocsTab, DocsTabs, type DocsTabsProps } from '@codegena/ui-unified/docs';
+import type { DocsTab, DocsTabsProps } from '@codegena/ui-unified/docs';
 import {
   Children,
   isValidElement,
@@ -8,6 +8,7 @@ import {
 } from 'react';
 
 import { ComparisonTab, type ComparisonTabProps } from './comparison-tab';
+import { ComparisonTabsStyles } from './comparison-tabs.styles';
 
 export interface ComparisonTabsProps {
   ariaLabel: string;
@@ -51,9 +52,10 @@ export function ComparisonTabs({
   }
 
   return (
-    <DocsTabs
+    <ComparisonTabsStyles
       ariaLabel={ariaLabel}
       items={tabs}
+      keepMounted={false}
     />
   );
 }

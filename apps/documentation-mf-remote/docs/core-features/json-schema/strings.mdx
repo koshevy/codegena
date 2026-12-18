@@ -5,7 +5,10 @@ slug: /core-features/json-schema/strings
 
 import { DocsAlert } from '@codegena/ui-unified/docs';
 
-import { SchemaOutputTabs } from '@site/src/schema-output-tabs';
+import CodeExampleFormatsJson from './code-examples/strings-formats-json.md';
+import CodeExampleFormatsTypescript from './code-examples/strings-formats-typescript.md';
+import CodeExampleLengthLimitsText from './code-examples/strings-length-limits-text.md';
+import { SchemaOutputTabs } from '../../../src/schema-output-tabs';
 
 A plain [type: string](https://json-schema.org/understanding-json-schema/reference/type) becomes `string`. Two keywords make it more precise: [pattern](https://json-schema.org/understanding-json-schema/reference/string#regexp) and [format](https://json-schema.org/understanding-json-schema/reference/type#format).
 Length limits cannot be expressed in TypeScript and are reported instead.
@@ -23,39 +26,8 @@ See [Regular expressions](/core-features/json-schema/regex) for the conversion r
 Built-in JSON Schema formats become template literal types that describe the general shape of the value.
 
 <SchemaOutputTabs>
-
-```json
-{
-  "title": "Event",
-  "type": "object",
-  "properties": {
-    "id": { "type": "string", "format": "uuid" },
-    "day": { "type": "string", "format": "date" },
-    "createdAt": { "type": "string", "format": "date-time" },
-    "at": { "type": "string", "format": "time" },
-    "email": { "type": "string", "format": "email" },
-    "host": { "type": "string", "format": "ipv4" },
-    "link": { "type": "string", "format": "uri" },
-    "pointer": { "type": "string", "format": "json-pointer" },
-    "custom": { "type": "string", "format": "x-custom" }
-  }
-}
-```
-
-```typescript
-export interface Event {
-  id?: `${string}-${string}-${string}-${string}-${string}`;
-  day?: `${number}-${number}-${number}`;
-  createdAt?: `${number}-${number}-${number}T${number}:${number}:${number}${string}`;
-  at?: `${number}:${number}:${number}${string}`;
-  email?: `${string}@${string}`;
-  host?: `${number}.${number}.${number}.${number}`;
-  link?: `${string}:${string}`;
-  pointer?: '' | `/${string}`;
-  custom?: string;
-}
-```
-
+  <CodeExampleFormatsJson />
+  <CodeExampleFormatsTypescript />
 </SchemaOutputTabs>
 
 The full list of approximated formats:
@@ -85,12 +57,7 @@ Unknown and custom formats stay `string`.
 The [minLength](https://json-schema.org/understanding-json-schema/reference/string#length) and [maxLength](https://json-schema.org/understanding-json-schema/reference/string#length) keywords have no TypeScript equivalent. The property stays `string`, and Codegena logs
 a warning that points at the schema:
 
-```text
-WARN: Property "minLength" at properties.nickname was ignored.
-TypeScript cannot represent string length constraints.
-Encountered at:
-strings.json:10:12
-```
+<CodeExampleLengthLimitsText />
 
 ## Related
 

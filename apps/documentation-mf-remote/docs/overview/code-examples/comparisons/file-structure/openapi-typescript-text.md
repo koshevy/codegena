@@ -1,0 +1,4 @@
+```text
+generated/
+└── api.ts
+```

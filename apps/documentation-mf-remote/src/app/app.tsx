@@ -1,6 +1,5 @@
 import DocusaurusApp from '@docusaurus/core/lib/client/App';
 import { type ReactElement, useMemo } from 'react';
-import { HelmetProvider } from 'react-helmet-async';
 
 import { DocumentationRouter } from './documentation-router';
 import { DocumentationHostContext, type DocumentationHostProps } from '../navigation';
@@ -20,15 +19,13 @@ export default function App({
   ]);
 
   return (
-    <HelmetProvider>
-      <DocumentationHostContext.Provider value={host}>
-        <DocumentationRouter
-          basename={basename}
-          navigation={navigation}
-        >
-          <DocusaurusApp />
-        </DocumentationRouter>
-      </DocumentationHostContext.Provider>
-    </HelmetProvider>
+    <DocumentationHostContext.Provider value={host}>
+      <DocumentationRouter
+        basename={basename}
+        navigation={navigation}
+      >
+        <DocusaurusApp />
+      </DocumentationRouter>
+    </DocumentationHostContext.Provider>
   );
 }

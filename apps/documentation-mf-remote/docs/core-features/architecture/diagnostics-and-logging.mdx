@@ -5,6 +5,8 @@ slug: /core-features/architecture/diagnostics-and-logging
 
 import { DocsAlert } from '@codegena/ui-unified/docs';
 
+import CodeExampleWhereYouSeeItText from './code-examples/diagnostics-and-logging-where-you-see-it-text.md';
+
 A generator that silently drops a constraint produces types that look right and are not. Codegena treats
 every lost detail as an event: it keeps a usable type, logs what happened, and points at the schema that
 caused it.
@@ -23,18 +25,10 @@ of the schema.
 
 - **Terminal.** The CLI prints each event with its level, message and a code frame:
 
-  ```text
-  WARN: Property "minLength" at properties.nickname was ignored.
-  TypeScript cannot represent string length constraints.
-  Encountered at:
-  strings.json:10:12
-     9 | "pointer":{"type":"string","format":"json-pointer"},
-  > 10 | "nickname":{"type":"string","minLength":3,"maxLength":20},
-       |            ^
-  ```
+  <CodeExampleWhereYouSeeItText />
 
-  `file:line:col` is clickable in most terminals and editors. `--silent=true` hides progress and greetings;
-  errors still go to stderr.
+  The `file:line:col` part is clickable in most terminals and editors. The `--silent=true` option hides progress
+  and greetings; errors still go to stderr.
 - **Graph.** Every event is stored in the graph's `logs` with its source location, and declarations keep the
   logs that belong to them.
 - **[Playground](/guide/ui-playground/work-locally).** Warnings appear next to the generated file and highlight the line in the specification

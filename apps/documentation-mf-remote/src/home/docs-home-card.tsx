@@ -6,6 +6,11 @@ import {
 } from '@docusaurus/plugin-content-docs/client';
 import type { CSSProperties, ReactElement } from 'react';
 
+import {
+  isPlannedStatus,
+  isRoadmapStatus,
+  RoadmapStatus,
+} from '../roadmap-status';
 import { docsHomeClasses, DocsHomeCardStyles } from './docs-home.styles';
 
 export interface DocsHomeCardProps {
@@ -17,9 +22,12 @@ const shownChildLabels = 3;
 function describeCategory(
   item: Extract<PropSidebarItem, { type: 'category' }>,
 ): string {
-  const labels = item.items.flatMap((child) => (
-    child.type === 'html' || child.customProps?.['status'] ? [] : [child.label]
-  ));
+  const labels = item.items.flatMap((child) => {
+    const status = child.customProps?.['status'];
+    const isHidden = child.type === 'html' || isPlannedStatus(status);
+
+    return isHidden ? [] : [child.label];
+  });
 
   const shown = labels.slice(0, shownChildLabels).join(', ');
   const restCount = labels.length - shownChildLabels;
@@ -44,6 +52,7 @@ export function DocsHomeCard({ item }: DocsHomeCardProps): ReactElement | null {
     description: customDescription,
     highlighted,
     icon,
+    status,
   } = item.customProps ?? {};
 
   const fallbackDescription = item.type === 'category'
@@ -52,6 +61,7 @@ export function DocsHomeCard({ item }: DocsHomeCardProps): ReactElement | null {
   const description = typeof customDescription === 'string'
     ? customDescription
     : fallbackDescription;
+
   const iconStyle = typeof icon === 'string'
     ? { '--docs-home-icon': icon } as CSSProperties
     : undefined;
@@ -66,7 +76,15 @@ export function DocsHomeCard({ item }: DocsHomeCardProps): ReactElement | null {
   );
 
   const renderedDescription = description && (
-    <span className={docsHomeClasses.description}>{description}</span>
+    <span
+      className={docsHomeClasses.description}
+    >
+      {description}
+    </span>
+  );
+
+  const renderedStatus = isRoadmapStatus(status) && (
+    <RoadmapStatus status={status} />
   );
 
   return (
@@ -79,7 +97,12 @@ export function DocsHomeCard({ item }: DocsHomeCardProps): ReactElement | null {
     >
       {renderedIcon}
       <span className={docsHomeClasses.text}>
-        <span className={docsHomeClasses.label}>{item.label}</span>
+        <span
+          className={docsHomeClasses.label}
+        >
+          {item.label}
+        </span>
+        {renderedStatus}
         {renderedDescription}
       </span>
     </DocsHomeCardStyles>

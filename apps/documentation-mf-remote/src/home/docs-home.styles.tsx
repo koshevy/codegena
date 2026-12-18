@@ -7,7 +7,6 @@ import { getDocumentationSurfaceGradient } from '../appearance';
 
 export const docsHomeClasses = {
   description: 'DocsHome__description',
-  grid: 'DocsHome__grid',
   hero: 'DocsHome__hero',
   icon: 'DocsHome__icon',
   label: 'DocsHome__label',
@@ -88,14 +87,16 @@ export const DocsHomeStyles = styled('div')(({ theme }) => `
     font-size: 1.25rem;
     margin-bottom: var(--ifm-global-spacing);
   }
+`);
 
-  .${docsHomeClasses.grid} {
+// language=postcss
+export const DocsCardGridStyles = styled('div')`
+  & {
     display: grid;
     gap: var(--ifm-global-spacing);
     grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
   }
-
-`);
+`;
 
 /**
  * The colors run forth and back, so the moving gradient repeats without a seam.
@@ -164,6 +165,10 @@ export const DocsHomeCardStyles = styled(GradientButton<typeof Link>)(({ theme }
     flex-direction: column;
     gap: 0.25rem;
     min-width: 0;
+  }
+
+  & .${docsHomeClasses.text} > .MuiChip-root {
+    align-self: start;
   }
 
   & .${docsHomeClasses.label} {

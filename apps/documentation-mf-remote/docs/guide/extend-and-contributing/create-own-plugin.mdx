@@ -3,7 +3,11 @@ title: Create own plugin
 ---
 
 import { DocsTabs } from '@codegena/ui-unified/docs';
-import CodeBlock from '@theme/CodeBlock';
+
+import CodeExampleWriteTheVisitorTypescript from './code-examples/create-own-plugin-write-the-visitor-typescript.md';
+import CodeExampleGenerateExampleTypescript from './code-examples/create-own-plugin-generate-example-typescript.md';
+import CodeExampleCliCommandBash from './code-examples/create-own-plugin-cli-command-bash.md';
+import CodeExampleUseItTypescript from './code-examples/create-own-plugin-use-it-typescript.md';
 
 A plugin is one of the visitors that Codegena runs in a chain, one after another. Plugins that work with
 TypeScript run after the built-in TypeScript visitor, so each one starts with the files that visitor has already
@@ -14,8 +18,8 @@ it adds a copyright TSDoc comment to every generated file.
 
 ## How a plugin works
 
-[`jsonSchemaToTypescript`](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-visitor-typescript/src/json-schema-to-typescript.ts#L21) takes plugins as its
-second argument. It runs the TypeScript visitor first and then each plugin. Before a plugin renders, it passes the
+The [`jsonSchemaToTypescript`](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-typescript/src/json-schema-to-typescript.ts#L21) function takes
+plugins as its second argument. It runs the TypeScript visitor first and then each plugin. Before a plugin renders, it passes the
 TypeScript files to the plugin's [`setPrimaryGroups`](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-core/ultimate-parser/ultimate-parser-visitor.ts#L140). The files the plugin returns from
 `groupInSeparatedFiles` are added to the result.
 
@@ -27,103 +31,10 @@ A plugin implements [`UltimateParserVisitor`](https://github.com/koshevy/codegen
 The copyright text comes from the `copyrightText` constructor option. Without it, the visitor uses
 `defaultCopyrightText`:
 
-```typescript
-import type { TransitiveNode } from '@codegena/oas3-core/transitive-node';
-import { createFallbackType } from '@codegena/oas3-visitor-typescript/ast-utils';
-import type {
-  ProgrammingLanguageInfo,
-  UltimateParserVisitor,
-  UltimateParserVisitorResult,
-  UltimateParserVisitorResultGroup,
-} from '@codegena/oas3-core/ultimate-parser';
-import {
-  addSyntheticLeadingComment,
-  factory,
-  type Node,
-  type SourceFile,
-  SyntaxKind,
-} from 'typescript';
+<CodeExampleWriteTheVisitorTypescript />
 
-type Group = UltimateParserVisitorResultGroup<SourceFile, Node>;
-type Result = UltimateParserVisitorResult<Node>;
-
-const defaultCopyrightText = [
-  'This code is generated automatically from SuperCompany\'s own API specification.',
-  'It is the property of SuperCompany, the result of its employees\' work',
-  'and its intellectual property.',
-].join('\n');
-
-export default class CopyrightParserVisitor implements UltimateParserVisitor<Node, SourceFile> {
-  private readonly copyrightText: string;
-
-  // The CLI passes only { sourceLocation }, so it gets the default text
-  constructor({ copyrightText = defaultCopyrightText }: { copyrightText?: string } = {}) {
-    this.copyrightText = copyrightText;
-  }
-
-  // Gets the generated TypeScript files and adds the copyright to each of them
-  setPrimaryGroups(groups: readonly Group[]): void {
-    groups.forEach((group) => {
-      group.sourceFile = this.addCopyright(group.sourceFile);
-    });
-  }
-
-  // Adds no files of its own
-  async groupInSeparatedFiles(): Promise<Group[]> {
-    return [];
-  }
-
-  groupInSingleFile(): Group {
-    throw new Error('CopyrightParserVisitor works in separateFiles mode only');
-  }
-
-  // Renders nothing for the schema nodes
-  renderTransitiveNodeWithoutImports(
-    { transitiveNode }: { transitiveNode: TransitiveNode },
-  ): Result {
-    return this.createFallbackType(transitiveNode);
-  }
-
-  async renderTransitiveNodeImports(): Promise<Node[]> {
-    return [];
-  }
-
-  createFallbackType(transitiveNode: TransitiveNode): Result {
-    return {
-      ...this.getProgrammingLanguageInfo(),
-      ast: createFallbackType(),
-      relativeFilePath: '',
-      toString: async () => '',
-      transitiveNode,
-    };
-  }
-
-  getProgrammingLanguageInfo(): ProgrammingLanguageInfo {
-    return { programmingLanguage: 'TypeScript', programmingLanguageVersion: '6.x' };
-  }
-
-  private addCopyright(sourceFile: SourceFile): SourceFile {
-    const [firstStatement, ...otherStatements] = sourceFile.statements;
-
-    if (!firstStatement) {
-      return sourceFile;
-    }
-
-    const lines = [...this.copyrightText.split('\n'), '', '@packageDocumentation'];
-    const tsdoc = ['*', ...lines.map((line) => ` * ${line}`.trimEnd()), ' '].join('\n');
-
-    return factory.updateSourceFile(sourceFile, [
-      addSyntheticLeadingComment(
-        firstStatement, SyntaxKind.MultiLineCommentTrivia, tsdoc, true,
-      ),
-      ...otherStatements,
-    ]);
-  }
-}
-```
-
-`setPrimaryGroups` replaces each file's `sourceFile` with a copy that has the comment, and `toString()` prints that
-copy. `@packageDocumentation` makes the comment describe the file, not the first declaration under it.
+The `setPrimaryGroups` method replaces each file's `sourceFile` with a copy that has the comment, and `toString()` prints that
+copy. The `@packageDocumentation` tag makes the comment describe the file, not the first declaration under it.
 
 In `singleFile` mode, every visitor has to return a file of its own, so this visitor throws there.
 
@@ -131,35 +42,18 @@ In `singleFile` mode, every visitor has to return a file of its own, so this vis
 
 Pass the visitor to `jsonSchemaToTypescript`, or pass the file to the CLI's `--plugins` option:
 
-export const generateExample = `import { jsonSchemaToTypescript } from '@codegena/oas3-visitor-typescript';
-
-import CopyrightParserVisitor from './copyright-parser-visitor';
-
-const copyrightText = [
-  'This code is generated automatically from SuperCompany\\'s own API specification.',
-  'It is the property of SuperCompany, the result of its employees\\' work',
-  'and its intellectual property.',
-].join('\\n');
-
-const groups = await jsonSchemaToTypescript(
-  { srcFilePath: 'specs/api.json', mode: 'separateFiles' },
-  [new CopyrightParserVisitor({ copyrightText })],
-);`;
-
-export const cliCommand = `npx oas3ts convert specs/api.json -o src/generated --plugins=./copyright-parser-visitor.ts`;
-
 <DocsTabs
   ariaLabel="Use the plugin"
   items={[
     {
       label: 'Library',
       value: 'library',
-      content: <CodeBlock language="typescript">{generateExample}</CodeBlock>,
+      content: <CodeExampleGenerateExampleTypescript />,
     },
     {
       label: 'CLI',
       value: 'cli',
-      content: <CodeBlock language="bash">{cliCommand}</CodeBlock>,
+      content: <CodeExampleCliCommandBash />,
     },
   ]}
 />
@@ -169,25 +63,12 @@ runs the `.ts` file directly.
 
 Every generated file now starts with the comment. For the pet-store specification, `pets/_common/pet.ts` becomes:
 
-```typescript
-/**
- * This code is generated automatically from SuperCompany's own API
- * specification. It is the property of SuperCompany, the result of its
- * employees' work and its intellectual property.
- *
- * @packageDocumentation
- */
-export interface Pet {
-  id: number;
-  name: string;
-  tag?: string;
-}
-```
+<CodeExampleUseItTypescript />
 
 The formatter rewraps the text to fit the line width.
 
 For a larger plugin that adds files of its own, see the source of the
-[AJV validators plugin](https://github.com/koshevy/codegena/tree/codegena-4.x/packages/oas3-visitor-typescript-plugins/ajv-validators).
+[AJV validators plugin](https://github.com/koshevy/codegena/tree/codegena-4.x/packages/oas3-typescript-plugin-ajv/src).
 
 ## Related
 

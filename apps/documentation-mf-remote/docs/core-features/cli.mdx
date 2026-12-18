@@ -7,9 +7,9 @@ The `oas3ts` CLI is a thin wrapper around the [language visitors](/core-features
 It reads a specification, runs the built-in TypeScript visitor and any [plugins](/core-features/architecture/plugins),
 and hands you the result:
 
-- `convert` calls [jsonSchemaToTypescript](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-visitor-typescript/src/json-schema-to-typescript.ts#L21)
-  and writes the generated files;
-- `graph` calls [convertSourceToGraph](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/graph-core/conversion/convert-source-to-graph.ts#L24) with the same
+- The `convert` command calls [jsonSchemaToTypescript](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-typescript/src/json-schema-to-typescript.ts#L21)
+  and writes the generated files.
+- The `graph` command calls [convertSourceToGraph](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/graph-core/conversion/convert-source-to-graph.ts#L24) with the same
   visitors and prints the
   [graph payload](/core-features/graph/graph-payload), or opens it in the Playground.
 

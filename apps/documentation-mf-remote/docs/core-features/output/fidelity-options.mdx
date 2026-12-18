@@ -5,6 +5,8 @@ slug: /core-features/output/fidelity-options
 
 import { DocsAlert, DocsInlineCode } from '@codegena/ui-unified/docs';
 
+import CodeExampleOverviewTypescript from './code-examples/fidelity-options-overview-typescript.md';
+
 JSON Schema can say things TypeScript cannot, and some things TypeScript can say only at a cost: a strict
 `oneOf` expands references, and a long tuple is hard to read. Codegena keeps the meaning of the schema
 fixed and lets you choose how it is represented.
@@ -14,30 +16,17 @@ fixed and lets you choose how it is represented.
   The CLI uses the defaults.
 </DocsAlert>
 
-```typescript
-import { jsonSchemaToTypescript } from '@codegena/oas3-visitor-typescript';
-
-const groups = await jsonSchemaToTypescript({
-  jsoncTextData: schemaText,
-  srcFileId: 'schema.json',
-  mode: 'separateFiles',
-  rootSchemaTypeName: 'Schema',
-  typescriptVisitorOptions: {
-    oneOfMode: 'completeOpposition',
-    maxLengthTupleThreshold: 5,
-  },
-});
-```
+<CodeExampleOverviewTypescript />
 
 | Option | Default | Effect |
 | --- | --- | --- |
 | `oneOfMode` | `sameAsAnyOfForRefs` | How exclusive `oneOf` branches are. See [Unions](/core-features/json-schema/unions). |
 | `useConditionalIfThenElseDeclaration` | `false` | Emit `if/then/else` as a selectable generic instead of a union. Experimental; see [Conditionals](/core-features/json-schema/conditionals). |
-| `minLengthTupleThreshold` | `20` | `minItems` below this value expands into a tuple. `0` disables it. |
-| `maxLengthTupleThreshold` | `10` | `maxItems` below this value expands into a union of tuples. `0` disables it. |
-| `transformFilePath` | none | Rename or move a generated file. Receives the directory-qualified path before imports are calculated. |
+| `minLengthTupleThreshold` | `20` | A `minItems` below this value expands into a tuple. Set `0` to disable it. |
+| `maxLengthTupleThreshold` | `10` | A `maxItems` below this value expands into a union of tuples. Set `0` to disable it. |
+| `transformFilePath` | None | Rename or move a generated file. Receives the directory-qualified path before imports are calculated. |
 | `getCommonDirectoryName` | `_common` with a numeric suffix on collision | Name the directory for shared components, given its parent path and sibling names. |
-| `rootSchemaTypeName` | from `title`, else the file name | Name for an unnamed root schema. Passed next to `typescriptVisitorOptions`. |
+| `rootSchemaTypeName` | From `title`, else the file name | Name for an unnamed root schema. Passed next to `typescriptVisitorOptions`. |
 
 ## Constraints that never fit
 
