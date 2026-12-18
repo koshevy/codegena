@@ -18,6 +18,7 @@ const { packageJsonExportsPlugin } = require('./package-json-exports-plugin.cjs'
  * @param additionalExports {string[] | undefined}
  * @param externalPackages {string[]}
  * List of external packages that should be excluded from the bundle.
+ * @param {boolean} rootExportOnly Publish the root entry only.
  * @param buildLibsFromSource {boolean}
  * Use built declarations for workspace dependencies when false.
  *
@@ -29,6 +30,7 @@ const createUnifiedRollupConfig = ({
   entryPoints = {},
   externalPackages,
   buildLibsFromSource = true,
+  rootExportOnly = false,
 }) => {
   const cwd = process.cwd();
   const inputs = Object.fromEntries([
@@ -77,6 +79,7 @@ const createUnifiedRollupConfig = ({
         }),
         packageJsonExportsPlugin({
           additionalExports,
+          rootExportOnly,
           subDirectories: Object.keys(inputs),
         }),
       ],
