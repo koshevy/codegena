@@ -1,6 +1,6 @@
 import { convertFixtureToGraph } from '@codegena/graph-core/testing-utils';
 import { NotistackNotificationProvider } from '@codegena/notification-ui-notistack';
-import { TypescriptParserVisitor } from '@codegena/oas3-visitor-typescript';
+import { TypescriptParserVisitor } from '@codegena/oas3-typescript';
 import {
   defaultFileReferenceResolution,
   FileReferenceResolutionContext,
@@ -92,7 +92,9 @@ const customDirectoryReferenceResolution = {
 export const CustomDirectoryReferences: StoryObj<typeof Playground> = {
   args: { defaultGeneratedView: 'list' },
   decorators: [(Story) => (
-    <FileReferenceResolutionContext.Provider value={customDirectoryReferenceResolution}>
+    <FileReferenceResolutionContext.Provider
+      value={customDirectoryReferenceResolution}
+    >
       <Story />
     </FileReferenceResolutionContext.Provider>
   )],

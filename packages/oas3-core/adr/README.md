@@ -29,7 +29,7 @@ The zero-padded filenames follow this sequence, placing foundational decisions b
 8. [Use structured Pino logging with portable output](008-use-structured-pino-logging-with-portable-output.md) — injectable events and a browser-safe presentation boundary.
 9. [Model OpenAPI documents as operation entrypoints](009-model-openapi-documents-as-operation-entrypoints.md) — preserve HTTP paths, requests, responses, media types, and source-aware fallbacks.
 
-The repository-level [transitive-node boundary ADR](../../../adr/001-use-transitive-nodes-as-schema-boundary.md) explains why `oas3-core` produces a language-neutral model at all. These local records explain how `oas3-core` constructs and maintains that model. The [OAS3 Visitor TypeScript visitor ADR](../../oas3-visitor-typescript/adr/002-render-transitive-nodes-through-ordered-typescript-visitors.md) shows how a target-language package implements the `UltimateParser` contract.
+The repository-level [transitive-node boundary ADR](../../../adr/001-use-transitive-nodes-as-schema-boundary.md) explains why `oas3-core` produces a language-neutral model at all. These local records explain how `oas3-core` constructs and maintains that model. The [OAS3 TypeScript visitor ADR](../../oas3-typescript/adr/002-render-transitive-nodes-through-ordered-typescript-visitors.md) shows how a target-language package implements the `UltimateParser` contract.
 
 ## What the tests established
 

@@ -11,7 +11,7 @@ async function generateGithubSearchGraph(): Promise<void> {
   const [graphCore, conversion, visitor] = await Promise.all([
     import('@codegena/graph-core'),
     import('@codegena/graph-core/conversion'),
-    import('@codegena/oas3-visitor-typescript'),
+    import('@codegena/oas3-typescript'),
   ]);
 
   const graph = await conversion.convertSourceToGraph({

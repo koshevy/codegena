@@ -38,7 +38,7 @@
   "peerDependencies": {
     "@codegena/graph-core": "3.x",
     "@codegena/graph-search-core": "3.x",
-    "@codegena/oas3-visitor-typescript": "3.x",
+    "@codegena/oas3-typescript": "3.x",
     "@codegena/playground-ui": "3.x",
     "@codegena/pwa": "3.x",
     "@codegena/ui-unified": "3.x",

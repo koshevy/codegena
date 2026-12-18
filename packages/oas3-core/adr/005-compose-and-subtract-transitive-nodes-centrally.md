@@ -39,6 +39,6 @@ These are **code-generation policies**, not a proof of JSON Schema satisfiabilit
 ## Verification
 
 - [ ] [Addition](../transitive-utils/do-addition-of-transitive-nodes.spec.ts) and [subtraction](../transitive-utils/subtract-transitive-node.spec.ts) tests preserve required types, patterns, arrays, and unrelated properties.
-- [ ] A representative OAS3 Visitor TypeScript output and affected OAS3 Core/OAS3 Visitor TypeScript Nx checks pass after a semantic change.
+- [ ] A representative OAS3 TypeScript output and affected OAS3 Core/OAS3 TypeScript Nx checks pass after a semantic change.
 
 The [convertor decision](004-process-schemas-through-ordered-recursive-convertors.md) describes how source parts reach this algebra.

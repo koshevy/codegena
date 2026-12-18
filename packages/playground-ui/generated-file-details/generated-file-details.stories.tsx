@@ -6,7 +6,7 @@ import {
   type ConvertedFixtureGraph,
   convertFixtureToGraph,
 } from '@codegena/graph-core/testing-utils';
-import { TypescriptParserVisitor } from '@codegena/oas3-visitor-typescript';
+import { TypescriptParserVisitor } from '@codegena/oas3-typescript';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import type { Meta, StoryObj } from '@storybook/react';
@@ -49,7 +49,9 @@ function SnapshotRestorationStory({
       <Button onClick={handleToggleMounted}>
         {mounted ? 'Unmount file list' : 'Restore file list'}
       </Button>
-      <Box sx={{ display: 'flex', height: 520 }}>
+      <Box
+        sx={{ display: 'flex', height: 520 }}
+      >
         {renderedDetails}
       </Box>
     </Box>
@@ -111,7 +113,9 @@ function ChangingFilesStory({
     <Box>
       <Button onClick={handlePrependFile}>Prepend file</Button>
       <Button onClick={handleAppendFile}>Stream file</Button>
-      <Box sx={{ display: 'flex', height: 520 }}>
+      <Box
+        sx={{ display: 'flex', height: 520 }}
+      >
         <GeneratedFileDetails
           graph={graph}
           scrollAnchor={scrollAnchor}
@@ -246,7 +250,11 @@ export const VirtualizedFiles: StoryObj<typeof GeneratedFileDetails> = {
     showAllFiles: true,
   },
   decorators: [(Story) => (
-    <Box sx={{ display: 'flex', height: 520 }}><Story /></Box>
+    <Box
+      sx={{ display: 'flex', height: 520 }}
+    >
+      <Story />
+    </Box>
   )],
   loaders: () => loadFileGraph('virtual-files.schema.jsonc'),
 };

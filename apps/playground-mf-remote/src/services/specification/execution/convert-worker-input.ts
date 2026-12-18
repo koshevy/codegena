@@ -20,7 +20,7 @@ export async function convertWorkerInput(
       ),
       import(
         /* webpackChunkName: "specification-converter" */
-        '@codegena/oas3-visitor-typescript'
+        '@codegena/oas3-typescript'
       ),
     ]);
 

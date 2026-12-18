@@ -24,10 +24,10 @@ Its test compares the displayed text with the CLI library's current output.
 To refresh it after changing the greeting, run from the repository root:
 
 ```bash
-npm exec -- nx build oas3-visitor-typescript
+npm exec -- nx build oas3-typescript
 node --input-type=module <<'JS'
 import { writeFile } from 'node:fs/promises';
-import { createGreeting } from './dist/oas3-visitor-typescript/greeting.esm.js';
+import { createGreeting } from './dist/oas3-typescript/greeting.esm.js';
 
 const asset = 'apps/landing-mf-host/src/app/landing-page/cli/cli-greeting.json';
 const lines = createGreeting(true).split('\n');

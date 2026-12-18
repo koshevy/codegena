@@ -13,7 +13,7 @@
   "devDependencies": {
     "@codegena/infr-nx": "*",
     "@codegena/oas3-example-specs": "*",
-    "@codegena/oas3-visitor-typescript": "*",
+    "@codegena/oas3-typescript": "*",
     "@nx/esbuild": "23.3.2",
     "@nx/jest": "23.3.2",
     "@nx/module-federation": "23.3.2",

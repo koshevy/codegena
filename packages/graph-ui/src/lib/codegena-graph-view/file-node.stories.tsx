@@ -1,6 +1,6 @@
 import type { GraphPayloadGroupNode } from '@codegena/graph-core';
 import { convertFixtureToGraph } from '@codegena/graph-core/testing-utils';
-import { TypescriptParserVisitor } from '@codegena/oas3-visitor-typescript';
+import { TypescriptParserVisitor } from '@codegena/oas3-typescript';
 import type { Meta, StoryObj } from '@storybook/react';
 
 import { createFlowNodes } from './flow-elements/create-flow-nodes';

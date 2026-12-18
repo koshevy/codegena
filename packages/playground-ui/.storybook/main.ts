@@ -60,7 +60,7 @@ const config: StorybookConfig = {
       optimizeDeps: {
         // Fixed worker URLs are outside Storybook's initial dependency scan.
         include: [
-          '@codegena/oas3-visitor-typescript',
+          '@codegena/oas3-typescript',
           '@hono/service-worker',
           'hono',
           'hono/body-limit',
@@ -75,8 +75,8 @@ const config: StorybookConfig = {
       },
       resolve: {
         alias: {
-          '@codegena/oas3-visitor-typescript': fileURLToPath(new URL(
-            '../../oas3-visitor-typescript/src/index.ts',
+          '@codegena/oas3-typescript': fileURLToPath(new URL(
+            '../../oas3-typescript/src/index.ts',
             import.meta.url,
           )),
           'decode-named-character-reference': fileURLToPath(

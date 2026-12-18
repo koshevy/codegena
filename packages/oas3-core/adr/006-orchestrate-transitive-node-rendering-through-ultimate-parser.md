@@ -20,7 +20,7 @@ A declaration can refer to itself or be reached by several paths. Output may pla
 - **📄 Output choice:** `renderAllTransitiveNodesInSingleFile` and `renderAllTransitiveNodesGrouped` **MUST** traverse the same graph, then call the visitor's corresponding grouping method. OAS3 Core **MUST NOT** choose filenames or build target-language imports.
 - **🔗 Result contract:** Each result carries identifier, AST, source, dependencies, required co-location, and a `toString(): Promise<string>` renderer. Groups carry final files and declarations with the same asynchronous text contract. A dependency is different from `shouldBeGroupedWith`.
 
-[`TypescriptParserVisitor`](../../oas3-visitor-typescript/src/typescript-parser-visitor.ts) implements this contract in OAS3 Visitor TypeScript. The public [`jsonSchemaToTypescript`](../../oas3-visitor-typescript/src/json-schema-to-typescript.ts) chooses an output mode through `UltimateParser`. OAS3 Core gains no TypeScript dependency.
+[`TypescriptParserVisitor`](../../oas3-typescript/src/typescript-parser-visitor.ts) implements this contract in OAS3 TypeScript. The public [`jsonSchemaToTypescript`](../../oas3-typescript/src/json-schema-to-typescript.ts) chooses an output mode through `UltimateParser`. OAS3 Core gains no TypeScript dependency.
 
 ## Trade-offs
 
@@ -34,7 +34,7 @@ A declaration can refer to itself or be reached by several paths. Output may pla
 
 ## Verification
 
-- [ ] [Visitor tests](../../oas3-visitor-typescript/src/typescript-parser-visitor.spec.ts) cover recursion, dependencies, and co-located helpers; [generator tests](../../oas3-visitor-typescript/src/json-schema-to-typescript.spec.ts) cover both file modes.
-- [ ] OAS3 Core remains independent of TypeScript; affected OAS3 Core and OAS3 Visitor TypeScript Nx checks pass.
+- [ ] [Visitor tests](../../oas3-typescript/src/typescript-parser-visitor.spec.ts) cover recursion, dependencies, and co-located helpers; [generator tests](../../oas3-typescript/src/json-schema-to-typescript.spec.ts) cover both file modes.
+- [ ] OAS3 Core remains independent of TypeScript; affected OAS3 Core and OAS3 TypeScript Nx checks pass.
 
 The [declaration-group decision](../../../adr/003-represent-output-as-declaration-groups.md) defines the output relationship; this record assigns traversal ownership.

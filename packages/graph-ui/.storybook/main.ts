@@ -25,12 +25,12 @@ const config: StorybookConfig = {
   },
   viteFinal: (viteConfig) => mergeConfig(viteConfig, {
     optimizeDeps: {
-      include: ['@codegena/oas3-visitor-typescript'],
+      include: ['@codegena/oas3-typescript'],
     },
     resolve: {
       alias: {
-        '@codegena/oas3-visitor-typescript': fileURLToPath(new URL(
-          '../../oas3-visitor-typescript/src/index.ts',
+        '@codegena/oas3-typescript': fileURLToPath(new URL(
+          '../../oas3-typescript/src/index.ts',
           import.meta.url,
         )),
       },

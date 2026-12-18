@@ -84,7 +84,7 @@
       }
     },
     "union": {
-      "description": "A union of schemas.\nA TypeScript type infered from this type has to be wrong due the recursive reference.\nBut the `oas3-visitor-typescript` compiler has only to deal with any possible schema as it is.\nSee original place with self-reference:\nhttps://github.com/fge/sample-json-schemas/blob/master/avro/avro-schema.json#L91",
+      "description": "A union of schemas.\nA TypeScript type infered from this type has to be wrong due the recursive reference.\nBut the `oas3-typescript` compiler has only to deal with any possible schema as it is.\nSee original place with self-reference:\nhttps://github.com/fge/sample-json-schemas/blob/master/avro/avro-schema.json#L91",
       "type": "array",
       "uniqueItems": true,
       "items": {

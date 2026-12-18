@@ -1,6 +1,6 @@
 import type { GraphPayloadNode } from '@codegena/graph-core';
 import { convertFixtureToGraph } from '@codegena/graph-core/testing-utils';
-import { TypescriptParserVisitor } from '@codegena/oas3-visitor-typescript';
+import { TypescriptParserVisitor } from '@codegena/oas3-typescript';
 
 function mapAccountFileWithExternalReferences(node: GraphPayloadNode): GraphPayloadNode {
   if (!('type' in node) || node.type !== 'default') {
