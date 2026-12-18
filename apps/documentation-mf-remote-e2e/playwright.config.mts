@@ -41,5 +41,14 @@ export default defineConfig({
     gracefulShutdown: { signal: 'SIGINT', timeout: 5000 },
     cwd: workspaceRoot,
   }],
-  projects: [desktopChromiumProject, mobileChromiumProject],
+  projects: [
+    {
+      ...desktopChromiumProject,
+      grepInvert: /@touch/,
+    },
+    {
+      ...mobileChromiumProject,
+      grepInvert: /@mouse/,
+    },
+  ],
 });

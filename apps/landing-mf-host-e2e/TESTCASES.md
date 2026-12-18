@@ -259,6 +259,8 @@ The desktop dolly case captures the full-screen handoff while conversion waits.
 
 - **Implemented · P1 — DOCS-21:** Fetch the LLM documentation index from
   the landing origin at `/llms.txt` and verify its plain-text response.
+- **Implemented · P1 — DOCS-22:** Open the embedded roadmap at the YAML row,
+  follow the comparison link, and check that Back returns to the original anchor.
 
 Every documentation journey checks browser diagnostics. The desktop-only header
 case follows the existing `@desktop-menu` convention; other cases run on both devices.

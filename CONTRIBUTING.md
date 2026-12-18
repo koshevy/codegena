@@ -13,7 +13,7 @@ index for decisions behind its conventions.
 For AI-assisted changes, [AGENTS.md](AGENTS.md) identifies the required skills
 and workspace workflow. Project-specific guidance is available in
 [OAS3 Core's SKILLS.md](packages/oas3-core/SKILLS.md) and
-[OAS3 Visitor TypeScript's SKILLS.md](packages/oas3-visitor-typescript/SKILLS.md).
+[OAS3 TypeScript's SKILLS.md](packages/oas3-typescript/SKILLS.md).
 
 ## Want to be a contributor?
 

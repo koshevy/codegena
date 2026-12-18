@@ -26,8 +26,7 @@ const sections = [
   { path: '/guide/ui-playground/work-locally', title: 'Work locally' },
   { path: '/guide/typescript-library/learn-the-api', title: 'Learn the API' },
   { path: '/guide/typescript-library/practical-cases', title: 'Practical cases' },
-  { path: '/guide/plugins/ajv-validators', title: 'AJV validators plugin' },
-  { path: '/guide/tools/playground-standalone', title: 'Playground standalone' },
+  { path: '/guide/plugins/ajv-validators', title: 'AJV precompiled validators plugin' },
   {
     path: '/quality/testing-and-quality-assurance',
     title: 'Testing and Quality Assurance',
@@ -108,9 +107,9 @@ const comparisons = [
     feature: 'Intersection: named bases stay named',
     results: {
       Codegena: 'export type Article = Entity & {',
-      quicktype: 'export interface Article {',
+      quicktype: 'do you have an impossible type in your schema?',
     },
-    source: '"required": ["title", "createdAt"]',
+    source: '"createdAt": { "type": "number", "description": "Unix time" }',
   },
   {
     feature: 'Intersection: hard cases with complex objects',
@@ -284,6 +283,54 @@ async function getSelectedComparisonPanel(tabs: Locator): Promise<Locator> {
 
   return page.getByRole('tabpanel').and(page.locator(`[id="${panelId}"]`));
 }
+
+test('keeps comparison selections across anchors and mounts only active code', async ({
+  page,
+}) => {
+  await page.goto('/overview/comparisons#dependent-properties');
+
+  const article = page.getByRole('article');
+  const inactivePanels = article.getByRole('tabpanel', { includeHidden: true })
+    .and(article.locator('[hidden]'));
+
+  const inactiveEditors = inactivePanels.getByRole('region', { includeHidden: true });
+  const dependencies = article.getByRole('tablist', { name: 'Dependent properties' });
+  const dependencyCodegena = dependencies.getByRole('tab', {
+    name: 'Codegena',
+    exact: true,
+  });
+
+  await expect(dependencies.getByRole('tab', { name: 'Source schema', exact: true }))
+    .toHaveAttribute('aria-selected', 'true');
+  await expect(inactiveEditors).toHaveCount(0);
+  await dependencyCodegena.click();
+
+  const dependencyExample = await getSelectedComparisonPanel(dependencies);
+
+  await expect(dependencyExample.getByRole('region'))
+    .toContainText('export type Payment');
+  await expect(inactiveEditors).toHaveCount(0);
+  await article.getByRole('link', { name: 'Long recursions', exact: true }).click();
+  await expect(page).toHaveURL(/#long-recursions$/);
+  await expect(article.getByRole('heading', {
+    name: /^Long recursions/,
+    level: 3,
+  })).toBeInViewport();
+
+  const recursions = article.getByRole('tablist', { name: 'Long recursions' });
+  const recursionCodegena = recursions.getByRole('tab', {
+    name: 'Codegena',
+    exact: true,
+  });
+
+  await recursionCodegena.click();
+  await expect(recursionCodegena).toHaveAttribute('aria-selected', 'true');
+  await page.goBack();
+  await expect(page).toHaveURL(/#dependent-properties$/);
+  await expect(dependencyCodegena).toHaveAttribute('aria-selected', 'true');
+  await expect(recursionCodegena).toHaveAttribute('aria-selected', 'true');
+  await expect(inactiveEditors).toHaveCount(0);
+});
 
 test('lists features and tools on the Comparisons page', async ({ page }) => {
   await page.goto('/overview/comparisons');
@@ -493,6 +540,8 @@ test('opens an API feature from the table on the Comparisons page', async ({ pag
     'JSON and JSONC syntax error details',
     'Source-aware result for YAML',
     'Source-aware result for JSON',
+    'External schemas and specifications',
+    'External $ref in the CLI by default',
     'Result as an AST, not just text',
     'One parsed schema for several languages',
     'Custom file paths',
@@ -502,7 +551,7 @@ test('opens an API feature from the table on the Comparisons page', async ({ pag
     'Search out of the box',
     'Runs in the browser',
   ]);
-  await expect(summary.getByRole('img', { name: /support/i })).toHaveCount(88);
+  await expect(summary.getByRole('img', { name: /support/i })).toHaveCount(104);
 
   await summary.getByRole('link', { name: 'Dependency graph' }).click();
   await expect(page).toHaveURL(/#dependency-graph$/);
@@ -652,6 +701,35 @@ test('highlights Comparisons on the docs home', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(card).toHaveCSS('background-image', /^linear-gradient/);
   await expect(card).toHaveCSS('animation-name', 'none');
+});
+
+test('lists every plugin by category on the Plugins overview', async ({ page }) => {
+  await page.goto('/guide/plugins/overview');
+
+  const article = page.getByRole('article');
+  const cards = article.locator('a[href^="/guide/plugins/"].MuiButton-root');
+
+  await expect(article.getByRole('heading', { level: 2 })).toHaveText([
+    /^Concerns/, /^Current status/, /^Validators/, /^HTTP Clients/, /^Other/,
+  ]);
+  await expect(cards).toHaveText([
+    /^AJV validators plugin/,
+    /^ZodProbably never/,
+    /^TanstackQuerySoon/,
+    /^KySoon/,
+    /^UndiciSoon/,
+    /^AxiosSoon/,
+    /^Mocks extractorSoon/,
+    /^Hono proxyUnder consideration/,
+    /^NXSoon/,
+  ]);
+
+  await cards.first().click();
+  await expect(page).toHaveURL('/guide/plugins/ajv-validators');
+  await expect(article.getByRole('heading', {
+    name: 'AJV precompiled validators plugin',
+    level: 1,
+  })).toBeVisible();
 });
 
 test('opens an old Get started section bookmark from the docs root', async ({ page }) => {

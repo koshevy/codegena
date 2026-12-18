@@ -4,16 +4,17 @@ import { cliConsumer, runPublishedCli, runWorkspaceCommand } from '../utils';
 
 const glideUrl = 'https://raw.githubusercontent.com/glideapps/api-docs/'
   + 'refs/heads/main/openapi/swagger.json';
-const previewPackage = '@codegena-preview/oas3-visitor-typescript-plugins';
-const plugin = `--plugins=${previewPackage}/ajv-validators`;
 
-describe('PUB-09 Glide with the preview AJV validators entrypoint', () => {
+const previewPackage = '@codegena-preview/oas3-typescript-plugin-ajv';
+const plugin = `--plugins=${previewPackage}`;
+
+describe('PUB-09 Glide with the preview AJV plugin', () => {
   let directory: string;
 
   beforeAll(async () => {
     await runWorkspaceCommand('npm', [
       'install', '--ignore-scripts',
-      `${previewPackage}@npm:@codegena/oas3-visitor-typescript-plugins@e2e`,
+      `${previewPackage}@npm:@codegena/oas3-typescript-plugin-ajv@e2e`,
     ], cliConsumer);
 
     const { stdout } = await runWorkspaceCommand('mktemp', [
@@ -56,6 +57,7 @@ describe('PUB-09 Glide with the preview AJV validators entrypoint', () => {
     options,
   }) => {
     const output = join(directory, destination);
+
     const { stdout } = await runPublishedCli([
       'convert', glideUrl, plugin, ...options,
     ], directory);

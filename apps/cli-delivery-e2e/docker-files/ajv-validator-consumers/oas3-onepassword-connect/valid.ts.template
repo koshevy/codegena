@@ -4,6 +4,8 @@ import type { ResponseActivityGetApiRequests } from './generated/activity/respon
 import { isGeneratorRecipe } from './generated/_ajv-validators/items/_common/is-generator-recipe';
 import { isRequestItemsCreateNewItem } from './generated/_ajv-validators/items/create-new-item/is-request-items-create-new-item';
 import { isPathParametersItemsCreateNewItem } from './generated/_ajv-validators/items/create-new-item/is-path-parameters-items-create-new-item';
+import { isPathParametersVaultsGetDetails } from './generated/_ajv-validators/vaults/get-details/is-path-parameters-vaults-get-details';
+import { isPathParametersFilesGetFileDetails } from './generated/_ajv-validators/files/get-file-details/is-path-parameters-files-get-file-details';
 import { isQueryParametersActivityGetApiRequests } from './generated/_ajv-validators/activity/is-query-parameters-activity-get-api-requests';
 import { isResponseActivityGetApiRequests } from './generated/_ajv-validators/activity/is-response-activity-get-api-requests';
 import { isResponseHeadersActivityGetApiRequests } from './generated/_ajv-validators/activity/is-response-headers-activity-get-api-requests';
@@ -47,6 +49,17 @@ if (!isQueryParametersActivityGetApiRequests({ limit: 10 })
   || !isPathParametersItemsCreateNewItem({ vaultUuid: 'abcdefghijklmnopqrstuvwxyz' })
   || isPathParametersItemsCreateNewItem({})) {
   throw new Error('1Password parameters were not checked');
+}
+
+const uuid = '4f6c0f0e-5b4a-4c33-9a1e-2d0b8c3e7a10';
+
+if (isResponseActivityGetApiRequests([{ action: 'MISSING' }], 200)
+  || !isPathParametersVaultsGetDetails({ vaultUuid: 'abcdefghijklmnopqrstuvwxyz' })
+  || isPathParametersVaultsGetDetails({ vaultUuid: 'abc' })
+  || !isPathParametersFilesGetFileDetails({ vaultUuid: uuid, itemUuid: uuid, fileUuid: uuid })
+  || isPathParametersFilesGetFileDetails({ vaultUuid: uuid, itemUuid: uuid, fileUuid: 'abc' })
+  || isPathParametersFilesGetFileDetails.errors?.[0]?.instancePath !== '/fileUuid') {
+  throw new Error('1Password shared validators were not checked');
 }
 
 if (readRange({ 'Content-Range': 'items 0-9/10' }) !== 'items 0-9/10'

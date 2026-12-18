@@ -25,6 +25,15 @@ test('Safari carries the landing background through Unified UI and Ideology', as
   await screen.swipe('up', { distance: 180, duration: 440, startX: 45, startY: 535 });
   await expect.poll(headingTop).toBeLessThan(140);
 
+  // Keep the moving headline away from the background samples after the swipes.
+  const ideologyHeadingTop = 96;
+  const headingOffset = await headingTop();
+
+  await page.evaluate((offset) => {
+    window.scrollBy({ top: offset, behavior: 'instant' });
+  }, headingOffset - ideologyHeadingTop);
+  await expect.poll(headingTop).toBeCloseTo(ideologyHeadingTop, 0);
+
   const ideology = await captureSafariFrame(page, screen);
 
   // Return with native swipes and account for Safari's variable swipe distance.

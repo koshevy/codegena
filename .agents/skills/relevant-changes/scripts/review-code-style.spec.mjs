@@ -237,3 +237,56 @@ test('reviews staged source behind a working-tree symlink', {
     /Manual review only \(1\):\n {2}source\.ts \[working tree\]/u,
   );
 });
+
+const styledForms = [
+  ['tagged template', 'const Label = styled(Box)`', '`;'],
+  ['expression callback', 'const Label = styled(Box)(({ theme }) => `', '`);'],
+  ['logical callback', 'const Label = styled(Box)(({ theme }) => on && `', '`);'],
+  ['typed callback', 'const Label = styled(Box)(({ theme }) => (`', '` as const));'],
+  ['returning callback', 'const Label = styled(Box)(({ theme }) => { return `', '`; });'],
+];
+
+styledForms.forEach(([name, opening, closing]) => {
+  test('requires a root selector in a styled ' + name, () => {
+    const source = [
+      'import { styled } from \'@mui/material/styles\';',
+      '',
+      '// language=postcss',
+      opening,
+      `  color: \${theme.palette.text.secondary};`,
+      closing,
+    ].join('\n');
+
+    const findings = reviewCodeStyle('label.styles.tsx', source);
+
+    assert.deepEqual(findings.map(({ ruleId, line, column, severity }) => (
+      { ruleId, line, column, severity }
+    )), [{ ruleId: 'review/styled-root-declarations', line: 5, column: 3, severity: 2 }]);
+
+    const wrapped = source
+      .replace('  color:', '  & {\n    color:')
+      .replace(';\n' + closing, ';\n  }\n' + closing);
+
+    assert.deepEqual(reviewCodeStyle('label.styles.tsx', wrapped), []);
+  });
+});
+
+test('checks grouping at-rules while preserving declared selectors', () => {
+  const source = [
+    'import { styled as style } from \'@mui/material/styles\';',
+    '',
+    'const Label = style(Box)`',
+    '  @media (width > 30rem) {',
+    '    color: teal;',
+    '  }',
+    '  &:hover { color: purple; }',
+    '  @font-face { font-family: Label; src: url(label.woff2); }',
+    '`;',
+  ].join('\n');
+
+  const findings = reviewCodeStyle('label.styles.tsx', source);
+
+  assert.deepEqual(findings.map(({ ruleId, line }) => ({ ruleId, line })), [
+    { ruleId: 'review/styled-root-declarations', line: 5 },
+  ]);
+});

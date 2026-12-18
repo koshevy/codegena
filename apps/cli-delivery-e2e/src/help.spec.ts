@@ -15,13 +15,13 @@ describe('PUB-04 oas3ts --help', () => {
   });
 
   it.each([
-    [['graph'], 'oas3-visitor-typescript graph [schema]', 'No schema given.'],
+    [['graph'], 'oas3-typescript graph [schema]', 'No schema given.'],
     [
-      ['graph1'], 'oas3-visitor-typescript <command> [options]',
+      ['graph1'], 'oas3-typescript <command> [options]',
       'Unknown argument: graph1',
     ],
     [
-      ['graph', '--port=-1'], 'oas3-visitor-typescript graph [schema]',
+      ['graph', '--port=-1'], 'oas3-typescript graph [schema]',
       '--port must be an integer from 0 to 65535',
     ],
   ] as const)(
@@ -49,7 +49,7 @@ describe('PUB-04 oas3ts --help', () => {
     const { stdout } = await runPublishedCli(['convert', '--help']);
     const named = await runPublishedCli(['convert', '--schemaFilePath=x.json', '--help']);
 
-    expect(stdout).toContain('oas3-visitor-typescript convert [schema]');
+    expect(stdout).toContain('oas3-typescript convert [schema]');
     expect(stdout).toContain('[default: "./generated"]');
     expect(stdout).toContain('[default: "separateFiles"]');
     expect(stdout).not.toContain('npx oas3ts graph');
@@ -66,7 +66,7 @@ describe('PUB-04 oas3ts --help', () => {
       'npx oas3ts graph',
       `  ${schemaUrl}`,
       '  --format=web',
-      '  --plugins="@codegena-preview/oas3-visitor-typescript-plugins/ajv-validators"',
+      '  --plugins="@codegena-preview/oas3-typescript-plugin-ajv"',
     ].join(' \\\n');
 
     const coloredCommand = command.split('\n').map((line) => (
@@ -89,16 +89,18 @@ describe('PUB-04 oas3ts --help', () => {
 
   it('describes the program in its help output', async () => {
     const { stdout, stderr } = await runPublishedCli(['--help']);
+
     const greeting = await runWorkspaceCommand('node', [
-      '-p', 'require("@codegena/oas3-visitor-typescript/greeting").createGreeting(false)',
+      '-p', 'require("@codegena/oas3-typescript/greeting").createGreeting(false)',
     ], cliConsumer);
+
     const helpText = stripVTControlCharacters(stdout);
     const normalizedHelpText = helpText.replaceAll(/\s+/g, ' ');
 
     expect(helpText).toContain(greeting.stdout.trimEnd());
-    expect(helpText).toContain('oas3-visitor-typescript <command> [options]');
-    expect(helpText).toContain('oas3-visitor-typescript convert [schema]');
-    expect(helpText).toContain('oas3-visitor-typescript graph [schema]');
+    expect(helpText).toContain('oas3-typescript <command> [options]');
+    expect(helpText).toContain('oas3-typescript convert [schema]');
+    expect(helpText).toContain('oas3-typescript graph [schema]');
     expect(normalizedHelpText).toContain(
       'Convert a JSON Schema file to TypeScript declarations',
     );

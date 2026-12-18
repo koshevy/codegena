@@ -16,7 +16,7 @@ and Storybook responsibilities; do not copy another library's config wholesale.
   library with `tsconfig.lib.json` and `tsconfig.storybook.json`. It has no
   `tsconfig.spec.json` because it has no local unit-test source set.
 - [oas3-core](../../../packages/oas3-core/tsconfig.json) and
-  [oas3-visitor-typescript](../../../packages/oas3-visitor-typescript/tsconfig.json): non-UI libraries with
+  [oas3-typescript](../../../packages/oas3-typescript/tsconfig.json): non-UI libraries with
   `tsconfig.lib.json` and `tsconfig.spec.json`, but no Storybook config.
 - [Codegena NX Plugin](../../../packages/infr-nx/tsconfig.json): low-level
   TypeScript and JavaScript workspace tooling with library and spec configs.
@@ -43,7 +43,7 @@ TypeScript projects it needs.
    account for `.ts`, `.tsx`, `.js`, or `.jsx` only where used.
 4. If tests exist, give `tsconfig.spec.json` the test files, test-only
    declarations and runner types, and a reference to `tsconfig.lib.json` when
-   tests consume the library. OAS3 Core, OAS3 Visitor TypeScript, and Codegena NX Plugin extend the
+   tests consume the library. OAS3 Core, OAS3 TypeScript, and Codegena NX Plugin extend the
    root base config directly here; do not force the external skill's
    `./tsconfig.json` pattern over this local convention.
 5. If Storybook exists, give `tsconfig.storybook.json` the stories and

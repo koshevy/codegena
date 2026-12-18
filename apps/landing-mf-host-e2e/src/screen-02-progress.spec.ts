@@ -5,6 +5,7 @@ import {
   getInteractiveLandingFeatures,
   observeLandingDiagnostics,
   scrollSecondScreenTo,
+  waitForLandingScrollbar,
   waitForPlaygroundIllustration,
   waitForWelcomeEntrance,
 } from './landing-journey';
@@ -164,6 +165,7 @@ test('02.00 — the blob fills the screen at the start of section 06', async ({
   expect(filledBounds.right).toBeGreaterThan(viewportWidth - 1);
   expect(filledBounds.top).toBeLessThan(1);
   expect(filledBounds.bottom).toBeGreaterThan(viewportHeight - 1);
+  await waitForLandingScrollbar(page, false);
   await expect(page).toHaveScreenshot('02-06-blob-fill.png');
 
   await scrollSecondScreenTo(page, 15.75 / 17);

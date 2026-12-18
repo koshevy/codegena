@@ -96,15 +96,15 @@ authority across container restarts.
 | [`@codegena/notification-ui-core`](packages/notification-ui-core/README.md) | Define the React notification contract. |
 | [`@codegena/notification-ui-notistack`](packages/notification-ui-notistack/README.md) | Present notifications through Notistack. |
 | [`@codegena/oas3-core`](packages/oas3-core/README.md) | Parse JSONC and schemas into a source-aware model for visitors. |
-| [`@codegena/oas3-visitor-typescript`](packages/oas3-visitor-typescript/README.md) | Generate TypeScript declarations through a JavaScript API or the CLI. |
+| [`@codegena/oas3-typescript`](packages/oas3-typescript/README.md) | Generate TypeScript declarations through a JavaScript API or the CLI. |
 | [`@codegena/playground-ui`](packages/playground-ui/README.md) | Combine schema editing, generated files, diagnostics, and graph navigation. |
 | [`@codegena/pwa`](packages/pwa/README.md) | Provide worker-backed HTTP routes, build-scoped caching, and bundle warmup. |
 | [`@codegena/ui-theme`](packages/ui-theme/README.md) | Provide the shared MUI palettes, typography, and startup styles. |
 | [`@codegena/ui-unified`](packages/ui-unified/README.md) | Provide shared controls and code editors with full Monaco and minimal TanStack Highlight modes. |
 | [`@codegena/util-dev-mode`](packages/util-dev-mode/README.md) | Share development and testing settings through React context. |
 
-For examples, see the [generator use cases](packages/oas3-visitor-typescript/USECASES.md)
-and [sample graph payloads](packages/oas3-visitor-typescript/__examples__/README.md).
+For examples, see the [generator use cases](packages/oas3-typescript/USECASES.md)
+and [sample graph payloads](packages/oas3-typescript/__examples__/README.md).
 
 ## Contributing
 

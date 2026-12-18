@@ -5,7 +5,7 @@ export const cliConsumer = '/tmp/cli-consumer';
 export async function installPublishedCli(): Promise<void> {
   await runWorkspaceCommand('timeout', [
     '600', 'npm', 'install', '--prefix', cliConsumer, '--ignore-scripts',
-    '@codegena/oas3-visitor-typescript@e2e',
+    '@codegena/oas3-typescript@e2e',
   ], '/tmp');
 }
 

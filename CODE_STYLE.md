@@ -140,7 +140,7 @@ with shared tools and visible relationships.
   suites keep distinct responsibilities while sharing lint, test, and build
   tooling.
 - **🕸️ [Project graph](https://nx.dev/docs/features/explore-graph):** Shows
-  dependencies. `oas3-visitor-typescript` uses `oas3-core`, so a parser change can affect generated
+  dependencies. `oas3-typescript` uses `oas3-core`, so a parser change can affect generated
   TypeScript.
 - **🎯 [Affected tasks](https://nx.dev/docs/features/ci-features/affected):**
   Select relevant checks from changed files and task inputs. CI can skip
@@ -948,7 +948,7 @@ and file globs aligned with the source sets it actually contains:
 
 Use as reference: [playground-ui's configs](packages/playground-ui/tsconfig.json) for a
 React library with Storybook, [oas3-core](packages/oas3-core/tsconfig.json) and
-[oas3-visitor-typescript](packages/oas3-visitor-typescript/tsconfig.json) for non-UI libraries with tests,
+[oas3-typescript](packages/oas3-typescript/tsconfig.json) for non-UI libraries with tests,
 and [Codegena NX Plugin](packages/infr-nx/tsconfig.json) for low-level workspace
 tooling. The [configuration skill](.agents/skills/library-tsconfig-consistency/SKILL.md)
 gives the inspection and verification steps.
@@ -3238,7 +3238,7 @@ export const NavbarLogoVersion = styled('span')`
 `;
 ```
 
-See [NavbarLogoVersion](apps/documentation-mf-remote/src/theme/navbar-logo.styles.tsx).
+See [NavbarLogoVersion](apps/documentation-mf-remote/src/navigation/navbar/navbar-logo.styles.tsx).
 
 <a id="accessibility"></a>
 
@@ -3681,8 +3681,8 @@ export const RetryAfterFailure: StoryObj<typeof JobPanel> = {
 };
 ```
 
-See the [OAS3 Visitor TypeScript visitor fixtures](packages/oas3-visitor-typescript/src/visitors/__fixtures__/)
-and [visitor specifications](packages/oas3-visitor-typescript/src/visitors/).
+See the [OAS3 TypeScript visitor fixtures](packages/oas3-typescript/src/visitors/__fixtures__/)
+and [visitor specifications](packages/oas3-typescript/src/visitors/).
 The [control panel stories](https://github.com/koshevy/bot-store/blob/main/libs/bot-subscription-seller-ui/src/lib/control-panel/control-panel.stories.tsx)
 show named lifecycle scenarios with local fixtures.
 
@@ -3767,11 +3767,11 @@ it('sorts files by source location', () => {
 - **Snapshot:** It **MUST** live in `__snapshots__` beside that spec and
   use the owning spec's basename. It **SHOULD** cover only a scope a human
   can review.
-- **Catalog:** The [OAS3 Visitor TypeScript use-case table](packages/oas3-visitor-typescript/USECASES.md) or
+- **Catalog:** The [OAS3 TypeScript use-case table](packages/oas3-typescript/USECASES.md) or
   [Playground E2E catalog](apps/playground-ui-e2e/TESTCASES.md) **MUST** reflect
   changed behavior.
 
-See the [generator coverage ADR](packages/oas3-visitor-typescript/adr/005-audit-generation-with-topology-based-use-cases.md)
+See the [generator coverage ADR](packages/oas3-typescript/adr/005-audit-generation-with-topology-based-use-cases.md)
 and [Storybook/Playwright ADR](adr/008-test-composed-ui-through-storybook-and-playwright.md).
 
 **❌ Bad:** store a whole-engine file-structure test under one helper's name.
@@ -3901,7 +3901,7 @@ Before editing an Nx project:
    **MUST** be checked before implementation.
 2. **Compare nearby code.** The closest implementation with the same purpose
    **SHOULD** establish names, decomposition, strict types, and local idioms.
-   When a project is too small, OAS3 Core and OAS3 Visitor TypeScript **MAY** provide the reference.
+   When a project is too small, OAS3 Core and OAS3 TypeScript **MAY** provide the reference.
 3. **Read the proof.** Related specs, fixtures, mocks, and the applicable
    ESLint config **MUST** be inspected before changing behavior. The affected
    E2E project **MUST** be found through the Nx graph when UI is involved.
@@ -3921,9 +3921,9 @@ Search result → edit visitor → run one test
 **✅ Good:** inspect the owner and its existing proof before implementation.
 
 ```bash
-npm exec -- nx show project @codegena/oas3-visitor-typescript --json
-rg -n 'visitorSomeOf' packages/oas3-visitor-typescript/src/visitors
-rg --files packages/oas3-visitor-typescript/src/visitors | rg '(__fixtures__|testing-utils|spec\.ts)'
+npm exec -- nx show project @codegena/oas3-typescript --json
+rg -n 'visitorSomeOf' packages/oas3-typescript/src/visitors
+rg --files packages/oas3-typescript/src/visitors | rg '(__fixtures__|testing-utils|spec\.ts)'
 ```
 
 <a id="rule-71"></a>

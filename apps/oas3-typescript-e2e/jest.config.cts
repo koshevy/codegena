@@ -1,5 +1,5 @@
 module.exports = {
-  displayName: 'oas3-visitor-typescript-e2e',
+  displayName: 'oas3-typescript-e2e',
   preset: '../../jest.preset.js',
   testEnvironment: 'node',
   testMatch: ['<rootDir>/src/**/*.spec.ts'],
@@ -13,5 +13,5 @@ module.exports = {
       module: { type: 'commonjs' },
     }],
   },
-  coverageDirectory: '../../coverage/apps/oas3-visitor-typescript-e2e',
+  coverageDirectory: '../../coverage/apps/oas3-typescript-e2e',
 };

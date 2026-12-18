@@ -1,11 +1,11 @@
 import { cliConsumer, runWorkspaceCommand } from './utils';
 
 describe('PUB-03 --version', () => {
-  it.each(['oas3ts', 'oas3-visitor-typescript', 'oapi3ts'])(
+  it.each(['oas3ts', 'oas3-typescript', 'oapi3ts'])(
     '%s prints only the installed package version',
     async (executable) => {
       const version = await runWorkspaceCommand('node', [
-        '-p', 'require("@codegena/oas3-visitor-typescript/package.json").version',
+        '-p', 'require("@codegena/oas3-typescript/package.json").version',
       ], cliConsumer);
 
       const { stdout, stderr } = await runWorkspaceCommand('npx', [

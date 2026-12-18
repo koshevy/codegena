@@ -18,6 +18,7 @@
   "@mui/system",
   "@mui/x-data-grid",
   "@mui/x-tree-view",
+  "@svar-ui/react-gantt",
   "@tanstack/react-query",
   "@tanstack/react-virtual",
   "@tiptap/core",

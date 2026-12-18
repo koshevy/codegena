@@ -17,11 +17,11 @@ accessibility, test shape, and refactoring rules. This skill describes the
    [ADR index](../../../adr/README.md), the project's ADR index when present,
    and the decisions relevant to the change before investigating code.
    For requests to improve `npx oas3ts`, work in the Nx library at
-   `packages/oas3-visitor-typescript/`. See [ADR 021](../../../adr/021-test-the-built-cli-through-an-npm-workspace.md).
+   `packages/oas3-typescript/`. See [ADR 021](../../../adr/021-test-the-built-cli-through-an-npm-workspace.md).
 2. Read the nearest implementation with the same responsibility, its tests,
    fixtures, mocks, and public entrypoints. When a small project lacks a
    comparable pattern, inspect [oas3-core](../../../packages/oas3-core/) and
-   [oas3-visitor-typescript](../../../packages/oas3-visitor-typescript/)
+   [oas3-typescript](../../../packages/oas3-typescript/)
    as references. Read the root and target-project ESLint configurations before
    editing.
 3. For UI behavior, use the Nx dependency graph to find related E2E projects,
@@ -58,9 +58,9 @@ for approval.
    tests, and local fixtures or mocks. Follow the guide's
    [testing rules](../../../CODE_STYLE.md#testing) for placement and
    assertions.
-2. For OAS3 Visitor TypeScript output changes, follow
-   [maintain-use-cases-table](../../../packages/oas3-visitor-typescript/SKILLS.md#maintain-use-cases-table)
-   and update [USECASES.md](../../../packages/oas3-visitor-typescript/USECASES.md) with the
+2. For OAS3 TypeScript output changes, follow
+   [maintain-use-cases-table](../../../packages/oas3-typescript/SKILLS.md#maintain-use-cases-table)
+   and update [USECASES.md](../../../packages/oas3-typescript/USECASES.md) with the
    focused test. For a fixed UI bug, add a reproducing test in the related
    E2E project and update its case catalog.
 

@@ -27,7 +27,7 @@ This boundary does not promise to encode every validation constraint in TypeScri
 
 - **✅ Good:** Schema semantics are implemented once and can serve multiple renderers.
 - **✅ Good:** Recursive relationships and source locations remain available during rendering.
-- **⚠️ Cost:** A node-contract change can affect OAS3 Core, OAS3 Visitor TypeScript, and graph derivation. Convertor order also matters when wrappers reprocess a schema.
+- **⚠️ Cost:** A node-contract change can affect OAS3 Core, OAS3 TypeScript, and graph derivation. Convertor order also matters when wrappers reprocess a schema.
 
 ## Alternatives
 
@@ -36,9 +36,9 @@ This boundary does not promise to encode every validation constraint in TypeScri
 
 ## Where to look
 
-The [convertor base](../packages/oas3-core/transitive-parser/schema-convertor.ts) controls recursive processing. [OAS3 Visitor TypeScript](../packages/oas3-visitor-typescript/src/typescript-parser-visitor.ts) implements the rendering side. The [package-boundary decision](002-keep-package-dependencies-one-directional.md) defines their dependency direction.
+The [convertor base](../packages/oas3-core/transitive-parser/schema-convertor.ts) controls recursive processing. [OAS3 TypeScript](../packages/oas3-typescript/src/typescript-parser-visitor.ts) implements the rendering side. The [package-boundary decision](002-keep-package-dependencies-one-directional.md) defines their dependency direction.
 
 ## Verification
 
 - [ ] OAS3 Core tests cover inferred nodes, recursion, and fallbacks; visitor tests cover the resulting declaration.
-- [ ] Contract changes pass the affected OAS3 Core, OAS3 Visitor TypeScript, and graph package Nx checks.
+- [ ] Contract changes pass the affected OAS3 Core, OAS3 TypeScript, and graph package Nx checks.

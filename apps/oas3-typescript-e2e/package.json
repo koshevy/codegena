@@ -1,10 +1,10 @@
 {
-  "name": "@codegena/oas3-visitor-typescript-e2e",
+  "name": "@codegena/oas3-typescript-e2e",
   "version": "0.0.0",
   "private": true,
   "devDependencies": {
     "@codegena/infr-nx": "*",
-    "@codegena/oas3-visitor-typescript": "*",
+    "@codegena/oas3-typescript": "*",
     "@nx/jest": "23.3.2",
     "@swc/core": "1.15.8",
     "@swc/jest": "~0.2.38",

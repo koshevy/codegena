@@ -20,7 +20,7 @@ A declaration may reference another declaration, while a helper may have to shar
 - **🔗 Two relations:** `dependencies` means one declaration uses another. Items in `shouldBeGroupedWith` **MUST** share a file; that relation **MUST NOT** generate an import between them.
 - **📄 File group:** `UltimateParserVisitorResultGroup` carries its final filename, declarations, source file, text, and related groups. Overlapping groups are merged without emitting a declaration twice.
 - **⏳ Text rendering:** Both declaration and group `toString()` methods return `Promise<string>`. Consumers await the final text; the AST and dependency graph remain available synchronously.
-- **🛣️ Import paths:** In separate-file mode, [OAS3 Visitor TypeScript](../packages/oas3-visitor-typescript/src/typescript-parser-visitor.ts) **MUST** import dependencies outside the group and apply `transformFilePath` before calculating relative paths. Single-file mode emits all declarations in `types.ts`.
+- **🛣️ Import paths:** In separate-file mode, [OAS3 TypeScript](../packages/oas3-typescript/src/typescript-parser-visitor.ts) **MUST** import dependencies outside the group and apply `transformFilePath` before calculating relative paths. Single-file mode emits all declarations in `types.ts`.
 - **📂 OpenAPI paths:** In OpenAPI separate-file output, operation reachability
   determines where referenced JSON Schema declarations belong. Directory
   placement and redundant-folder removal happen after grouping and before path
@@ -41,10 +41,10 @@ A declaration may reference another declaration, while a helper may have to shar
 
 ## Where to look
 
-- **Implementation:** [Group planning](../packages/oas3-visitor-typescript/src/misc-utils/plan-separated-groups.ts), [import construction](../packages/oas3-visitor-typescript/src/ast-utils/create-import-declarations.ts), and the [public generator](../packages/oas3-visitor-typescript/src/json-schema-to-typescript.ts) assemble output.
+- **Implementation:** [Group planning](../packages/oas3-typescript/src/misc-utils/plan-separated-groups.ts), [import construction](../packages/oas3-typescript/src/ast-utils/create-import-declarations.ts), and the [public generator](../packages/oas3-typescript/src/json-schema-to-typescript.ts) assemble output.
 - **Related decisions:** [OAS3 Core orchestration](../packages/oas3-core/adr/006-orchestrate-transitive-node-rendering-through-ultimate-parser.md) owns traversal; [graph payload](004-use-framework-neutral-graph-payload.md) consumes groups.
 
 ## Verification
 
 - [ ] Grouped helpers appear once with their owner; external dependencies use paths relative to transformed filenames.
-- [ ] Recursive references keep their final declaration name in both output modes; OAS3 Core and OAS3 Visitor TypeScript Nx tests pass after contract changes.
+- [ ] Recursive references keep their final declaration name in both output modes; OAS3 Core and OAS3 TypeScript Nx tests pass after contract changes.

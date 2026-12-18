@@ -1,4 +1,4 @@
-import { jsonSchemaToTypescript } from '@codegena/oas3-visitor-typescript';
+import { jsonSchemaToTypescript } from '@codegena/oas3-typescript';
 import { writeFile } from 'node:fs/promises';
 
 const [file] = await jsonSchemaToTypescript({

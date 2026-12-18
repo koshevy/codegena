@@ -228,7 +228,7 @@ test('iPhone Safari keeps the full landing scroll clear of its toolbar', async (
   }
 
   await page.getByRole('button', { name: 'Open navigation menu' }).click();
-  await page.getByRole('region', { name: 'Navigation overlay' })
+  await page.getByRole('navigation', { name: 'Navigation drawer' })
     .waitFor({ state: 'visible' });
 
   const landingScrollTop = await page.evaluate(() => window.scrollY);

@@ -5,7 +5,7 @@ import { inc } from 'semver';
 export async function getNextWorkspaceVersion(): Promise<string> {
   const manifestPath = join(
     __dirname,
-    '../../../../packages/oas3-visitor-typescript/package.json',
+    '../../../../packages/oas3-typescript/package.json',
   );
   const manifest: unknown = JSON.parse(await readFile(manifestPath, 'utf8'));
 

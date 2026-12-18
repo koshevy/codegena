@@ -2,6 +2,8 @@ import { Linter } from 'eslint';
 import { extname } from 'node:path';
 import typescriptEslint from 'typescript-eslint';
 
+import { styledRootDeclarations } from './styled-root-declarations.mjs';
+
 const sourceExtensions = ['.js', '.jsx', '.cjs', '.mjs', '.ts', '.tsx', '.cts', '.mts'];
 
 export function isReviewableSourceFile(fileName) {
@@ -202,6 +204,7 @@ const config = [{
         'statement-spacing': statementSpacing,
         'declaration-spacing': declarationSpacing,
         'jsx-prop-layout': jsxPropLayout,
+        'styled-root-declarations': styledRootDeclarations,
       },
     },
   },
@@ -210,6 +213,7 @@ const config = [{
     'review/statement-spacing': 'error',
     'review/declaration-spacing': 'warn',
     'review/jsx-prop-layout': 'error',
+    'review/styled-root-declarations': 'error',
   },
 }];
 

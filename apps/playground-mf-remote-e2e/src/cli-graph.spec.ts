@@ -20,8 +20,8 @@ async function withCliGraph(
   const cli = spawn(process.execPath, [
     '--permission', '--allow-fs-read=*', '--allow-fs-write=*', ...networkPermission,
     join(workspaceRoot, 'dist/oas3ts/cli.esm.js'),
-    'graph', schema, '--format=web',
-    '--plugins=@codegena-preview/oas3-visitor-typescript-plugins/ajv-validators',
+    'graph', schema, '--format=web', '--port=0',
+    '--plugins=@codegena-preview/oas3-typescript-plugin-ajv',
   ], {
     stdio: ['ignore', 'ignore', 'pipe'],
     env: { ...process.env, NO_COLOR: '1' },

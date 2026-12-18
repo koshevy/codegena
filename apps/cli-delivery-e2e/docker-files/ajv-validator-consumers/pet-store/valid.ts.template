@@ -46,4 +46,9 @@ if (isPet({ ...pet, id: '7' }) || isPet.errors?.[0]?.instancePath !== '/id') {
   throw new Error('Petstore did not report the invalid pet id');
 }
 
+if (isRequestCreatePet({ ...pet, id: '7' })
+  || isRequestCreatePet.errors?.[0]?.instancePath !== '/id') {
+  throw new Error('Petstore did not report the invalid request pet id');
+}
+
 console.log('Petstore guards passed');

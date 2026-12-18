@@ -29,7 +29,7 @@
     "apps/*",
     "packages/*",
     "dist/oas3ts",
-    "dist/@codegena-preview/oas3-visitor-typescript-plugins"
+    "dist/@codegena-preview/oas3-typescript-plugin-ajv"
   ],
   "nx": {
     "targets": {
@@ -54,7 +54,7 @@
             "patch-package --patch-dir packages/infr-nx/patches --error-on-fail",
             "patch-package --patch-dir apps/landing-mf-host/patches --error-on-fail",
             "patch-package --patch-dir apps/documentation-mf-remote/patches --error-on-fail",
-            "patch-package --patch-dir packages/oas3-visitor-typescript/patches --error-on-fail"
+            "patch-package --patch-dir packages/oas3-typescript/patches --error-on-fail"
           ],
           "parallel": false
         }
@@ -75,7 +75,7 @@
     "@codegena/graph-search-ui": "*",
     "@codegena/notification-ui-core": "*",
     "@codegena/oas3-core": "*",
-    "@codegena/oas3-visitor-typescript": "*",
+    "@codegena/oas3-typescript": "*",
     "@codegena/playground-ui": "*",
     "@codegena/pwa": "*",
     "@codegena/ui-theme": "*",
@@ -100,6 +100,7 @@
     "@mui/system": "^5.18.0",
     "@mui/x-data-grid": "^8.21.0",
     "@mui/x-tree-view": "^8.21.0",
+    "@svar-ui/react-gantt": "2.8.5",
     "@tanstack/react-query": "^5.104.2",
     "@tanstack/react-virtual": "^3.14.19",
     "@tiptap/core": "^3.32.0",

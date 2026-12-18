@@ -32,8 +32,8 @@ npm cache clean --force
 SH
 RUN apk add --no-cache openssl
 COPY dist/oas3-core/ /opt/packages/oas3-core/
-COPY dist/oas3-visitor-typescript/ /opt/packages/oas3-visitor-typescript/
-COPY dist/oas3-visitor-typescript-plugins/ /opt/packages/oas3-visitor-typescript-plugins/
+COPY dist/oas3-typescript/ /opt/packages/oas3-typescript/
+COPY dist/oas3-typescript-plugin-ajv/ /opt/packages/oas3-typescript-plugin-ajv/
 COPY dist/playground-ui/ /opt/packages/playground-ui/
 COPY dist/graph-core/ /opt/packages/graph-core/
 COPY dist/graph-search-core/ /opt/packages/graph-search-core/

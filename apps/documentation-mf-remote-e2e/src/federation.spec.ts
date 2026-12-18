@@ -1,27 +1,51 @@
 import { testWithBrowserDiagnostics as test } from '@codegena/util-e2e';
-import { expect } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 
-test('mounts the exposed App and uses browser URLs for article navigation', async ({
-  page,
-}) => {
-  await page.goto('http://127.0.0.1:8114');
-  await expect(page.getByRole('heading', {
-    name: 'Codegena Documentation',
-    level: 1,
-  })).toBeVisible();
+async function expectOverviewMetadata(page: Page): Promise<void> {
+  await expect(page).toHaveTitle('Overview | Codegena');
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    'content', /^Codegena has unique features in several areas/,
+  );
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    'href', /^https:\/\/codegena\.org\/core-features\/overview\/?$/,
+  );
+}
 
-  const footer = page.getByRole('contentinfo', { name: 'Site footer' });
+const modes = [
+  { name: 'standalone', home: '/' },
+  { name: 'embedded', home: 'http://127.0.0.1:8114/' },
+];
 
-  await footer.getByRole('link', { name: 'Core features', exact: true }).click();
-  await expect(page.getByRole('heading', {
-    name: 'Overview',
-    level: 1,
-  })).toBeVisible();
-  await expect(page).toHaveURL('http://127.0.0.1:8114/core-features/overview');
+for (const { name, home } of modes) {
+  test(`updates article metadata during ${name} documentation navigation`, async ({
+    page,
+  }) => {
+    await page.goto(home);
+    await expect(page.getByRole('heading', {
+      name: 'Codegena Documentation',
+      level: 1,
+    })).toBeVisible();
+    await expect(page).toHaveTitle('Codegena documentation | Codegena');
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      'href', 'https://codegena.org/',
+    );
 
-  await page.reload();
-  await expect(page.getByRole('heading', {
-    name: 'Overview',
-    level: 1,
-  })).toBeVisible();
-});
+    const overviewUrl = new URL('/core-features/overview', page.url());
+    const footer = page.getByRole('contentinfo', { name: 'Site footer' });
+
+    await footer.getByRole('link', { name: 'Core features', exact: true }).click();
+    await expect(page.getByRole('heading', {
+      name: 'Overview',
+      level: 1,
+    })).toBeVisible();
+    await expect(page).toHaveURL(overviewUrl.href);
+    await expectOverviewMetadata(page);
+
+    await page.reload();
+    await expect(page.getByRole('heading', {
+      name: 'Overview',
+      level: 1,
+    })).toBeVisible();
+    await expectOverviewMetadata(page);
+  });
+}

@@ -30,6 +30,38 @@ test('DOCS-09 — documentation applies its layout styles on direct entry', asyn
   expectNoDiagnostics();
 });
 
+test('DOCS-22 — the embedded roadmap follows the YAML comparison link', async ({
+  page,
+}) => {
+  const expectNoDiagnostics = observeLandingDiagnostics(page);
+
+  await page.goto('/docs/roadmap-and-status#yaml-input');
+
+  const roadmap = page.getByRole('figure', { name: 'Codegena roadmap' });
+  const yamlInput = roadmap.getByRole('link', {
+    name: 'YAML input (simple)',
+    exact: true,
+  });
+
+  await expect(yamlInput).toBeInViewport();
+
+  const timeOrigin = await page.evaluate(() => performance.timeOrigin);
+
+  await yamlInput.click();
+
+  await expect(page).toHaveURL('/docs/overview/comparisons#source-aware-result-for-yaml');
+  await expect(page.getByRole('heading', {
+    level: 3,
+    name: /^Source-aware result for YAML/,
+  })).toBeInViewport();
+  expect(await page.evaluate(() => performance.timeOrigin)).toBe(timeOrigin);
+
+  await page.goBack();
+  await expect(page).toHaveURL('/docs/roadmap-and-status#yaml-input');
+  await expect(yamlInput).toBeInViewport();
+  expectNoDiagnostics();
+});
+
 test('DOCS-10 — keyboard article navigation restarts at the document', async ({
   page,
 }) => {
@@ -227,7 +259,10 @@ test('DOCS-02 — the desktop header opens documentation @desktop-menu', async (
   await expect(page).toHaveURL('/docs/guide/get-started');
 
   const docsHeader = page.getByRole('navigation', { name: 'Main', exact: true });
+  const articleHeading = page.getByRole('heading', { name: 'Get started', level: 1 });
 
+  await expect(articleHeading).toBeInViewport();
+  await articleHeading.hover();
   await expect(docsHeader).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
   await page.mouse.wheel(0, 40);
   await expect(docsHeader).toHaveCSS('background-color', landingFrame.background);

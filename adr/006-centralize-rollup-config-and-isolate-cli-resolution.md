@@ -8,7 +8,7 @@ decision-makers: Codegena project maintainers
 
 ## Why
 
-Publishable libraries need the same entrypoint discovery, output formats, assets, and exports. OAS3 Visitor TypeScript has one exception: its CLI bundle resolves OAS3 Core secondary entrypoints from built output. Copying whole configurations would let published shapes drift.
+Publishable libraries need the same entrypoint discovery, output formats, assets, and exports. OAS3 TypeScript has one exception: its CLI bundle resolves OAS3 Core secondary entrypoints from built output. Copying whole configurations would let published shapes drift.
 
 ## Decision
 
@@ -30,11 +30,11 @@ Publishable libraries need the same entrypoint discovery, output formats, assets
 - **🗺️ Source maps:** TypeScript emits both JavaScript and declarations, and
   Rollup combines its source maps. A second SWC transformation is unnecessary
   and can break the map between generated JavaScript and source TypeScript.
-- **🛠️ Local exception:** [OAS3 Core's CLI resolver](../packages/oas3-core/rollup/resolve-oas3-core-for-cli-plugin.cjs) knows its built entrypoints. The [OAS3 Visitor TypeScript wrapper](../packages/oas3-visitor-typescript/rollup/bundle-cli-dependencies.cjs) opts into it; neither owns the shared factory.
-- **🔌 Runtime backends:** The OAS3 Visitor TypeScript CLI bundle keeps `recheck` external. Its
+- **🛠️ Local exception:** [OAS3 Core's CLI resolver](../packages/oas3-core/rollup/resolve-oas3-core-for-cli-plugin.cjs) knows its built entrypoints. The [OAS3 TypeScript wrapper](../packages/oas3-typescript/rollup/bundle-cli-dependencies.cjs) opts into it; neither owns the shared factory.
+- **🔌 Runtime backends:** The OAS3 TypeScript CLI bundle keeps `recheck` external. Its
   synchronous backend resolves native packages at runtime; bundling that
   CommonJS loader into the ESM CLI prevents the command from starting.
-  OAS3 Visitor TypeScript declares it as a direct runtime dependency because the published
+  OAS3 TypeScript declares it as a direct runtime dependency because the published
   bundle imports it.
   The formatter resolves its JSDoc plugin from the installed package so
   CLI invocations from an empty consumer directory use the same formatter.
@@ -61,7 +61,7 @@ built; the shared factory continues to own packages that require bundling.
 
 ## Where to look
 
-[OAS3 Core](../packages/oas3-core/rollup.config.cjs), [OAS3 Visitor TypeScript](../packages/oas3-visitor-typescript/rollup.config.cjs), and [Graph Core](../packages/graph-core/rollup.config.cjs) call the factory. The [Codegena NX Plugin config](../packages/infr-nx/rollup.config.cjs) packages its own configuration and typings. The [workspace tooling decision](007-keep-workspace-tooling-policy-in-infr-nx.md) gives the wider ownership rule.
+[OAS3 Core](../packages/oas3-core/rollup.config.cjs), [OAS3 TypeScript](../packages/oas3-typescript/rollup.config.cjs), and [Graph Core](../packages/graph-core/rollup.config.cjs) call the factory. The [Codegena NX Plugin config](../packages/infr-nx/rollup.config.cjs) packages its own configuration and typings. The [workspace tooling decision](007-keep-workspace-tooling-policy-in-infr-nx.md) gives the wider ownership rule.
 
 ## Verification
 

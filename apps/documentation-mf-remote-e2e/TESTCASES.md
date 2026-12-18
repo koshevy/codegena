@@ -17,6 +17,12 @@ Use headless desktop Chrome and iPhone 15 with isolated contexts and no retries.
   demo in fullscreen, read the caption, and return focus to each illustration.
 - **Implemented · P1 — FAQ:** Read the question groups in the table of contents and
   expand a question to see its answer.
+- **Implemented · P1 — Roadmap:** Collapse and reopen the OpenAPI 3 task group
+  from the keyboard. Follow YAML input (simple) and see the YAML comparison
+  heading without reloading the page. Use Back to return to the roadmap. Scroll
+  the date columns horizontally and check that vertical input scrolls the page.
+  Hover the YAML bar to see its tooltip on desktop. Swipe to the dates on mobile.
+  Drag the divider to resize the task list on desktop.
 - **Implemented · P1 — Comparisons:** Read the source schema of a feature, then switch
   to the results of Codegena and another tool. Do the same for OpenAPI
   requests, responses, parameters, headers, `nullable`, `readOnly`, `writeOnly`,
@@ -24,12 +30,17 @@ Use headless desktop Chrome and iPhone 15 with isolated contexts and no retries.
   file trees, the syntax errors and the API results.
   Open an API feature from its table. Check that YAML is marked as not supported
   by Codegena. See the stress test times and its link to the GitHub specification.
+  Check that only selected examples mount their code editors and that tab
+  selections survive section links and browser Back.
+- **Implemented · P1 — Plugins overview:** See a card for every plugin, with
+  a status chip on the planned ones, under Validators, HTTP Clients and Other. Open AJV validators
+  from its card.
 - **Implemented · P1 — About page:** Check that the author's portrait loads, then
   follow the link to the Contribute article.
 - **Implemented · P1 — LLM documentation index:** Open `llms.txt` from
   Overview and check that the root asset opens in a new tab.
 - **Implemented · P0 — Desktop sidebar:** Expand and collapse Tools from the
-  keyboard, then open Playground standalone. Check the active article link and
+  keyboard, then open Plugin for Codex. Check the active article link and
   the alignment of the child icon with the parent label.
 - **Implemented · P0 — Breadcrumbs:** Open Create own plugin and read its ordered
   trail. Check that the current item uses the same text color as its parent.
@@ -57,6 +68,9 @@ Use headless desktop Chrome and iPhone 15 with isolated contexts and no retries.
   centered width and that the sidebar has no dividing border.
 - **Implemented · P1 — React in MDX:** Read the themed callout and switch between
   the source schema and generated TypeScript tabs with the keyboard and pointer.
+- **Implemented · P0 — Article metadata:** Open the docs home in standalone
+  and embedded mode. Follow Core features and verify that the article title,
+  description, and canonical URL update and survive a reload.
 - **Implemented · P0 — Federation entry:** A separately built Rspack host loads
   the public App export, opens documentation, and navigates with normal browser
   article URLs. Both host and remote keep the browser console free of warnings

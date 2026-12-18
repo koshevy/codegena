@@ -68,7 +68,7 @@ describe('oas3ts convert', () => {
 
       await expect(invocation).rejects.toMatchObject({
         code: 1,
-        stderr: expect.stringContaining('oas3-visitor-typescript convert [schema]'),
+        stderr: expect.stringContaining('oas3-typescript convert [schema]'),
       });
       await expect(invocation).rejects.toMatchObject({
         stderr: expect.stringContaining('No schema given.'),
@@ -208,9 +208,9 @@ describe('oas3ts convert', () => {
       const conversion = await runWindowsWorkspaceCommand('npx', [
         '--yes',
         '--loglevel=warn',
-        '--package=@codegena/oas3-visitor-typescript@e2e',
+        '--package=@codegena/oas3-typescript@e2e',
         '--',
-        'oas3-visitor-typescript',
+        'oas3-typescript',
         'convert',
         String.raw`--schemaFilePath=.\one-password.json`,
         '--outputDir=generated',

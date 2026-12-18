@@ -72,14 +72,15 @@ npm exec -- nx run cli-delivery-e2e:e2e --dontSkipTestsForWindows=true --testNam
 - **PUB-07** compares `convert` and `graph` output from local files, HTTP and HTTPS.
   It follows redirects, requests a specific revision and checks HTTP errors. [Schema URL tests](src/schema-url.spec.ts)
 
-- **PUB-08** installs the published AJV validators plugin and converts the shared
-  Petstore, 1Password Connect, Glide, GitHub, and comprehensive specifications.
+- **PUB-08** installs the published AJV validators plugin and checks that it
+  exposes only the package root. It converts the shared Petstore, 1Password
+  Connect, Glide, GitHub, and comprehensive specifications.
   TypeScript consumers assign mock data, use guards to narrow unknown values,
   reject invalid values at runtime, and check compiler diagnostics for bad
   assignments and selectors. OpenAPI cases cover models, request and response
   bodies, query and path parameters, status or media selectors, and headers
   where declared. The exported graphs connect guard, type, and model files.
-  [AJV validator tests](src/plugins/oas3-visitor-typescript-plugins-ajv-validators.spec.ts)
+  [AJV validator tests](src/plugins/oas3-typescript-plugin-ajv.spec.ts)
 
 - **PUB-09** installs the staged validators under the preview npm package
   alias. It fetches the live Glide specification from GitHub for both

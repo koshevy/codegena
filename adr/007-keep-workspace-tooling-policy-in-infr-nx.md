@@ -76,7 +76,7 @@ Consumer library tsconfigs use `nx.sync.ignoredDependencies` for this tooling-on
 - **🎨 CSS templates:** Styles written in MUI/Emotion template strings **SHOULD** use theme values for colors. Put root declarations in an [explicit selector block](../CODE_STYLE.md#rule-56).
   Stylelint checks the embedded CSS, and the shared ESLint rule warns when
   `styled` uses an object instead of a string template.
-- **🔌 Local build choice:** A consumer can add externals or assets. [Playground UI](../packages/playground-ui/rollup.config.cjs) does so; [OAS3 Visitor TypeScript](../packages/oas3-visitor-typescript/rollup.config.cjs) wraps its CLI build. OAS3 Core retains knowledge of its built entrypoints.
+- **🔌 Local build choice:** A consumer can add externals or assets. [Playground UI](../packages/playground-ui/rollup.config.cjs) does so; [OAS3 TypeScript](../packages/oas3-typescript/rollup.config.cjs) wraps its CLI build. OAS3 Core retains knowledge of its built entrypoints.
 - **⚙️ Bootstrap:** The package can use its own source-level helpers before its distribution bundle exists. Those helpers **MUST** remain loadable during configuration evaluation.
 
 Docker Compose lifecycle executors have their own package and contract.

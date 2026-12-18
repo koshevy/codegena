@@ -2,10 +2,10 @@
 !dist/
 !dist/oas3-core/
 !dist/oas3-core/**
-!dist/oas3-visitor-typescript/
-!dist/oas3-visitor-typescript/**
-!dist/oas3-visitor-typescript-plugins/
-!dist/oas3-visitor-typescript-plugins/**
+!dist/oas3-typescript/
+!dist/oas3-typescript/**
+!dist/oas3-typescript-plugin-ajv/
+!dist/oas3-typescript-plugin-ajv/**
 !dist/playground-ui/
 !dist/playground-ui/**
 !dist/graph-core/

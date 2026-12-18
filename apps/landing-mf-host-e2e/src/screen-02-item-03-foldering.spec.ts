@@ -101,6 +101,7 @@ test('02.03 — the tree and code meet without a gap when switching slides', asy
   page,
 }) => {
   await openFolderingStory(page);
+  await scrollFolderingTo(page, 0.3);
 
   const carousel = page.getByRole('region', {
     name: 'OnePassword generated file hierarchy',
@@ -114,6 +115,7 @@ test('02.03 — the tree and code meet without a gap when switching slides', asy
       name: `Show foldering example ${index + 1}: ${fileName}`,
     });
 
+    await expect(slide).toBeInViewport({ ratio: 1 });
     await page.evaluate(observeFolderingTransition, index);
     await slide.click();
     await expect(carousel.locator('.SlideWindow__viewport'))

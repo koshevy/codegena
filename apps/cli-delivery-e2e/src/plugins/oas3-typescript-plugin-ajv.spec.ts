@@ -6,10 +6,11 @@ import {
   runWindowsWorkspaceCommand, runWorkspaceCommand,
 } from '../utils';
 
-const entrypoint = '@codegena/oas3-visitor-typescript-plugins/ajv-validators';
+const plugin = '@codegena/oas3-typescript-plugin-ajv';
 const specs = '/opt/e2e/shared-specifications';
 const templates = '/opt/e2e/ajv-validator-consumers';
 const compiler = cliConsumer + '/node_modules/typescript/bin/tsc';
+
 const compilerOptions = [
   '--ignoreConfig', '--strict', '--exactOptionalPropertyTypes',
   '--module', 'node16', '--target', 'es2022', '--skipLibCheck', '--pretty', 'false',
@@ -46,7 +47,7 @@ const specifications: SpecificationCase[] = [
       typeFile: 'activity/response-activity-get-api-requests.ts',
       guardName: 'isResponseActivityGetApiRequests',
       modelFile: '_common/error-response.ts',
-      peerGuardFile: '_ajv-validators/activity/is-api-request.ts',
+      peerGuardFile: '_ajv-validators/activity/is-activity-get-api-requests-response.ts',
     },
   },
   {
@@ -101,8 +102,23 @@ async function runConsumer(directory: string, template: string): Promise<void> {
 describe('PUB-08 published AJV validators', () => {
   beforeAll(async () => {
     await runWorkspaceCommand('npm', [
-      'install', '--ignore-scripts', '@codegena/oas3-visitor-typescript-plugins@e2e',
+      'install', '--ignore-scripts', `${plugin}@e2e`,
     ], cliConsumer);
+  });
+
+  it('publishes the visitor through the package root', async () => {
+    const readExports = [
+      'const { dirname, join } = require("node:path");',
+      'const directory = dirname(require.resolve(process.argv[1]));',
+      'const manifest = require(join(directory, "package.json"));',
+      'process.stdout.write(JSON.stringify(Object.keys(manifest.exports)));',
+    ].join('\n');
+
+    const { stdout } = await runWorkspaceCommand(
+      'node', ['--eval', readExports, plugin], cliConsumer,
+    );
+
+    expect(JSON.parse(stdout)).toEqual(['.']);
   });
 
   it.each(specifications)(
@@ -112,7 +128,7 @@ describe('PUB-08 published AJV validators', () => {
 
       await runPublishedCli([
         'convert', specs + '/' + name + '.' + extension, '-o', 'generated',
-        '--mode', 'separateFiles', '--plugins', entrypoint, '--silent',
+        '--mode', 'separateFiles', '--plugins', plugin, '--silent',
       ], directory);
 
       await runConsumer(directory, name + '/valid.ts.template');
@@ -138,7 +154,7 @@ describe('PUB-08 published AJV validators', () => {
 
     await runPublishedCli([
       'convert', specs + '/pet-store.json', '-o', 'generated',
-      '--mode', 'singleFile', '--plugins', entrypoint, '--silent',
+      '--mode', 'singleFile', '--plugins', plugin, '--silent',
     ], directory);
     await runConsumer(directory, 'pet-store/single-file.ts.template');
   });
@@ -148,7 +164,7 @@ describe('PUB-08 published AJV validators', () => {
     async ({ name, extension, graph }) => {
       await runWorkspaceCommand('node', [
         templates + '/check-graph-relations.mjs',
-        entrypoint, specs + '/' + name + '.' + extension, JSON.stringify(graph),
+        plugin, specs + '/' + name + '.' + extension, JSON.stringify(graph),
       ], cliConsumer);
     },
     300_000,
@@ -156,7 +172,7 @@ describe('PUB-08 published AJV validators', () => {
 
   it('reports the failing entry in a comma-separated plugin list', async () => {
     await expect(runPublishedCli([
-      'graph', specs + '/pet-store.json', '--plugins', entrypoint + ',typescript',
+      'graph', specs + '/pet-store.json', '--plugins', plugin + ',typescript',
     ])).rejects.toThrow(/Cannot load visitor plugin "typescript"/);
   });
 });
@@ -169,12 +185,12 @@ windows('PUB-02 AJV validators on Windows', () => {
       + String.raw`\node_modules\npm\bin\npm-cli.js`;
 
     await runWindowsWorkspaceCommand('node', [
-      npm, 'install', '--ignore-scripts', '@codegena/oas3-visitor-typescript@e2e',
-      '@codegena/oas3-visitor-typescript-plugins@e2e',
+      npm, 'install', '--ignore-scripts', '@codegena/oas3-typescript@e2e',
+      `${plugin}@e2e`,
     ]);
     await runWindowsWorkspaceCommand('npx', [
       '--offline', '--', 'oas3ts', 'convert', 'pet-store.json',
-      '-o', 'generated', '--mode', 'separateFiles', '--plugins', entrypoint,
+      '-o', 'generated', '--mode', 'separateFiles', '--plugins', plugin,
     ]);
     await runWindowsWorkspaceCommand('node', [
       String.raw`Z:\opt\typescript\bin\tsc`, ...compilerOptions, 'check-pet-guard.ts',

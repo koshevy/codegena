@@ -7,8 +7,8 @@
   "implicitDependencies": [
     "@codegena/oas3-core",
     "@codegena/oas3-example-specs",
-    "@codegena/oas3-visitor-typescript",
-    "@codegena/oas3-visitor-typescript-plugins",
+    "@codegena/oas3-typescript",
+    "@codegena/oas3-typescript-plugin-ajv",
     "@codegena/playground-ui",
     "playground-mf-remote"
   ],
@@ -16,7 +16,7 @@
     "docker-compose-build": {
       "executor": "@codegena/infr-docker-compose:build",
       "cache": false,
-      "dependsOn": ["^build", "@codegena/oas3-visitor-typescript:package-cli"]
+      "dependsOn": ["^build", "@codegena/oas3-typescript:package-cli"]
     },
     "docker-compose-up": {
       "executor": "@codegena/infr-docker-compose:up",
