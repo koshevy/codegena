@@ -46,7 +46,8 @@ for approval.
 2. Keep the proposed change inside the requested responsibility. Choose the
    test that will prove it and the nearest usable fixture. For React work,
    map the component owner, children, and shared state against the
-   [React](../../../CODE_STYLE.md#react-rules) and
+   [React](../../../CODE_STYLE.md#react-rules),
+   [component styling](../../../CODE_STYLE.md#component-styling), and
    [accessibility](../../../CODE_STYLE.md#accessibility) rules before moving
    code. List each effect, subscription, and nontrivial callback in the touched
    component; move independent, nontrivial behavior to its owning hook or child.

@@ -35,7 +35,8 @@ The graph and playground combine editors, trees, notifications, and resizable vi
   - Keep a viewport observed by a virtualizer stable; let Monaco and React Flow retain their own scrolling.
   - Match square handle size and palette-based normal/hover/active colors across application and Monaco scrollbars.
   - Add a thin translucent track border only to custom scrollbars.
-- **🎨 Theme and styles:** `@codegena/ui-theme` owns light/dark tokens. Use MUI `styled` with Emotion and theme values, keeping styles beside their component. Follow local template-string and `// language=postcss` conventions.
+- **🎨 Theme and styles:** `@codegena/ui-theme` owns light/dark tokens. Use MUI `styled` with Emotion and theme values, keeping styles beside their component. Follow the [component styling rules](../CODE_STYLE.md#component-styling) for
+  template strings, including the explicit root selector.
 - **🔤 Typography and icons:** `@fontsource/jetbrains-mono` supplies the monospace face through `fontFamilies.mono`; `lucide-react` is the default icon set for new general UI. Existing specialized icons need not be replaced solely for consistency.
 - **💻 Code editing:** Use `@codegena/ui-unified/code-editor` for the shared
   visual contract. Full mode uses Monaco for editor actions, navigation, and

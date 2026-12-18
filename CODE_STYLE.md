@@ -49,6 +49,7 @@ assistants working in this repository. Unmarked rules apply to both;
 - [🛠 Project configuration](#project-configuration)
 - [🔎 TypeScript rules](#typescript-rules)
 - [🧩 React rules](#react-rules)
+- [🎨 Component styling](#component-styling)
 - [♿ Accessibility](#accessibility)
 - [🧪 Testing](#testing)
 - [🔧 Design and refactoring](#refactoring)
@@ -125,7 +126,7 @@ An [architecture decision record (ADR)](https://adr.github.io/) explains
   explains how schemas are processed.
 - **Status:** `proposed` records describe current behavior awaiting maintainer
   review. Read the relevant decision before changing its contract; see
-  [when to record a new decision](#rule-73).
+  [when to record a new decision](#rule-74).
 
 <a id="concept-nx"></a>
 
@@ -182,10 +183,10 @@ change code.
   combines strict, type-aware `typescript-eslint` rules with
   `eslint-plugin-react`, `eslint-plugin-react-hooks`, and
   `@stylistic/eslint-plugin`. Aim to satisfy the rules; exceptional
-  suppressions require [explicit approval](#rule-76).
+  suppressions require [explicit approval](#rule-77).
 
 See [TypeScript source sets](#rule-18), [unknown-value narrowing](#rule-28),
-and [lint verification](#rule-74).
+and [lint verification](#rule-75).
 
 <a id="concept-mui"></a>
 
@@ -207,7 +208,7 @@ typography through [`ui-theme`](packages/ui-theme/).
   wraps MUI X's `TreeItem`. Its selection color comes from
   `alpha(theme.palette.primary.main, 0.13)`, so it follows the active theme.
 - **Further reading:** [UI toolkit decision](adr/005-standardize-react-ui-toolkit.md),
-  [styling rules](#rule-55), and [accessible controls](#rule-56).
+  [styling rules](#component-styling), and [accessible controls](#rule-57).
 
 <a id="file-structure"></a>
 
@@ -1163,7 +1164,7 @@ focused sequential helper or promise-aware `reduce`.
 
 This refines the [collection-operation rule](#rule-22). The named function
 makes a significant conversion easy to find and review; it is not a generic
-mapping framework. See the [helper ownership rule](#rule-71).
+mapping framework. See the [helper ownership rule](#rule-72).
 
 **❌ Bad:** hide a conversion and its output contract inside the iteration.
 
@@ -3072,6 +3073,10 @@ interface GeneratedFilesListProps {
 <GeneratedFilesList graph={graph} />
 ```
 
+<a id="component-styling"></a>
+
+## 🎨 Component styling
+
 <a id="rule-54"></a>
 
 ### 54. Compose conditional classes with `clsx`
@@ -3153,7 +3158,9 @@ export const panelHeaderClasses = {
 
 // language=postcss
 export const PanelHeaderStyles = styled(Box)(({ theme }) => `
-  background-color: ${alpha(theme.palette.background.paper, 0.6)};
+  & {
+    background-color: ${alpha(theme.palette.background.paper, 0.6)};
+  }
 
   .${panelHeaderClasses.leading} {
     gap: ${theme.spacing(1)};
@@ -3187,13 +3194,59 @@ export function PanelHeader({ leading }: PanelHeaderProps): ReactElement {
 }
 ```
 
+<a id="rule-56"></a>
+
+### 56. Put styled root declarations inside an explicit selector
+
+CSS declarations that target the styled component itself **MUST** be inside
+an explicit `& { ... }` block. This applies to tagged `styled` templates and
+templates returned by a styling callback. The `// language=postcss` marker
+selects the template language in the IDE. The `&` selector gives the PostCSS
+parser a complete rule block.
+
+Keep descendant and state selectors in their own blocks, such as `& .label`
+and `&:hover`. Inside an at-rule, use `& { ... }` for declarations targeting
+the styled component itself.
+
+**❌ Bad** — root declarations sit outside a selector.
+
+```tsx
+// language=postcss
+export const NavbarLogoVersion = styled('span')`
+  align-self: flex-start;
+  color: ${({ theme }) => theme.palette.text.secondary};
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1;
+  margin-left: 0.25rem;
+`;
+```
+
+**✅ Good** — the explicit root selector gives the IDE a complete CSS rule.
+
+```tsx
+// language=postcss
+export const NavbarLogoVersion = styled('span')`
+  & {
+    align-self: flex-start;
+    color: ${({ theme }) => theme.palette.text.secondary};
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1;
+    margin-left: 0.25rem;
+  }
+`;
+```
+
+See [NavbarLogoVersion](apps/documentation-mf-remote/src/theme/navbar-logo.styles.tsx).
+
 <a id="accessibility"></a>
 
 ## ♿ Accessibility
 
-<a id="rule-56"></a>
+<a id="rule-57"></a>
 
-### 56. Reuse controls with built-in accessibility
+### 57. Reuse controls with built-in accessibility
 
 - **Match the purpose:** The control's semantics **MUST** match what it does:
   use a button for an action, a link for navigation, a menu for a list of
@@ -3207,7 +3260,7 @@ export function PanelHeader({ leading }: PanelHeaderProps): ReactElement {
   for their matching use cases. Their built-in accessibility support is a
   starting point: callers **MUST** supply any missing accessible name and
   application-specific names and state described in rules
-  [57](#rule-57) and [58](#rule-58).
+  [58](#rule-58) and [59](#rule-59).
 - **Custom fallback:** When a graph or editor genuinely needs a custom
   control, its owner **MUST** implement the relevant role, keyboard operation,
   focus management, and state. Decorative elements **MUST NOT** become extra
@@ -3240,9 +3293,9 @@ import Button from '@mui/material/Button';
 </Button>
 ```
 
-<a id="rule-57"></a>
+<a id="rule-58"></a>
 
-### 57. Give controls specific, distinct accessible names
+### 58. Give controls specific, distinct accessible names
 
 - **Visible label first:** A control **SHOULD** get its accessible name from
   visible text when that text describes the action. An icon-only control
@@ -3262,7 +3315,7 @@ import Button from '@mui/material/Button';
 
 See [WAI-ARIA's naming guidance](https://www.w3.org/WAI/ARIA/apg/practices/names-and-descriptions/)
 and the [declaration glyph](packages/playground-ui/json-editor/declaration-glyph.tsx).
-Verify these names through the [accessible UI testing rule](#rule-62).
+Verify these names through the [accessible UI testing rule](#rule-63).
 
 **❌ Bad:** every button announces the same vague action.
 
@@ -3292,9 +3345,9 @@ Verify these names through the [accessible UI testing rule](#rule-62).
 ))}
 ```
 
-<a id="rule-58"></a>
+<a id="rule-59"></a>
 
-### 58. Expose the state the user can change
+### 59. Expose the state the user can change
 
 - **State:** Selection, expansion, checked choice, disabled status, and busy
   status **MUST** use the semantics of the chosen control. Visual styling
@@ -3328,9 +3381,9 @@ and the [context-menu entry](packages/ui-unified/menus/context-menu/context-menu
 </MenuItem>
 ```
 
-<a id="rule-59"></a>
+<a id="rule-60"></a>
 
-### 59. Remove inactive views from the focus path
+### 60. Remove inactive views from the focus path
 
 - **Mounted views:** A view kept mounted to preserve graph or list state
   **MUST** leave both the accessibility tree and keyboard tab order while
@@ -3377,9 +3430,9 @@ export const PlaygroundGeneratedOutputViewStyles = styled(Box)`
 `;
 ```
 
-<a id="rule-60"></a>
+<a id="rule-61"></a>
 
-### 60. Preserve keyboard paths and predictable focus
+### 61. Preserve keyboard paths and predictable focus
 
 - **Equivalent action:** An action available by click or right-click
   **MUST** also have a keyboard path. A context menu **SHOULD** have a
@@ -3431,9 +3484,9 @@ const handleButtonClick = (event: MouseEvent<HTMLButtonElement>): void => {
 </Box>
 ```
 
-<a id="rule-61"></a>
+<a id="rule-62"></a>
 
-### 61. Keep focus visible and distinct from selection
+### 62. Keep focus visible and distinct from selection
 
 - **Focus indicator:** A keyboard-focused control **MUST** remain visibly
   identifiable. Removing the browser outline **MUST** be paired with an
@@ -3475,9 +3528,9 @@ export const CodegenaGraphViewStyles = styled(Paper)(({ theme }) => `
 
 ## 🧪 Testing
 
-<a id="rule-62"></a>
+<a id="rule-63"></a>
 
-### 62. Test controls and results by role and name
+### 63. Test controls and results by role and name
 
 - **Inspect:** Changed UI **SHOULD** be inspected in Storybook for its
   relevant role, name, focus order, and state.
@@ -3491,7 +3544,7 @@ export const CodegenaGraphViewStyles = styled(Paper)(({ theme }) => `
 - **Keyboard regression:** A changed interaction with a custom focus path
   **SHOULD** have a keyboard assertion as well as a pointer assertion.
 
-Give repeated controls [distinct accessible names](#rule-57) so these checks
+Give repeated controls [distinct accessible names](#rule-58) so these checks
 can identify the intended action. See also the
 [accessible interactions ADR](adr/009-make-ui-interactions-accessible-and-testable.md)
 and [Playground E2E cases](apps/playground-ui-e2e/e2e/).
@@ -3551,16 +3604,16 @@ await expect(fileBadge).toBeVisible();
 await expect(fileBadge).toHaveText('2 files');
 ```
 
-<a id="rule-63"></a>
+<a id="rule-64"></a>
 
-### 63. Start from a concrete case and local test assets
+### 64. Start from a concrete case and local test assets
 
 - **Case:** A new feature **MUST** begin with a focused test that demonstrates
   its behavior and fails before implementation. Related specs **SHOULD** be
   read for existing assertions and names.
 - **Layer:** Small features and edge cases **MUST** have focused Jest coverage.
   UI-visible behavior **MUST** also have a Playwright path in its related E2E
-  project; see [rule 67](#rule-67).
+  project; see [rule 68](#rule-68).
 - **Assets:** Fixtures, mocks, and rendering helpers **MUST** come from the
   owning Nx project. A test **SHOULD NOT** copy an existing loader or borrow
   another project's fixture.
@@ -3633,9 +3686,9 @@ and [visitor specifications](packages/oas3-visitor-typescript/src/visitors/).
 The [control panel stories](https://github.com/koshevy/bot-store/blob/main/libs/bot-subscription-seller-ui/src/lib/control-panel/control-panel.stories.tsx)
 show named lifecycle scenarios with local fixtures.
 
-<a id="rule-64"></a>
+<a id="rule-65"></a>
 
-### 64. Reuse the shared Storybook preview
+### 65. Reuse the shared Storybook preview
 
 - **Shared setup:** A UI library's Storybook preview **MUST** use
   `@codegena/ui-theme/storybook` for its theme, CSS baseline, and page styles.
@@ -3679,9 +3732,9 @@ See the [Graph Search preview](packages/graph-search-ui/.storybook/preview.ts)
 and the [Playground preview](packages/playground-ui/.storybook/preview.ts),
 which adds its own notification provider.
 
-<a id="rule-65"></a>
+<a id="rule-66"></a>
 
-### 65. Put focused tests beside their owner
+### 66. Put focused tests beside their owner
 
 An isolated module's focused test **MUST** live beside it as
 `<module>.spec.ts`. Cases **SHOULD** name observable behavior. Tests **SHOULD**
@@ -3705,9 +3758,9 @@ it('sorts files by source location', () => {
 });
 ```
 
-<a id="rule-66"></a>
+<a id="rule-67"></a>
 
-### 66. Give cross-feature smoke tests their own owner
+### 67. Give cross-feature smoke tests their own owner
 
 - **Owner:** A full-engine test **MUST** sit beside its owning abstraction as
   `<owner>.<concern>.spec.ts`, not beside one incidental helper.
@@ -3744,9 +3797,9 @@ it('preserves GitHub generated file structure', async () => {
 });
 ```
 
-<a id="rule-67"></a>
+<a id="rule-68"></a>
 
-### 67. Follow affected E2E projects for UI behavior
+### 68. Follow affected E2E projects for UI behavior
 
 - **Find the project:** The Nx graph **MUST** be checked for E2E projects
   related by imports or `implicitDependencies`, including indirect consumers.
@@ -3757,7 +3810,7 @@ it('preserves GitHub generated file structure', async () => {
   focused Playwright test that fails before the fix. If no related E2E
   project exists, one **MUST** be established for that UI behavior.
 - **Supply state:** The E2E test **SHOULD** reuse the story required by
-  [rule 63](#rule-63). If no existing story exposes the use case's starting
+  [rule 64](#rule-64). If no existing story exposes the use case's starting
   state and action, add or extend one before implementation. A story alone
   **MUST NOT** count as a behavior test.
 - **Track coverage:** The related case catalog **MUST** be updated.
@@ -3801,9 +3854,9 @@ test('keeps a selected file visible after list scrolling', async ({ page }) => {
 The [Playground case catalog](apps/playground-ui-e2e/TESTCASES.md) tracks
 implemented and missing cases.
 
-<a id="rule-68"></a>
+<a id="rule-69"></a>
 
-### 68. Type-check tests and compare meaningful output
+### 69. Type-check tests and compare meaningful output
 
 - **Type safety:** Tests **MUST** type-check under their specification
   `tsconfig`; Jest transpilation or a build excluding specs **MUST NOT** stand
@@ -3837,9 +3890,9 @@ expect(second).toBe(first);
 
 ## 🔧 Design and refactoring
 
-<a id="rule-69"></a>
+<a id="rule-70"></a>
 
-### 69. [🤖 AI only] Learn the owner before changing behavior
+### 70. [🤖 AI only] Learn the owner before changing behavior
 
 Before editing an Nx project:
 
@@ -3873,9 +3926,9 @@ rg -n 'visitorSomeOf' packages/oas3-visitor-typescript/src/visitors
 rg --files packages/oas3-visitor-typescript/src/visitors | rg '(__fixtures__|testing-utils|spec\.ts)'
 ```
 
-<a id="rule-70"></a>
+<a id="rule-71"></a>
 
-### 70. Use adopted APIs before writing infrastructure
+### 71. Use adopted APIs before writing infrastructure
 
 Before a nontrivial transformation:
 
@@ -3922,9 +3975,9 @@ if (targetIndex < 0) {
 virtualizer.scrollToIndex(targetIndex, { align: 'center' });
 ```
 
-<a id="rule-71"></a>
+<a id="rule-72"></a>
 
-### 71. Extract a helper only for a named responsibility
+### 72. Extract a helper only for a named responsibility
 
 For shared logic, separate the decision into three checks:
 
@@ -3963,9 +4016,9 @@ function createNotificationMessageKey(
 
 See the [notification key helper](packages/notification-ui-notistack/src/lib/create-notification-message-key.ts).
 
-<a id="rule-72"></a>
+<a id="rule-73"></a>
 
-### 72. Keep the requested operation and its types small
+### 73. Keep the requested operation and its types small
 
 - **Scope:** An extraction **MUST** stay within the requested operation; it
   **MUST NOT** move the owner's unrelated work.
@@ -4004,9 +4057,9 @@ and [its owning hook](packages/playground-ui/generated-files-list/use-generated-
 
 ## ✅ Verification and sources
 
-<a id="rule-73"></a>
+<a id="rule-74"></a>
 
-### 73. Record significant architecture changes at their owner
+### 74. Record significant architecture changes at their owner
 
 - **Existing decision:** A changed shared contract, dependency, data flow,
   or ownership pattern **MUST** be checked against related ADRs. A changed
@@ -4038,9 +4091,9 @@ manifests with it.
         └── package.json
 ```
 
-<a id="rule-74"></a>
+<a id="rule-75"></a>
 
-### 74. [🤖 AI only] Inspect the active ESLint policy before editing
+### 75. [🤖 AI only] Inspect the active ESLint policy before editing
 
 - **Before editing:** For an affected project, an AI assistant **MUST** read
   the root and project ESLint configurations and inspect relevant shared rules.
@@ -4069,9 +4122,9 @@ npm exec -- nx show project @codegena/playground-ui --json
 npm exec -- nx lint @codegena/playground-ui
 ```
 
-<a id="rule-75"></a>
+<a id="rule-76"></a>
 
-### 75. Keep diagnostics visible and fix their cause
+### 76. Keep diagnostics visible and fix their cause
 
 - **No suppression:** New code and tests **MUST NOT** add `@ts-ignore`,
   `@ts-nocheck`, `@ts-expect-error`, or formatting-ignore comments merely to
@@ -4104,9 +4157,9 @@ if (typeof input.operationId !== 'string') {
 const name = input.operationId.toUpperCase();
 ```
 
-<a id="rule-76"></a>
+<a id="rule-77"></a>
 
-### 76. Require approval for exceptional `eslint-disable` use
+### 77. Require approval for exceptional `eslint-disable` use
 
 - **Default:** An ESLint failure **MUST** be fixed in the code unless the
   exception below is approved. A directive **MUST NOT** be added for
@@ -4156,7 +4209,7 @@ const schemaId = 'https://schemas.example.org/a/long/external/identifier/that/is
   configuration, and [`.editorconfig`](.editorconfig) govern indentation,
   quotes, import order, and line limits. These rules **MUST** be followed;
   the only source-level ESLint exception is the approved, scoped directive
-  described in [rule 76](#rule-76).
+  described in [rule 77](#rule-77).
 - **Architecture:** Contributors **SHOULD** consult the
   [repository ADR index](adr/README.md), then the affected package's ADR
   index. The [schema interpretation boundary](adr/001-use-transitive-nodes-as-schema-boundary.md)
@@ -4165,7 +4218,8 @@ const schemaId = 'https://schemas.example.org/a/long/external/identifier/that/is
 - **[🤖 AI only] Workflows:** Code changes **MUST** follow
   [`relevant-changes`](.agents/skills/relevant-changes/SKILL.md), including
   its design and diff-review gates. React changes **MUST** also follow the
-  [React](#react-rules) and [accessibility](#accessibility) rules above.
+  [React](#react-rules), [component styling](#component-styling), and
+  [accessibility](#accessibility) rules above.
 
 <a id="frequent-regressions"></a>
 
@@ -4186,7 +4240,7 @@ const schemaId = 'https://schemas.example.org/a/long/external/identifier/that/is
 - **🧪 Reproduce the full path:** A focused test **SHOULD** check the pure
   comparator or transformation. A composed UI regression **MUST** also have a
   human-repeatable browser path and an E2E check for the visible result; see
-  [browser testing](#rule-67).
+  [browser testing](#rule-68).
 
 <a id="before-finishing"></a>
 
