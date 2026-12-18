@@ -1,6 +1,7 @@
 import { PaletteOptions } from '@mui/material/styles';
 
 import type { NeutralScale, SemanticColorTokens } from './palette-types';
+import canvasColors from '../../../assets/canvas-colors.json';
 
 export const darkNeutral = {
   50: '#12151a',
@@ -15,7 +16,7 @@ export const darkNeutral = {
 } as const satisfies NeutralScale;
 
 export const darkSurfaces = {
-  canvas: '#12151a',
+  canvas: canvasColors.dark,
   paper: '#181c22',
   editor: '#1e232b',
   toolbar: '#161a20',

@@ -32,9 +32,14 @@ Use headless desktop Chrome and iPhone 15 with isolated contexts and no retries.
   by Codegena. See the stress test times and its link to the GitHub specification.
   Check that only selected examples mount their code editors and that tab
   selections survive section links and browser Back.
+  On a direct visit in dark mode, the document uses the theme background and
+  starts loading Golos before the article appears. The loaded page reuses that font.
 - **Implemented · P1 — Plugins overview:** See a card for every plugin, with
   a status chip on the planned ones, under Validators, HTTP Clients and Other. Open AJV validators
   from its card.
+  Open and reload AJV validators in the development docs in light mode. In
+  prebuilt docs, follow the AJV card from Plugins overview. The article links
+  use light-mode colors from the first client render.
 - **Implemented · P1 — About page:** Check that the author's portrait loads, then
   follow the link to the Contribute article.
 - **Implemented · P1 — LLM documentation index:** Open `llms.txt` from

@@ -1,6 +1,7 @@
 import { PaletteOptions } from '@mui/material/styles';
 
 import type { NeutralScale, SemanticColorTokens } from './palette-types';
+import canvasColors from '../../../assets/canvas-colors.json';
 
 export const neutral = {
   50: '#f8f9fb',
@@ -22,7 +23,7 @@ export const surfaces = {
   toolbar: whiteColor,
   paper: paperColor,
   menu: paperColor,
-  canvas: '#f6f7f9',
+  canvas: canvasColors.light,
   skeletonShimmer: '#e3e8ed',
 } as const;
 

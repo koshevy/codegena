@@ -1,6 +1,119 @@
 import { testWithBrowserDiagnostics as test } from '@codegena/util-e2e';
-import { expect } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import assert from 'node:assert/strict';
+
+test('paints the Comparisons background and preloads Golos before mounting', async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+
+  const mainScript = Promise.withResolvers<void>();
+
+  await page.route(/\/main(?:\.[\da-f]+)?\.js$/, async (route) => {
+    await mainScript.promise;
+    await route.continue();
+  });
+
+  const heading = page.getByRole('heading', { name: 'Comparisons', exact: true });
+  const documentRoot = page.locator('html');
+  let startupBackground: string;
+  let fontUrl: string;
+
+  try {
+    await page.goto('/overview/comparisons', { waitUntil: 'commit' });
+    await expect(documentRoot).toHaveAttribute('data-theme', 'dark');
+
+    const preload = page.locator('link[rel="preload"][as="font"][href*="golos-text"]');
+
+    await expect(preload).toHaveAttribute('href', /\/golos-text-.*\.woff2$/);
+    startupBackground = await documentRoot.evaluate((root) => {
+      const surface = root.querySelector('.CodegenaDocumentation') ?? root;
+
+      return getComputedStyle(surface).backgroundColor;
+    });
+    fontUrl = await preload.evaluate((link: HTMLLinkElement) => link.href);
+
+    await expect.poll(() => page.evaluate((url) => (
+      performance.getEntriesByName(url, 'resource').length
+    ), fontUrl)).toBe(1);
+  }
+  finally {
+    mainScript.resolve();
+  }
+
+  await expect(heading).toBeVisible();
+  await expect(page.locator('body')).toHaveCSS('background-color', startupBackground);
+
+  const fontLoaded = await page.evaluate(async () => {
+    await document.fonts.ready;
+
+    return [...document.fonts].some((font) => (
+      font.family.includes('Golos Text') && font.status === 'loaded'
+    ));
+  });
+
+  expect(fontLoaded).toBe(true);
+  expect(await page.evaluate(() => (
+    performance.getEntriesByType('resource')
+      .map(({ name }) => name)
+      .filter((name) => /\/golos-text-.*\.woff2$/.test(name))
+  ))).toEqual([fontUrl]);
+});
+
+async function openAjvFromPlugins(page: Page): Promise<void> {
+  await page.goto('/guide/plugins/overview');
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(246, 247, 249)');
+
+  const ajvCard = page.getByRole('article').getByRole('link', {
+    name: /^AJV validators/,
+  });
+
+  await ajvCard.click();
+}
+
+const ajvVisits = process.env['DOCUMENTATION_E2E_SERVER'] === 'production'
+  ? [openAjvFromPlugins]
+  : [
+      (page: Page) => page.goto('/guide/plugins/ajv-validators'),
+      (page: Page) => page.reload(),
+    ];
+
+test('paints AJV links in light mode on the first client render', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+
+  const firstPaintColors: string[] = [];
+
+  await page.exposeFunction('recordAjvLinkColor', (color: string) => {
+    firstPaintColors.push(color);
+  });
+  await page.addInitScript(() => {
+    const browser = window as Window & { recordAjvLinkColor?: (color: string) => void };
+
+    function sampleLinkColor(): void {
+      const link = document.querySelector('article a[href="https://ajv.js.org/"]');
+
+      if (!link) {
+        requestAnimationFrame(sampleLinkColor);
+
+        return;
+      }
+
+      browser.recordAjvLinkColor?.(getComputedStyle(link).color);
+    }
+
+    requestAnimationFrame(sampleLinkColor);
+  });
+
+  const ajv = page.getByRole('article').getByRole('link', { name: 'AJV', exact: true });
+  const lightLinkColor = 'rgb(23, 102, 97)';
+
+  for (const [index, visit] of ajvVisits.entries()) {
+    await visit(page);
+    await expect(ajv).toBeVisible();
+    await expect(ajv).toHaveCSS('color', lightLinkColor);
+    await expect.poll(() => firstPaintColors[index]).toBe(lightLinkColor);
+  }
+});
 
 test('renders React components and switches tabs inside an MDX article', async ({
   page,

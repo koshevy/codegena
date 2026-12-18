@@ -1,14 +1,12 @@
 import type { ThemeConfig } from '@docusaurus/preset-classic';
 import type { Config } from '@docusaurus/types';
 import { GlobExcludeDefault } from '@docusaurus/utils';
-import { createRequire } from 'node:module';
 
+import { golosFontStyles } from './documentation-font.mjs';
 import { documentationThemePlugin } from './documentation-theme-plugin';
 import { legacyArticlePaths } from './legacy-article-paths';
 import { configureDocumentationRspack } from './rspack.config.mjs';
 import { scopeDocumentationCss } from './scope-documentation-css.mjs';
-
-const require = createRequire(import.meta.url);
 
 const config: Config = {
   title: 'Codegena',
@@ -34,7 +32,7 @@ const config: Config = {
   presets: [
     ['classic', {
       theme: {
-        customCss: require.resolve('@codegena/ui-theme/assets/golos-text.css'),
+        customCss: golosFontStyles,
       },
       docs: {
         routeBasePath: '/',

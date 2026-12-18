@@ -1,7 +1,24 @@
+import canvasColors from '@codegena/ui-theme/assets/canvas-colors.json';
 import type { LoadContext, Plugin } from '@docusaurus/types';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 
+import { golosFontAsset } from './documentation-font.mjs';
+import { documentationRootClassName } from './documentation-root-class.mjs';
+
 const pluginName = 'codegena-documentation-theme';
+
+// language=postcss
+const startupBackgroundCss = `
+  @scope (html:not(:has(.${documentationRootClassName}))) {
+    :scope {
+      background-color: light-dark(${canvasColors.light}, ${canvasColors.dark});
+      color-scheme: light dark;
+    }
+
+    :scope[data-theme='light'] { color-scheme: light; }
+    :scope[data-theme='dark'] { color-scheme: dark; }
+  }
+`;
 
 const overrides = {
   'BlogListPage': ['BlogListPage', './src/blog'],
@@ -34,6 +51,7 @@ function renderThemeEntry(
 }
 
 export function documentationThemePlugin({
+  baseUrl,
   generatedFilesDir,
   siteDir,
 }: LoadContext): Plugin {
@@ -43,6 +61,21 @@ export function documentationThemePlugin({
   return {
     name: pluginName,
     getThemePath: () => themePath,
+    injectHtmlTags: () => ({
+      headTags: [
+        { tagName: 'style', innerHTML: startupBackgroundCss },
+        {
+          tagName: 'link',
+          attributes: {
+            rel: 'preload',
+            href: `${baseUrl}${golosFontAsset}`,
+            as: 'font',
+            type: 'font/woff2',
+            crossorigin: 'anonymous',
+          },
+        },
+      ],
+    }),
     async contentLoaded({ actions: { createData } }) {
       await Promise.all(Object.entries(overrides).map(([name, entry]) => {
         const directory = dirname(join(themePath, name));
