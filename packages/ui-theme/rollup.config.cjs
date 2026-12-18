@@ -7,6 +7,6 @@ const getUnifiedExternalPackages = require(
 const { join } = require('node:path');
 
 module.exports = createRollupConfig({
-  additionalExports: ['assets/reset.css'],
+  additionalExports: ['assets/golos-text.css', 'assets/reset.css'],
   externalPackages: getUnifiedExternalPackages(join(__dirname, '../../')),
 });
