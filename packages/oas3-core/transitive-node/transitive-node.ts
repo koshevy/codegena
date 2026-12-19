@@ -117,6 +117,10 @@ export interface AbstractTransitiveNode {
   referredTransitiveNodes?: TransitiveNode[];
   source: ReconstructedJsoncValue;
   /**
+   * Source to reveal when a synthesized declaration represents part of its source.
+   */
+  declarationSource?: ReconstructedJsoncValue;
+  /**
    * Name that supposed to be used by previously-level transitive node
    * at recursive converting time. Has lower priority then {@link name}.
    */

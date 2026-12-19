@@ -20,14 +20,13 @@ import {
   createOas3HeaderStructure,
   getOas3OperationParameters,
   getOas3ParameterSchemaPath,
+  getYamlParameterSource,
   mergeOas3HeaderStructures,
   resolveOas3RequestBody,
   type ParameterAtPath,
 } from './oas3-utils';
 
 export type SchemaConvertorOas3OperationOptions = UnknownOptions;
-
-const defaultOptions: SchemaConvertorOas3OperationOptions = {};
 
 export class SchemaConvertorOas3Operation extends SchemaConvertorAbstract<
   SchemaConvertorOas3OperationOptions
@@ -99,7 +98,7 @@ export class SchemaConvertorOas3Operation extends SchemaConvertorAbstract<
   }
 
   getDefaultOptions(): SchemaConvertorOas3OperationOptions {
-    return defaultOptions;
+    return {};
   }
 
   registerHook(): SchemaConvertorAbstract {
@@ -179,6 +178,7 @@ export class SchemaConvertorOas3Operation extends SchemaConvertorAbstract<
     );
 
     const structure: StructureTransitiveNode = {
+      declarationSource: getYamlParameterSource(this.jsoncTree, this.path, selected),
       nestedTransitiveNodes: Object.values(properties),
       properties,
       source: this.source,

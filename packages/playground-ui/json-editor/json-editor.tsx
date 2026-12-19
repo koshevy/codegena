@@ -3,7 +3,10 @@ import type {
   GraphPayloadLog,
   GraphPayloadSourceLocation,
 } from '@codegena/graph-core';
-import { CodeEditor, CodeEditorGlyphPortal } from '@codegena/ui-unified/code-editor';
+import {
+  CodeEditor,
+  CodeEditorGlyphPortal,
+} from '@codegena/ui-unified/code-editor';
 import type { OnMount } from '@monaco-editor/react';
 import {
   type ReactElement,
@@ -21,6 +24,7 @@ import { useCodegenaMarkers } from './use-codegena-markers';
 
 export interface JsonEditorProps {
   graph?: GraphPayload;
+  language?: 'json' | 'yaml';
   logLevels?: readonly string[];
   navigationTarget?: GraphPayloadSourceLocation;
   onMount?: OnMount;
@@ -34,6 +38,7 @@ const defaultLogLevels = ['warn', 'error'];
 
 export function JsonEditor({
   graph,
+  language = 'json',
   logLevels = defaultLogLevels,
   navigationTarget,
   onMount,
@@ -56,18 +61,22 @@ export function JsonEditor({
 
   useCodegenaMarkers(
     editor,
+    language,
     logLevels,
     graph?.logs,
     onRevealWarning,
   );
-  useJsonRefDefinitions(editor);
+  useJsonRefDefinitions(language === 'json' ? editor : null);
 
   const handleMount = useCallback<OnMount>((mountedEditor, monaco) => {
     // Monaco permanently disables tokenization for oversized models at creation.
     mountedEditor.setValue(sourceSchemaText);
     setEditor(mountedEditor);
     onMount?.(mountedEditor, monaco);
-  }, [onMount, sourceSchemaText]);
+  }, [
+    onMount,
+    sourceSchemaText,
+  ]);
 
   useEffect(() => {
     if (!editor || !navigationTarget || !visible) {
@@ -111,7 +120,7 @@ export function JsonEditor({
         compactLineNumbers
         defaultValue=""
         glyphMargin={hasGlyphMargin}
-        language="json"
+        language={language}
         onMount={handleMount}
       />
       {renderedGlyphs}

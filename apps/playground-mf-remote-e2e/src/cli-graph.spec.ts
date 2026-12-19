@@ -62,12 +62,28 @@ async function openGeneratedCode(page: Page, isMobile: boolean): Promise<void> {
   }
 }
 
-test('opens the CLI graph and searches its declarations after reload', async ({
+test('opens a legacy CLI graph and searches its declarations after reload', async ({
+  context,
   page,
   isMobile,
 }, testInfo) => {
   const schema = testInfo.outputPath('parcel.json');
   const conversions: string[] = [];
+  let didServeLegacySnapshot = false;
+
+  await context.route('**/tmp/*.json', async (route) => {
+    const response = await route.fetch();
+    const payload: unknown = await response.json();
+
+    if (!payload || typeof payload !== 'object' || !('sourceFileId' in payload)) {
+      throw new Error('Expected a current Playground graph snapshot.');
+    }
+
+    const { sourceFileId: _sourceFileId, ...legacySnapshot } = payload;
+
+    didServeLegacySnapshot = true;
+    await route.fulfill({ response, json: legacySnapshot });
+  });
 
   await writeFile(schema, JSON.stringify({
     title: 'ParcelTracking', type: 'object',
@@ -120,6 +136,7 @@ test('opens the CLI graph and searches its declarations after reload', async ({
       'Could not open a browser. Open the URL above manually.',
     );
     await expectFormattedSource();
+    expect(didServeLegacySnapshot).toBe(true);
     await findDeclaration('ParcelTracking');
     await page.reload();
     await findDeclaration('isParcelTracking');
@@ -136,6 +153,31 @@ test('opens the CLI graph and searches its declarations after reload', async ({
       .toHaveText('1');
 
     expect(conversions).toEqual([]);
+  });
+});
+
+test('opens the CLI YAML graph with its syntax and source coordinates', async ({
+  page,
+  isMobile,
+}) => {
+  const schema = join(__dirname, '__fixtures__', 'parcel.yaml');
+
+  await withCliGraph(page, schema, async () => {
+    if (isMobile) {
+      await page.getByRole('button', { name: 'YAML', exact: true }).click();
+    }
+
+    const source = page.locator('.Playground__source');
+    const sourceEditor = source.locator('.monaco-editor');
+
+    await expect(source.getByText('YAML', { exact: true })).toBeVisible();
+    await expect(sourceEditor.locator('.view-line').first())
+      .toHaveText('title: ParcelTracking');
+    await expect(sourceEditor.getByText('trackingId', { exact: true })).toBeVisible();
+    await expect(sourceEditor.getByRole('button', {
+      name: 'Reveal generated declarations for line 1',
+      exact: true,
+    })).toBeVisible();
   });
 });
 

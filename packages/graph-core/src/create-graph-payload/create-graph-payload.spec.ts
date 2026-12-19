@@ -33,6 +33,7 @@ function createGroup(
   }
 
   const fileName = `${name.toLowerCase()}.ts`;
+
   const declarationKind = ['interface', 'namespace', 'type'].find((kind) => (
     outputText.includes(`export ${kind} ${name}`)
   ));
@@ -69,11 +70,13 @@ describe('createGraphPayload', () => {
       }),
       'export namespace Root {}',
     );
+
     const secret = createGroup(
       'Secret',
       JSON.stringify({ type: 'object' }),
       'export namespace Secret {}',
     );
+
     const key = createGroup(
       'Key',
       JSON.stringify({ type: 'string' }),
@@ -141,11 +144,13 @@ describe('createGraphPayload', () => {
       JSON.stringify({ type: 'object' }),
       'export namespace Source {}',
     );
+
     const targetGroup = createGroup(
       'Target',
       JSON.stringify({ type: 'string' }),
       'export type Target = string;',
     );
+
     const sourceItem = sourceGroup.groupedItems[0];
     const targetItem = targetGroup.groupedItems[0];
 
@@ -436,6 +441,59 @@ export interface Account {
     expect(graphCompatible).toBe(payload);
   });
 
+  it('links YAML parameters to their list and keeps operation warnings', async () => {
+    const sourceFileId = 'vaults.yml';
+
+    const text = [
+      'openapi: 3.0.3',
+      'info: { title: Vaults, version: "1.0" }',
+      'paths:',
+      '  /vaults/{id}:',
+      '    get:',
+      '      operationId: getVault',
+      '      parameters:',
+      '        - { name: id, in: path, required: true, schema: { type: string } }',
+      '      responses:',
+      '        200: { description: OK }',
+    ].join('\n');
+
+    const group = createGroup(
+      'PathParametersGetVault', text, 'export type PathParametersGetVault = {};',
+      sourceFileId,
+    );
+    const [item] = group.groupedItems;
+
+    if (item?.transitiveNode.type !== 'openApiDocument') {
+      throw new Error('Expected an OpenAPI document.');
+    }
+
+    const [operation] = item.transitiveNode.entrypoints;
+    const parameters = operation?.pathParameters;
+
+    if (!operation || !parameters) {
+      throw new Error('Expected a vault operation with path parameters.');
+    }
+
+    const logger = new CollectingLogger({ sourceFileId, sourceText: text });
+
+    logger.logger.warn({ node: operation.source.node }, 'Operation warning');
+
+    const graph = await createGraphPayload({
+      ...group,
+      groupedItems: [{ ...item, transitiveNode: parameters }],
+    }, logger.getLogs());
+    const declaration = graph.nodes.find(({ data }) => data.kind === 'item');
+
+    expect(declaration?.data).toMatchObject({
+      logs: [{
+        jsoncNode: { col: 7, fileName: sourceFileId, line: 6 },
+        level: 'warn',
+        message: 'Operation warning',
+      }],
+      sourceLocation: { col: 7, fileName: sourceFileId, line: 7 },
+    });
+  });
+
   it('should retain the one-based location of an indented source node', async () => {
     const group = createGroup(
       'Indented',
@@ -510,6 +568,7 @@ export interface Account {
 
     const source = item.transitiveNode.source;
     const readSource = jest.spyOn(source, 'getOriginalFileContent');
+
     const logInputs: CollectedLog[] = Array.from({ length: 20 }, (_, index) => ({
       jsoncNode: { col: 1, fileName: 'account.json', line: 1 },
       level: 'warn',
@@ -527,12 +586,15 @@ export interface Account {
 
   it('distinguishes declaration references from file imports', async () => {
     const root = createGroup('Root', '{"type":"string"}', 'export type Root = Target;');
+
     const target = createGroup(
       'Target', '{"type":"string"}', 'export type Target = string;',
     );
+
     const other = createGroup(
       'Other', '{"type":"boolean"}', 'export type Other = boolean;',
     );
+
     const rootItem = root.groupedItems[0];
     const targetItem = target.groupedItems[0];
 
@@ -565,6 +627,7 @@ export interface Account {
       JSON.stringify({ type: 'string' }),
       'export type Target = string;',
     );
+
     const source = sourceGroup.groupedItems[0];
     const target = targetGroup.groupedItems[0];
 

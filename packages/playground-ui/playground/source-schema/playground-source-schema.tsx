@@ -24,8 +24,11 @@ import {
 import { useContextMenuItems } from './use-context-menu-items';
 import { useSourceSchemaScrollInset } from './use-source-schema-scroll-inset';
 
+export type SourceSchemaType = 'json' | 'yaml';
+
 interface PlaygroundSourceSchemaProps {
   graph: GraphPayload;
+  language: SourceSchemaType;
   navigationTarget?: GraphPayloadSourceLocation;
   onHide?: () => void;
   onRevealNode: (nodeId: string) => void;
@@ -36,6 +39,7 @@ interface PlaygroundSourceSchemaProps {
 
 export function PlaygroundSourceSchema({
   graph,
+  language,
   navigationTarget,
   onHide,
   onRevealNode,
@@ -43,6 +47,7 @@ export function PlaygroundSourceSchema({
   sourceSchemaText,
   visible,
 }: PlaygroundSourceSchemaProps): ReactElement {
+  const languageLabel = language === 'yaml' ? 'YAML' : 'JSON';
   const contextMenuItems = useContextMenuItems(onHide);
   const copyText = useCopyTextWithNotification();
   const [editorMount, setEditorMount] = useState<Parameters<OnMount> | null>(null);
@@ -81,6 +86,7 @@ export function PlaygroundSourceSchema({
       ref={insetRef}
     />
   );
+
   const renderedPanelToggle = !!onHide && (
     <PanelToggle
       isOpen={visible}
@@ -101,7 +107,7 @@ export function PlaygroundSourceSchema({
               color="text.secondary"
               variant="caption"
             >
-              JSON
+              {languageLabel}
             </Typography>
             <PanelIconAction
               icon={Copy}
@@ -123,6 +129,7 @@ export function PlaygroundSourceSchema({
         <PlaygroundSourceSchemaBodyStyles>
           <JsonEditor
             graph={graph}
+            language={language}
             navigationTarget={navigationTarget}
             onMount={handleEditorMount}
             onRevealNode={onRevealNode}

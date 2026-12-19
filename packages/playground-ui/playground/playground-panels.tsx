@@ -1,13 +1,19 @@
-import Box from '@mui/material/Box';
+import clsx from 'clsx';
 import type { ComponentProps, ReactElement } from 'react';
-import { Group, Panel, type PanelSize, Separator } from 'react-resizable-panels';
+import { type Group, Panel, type PanelSize, Separator } from 'react-resizable-panels';
 
 import type { PlaygroundMobilePanel } from './playground-mobile-panel-switcher';
-import { playgroundClasses } from './playground.styles';
+import {
+  PlaygroundDesktopPanels,
+  PlaygroundMobilePanels,
+  playgroundPanelClasses,
+  PlaygroundPanelSurface,
+} from './playground-panels.styles';
 
 interface PlaygroundPanelsProps {
   defaultLayout: ComponentProps<typeof Group>['defaultLayout'];
   details: ReactElement;
+  detailsVisible: boolean;
   generated: ReactElement;
   groupRef: ComponentProps<typeof Group>['groupRef'];
   mobilePanel?: PlaygroundMobilePanel;
@@ -15,11 +21,13 @@ interface PlaygroundPanelsProps {
   onLayoutChanged: ComponentProps<typeof Group>['onLayoutChanged'];
   onSourceResize: (size: PanelSize) => void;
   source: ReactElement;
+  sourceVisible: boolean;
 }
 
 export function PlaygroundPanels({
   defaultLayout,
   details,
+  detailsVisible,
   generated,
   groupRef,
   mobilePanel,
@@ -27,23 +35,60 @@ export function PlaygroundPanels({
   onLayoutChanged,
   onSourceResize,
   source,
+  sourceVisible,
 }: PlaygroundPanelsProps): ReactElement {
-  const renderedMobileSource = mobilePanel === 'source' && source;
-  const renderedMobileDetails = mobilePanel === 'details' && details;
+  const sourceClassName = clsx({
+    [playgroundPanelClasses.source]: true,
+    [playgroundPanelClasses.sourceHidden]: !sourceVisible,
+  });
+
+  const detailsClassName = clsx({
+    [playgroundPanelClasses.details]: true,
+    [playgroundPanelClasses.detailsHidden]: !detailsVisible,
+  });
+
+  const isNavigationHidden = mobilePanel !== undefined && mobilePanel !== 'navigate';
+
+  const renderedGenerated = (
+    <PlaygroundPanelSurface
+      aria-hidden={isNavigationHidden || undefined}
+      className={playgroundPanelClasses.generated}
+      inert={isNavigationHidden || undefined}
+    >
+      {generated}
+    </PlaygroundPanelSurface>
+  );
+
+  const renderedSource = (
+    <PlaygroundPanelSurface className={sourceClassName}>
+      {source}
+    </PlaygroundPanelSurface>
+  );
+
+  const renderedDetails = (
+    <PlaygroundPanelSurface className={detailsClassName}>
+      {details}
+    </PlaygroundPanelSurface>
+  );
+
+  const renderedMobileSource = mobilePanel === 'source' && renderedSource;
+  const renderedMobileDetails = mobilePanel === 'details' && renderedDetails;
 
   if (mobilePanel) {
     return (
-      <Box className={playgroundClasses.mobileBody}>
-        {generated}
+      <PlaygroundMobilePanels
+        className={playgroundPanelClasses.mobileBody}
+      >
+        {renderedGenerated}
         {renderedMobileSource}
         {renderedMobileDetails}
-      </Box>
+      </PlaygroundMobilePanels>
     );
   }
 
   return (
-    <Group
-      className={playgroundClasses.body}
+    <PlaygroundDesktopPanels
+      className={playgroundPanelClasses.body}
       defaultLayout={defaultLayout}
       groupRef={groupRef}
       onLayoutChanged={onLayoutChanged}
@@ -55,21 +100,21 @@ export function PlaygroundPanels({
         minSize="10%"
         onResize={onSourceResize}
       >
-        {source}
+        {renderedSource}
       </Panel>
       <Separator
         aria-label="Resize source and generated panels"
-        className={playgroundClasses.separator}
+        className={playgroundPanelClasses.separator}
       />
       <Panel
         id="generated"
         minSize="10%"
       >
-        {generated}
+        {renderedGenerated}
       </Panel>
       <Separator
         aria-label="Resize generated and details panels"
-        className={playgroundClasses.separator}
+        className={playgroundPanelClasses.separator}
       />
       <Panel
         collapsible
@@ -77,8 +122,8 @@ export function PlaygroundPanels({
         minSize="10%"
         onResize={onDetailsResize}
       >
-        {details}
+        {renderedDetails}
       </Panel>
-    </Group>
+    </PlaygroundDesktopPanels>
   );
 }

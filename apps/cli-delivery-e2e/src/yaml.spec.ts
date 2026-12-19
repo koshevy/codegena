@@ -41,7 +41,7 @@ describe('PUB-10 oas3ts YAML files', () => {
     const user = expect.objectContaining({
       id: 'user.ts::User',
       data: expect.objectContaining({
-        sourceLocation: { fileName: 'yaml-account.YAML', line: 14, col: 5 },
+        sourceLocation: { fileName: 'yaml-account.YAML', line: 13, col: 3 },
       }),
     });
 
@@ -53,6 +53,29 @@ describe('PUB-10 oas3ts YAML files', () => {
         level: 'warn',
         jsoncNode: { fileName: 'yaml-account.YAML', line: 11, col: 5 },
       })]),
+    });
+  });
+
+  it('locates OpenAPI declarations at YAML parameter and response keys', async () => {
+    const { stdout } = await runPublishedCli(['graph', openapi, '--silent']);
+    const graph: unknown = JSON.parse(stdout);
+
+    const parameters = expect.objectContaining({
+      data: expect.objectContaining({
+        identifierName: 'PathParametersListItems',
+        sourceLocation: { fileName: 'yaml-openapi.yml', line: 10, col: 7 },
+      }),
+    });
+
+    const response = expect.objectContaining({
+      data: expect.objectContaining({
+        identifierName: 'ResponseListItems',
+        sourceLocation: { fileName: 'yaml-openapi.yml', line: 19, col: 7 },
+      }),
+    });
+
+    expect(graph).toMatchObject({
+      nodes: expect.arrayContaining([parameters, response]),
     });
   });
 

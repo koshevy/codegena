@@ -27,6 +27,7 @@ export function SpecificationPlayground({
       notificationProvider={NotistackNotificationProvider}
       homeLink={homeLink}
       onSandwichButtonClick={onSandwichButtonClick}
+      sourceFileId={specification.sourceFileId}
       sourceSchemaText={specification.sourceSchemaText}
     />
   );

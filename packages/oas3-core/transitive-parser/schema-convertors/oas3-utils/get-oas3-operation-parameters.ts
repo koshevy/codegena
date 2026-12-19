@@ -7,9 +7,11 @@ import {
 } from '@codegena/oas3-core/oas3';
 
 import { getLocalReferencePath } from './get-local-reference-path';
-import type { ActiveJsoncTree } from '../../active-jsonc-tree';
+import { type ActiveJsoncTree, isYamlSourceFile } from '../../active-jsonc-tree';
+import type { ReconstructedJsoncValue } from '../../reconstruct-jsonc-value';
 
 export interface ParameterAtPath {
+  declarationPath: string[];
   parameter: Parameter;
   path: string[];
 }
@@ -20,7 +22,7 @@ export interface ParameterAtPath {
 export function getOas3ParameterSchemaPath({
   parameter,
   path,
-}: ParameterAtPath): string[] | null {
+}: Pick<ParameterAtPath, 'parameter' | 'path'>): string[] | null {
   if (parameter.schema !== undefined) {
     return [...path, 'schema'];
   }
@@ -30,6 +32,24 @@ export function getOas3ParameterSchemaPath({
   return content?.[1].schema !== undefined
     ? [...path, 'content', content[0], 'schema']
     : null;
+}
+
+function mapParameterAtPath(
+  parameter: unknown,
+  path: string[],
+  tree: ActiveJsoncTree,
+): ParameterAtPath | undefined {
+  const referencePath = isReferenceObject(parameter)
+    ? getLocalReferencePath(parameter.$ref)
+    : null;
+
+  const resolved = referencePath ? tree.getData(referencePath) : parameter;
+
+  if (!isParameter(resolved)) {
+    return undefined;
+  }
+
+  return { declarationPath: path, parameter: resolved, path: referencePath ?? path };
 }
 
 /**
@@ -43,6 +63,7 @@ export function getOas3OperationParameters(
   const pathItemPath = operationPath.slice(0, 2);
   const pathItem = jsoncTree.getData(pathItemPath);
   const operation = jsoncTree.getData(operationPath);
+
   const pathParameters = typeof pathItem === 'object'
     && pathItem !== null
     && 'parameters' in pathItem
@@ -66,24 +87,18 @@ export function getOas3OperationParameters(
   ];
 
   const resolved = entries.flatMap(({ parameter, path }) => {
-    const referencePath = isReferenceObject(parameter)
-      ? getLocalReferencePath(parameter.$ref)
-      : null;
+    const entry = mapParameterAtPath(parameter, path, jsoncTree);
 
-    const value = referencePath
-      ? jsoncTree.getData(referencePath)
-      : parameter;
-
-    if (!isParameter(value)) {
-      logger.warn(
-        { node: jsoncTree.getNode(path), path },
-        'Skipped unsupported OpenAPI parameter or unresolved parameter reference.',
-      );
-
-      return [];
+    if (entry) {
+      return [entry];
     }
 
-    return [{ parameter: value, path: referencePath ?? path }];
+    logger.warn(
+      { node: jsoncTree.getNode(path), path },
+      'Skipped unsupported OpenAPI parameter or unresolved parameter reference.',
+    );
+
+    return [];
   });
 
   const latestByIdentity = new Map(
@@ -94,4 +109,23 @@ export function getOas3OperationParameters(
   );
 
   return [...latestByIdentity.values()];
+}
+
+/**
+ * Reveals the YAML parameter list that contributes to a generated declaration.
+ */
+export function getYamlParameterSource(
+  tree: ActiveJsoncTree,
+  operationPath: string[],
+  entries: ParameterAtPath[],
+): ReconstructedJsoncValue | undefined {
+  if (!isYamlSourceFile(tree.getSourceFileId())) {
+    return undefined;
+  }
+
+  const entry = entries.find(({ declarationPath }) => (
+    declarationPath[operationPath.length] === 'parameters'
+  )) ?? entries[0];
+
+  return entry && tree.getReconstructedJsonc(entry.declarationPath.slice(0, -1));
 }

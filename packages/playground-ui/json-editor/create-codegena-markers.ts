@@ -6,16 +6,19 @@ import { getWarningMessage } from '../misc-ui/warning-utils';
 
 export function createCodegenaMarkers(
   model: monaco.editor.ITextModel,
+  language: 'json' | 'yaml',
   logs: GraphPayloadLog[],
   logLevels: readonly string[],
   canRevealWarning: boolean,
 ): monaco.editor.IMarkerData[] {
-  const tree = logs.length
+  const hasJsonMarkers = language === 'json' && logs.length > 0;
+  const tree = hasJsonMarkers
     ? parseTree(model.getValue(), undefined, { allowTrailingComma: true })
     : undefined;
 
   const markerContext = {
     canRevealWarning,
+    language,
     logLevels,
     model,
     tree,
@@ -35,11 +38,13 @@ function mapLogToCodegenaMarker(
   index: number,
   {
     canRevealWarning,
+    language,
     logLevels,
     model,
     tree,
   }: {
     canRevealWarning: boolean;
+    language: 'json' | 'yaml';
     logLevels: readonly string[];
     model: monaco.editor.ITextModel;
     tree: Node | undefined;
@@ -105,7 +110,7 @@ function mapLogToCodegenaMarker(
     message: code ? `${message}\n` : message,
     severity,
     source: 'Codegena',
-    startColumn: 1,
+    startColumn: language === 'yaml' ? position.column : 1,
     startLineNumber: position.lineNumber,
   };
 }

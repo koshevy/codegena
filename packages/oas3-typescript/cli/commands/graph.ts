@@ -60,14 +60,21 @@ export function createGraphCommand(version: string): CommandModule<
       writeGraphStart(getSchemaFileName(location), silent);
 
       const isWeb = format === 'web';
-      const graphMode = mode === 'separateFiles' ? 'separateFiles' : 'singleFile';
-      const { graph, sourceText } = await loadGraph(
+      const graphMode = mode === 'separateFiles'
+        ? 'separateFiles'
+        : 'singleFile';
+
+      const {
+        graph,
+        sourceFileId,
+        sourceText,
+      } = await loadGraph(
         location, version, isWeb, plugins, graphMode,
       );
 
       if (isWeb) {
         const root = await getPlaygroundRoot();
-        const digest = await writePlaygroundGraph(root, graph, sourceText);
+        const digest = await writePlaygroundGraph(root, graph, sourceFileId, sourceText);
 
         await servePlayground(root, digest, version, silent, port);
 

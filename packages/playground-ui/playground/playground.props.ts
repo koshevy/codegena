@@ -29,5 +29,9 @@ export interface PlaygroundProps {
    */
   onSandwichButtonClick?: () => void;
   persistenceKey?: string | null;
+  /**
+   * Filename of the source document, used to choose its editor language.
+   */
+  sourceFileId?: string;
   sourceSchemaText: string;
 }

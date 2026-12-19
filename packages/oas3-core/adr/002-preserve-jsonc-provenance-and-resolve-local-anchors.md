@@ -28,7 +28,7 @@ Convertors need one source-aware lookup interface. References must reach the rig
   - Local dynamic anchors use `getAnchor`; JSON Pointer forms use the pointer path.
   - An optional resolver handles external files.
   - Unresolved anchors **MUST** warn and yield a usable fallback, not a fabricated target.
-- **📍 Provenance:** Every converted node keeps `source`. UI or graph consumers project a small location value instead of serializing the potentially recursive node graph.
+- **📍 Provenance:** Every converted node keeps `source`. UI or graph consumers project a small location value instead of serializing the potentially recursive node graph. Synthesized YAML parameter groups can supply a separate declaration source so navigation reaches the contributing list while diagnostics retain the operation's source range.
 
 **Supported boundary:** local static/dynamic anchors, local paths, JSON Pointer-style `$dynamicRef`, recursive references, and optional external-file resolution. This is **not** full dynamic-scope rebinding across nested resources or external anchor indexing. Dotted property-name handling during anchor indexing is outside this contract.
 

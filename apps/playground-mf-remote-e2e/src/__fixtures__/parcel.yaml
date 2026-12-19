@@ -1,0 +1,5 @@
+title: ParcelTracking
+type: object
+properties:
+  trackingId:
+    type: string

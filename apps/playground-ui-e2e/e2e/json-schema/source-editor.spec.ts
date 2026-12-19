@@ -86,6 +86,79 @@ test('disables schema requests while keeping Codegena warnings', async ({ page }
   expect(schemaRequests).toBe(0);
 });
 
+test('colors YAML and navigates between its source and generated code', async ({
+  page,
+}) => {
+  await page.goto(getStoryUrl('codegena-playground--yaml'));
+
+  const source = page.getByRole('textbox', { name: 'Source schema code editor' });
+  const sourceEditor = page.locator('.Playground__source .monaco-editor');
+
+  const declaration = page.getByRole('button', {
+    name: 'Reveal generated declarations for line 10',
+    exact: true,
+  });
+
+  await expect(page.getByText('YAML', { exact: true })).toBeVisible();
+  await expect(source).toBeAttached();
+
+  const sourceFrame = page.locator('.Playground__source [aria-busy]');
+
+  const titleTokens = sourceEditor.locator('.view-line').filter({ hasText: /^title:/ })
+    .locator('span[class*="mtk"]').filter({ hasText: /^(title|\s*Account)$/ });
+
+  await expect(sourceFrame).toHaveAttribute('aria-busy', 'false');
+  await expect.poll(() => titleTokens.evaluateAll((tokens) => {
+    const colors = tokens
+      .map((token) => getComputedStyle(token).webkitTextFillColor)
+      .filter((color) => color !== 'rgba(0, 0, 0, 0)');
+
+    const uniqueColors = new Set(colors);
+
+    return uniqueColors.size;
+  })).toBe(2);
+  await declaration.click();
+
+  const generated = page.getByRole('textbox', {
+    name: 'Generated code editor for user.ts',
+  });
+
+  await expect(generated).toBeAttached();
+  await page.getByRole('button', {
+    name: 'Reveal User in source schema at line 10',
+  }).click();
+  await expect(sourceEditor.locator('.line-numbers.active-line-number')).toHaveText('10');
+
+  await sourceEditor.getByText('role', { exact: true }).click();
+  await page.keyboard.press('F8');
+  await expect(sourceEditor.locator('.line-numbers.active-line-number')).toHaveText('8');
+
+  const marker = sourceEditor.locator('.squiggly-warning');
+
+  await expect(marker).toBeVisible();
+  await expect(marker).not.toHaveCSS('left', '0px');
+  await page.getByRole('link', { name: 'View in file details' }).click();
+  await page.getByRole('button', { name: 'Show source' }).click();
+
+  const warningSource = page.getByRole('button', {
+    name: 'Reveal account.schema.yaml:8:5 in YAML editor',
+  });
+
+  await expect(warningSource).toBeVisible();
+});
+
+test('opens the YAML source panel from the mobile toolbar', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(getStoryUrl('codegena-playground--yaml'));
+
+  const sourcePanel = page.getByRole('button', { name: 'YAML', exact: true });
+
+  await sourcePanel.click();
+  await expect(sourcePanel).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('textbox', { name: 'Source schema code editor' }))
+    .toBeAttached();
+});
+
 test('copies the current edited source schema and shows feedback', async ({ page }) => {
   await stubClipboardWrites(page);
   await page.goto(getStoryUrl('codegena-playground--comprehensive'));
@@ -198,6 +271,7 @@ test('keeps source state while every generated editor mounts', async ({ page }) 
   const sourceScroll = sourceEditor.locator(
     '.monaco-scrollable-element.editor-scrollable',
   );
+
   const cursor = sourceEditor.locator('.cursor').first();
 
   await sourceScroll.evaluate((element) => {
@@ -205,6 +279,7 @@ test('keeps source state while every generated editor mounts', async ({ page }) 
   });
 
   const sourceScrollTop = await sourceScroll.evaluate((element) => element.scrollTop);
+
   const cursorPosition = await cursor.evaluate((element) => ({
     left: element.style.left,
     top: element.style.top,
@@ -340,6 +415,7 @@ test('centers source and generated declaration glyphs on their code lines', asyn
     name: 'Reveal generated declarations for line 1',
     exact: true,
   });
+
   const generatedGlyph = page.getByRole('button', {
     name: 'Reveal Account in source schema at line 1',
   });

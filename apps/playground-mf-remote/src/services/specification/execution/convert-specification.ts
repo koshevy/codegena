@@ -17,14 +17,15 @@ export async function convertSpecification(
     throw new Error(`Specification could not be loaded (${response.status}).`);
   }
 
+  const sourceFileId = url.pathname.split('/').at(-1) || 'specification.json';
   const sourceSchemaText = await response.text();
 
   signal.throwIfAborted();
 
   const serializedGraph = await requestHostConversion(id, {
-    sourceFileId: url.pathname.split('/').at(-1) ?? 'specification.json',
+    sourceFileId,
     sourceText: sourceSchemaText,
   }, signal);
 
-  return { serializedGraph, sourceSchemaText };
+  return { serializedGraph, sourceFileId, sourceSchemaText };
 }

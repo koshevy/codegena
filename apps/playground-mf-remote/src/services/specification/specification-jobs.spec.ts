@@ -18,14 +18,20 @@ describe('SpecificationJobs', () => {
     expect(signal?.aborted).toBe(true);
     expect(jobs.get(id)).toBeUndefined();
 
-    conversion.resolve({ serializedGraph: '{}', sourceSchemaText: '' });
+    conversion.resolve({
+      serializedGraph: '{}',
+      sourceFileId: 'account.json',
+      sourceSchemaText: '',
+    });
     await conversion.promise;
     expect(jobs.get(id)).toBeUndefined();
   });
 
   it('keeps separate conversions independent until they are released', async () => {
     const run = jest.fn(async ({ specUrl }: { specUrl: string }) => ({
-      serializedGraph: '{}', sourceSchemaText: specUrl,
+      serializedGraph: '{}',
+      sourceFileId: 'schema.json',
+      sourceSchemaText: specUrl,
     }));
     const jobs = new SpecificationJobs(run);
     const first = crypto.randomUUID();
@@ -38,13 +44,21 @@ describe('SpecificationJobs', () => {
 
     expect(jobs.get(first)).toEqual({
       status: 'ready',
-      value: { serializedGraph: '{}', sourceSchemaText: '/first.json' },
+      value: {
+        serializedGraph: '{}',
+        sourceFileId: 'schema.json',
+        sourceSchemaText: '/first.json',
+      },
     });
     jobs.cancel(first);
     expect(jobs.get(first)).toBeUndefined();
     expect(jobs.get(second)).toEqual({
       status: 'ready',
-      value: { serializedGraph: '{}', sourceSchemaText: '/second.json' },
+      value: {
+        serializedGraph: '{}',
+        sourceFileId: 'schema.json',
+        sourceSchemaText: '/second.json',
+      },
     });
     jobs.cancel(second);
   });

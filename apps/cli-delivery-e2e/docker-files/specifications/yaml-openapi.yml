@@ -3,10 +3,15 @@ info:
   title: Inventory
   version: '1.0'
 paths:
-  /items:
+  /items/{itemId}:
     get:
+      tags: [Inventory]
       operationId: listItems
       parameters:
+        - name: itemId
+          in: path
+          required: true
+          schema: { type: string }
         - name: limit
           in: query
           required: true

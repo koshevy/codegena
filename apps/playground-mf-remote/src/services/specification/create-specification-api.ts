@@ -67,10 +67,25 @@ export function createSpecificationApi(
       return Response.json({ error: result.message }, { status: 422 });
     }
 
-    const { serializedGraph, sourceSchemaText } = result.value;
-    const sourceJson = JSON.stringify(sourceSchemaText);
-    const body = `{"graph":${serializedGraph},"sourceSchemaText":${sourceJson}}`;
+    const {
+      serializedGraph,
+      sourceFileId,
+      sourceSchemaText,
+    } = result.value;
 
-    return new Response(body, { headers: { 'Content-Type': 'application/json' } });
+    const body = [
+      `{"graph":${serializedGraph}`,
+      `"sourceFileId":${JSON.stringify(sourceFileId)}`,
+      `"sourceSchemaText":${JSON.stringify(sourceSchemaText)}}`,
+    ].join(',');
+
+    return new Response(
+      body,
+      {
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      },
+    );
   };
 }

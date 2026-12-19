@@ -83,7 +83,7 @@ export async function loadGraph(
   shouldFormatSource: boolean,
   plugins?: string,
   mode: 'singleFile' | 'separateFiles' = 'separateFiles',
-): Promise<{ graph: GraphPayload; sourceText: string }> {
+): Promise<{ graph: GraphPayload; sourceFileId: string; sourceText: string }> {
   const {
     bytes, sourceFileId: sourceId, location: sourceLocation,
   } = await readSchemaSource(location);
@@ -91,23 +91,39 @@ export async function loadGraph(
   const sourceFileId = typeof location === 'string' ? basename(location) : sourceId;
 
   const originalText = bytes.toString('utf8');
-  const shouldFormatJsonc = shouldFormatSource && !isYamlSourceFile(sourceFileId);
+  const isYaml = isYamlSourceFile(sourceFileId);
+  const shouldFormatJsonc = shouldFormatSource && !isYaml;
 
   const sourceText = shouldFormatJsonc
     ? formatPlaygroundSource(originalText)
     : originalText;
 
-  const visitors = await loadVisitorPlugins(plugins, sourceLocation);
-  const directory = visitors.length ? undefined : await privateCacheDirectory();
+  const visitors = await loadVisitorPlugins(
+    plugins,
+    sourceLocation,
+  );
 
-  const namespace = checksum(JSON.stringify({ mode, version, sourceFileId }));
-  const file = directory && join(directory, `${checksum(sourceText)}-${namespace}.cache`);
+  const directory = visitors.length
+    ? undefined
+    : await privateCacheDirectory();
+
+  const namespace = checksum(JSON.stringify({
+    mode,
+    version,
+    sourceFileId,
+    ...(isYaml && { yamlSourceLocationVersion: 2 }),
+  }));
+
+  const file = directory && join(
+    directory,
+    `${checksum(sourceText)}-${namespace}.cache`,
+  );
 
   if (file) {
     const cached = await readCachedGraph(file);
 
     if (cached) {
-      return { graph: cached, sourceText };
+      return { graph: cached, sourceFileId, sourceText };
     }
   }
 
@@ -123,5 +139,5 @@ export async function loadGraph(
     await cacheGraph(file, graph);
   }
 
-  return { graph, sourceText };
+  return { graph, sourceFileId, sourceText };
 }

@@ -3,8 +3,10 @@ import {
   PanelHeaderToolbar,
   type PanelHeaderToolbarOption,
 } from '@codegena/ui-unified/panels';
-import { FolderTree } from 'lucide-react';
+import { FileText, FolderTree } from 'lucide-react';
 import { type ReactElement, useEffect, useRef } from 'react';
+
+import type { SourceSchemaType } from './source-schema';
 
 export type PlaygroundMobilePanel = 'source' | 'navigate' | 'details';
 
@@ -58,8 +60,7 @@ const renderedJsonSchemaIcon = (
   </svg>
 );
 
-const options: readonly PanelHeaderToolbarOption<PlaygroundMobilePanel>[] = [
-  { icon: renderedJsonSchemaIcon, title: 'JSON Schema', value: 'source' },
+const outputPanels: readonly PanelHeaderToolbarOption<PlaygroundMobilePanel>[] = [
   {
     icon: (
       <FolderTree
@@ -84,17 +85,43 @@ const options: readonly PanelHeaderToolbarOption<PlaygroundMobilePanel>[] = [
   },
 ];
 
+const jsonPanelOptions: readonly PanelHeaderToolbarOption<PlaygroundMobilePanel>[] = [
+  { icon: renderedJsonSchemaIcon, title: 'JSON Schema', value: 'source' },
+  ...outputPanels,
+];
+
+const yamlPanelOptions: readonly PanelHeaderToolbarOption<PlaygroundMobilePanel>[] = [
+  {
+    icon: (
+      <FileText
+        aria-hidden
+        size={17}
+        strokeWidth={1.5}
+      />
+    ),
+    title: 'YAML',
+    value: 'source',
+  },
+  ...outputPanels,
+];
+
 interface PlaygroundMobilePanelSwitcherProps {
   onChange: (value: PlaygroundMobilePanel) => void;
+  sourceType: SourceSchemaType;
   value: PlaygroundMobilePanel;
 }
 
 export function PlaygroundMobilePanelSwitcher({
   onChange,
+  sourceType,
   value,
 }: PlaygroundMobilePanelSwitcherProps): ReactElement {
   const toolbarRef = useRef<HTMLDivElement>(null);
   const previousPanel = useRef(value);
+
+  const panelOptions = sourceType === 'yaml'
+    ? yamlPanelOptions
+    : jsonPanelOptions;
 
   useEffect(() => {
     const hasPanelChanged = previousPanel.current !== value;
@@ -112,7 +139,7 @@ export function PlaygroundMobilePanelSwitcher({
     <PanelHeaderToolbar
       ariaLabel="Playground panel"
       onChange={onChange}
-      options={options}
+      options={panelOptions}
       ref={toolbarRef}
       value={value}
     />

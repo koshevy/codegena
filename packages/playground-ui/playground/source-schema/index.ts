@@ -1,1 +1,4 @@
-export { PlaygroundSourceSchema } from './playground-source-schema';
+export {
+  PlaygroundSourceSchema,
+  type SourceSchemaType,
+} from './playground-source-schema';

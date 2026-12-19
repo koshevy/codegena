@@ -1,3 +1,4 @@
+import { isYamlSourceFile } from '@codegena/oas3-core/transitive-parser';
 import type { UltimateParserVisitorResult } from '@codegena/oas3-core/ultimate-parser';
 
 import type { GraphPayloadItemNode } from '../graph-payload-node';
@@ -24,6 +25,11 @@ export async function mapResultItemToGraphNode<TAstObject extends object>({
     item.keySnippet,
   );
 
+  const source = item.transitiveNode.declarationSource ?? item.transitiveNode.source;
+  const { parent } = source.node;
+  const isYamlProperty = parent?.type === 'property'
+    && isYamlSourceFile(source.sourceFileId);
+
   return {
     data: {
       ast: item.ast,
@@ -37,7 +43,8 @@ export async function mapResultItemToGraphNode<TAstObject extends object>({
       programmingLanguageVersion: item.programmingLanguageVersion,
       relativeFilePath: item.relativeFilePath,
       sourceLocation: createGraphPayloadSourceLocation(
-        item.transitiveNode.source,
+        source,
+        isYamlProperty ? parent.offset : undefined,
       ),
       text,
     },

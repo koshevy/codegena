@@ -1,5 +1,7 @@
 import { testWithBrowserDiagnostics as test } from '@codegena/util-e2e';
 import { expect } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 
 test('uses the landing favicon and links the desktop Codegena wordmark', async ({
   isMobile,
@@ -101,6 +103,35 @@ test('opens the default Account specification without an example bar', async ({
   await expect(examples).toHaveCount(0);
   await expect(page.getByRole('link', { name: /^(Account schema|1Password)$/ }))
     .toHaveCount(0);
+});
+
+test('uses the conversion filename to display a same-origin YAML specification', async ({
+  context,
+  isMobile,
+  page,
+}) => {
+  const specUrl = '/specifications/parcel.yaml';
+  const fixture = await readFile(join(__dirname, '__fixtures__', 'parcel.yaml'));
+
+  await context.route(`**${specUrl}`, (route) => route.fulfill({
+    body: fixture,
+    contentType: 'application/yaml',
+  }));
+  await page.goto(`/playground/${encodeURIComponent(specUrl)}`);
+
+  if (isMobile) {
+    await page.getByRole('button', { name: 'YAML', exact: true }).click();
+  }
+
+  const source = page.locator('.Playground__source');
+  const sourceEditor = source.locator('.monaco-editor');
+
+  await expect(source.getByText('YAML', { exact: true })).toBeVisible();
+  await expect(sourceEditor.getByRole('textbox', { name: 'Source schema code editor' }))
+    .toBeAttached();
+  await expect(sourceEditor.locator('.view-line').first())
+    .toHaveText('title: ParcelTracking');
+  await expect(page.getByRole('button', { name: 'Copy whole schema' })).toBeVisible();
 });
 
 test('rejects a foreign specification URL', async ({ page }) => {

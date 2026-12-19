@@ -63,10 +63,11 @@ async function storeGraph(
 export async function writePlaygroundGraph(
   root: string,
   payload: GraphPayload,
+  sourceFileId: string,
   sourceSchemaText: string,
 ): Promise<string> {
   const graph = mapGraphPayloadToWorkerPayload(payload);
-  const json = JSON.stringify({ graph, sourceSchemaText });
+  const json = JSON.stringify({ graph, sourceFileId, sourceSchemaText });
   const digest = createHash('sha256').update(json).digest('hex');
   const directory = join(root, 'tmp');
 

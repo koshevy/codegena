@@ -8,7 +8,7 @@ decision-makers: Codegena project maintainers
 
 ## Why
 
-The source editor needs editable JSON, line navigation, and declaration/warning markers. An external icon strip once drifted from Monaco line numbers. Generated files need read-only TypeScript without repainting the source editor when virtualized editors mount.
+The source editor needs editable JSON and YAML, line navigation, and declaration/warning markers. An external icon strip once drifted from Monaco line numbers. Generated files need read-only TypeScript without repainting the source editor when virtualized editors mount.
 
 ## Decision
 
@@ -23,6 +23,7 @@ The source editor needs editable JSON, line navigation, and declaration/warning 
   - Light, Dark, and System are controlled by Playground; System follows later OS preference changes.
   - Playground starts in System mode unless its host supplies an initial appearance; saved preferences take precedence. The Light and Dark stories set that choice explicitly.
   - Source JSON and generated TypeScript use the same theme-colored pending text while Monaco initializes syntax. Source JSON stays pending until its colored tokens appear, then blends into the code colors; scrolling an initialized editor does not restart that state.
+- **📄 Source language:** The CLI snapshot and specification loader supply the source filename. The source panel uses Monaco’s YAML tokenizer for `.yaml` and `.yml`, and the graph retains locations in the original YAML.
 - **⚙️ Worker bootstrap:** The [`monaco-workers` entrypoint](../../ui-unified/monaco-workers/) configures local JSON and editor workers before Vite hosts mount an editor. Generated TypeScript uses Monaco's syntax tokenizer.
   - Monaco keeps JSON syntax errors, but suppresses schema validation and schema requests. Codegena provides source warnings through its own markers, avoiding unrelated meta-schema diagnostics.
 - **📍 Native gutter:** Monaco's compact line numbers and glyph margin host source and generated declaration markers. A generated marker uses the declaration's line in its output file and opens its source location directly; when several declarations share a generated line, the first owns that marker. JetBrains Mono and shared [scrollbar tokens](../../ui-unified/scrolling/scrollbar-theme.ts) align editor typography and square handles with the rest of the UI; Monaco retains its own track and scrolling.

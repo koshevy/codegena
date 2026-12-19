@@ -11,6 +11,7 @@ const markerOwner = 'codegena';
 
 export function useCodegenaMarkers(
   editor: MonacoEditor | null,
+  language: 'json' | 'yaml',
   logLevels: readonly string[],
   logs?: GraphPayloadLog[],
   onRevealWarning?: (log: GraphPayloadLog) => void,
@@ -24,6 +25,7 @@ export function useCodegenaMarkers(
 
     const markers = createCodegenaMarkers(
       model,
+      language,
       logs ?? [],
       logLevels,
       !!onRevealWarning,
@@ -62,6 +64,7 @@ export function useCodegenaMarkers(
     };
   }, [
     editor,
+    language,
     logs,
     logLevels,
     onRevealWarning,

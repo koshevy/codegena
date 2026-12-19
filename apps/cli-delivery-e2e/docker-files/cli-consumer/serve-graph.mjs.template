@@ -102,6 +102,7 @@ try {
       ? source
       : `${JSON.stringify(JSON.parse(source), null, 2)}\n`;
 
+    assert.equal(snapshot.sourceFileId, basename(fixture));
     assert.equal(snapshot.sourceSchemaText, expectedSource);
     assert.ok(snapshot.graph.nodes.some((node) => node.id === 'user.ts::User'));
   }

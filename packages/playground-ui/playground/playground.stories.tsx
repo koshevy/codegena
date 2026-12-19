@@ -58,6 +58,13 @@ export const Dark: StoryObj<typeof Playground> = {
   ),
 };
 
+export const Yaml: StoryObj<typeof Playground> = {
+  args: { sourceFileId: 'account.schema.yaml' },
+  loaders: () => convertFixtureToGraph(
+    'account.schema.yaml', [new TypescriptParserVisitor()],
+  ),
+};
+
 export const Graph: StoryObj<typeof Playground> = {
   args: { defaultGeneratedView: 'graph' },
   loaders: () => convertFixtureToGraph(

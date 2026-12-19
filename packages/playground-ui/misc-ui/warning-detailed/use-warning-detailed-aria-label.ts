@@ -1,4 +1,5 @@
 import type { GraphPayloadSourceLocation } from '@codegena/graph-core';
+import { isYamlSourceFile } from '@codegena/oas3-core/transitive-parser';
 import { useMemo } from 'react';
 
 export function useWarningDetailedAriaLabel(
@@ -13,7 +14,9 @@ export function useWarningDetailedAriaLabel(
       return;
     }
 
-    return ['Reveal', `${fileName}:${line}:${col}`, 'in JSON editor'].join(' ');
+    const language = isYamlSourceFile(fileName) ? 'YAML' : 'JSON';
+
+    return `Reveal ${fileName}:${line}:${col} in ${language} editor`;
   }, [
     fileName,
     line,

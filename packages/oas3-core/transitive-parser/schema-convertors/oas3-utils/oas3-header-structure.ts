@@ -154,6 +154,9 @@ export function mergeOas3HeaderStructures(
     nestedTransitiveNodes: Object.values(properties),
     properties,
     source: first.source,
+    ...(first.declarationSource && {
+      declarationSource: first.declarationSource,
+    }),
     type: 'structure',
   };
 }

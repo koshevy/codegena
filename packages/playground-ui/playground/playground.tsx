@@ -1,4 +1,5 @@
 import { useGraphSearch } from '@codegena/graph-search-core/react';
+import { isYamlSourceFile } from '@codegena/oas3-core/transitive-parser';
 import { usePlaygroundAppearance } from '@codegena/playground-ui/appearance';
 import { usePlaygroundNavigation } from '@codegena/playground-ui/navigation';
 import {
@@ -7,9 +8,7 @@ import {
 } from '@codegena/playground-ui/preferences';
 import { usePlaygroundGraphSearchSelection } from '@codegena/playground-ui/search';
 import { ContextMenu } from '@codegena/ui-unified/menus';
-import Box from '@mui/material/Box';
 import useMediaQuery from '@mui/material/useMediaQuery';
-import clsx from 'clsx';
 import { type ReactElement, useCallback, useState } from 'react';
 
 import { usePlaygroundContextMenu } from './context-menu';
@@ -20,7 +19,7 @@ import { PlaygroundPanels } from './playground-panels';
 import { PlaygroundProviders } from './playground-providers';
 import { PlaygroundTopbar } from './playground-topbar';
 import type { PlaygroundProps } from './playground.props';
-import { playgroundClasses, PlaygroundStyles } from './playground.styles';
+import { playgroundRootClass, PlaygroundStyles } from './playground.styles';
 import { PlaygroundSourceSchema } from './source-schema';
 import { usePlaygroundDetailsDirectorySelection }
   from './use-playground-details-directory-selection';
@@ -40,9 +39,12 @@ export function Playground({
   notificationProvider: NotificationProvider,
   onSandwichButtonClick,
   persistenceKey = defaultPlaygroundPersistenceKey,
+  sourceFileId,
   sourceSchemaText,
 }: PlaygroundProps): ReactElement {
   const hasSidePanels = !useMediaQuery('(max-width: 700px)');
+  const sourceType = isYamlSourceFile(sourceFileId ?? '') ? 'yaml' : 'json';
+
   const [mobilePanel, setMobilePanel] = useState<PlaygroundMobilePanel>('navigate');
   const handleShowMobileDetails = useCallback((): void => setMobilePanel('details'), []);
   const activeMobilePanel = hasSidePanels ? undefined : mobilePanel;
@@ -167,88 +169,69 @@ export function Playground({
     sourceOpen,
   });
 
-  const isNavigateHidden = !hasSidePanels && mobilePanel !== 'navigate';
   const isSourceVisible = hasSidePanels ? sourceOpen : mobilePanel === 'source';
   const isDetailsVisible = hasSidePanels ? detailsOpen : mobilePanel === 'details';
 
-  const sourceClassName = clsx({
-    [playgroundClasses.source]: true,
-    [playgroundClasses.sourceHidden]: !isSourceVisible,
-  });
-  const detailsClassName = clsx({
-    [playgroundClasses.details]: true,
-    [playgroundClasses.detailsHidden]: !isDetailsVisible,
-  });
-
   const renderedLeft = (
-    <Box className={sourceClassName}>
-      <PlaygroundSourceSchema
-        graph={graph}
-        navigationTarget={navigationTarget}
-        onHide={hasSidePanels ? hideSourcePanel : undefined}
-        onRevealNode={handleRevealNode}
-        onRevealWarning={handleRevealWarning}
-        sourceSchemaText={sourceSchemaText}
-        visible={isSourceVisible}
-      />
-    </Box>
+    <PlaygroundSourceSchema
+      graph={graph}
+      language={sourceType}
+      navigationTarget={navigationTarget}
+      onHide={hasSidePanels ? hideSourcePanel : undefined}
+      onRevealNode={handleRevealNode}
+      onRevealWarning={handleRevealWarning}
+      sourceSchemaText={sourceSchemaText}
+      visible={isSourceVisible}
+    />
   );
 
   const renderedCenter = (
-    <Box
-      aria-hidden={isNavigateHidden || undefined}
-      className={playgroundClasses.generated}
-      inert={isNavigateHidden || undefined}
-    >
-      <PlaygroundGeneratedOutput
-        detailsOpen={detailsOpen}
-        expansion={expansion}
-        generatedView={preferences.generatedView}
-        graph={graph}
-        hasSidePanels={hasSidePanels}
-        implicitSelectedNodeIds={implicitSelectedNodeIds}
-        onGeneratedViewChange={setGeneratedView}
-        onDeclarationGlyphClick={revealDeclarationFromGlyph}
-        onSelectChange={handleGeneratedSelectionChange}
-        onShowSource={showSourcePanel}
-        onShowInDetails={revealDetails}
-        onRevealInSpecification={revealInSpecification}
-        onToggleDetails={toggleDetailsPanel}
-        onWarningClick={handleGeneratedWarningClick}
-        referenceSelection={referenceSelection}
-        selectedNodeIds={explicitSelectedNodeIds}
-        detailsScope={preferences.detailsScope}
-        onSortModeChange={setSortMode}
-        sortMode={preferences.sortMode}
-        sourceOpen={sourceOpen}
-      />
-    </Box>
+    <PlaygroundGeneratedOutput
+      detailsOpen={detailsOpen}
+      expansion={expansion}
+      generatedView={preferences.generatedView}
+      graph={graph}
+      hasSidePanels={hasSidePanels}
+      implicitSelectedNodeIds={implicitSelectedNodeIds}
+      onGeneratedViewChange={setGeneratedView}
+      onDeclarationGlyphClick={revealDeclarationFromGlyph}
+      onSelectChange={handleGeneratedSelectionChange}
+      onShowSource={showSourcePanel}
+      onShowInDetails={revealDetails}
+      onRevealInSpecification={revealInSpecification}
+      onToggleDetails={toggleDetailsPanel}
+      onWarningClick={handleGeneratedWarningClick}
+      referenceSelection={referenceSelection}
+      selectedNodeIds={explicitSelectedNodeIds}
+      detailsScope={preferences.detailsScope}
+      onSortModeChange={setSortMode}
+      sortMode={preferences.sortMode}
+      sourceOpen={sourceOpen}
+    />
   );
 
   const renderedRight = (
-    <Box className={detailsClassName}>
-      <PlaygroundGeneratedFileDetails
-        explicitSelectedNodeIds={explicitSelectedNodeIds}
-        focusRevision={focusRevision}
-        detailsOpen={isDetailsVisible}
-        focusedWarning={focusedWarning}
-        focusedFileId={focusedFileId}
-        highlightFocusedWarning={highlightFocusedWarning}
-        graph={graph}
-        onExternalReferenceClick={handleExternalReferenceClick}
-        onNavigateToSource={hasSidePanels ? handleNavigateToSource : handleMobileSource}
-        onSelectDirectory={handleSelectDirectory}
-        onSelectFile={handleSelectFileFromDetails}
-        onSelectRelatedFiles={handleSelectRelatedFiles}
-        onHide={hasSidePanels ? toggleDetailsPanel : undefined}
-        onScopeChange={setDetailsScope}
-        referenceSelection={referenceSelection}
-        scope={preferences.detailsScope}
-        selectedGeneratedLine={selectedGeneratedLine}
-        selectedNodeIds={selectedNodeIds}
-        sourceSchemaText={sourceSchemaText}
-      />
-    </Box>
+    <PlaygroundGeneratedFileDetails
+      explicitSelectedNodeIds={explicitSelectedNodeIds}
+      focusRevision={focusRevision}
+      detailsOpen={isDetailsVisible}
+      focusedWarning={focusedWarning}
+      focusedFileId={focusedFileId}
+      highlightFocusedWarning={highlightFocusedWarning}
+      graph={graph}
+      onExternalReferenceClick={handleExternalReferenceClick}
+      onNavigateToSource={hasSidePanels ? handleNavigateToSource : handleMobileSource}
+      onSelectDirectory={handleSelectDirectory}
+      onSelectFile={handleSelectFileFromDetails}
+      onSelectRelatedFiles={handleSelectRelatedFiles}
+      onHide={hasSidePanels ? toggleDetailsPanel : undefined}
+      onScopeChange={setDetailsScope}
+      referenceSelection={referenceSelection}
+      scope={preferences.detailsScope}
+      selectedGeneratedLine={selectedGeneratedLine}
+      selectedNodeIds={selectedNodeIds}
+      sourceSchemaText={sourceSchemaText}
+    />
   );
 
   return (
@@ -261,7 +244,7 @@ export function Playground({
       theme={theme}
     >
       <PlaygroundStyles
-        className={playgroundClasses.root}
+        className={playgroundRootClass}
         onContextMenu={contextMenu.handleContextMenu}
       >
         <PlaygroundTopbar
@@ -274,10 +257,12 @@ export function Playground({
           onMobilePanelChange={setMobilePanel}
           onSandwichButtonClick={onSandwichButtonClick}
           onSearchSelect={hasSidePanels ? handleGraphSearchSelect : handleMobileSearch}
+          sourceType={sourceType}
         />
         <PlaygroundPanels
           defaultLayout={preferences.layout}
           details={renderedRight}
+          detailsVisible={isDetailsVisible}
           generated={renderedCenter}
           groupRef={layoutRef}
           mobilePanel={activeMobilePanel}
@@ -285,6 +270,7 @@ export function Playground({
           onLayoutChanged={handleLayoutChanged}
           onSourceResize={handleSourceResize}
           source={renderedLeft}
+          sourceVisible={isSourceVisible}
         />
         <ContextMenu
           ariaLabel="Playground actions"

@@ -16,6 +16,7 @@ import {
   playgroundTopbarClasses,
   PlaygroundTopbarStyles,
 } from './playground-topbar.styles';
+import type { SourceSchemaType } from './source-schema';
 
 interface PlaygroundTopbarProps {
   colorMode: ThemeMode;
@@ -27,6 +28,7 @@ interface PlaygroundTopbarProps {
   onMobilePanelChange: (panel: PlaygroundMobilePanel) => void;
   onSearchSelect: GraphSearchProps['onAutocompleteSelect'];
   onSandwichButtonClick?: () => void;
+  sourceType: SourceSchemaType;
 }
 
 export function PlaygroundTopbar({
@@ -39,6 +41,7 @@ export function PlaygroundTopbar({
   onMobilePanelChange,
   onSearchSelect,
   onSandwichButtonClick,
+  sourceType,
 }: PlaygroundTopbarProps): ReactElement {
   const renderedSandwich = useMemo(() => {
     if (!onSandwichButtonClick) {
@@ -71,9 +74,11 @@ export function PlaygroundTopbar({
   );
 
   const isCompact = mobilePanel !== undefined;
-  const renderedPanelSwitcher = !!mobilePanel && (
+
+  const renderedPanelSwitcher = isCompact && (
     <PlaygroundMobilePanelSwitcher
       onChange={onMobilePanelChange}
+      sourceType={sourceType}
       value={mobilePanel}
     />
   );
@@ -108,7 +113,9 @@ export function PlaygroundTopbar({
       >
         {renderedPanelSwitcher || renderedLogo}
         {renderedMobileSearch}
-        <Box className={playgroundTopbarClasses.actions}>
+        <Box
+          className={playgroundTopbarClasses.actions}
+        >
           {renderedThemeOptions}
           {renderedGithub}
           {renderedSandwich}

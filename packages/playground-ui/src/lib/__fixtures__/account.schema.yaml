@@ -1,0 +1,14 @@
+# Source locations must include this line.
+title: Account
+type: object
+properties:
+  owner:
+    $ref: '#/$defs/User'
+  role:
+    type: unsupported
+$defs:
+  User:
+    type: object
+    properties:
+      name:
+        type: string

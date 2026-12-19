@@ -45,6 +45,8 @@ Source editing, Monaco stability, source-line controls, and editor-owned actions
 | SRC-07 | Monaco suppresses built-in schema warnings and requests while retaining JSON syntax errors; source warnings come from Codegena. | ✅ Implemented | 🟡 P1 |
 | SRC-08 | F12 on a local `$ref` reveals its declaration in the same JSON editor, including JSON Pointer escapes, array items, and named anchors. External references do not navigate. | ✅ Implemented | 🟡 P1 |
 | SRC-09 | Source and generated declaration glyphs are vertically centered in their Monaco line slots. | ✅ Implemented | 🟡 P1 |
+| SRC-10 | A YAML source uses YAML syntax colors. Its declaration glyphs open generated code and jump back to the YAML schema key. Monaco navigates to the YAML warning. | ✅ Implemented | 🔴 P0 |
+| SRC-11 | The mobile toolbar opens the source through its YAML button and reports the active panel. | ✅ Implemented | 🟡 P1 |
 
 ### Generated graph and list — [`generated-views.spec.ts`](e2e/json-schema/generated-views.spec.ts)
 

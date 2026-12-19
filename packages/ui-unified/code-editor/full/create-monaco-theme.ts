@@ -30,11 +30,13 @@ export function createMonacoTheme(theme: Theme): editor.IStandaloneThemeData {
       { token: 'delimiter', foreground: tokenColor(colors.foreground) },
       { token: 'invalid', foreground: tokenColor(colors.invalid) },
       { token: 'keyword', foreground: tokenColor(primary) },
+      { token: 'namespace.yaml', foreground: tokenColor(primary) },
       { token: 'number', foreground: tokenColor(info) },
       { token: 'regexp', foreground: tokenColor(warning) },
       { token: 'string', foreground: tokenColor(success) },
       { token: 'string.key.json', foreground: tokenColor(secondary) },
       { token: 'string.value.json', foreground: tokenColor(success) },
+      { token: 'tag.yaml', foreground: tokenColor(secondary) },
       { token: 'type', foreground: tokenColor(secondary) },
     ],
     colors: {

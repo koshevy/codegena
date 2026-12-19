@@ -146,6 +146,7 @@ describe('extractTransitiveNodesFromSchema with default convertors', () => {
   it('should extract object with unknown property types', () => {
     const fixtureFileName = 'object-unknown-properties.json';
     const checkingFixture: SchemaObject = JSON.parse(loadFixtureFile(fixtureFileName));
+
     const transitiveNodes = extractTransitiveNodesFromSchema({
       srcFilePath: getFixturePath(fixtureFileName),
       logger,
@@ -199,6 +200,7 @@ describe('extractTransitiveNodesFromSchema with default convertors', () => {
   it('should extract object with unknown property types with required properties', () => {
     const fixtureFileName = 'object-unknown-properties-with-required.json';
     const checkingFixture: SchemaObject = JSON.parse(loadFixtureFile(fixtureFileName));
+
     const transitiveNodes = extractTransitiveNodesFromSchema({
       srcFilePath: getFixturePath(fixtureFileName),
       logger,
@@ -229,6 +231,7 @@ describe('extractTransitiveNodesFromSchema with default convertors', () => {
     (useMissedRequired) => {
       const fixtureFileName = 'object-missed-required-properties-only.json';
       const checkingFixture: SchemaObject = JSON.parse(loadFixtureFile(fixtureFileName));
+
       const [objectTransitiveNode] = extractTransitiveNodesFromSchema({
         srcFilePath: getFixturePath(fixtureFileName),
         mergedConvertorOptions: {
@@ -260,6 +263,7 @@ describe('extractTransitiveNodesFromSchema with default convertors', () => {
     (useMissedRequired) => {
       const fixtureFileName = 'object-missed-required-properties.json';
       const checkingFixture: SchemaObject = JSON.parse(loadFixtureFile(fixtureFileName));
+
       const [objectTransitiveNode] = extractTransitiveNodesFromSchema({
         srcFilePath: getFixturePath(fixtureFileName),
         mergedConvertorOptions: {
@@ -303,12 +307,14 @@ describe('extractTransitiveNodesFromSchema with default convertors', () => {
   it('should process patternProperties', () => {
     const fixtureFileName = 'object-pattern-properties.json';
     const checkingFixture: SchemaObject = JSON.parse(loadFixtureFile(fixtureFileName));
+
     const transitiveNodes = extractTransitiveNodesFromSchema({
       srcFilePath: getFixturePath(fixtureFileName),
       logger,
     }) as [StructureTransitiveNode];
 
     const [objectTransitiveNode] = transitiveNodes;
+
     const srcPatterns = Object.keys(checkingFixture.patternProperties ?? {})
       .map((pattern) => String(new RegExp(pattern)));
 
@@ -493,6 +499,7 @@ describe('extractTransitiveNodesFromSchema with default convertors', () => {
   it('should have nested objects in additionalProperties', () => {
     const fixtureFileName = 'object-nested-in-additional-properties.json';
     const checkingFixture: SchemaObject = JSON.parse(loadFixtureFile(fixtureFileName));
+
     const [
       mainObjectTransitiveNode,
     ] = extractTransitiveNodesFromSchema({
@@ -501,6 +508,7 @@ describe('extractTransitiveNodesFromSchema with default convertors', () => {
     }) as [StructureTransitiveNode, StructureTransitiveNode];
 
     const propertyNames = Object.keys(checkingFixture.properties ?? {});
+
     const additionalProperties = mainObjectTransitiveNode
       .additionalProperties as StructureTransitiveNode;
 
@@ -513,6 +521,7 @@ describe('extractTransitiveNodesFromSchema with default convertors', () => {
   it('should have nested objects in properties', () => {
     const fixtureFileName = 'object-nested-in-pattern-properties.json';
     const checkingFixture: SchemaObject = JSON.parse(loadFixtureFile(fixtureFileName));
+
     const [mainObjectTransitiveNode] = extractTransitiveNodesFromSchema({
       srcFilePath: getFixturePath(fixtureFileName),
       logger,
@@ -666,11 +675,13 @@ describe('extractTransitiveNodesFromSchema with default convertors', () => {
     }) as [ConditionalTransitiveNode];
 
     const condition = conditionalTransitiveNode.condition as StructureTransitiveNode;
+
     const positiveResult = conditionalTransitiveNode
       .positiveResult as StructureTransitiveNode;
 
     const negativeResult = conditionalTransitiveNode
       .negativeResult as StructureTransitiveNode;
+
     const mixin = conditionalTransitiveNode.mixin as StructureTransitiveNode;
 
     expect(conditionalTransitiveNode.type).toBe('conditional');
@@ -1050,6 +1061,7 @@ describe('extractTransitiveNodesFromSchema with default convertors', () => {
     }) as [UnionTransitiveNode];
 
     const mixin = unionTransitiveNode.mixin as StructureTransitiveNode;
+
     const variants = unionTransitiveNode
       .referredTransitiveNodes as StructureTransitiveNode[];
 
@@ -1071,6 +1083,7 @@ describe('extractTransitiveNodesFromSchema with default convertors', () => {
     }) as [UnionTransitiveNode];
 
     const mixin = unionTransitiveNode.mixin as StructureTransitiveNode;
+
     const variants = unionTransitiveNode
       .referredTransitiveNodes as StructureTransitiveNode[];
 
@@ -1157,6 +1170,7 @@ describe('extractTransitiveNodesFromSchema with default convertors', () => {
     }) as [IntersectionTransitiveNode];
 
     const mixin = intersectionTransitiveNode.mixin as StructureTransitiveNode;
+
     const variants = intersectionTransitiveNode
       .referredTransitiveNodes as StructureTransitiveNode[];
 
@@ -1244,6 +1258,7 @@ describe('extractTransitiveNodesFromSchema with default convertors', () => {
         ),
       });
       const [rootNode] = transitiveNodes as [StructureTransitiveNode];
+
       const baseNode = transitiveNodes.find(({ suggestedName }) => (
         suggestedName === 'Base'
       ));
@@ -1745,6 +1760,52 @@ describe('OpenAPI 3 transitive nodes', () => {
     expect(entrypoint.response?.content?.subTypes['200']
       ?.subTypes['application/json']).toMatchObject({ type: 'unknown' });
     expect(findInLogs(logsCollection, 'has no schema; used unknown')).toBeTruthy();
+  });
+
+  it('locates YAML parameter groups at their contributing lists', () => {
+    const text = [
+      'openapi: 3.0.3',
+      'info: { title: Vaults, version: "1.0" }',
+      'paths:',
+      '  /vaults/{id}:',
+      '    parameters:',
+      '      - { name: id, in: path, required: true, schema: { type: string } }',
+      '      - { name: page, in: query, schema: { type: integer } }',
+      '    get:',
+      '      tags: [Vaults]',
+      '      operationId: getVault',
+      '      parameters:',
+      '        - $ref: "#/components/parameters/Limit"',
+      '        - { name: X-Vault, in: header, schema: { type: string } }',
+      '      responses:',
+      '        200: { description: OK }',
+      'components:',
+      '  parameters:',
+      '    Limit: { name: limit, in: query, schema: { type: integer } }',
+    ].join('\n');
+
+    const nodes = extractTransitiveNodesFromSchema({
+      jsoncTextData: text,
+      logger,
+      srcFileId: 'vaults.yml',
+    });
+
+    const [entrypoint] = getDocument(nodes).entrypoints;
+
+    expect(entrypoint.pathParameters?.source.jsonPath)
+      .toEqual(['paths', '/vaults/{id}', 'get']);
+    expect(entrypoint.pathParameters?.declarationSource?.jsonPath)
+      .toEqual(['paths', '/vaults/{id}', 'parameters']);
+    expect(entrypoint.queryParameters?.declarationSource?.jsonPath)
+      .toEqual(['paths', '/vaults/{id}', 'get', 'parameters']);
+    expect(entrypoint.queryParameters?.properties).toMatchObject({
+      page: { type: 'scalar' },
+      limit: { type: 'scalar' },
+    });
+    expect(entrypoint.queryParameters?.properties?.['limit'].source.jsonPath)
+      .toEqual(['components', 'parameters', 'Limit', 'schema']);
+    expect(entrypoint.request?.headers?.declarationSource?.jsonPath)
+      .toEqual(['paths', '/vaults/{id}', 'get', 'parameters']);
   });
 
   it('resolves local parameter, request, and response references', () => {
