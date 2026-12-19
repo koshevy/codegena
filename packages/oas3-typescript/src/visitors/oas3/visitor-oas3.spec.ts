@@ -63,6 +63,91 @@ async function renderDeclaration(
 }
 
 describe('OpenAPI visitors', () => {
+  it.each([
+    ['3.0.3', 'null | string'],
+    ['3.1.0', 'string'],
+  ])('renders the nullable component in OpenAPI %s', async (openapi, expectedType) => {
+    const groups = await jsonSchemaToTypescript({
+      jsoncTextData: JSON.stringify({
+        openapi,
+        info: { title: 'Labels API', version: '1.0.0' },
+        paths: {
+          '/label': {
+            get: {
+              operationId: 'getLabel',
+              responses: {
+                '200': {
+                  description: 'Label',
+                  content: {
+                    'application/json': {
+                      schema: { $ref: '#/components/schemas/Label' },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+        components: {
+          schemas: {
+            Label: { type: 'string', nullable: true },
+          },
+        },
+      }),
+      mode: 'singleFile',
+      srcFileId: 'labels-api.json',
+    });
+
+    expect(await renderDeclaration(groups[0].groupedItems, 'Label'))
+      .toBe(`export type Label = ${expectedType};`);
+  });
+
+  it.each([
+    {
+      description: 'object',
+      schema: { type: 'object', properties: { next: { $ref: '#' } } },
+      expected: [
+        'export type Label = null | {',
+        '  next?: Label;',
+        '};',
+      ].join('\n'),
+    },
+    {
+      description: 'composed object',
+      schema: {
+        type: 'object',
+        properties: { next: { $ref: '#' } },
+        anyOf: [{ type: 'object' }],
+      },
+      expected: [
+        'export type Label = (null | {',
+        '  next?: Label;',
+        '}) &',
+        '  Record<string, unknown>;',
+      ].join('\n'),
+    },
+    {
+      description: 'array',
+      schema: { type: 'array', items: { $ref: '#' } },
+      expected: 'export type Label = null | Label[];',
+    },
+  ])('keeps a recursive nullable $description in a single declaration', async ({
+    schema,
+    expected,
+  }) => {
+    const groups = await jsonSchemaToTypescript({
+      jsoncTextData: JSON.stringify({ ...schema, nullable: true }),
+      mode: 'separateFiles',
+      srcFileId: 'label.json',
+    });
+
+    const [group] = groups;
+    const declaration = await group?.toString();
+
+    expect(groups).toHaveLength(1);
+    expect(declaration?.trim()).toBe(expected);
+  });
+
   it('renders a parameter referencing a hyphenated component name', async () => {
     const groups = await jsonSchemaToTypescript({
       jsoncTextData: JSON.stringify({

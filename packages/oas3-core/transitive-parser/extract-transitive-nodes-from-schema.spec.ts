@@ -1031,6 +1031,43 @@ describe('extractTransitiveNodesFromSchema with default convertors', () => {
     ]);
   });
 
+  it('adds a null variant to an explicitly typed nullable schema', () => {
+    const [node] = extractTransitiveNodesFromSchema({
+      jsoncTextData: JSON.stringify({ type: 'string', nullable: true, format: 'email' }),
+      srcFileId: 'nullable-email.json',
+      logger,
+    });
+
+    expect(node).toMatchObject({
+      isVariativeSchema: true,
+      referredTransitiveNodes: [
+        { scalarType: 'null', type: 'scalar' },
+        { scalarType: 'string', stringOptions: { format: 'email' }, type: 'scalar' },
+      ],
+      source: { jsonPath: [] },
+      type: 'union',
+    });
+  });
+
+  it.each([
+    { type: 'string', nullable: false },
+    { type: 'string', nullable: 'true' },
+    { format: 'email', nullable: true },
+    {
+      $schema: 'https://json-schema.org/draft/2020-12/schema',
+      type: 'string',
+      nullable: true,
+    },
+  ])('keeps a string scalar for %j', (schema) => {
+    const [node] = extractTransitiveNodesFromSchema({
+      jsoncTextData: JSON.stringify(schema),
+      srcFileId: 'email.json',
+      logger,
+    });
+
+    expect(node).toMatchObject({ scalarType: 'string', type: 'scalar' });
+  });
+
   it('should delegate variative schemas to every supported convertor', () => {
     const [unionTransitiveNode] = extractTransitiveNodesFromSchema({
       srcFilePath: getFixturePath('variative-all-supported-types.json'),

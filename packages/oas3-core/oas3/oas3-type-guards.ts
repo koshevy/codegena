@@ -1,4 +1,4 @@
-import { isHasRef } from '../json-schema';
+import { isHasRef, isSchemaType, type SchemaType } from '../json-schema';
 import type { MediaContent } from './aspects';
 import type { HeaderParameter } from './header-parameter';
 import type { Info } from './info';
@@ -90,6 +90,24 @@ export function isOas3DocumentForConversion(
 export function isOas3Specification(value: unknown): value is Oas3Specification {
   return isOas3DocumentForConversion(value)
     && isInfo(value.info);
+}
+
+/**
+ * Detects the OpenAPI 3.0 nullable keyword on a schema with an explicit type.
+ * See {@link https://spec.openapis.org/oas/v3.0.3#schema-object}.
+ */
+export function isNullableOas3Schema(value: unknown): value is {
+  nullable: true;
+  type: Exclude<SchemaType, 'null'>;
+} {
+  return typeof value === 'object'
+    && value !== null
+    && !Array.isArray(value)
+    && 'nullable' in value
+    && value.nullable === true
+    && 'type' in value
+    && isSchemaType(value.type)
+    && value.type !== 'null';
 }
 
 export function isReferenceObject(value: unknown): value is ReferenceObject {

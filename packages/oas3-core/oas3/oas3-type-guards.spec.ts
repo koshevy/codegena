@@ -4,6 +4,7 @@ import {
   isHeaderParameter,
   isMediaContent,
   isMediaContentMap,
+  isNullableOas3Schema,
   isOas3DocumentForConversion,
   isOas3Specification,
   isOas3Version,
@@ -42,6 +43,17 @@ describe('OpenAPI 3 type guards', () => {
     expect(schema.example).toBe('image bytes');
     expect(schema.discriminator?.propertyName).toBe('kind');
     expect(schema.xml).toEqual({ name: 'image', wrapped: false });
+  });
+
+  it('recognizes nullable only with an explicit non-null type', () => {
+    expect(isNullableOas3Schema({ type: 'string', nullable: true })).toBe(true);
+    expect(isNullableOas3Schema({ type: 'string' })).toBe(false);
+    expect(isNullableOas3Schema({ type: 'string', nullable: false })).toBe(false);
+    expect(isNullableOas3Schema({ type: 'string', nullable: 'true' })).toBe(false);
+    expect(isNullableOas3Schema({ nullable: true })).toBe(false);
+    expect(isNullableOas3Schema({ type: 'null', nullable: true })).toBe(false);
+    expect(isNullableOas3Schema({ type: ['string', 'null'], nullable: true }))
+      .toBe(false);
   });
 
   describe('isOas3Specification', () => {

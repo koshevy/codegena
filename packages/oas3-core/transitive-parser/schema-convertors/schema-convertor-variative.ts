@@ -1,4 +1,8 @@
-import { isVariativeSchema } from '@codegena/oas3-core/json-schema';
+import {
+  isHasCombinedVariants,
+  isVariativeSchema,
+} from '@codegena/oas3-core/json-schema';
+import { isNullableOas3Schema, isOas3Version } from '@codegena/oas3-core/oas3';
 import type {
   TransitiveNode,
   UnionTransitiveNode,
@@ -34,11 +38,65 @@ export class SchemaConvertorVariative extends SchemaConvertorAbstract<
 > {
   convert(): UnionTransitiveNode | null {
     const schema = this.getDataAs('object');
+    const hasNullableBranch = isNullableOas3Schema(schema)
+      && this.supportsNullable();
 
-    if (!isVariativeSchema(schema)) {
+    if (!hasNullableBranch && !isVariativeSchema(schema)) {
       return null;
     }
 
+    const source = this.source;
+    const union: UnionTransitiveNode = {
+      isVariativeSchema: true,
+      mixin: null,
+      // A composed schema can share this source path and the union node type.
+      ...(hasNullableBranch && { options: { transitiveNodeCacheKey: 'nullable' } }),
+      source,
+      type: 'union',
+    };
+
+    const shouldCacheWhileConverting = hasNullableBranch
+      && !isHasCombinedVariants(schema)
+      && !this.schemaMixin
+      && !this.alreadyProcessedSchemas.has(source.node);
+
+    if (shouldCacheWhileConverting) {
+      this.alreadyProcessedSchemas.set(source.node, union);
+    }
+
+    try {
+      return this.convertVariants(union, hasNullableBranch);
+    }
+    finally {
+      if (shouldCacheWhileConverting) {
+        this.alreadyProcessedSchemas.delete(source.node);
+      }
+    }
+  }
+
+  getDefaultOptions(): SchemaConvertorVariativeOptions {
+    return defaultOptions;
+  }
+
+  registerHook(): SchemaConvertorAbstract {
+    return this;
+  }
+
+  private supportsNullable(): boolean {
+    const version = this.jsoncTree.getData(['openapi']);
+
+    if (version !== undefined) {
+      return isOas3Version(version) && version.startsWith('3.0.');
+    }
+
+    // A standalone schema can be an OpenAPI fragment without a dialect field.
+    return this.jsoncTree.getData(['$schema']) === undefined;
+  }
+
+  private convertVariants(
+    union: UnionTransitiveNode,
+    hasNullableBranch: boolean,
+  ): UnionTransitiveNode | null {
     const referredTransitiveNodes = nestedConvertors
       .map((Convertor) => this.convertVariativeSchema(Convertor))
       .filter((transitiveNode): transitiveNode is TransitiveNode => (
@@ -49,30 +107,20 @@ export class SchemaConvertorVariative extends SchemaConvertorAbstract<
       return null;
     }
 
-    const variativeTransitiveNode: UnionTransitiveNode = {
-      isVariativeSchema: true,
-      mixin: null,
-      referredTransitiveNodes,
-      source: this.source,
-      type: 'union',
-    };
+    if (hasNullableBranch) {
+      referredTransitiveNodes.unshift({
+        scalarType: 'null',
+        source: union.source,
+        type: 'scalar',
+      });
+    }
 
+    union.referredTransitiveNodes = referredTransitiveNodes;
     referredTransitiveNodes.forEach((transitiveNode) => {
-      transitiveNode.referredBy = [
-        ...transitiveNode.referredBy ?? [],
-        variativeTransitiveNode,
-      ];
+      transitiveNode.referredBy = [...transitiveNode.referredBy ?? [], union];
     });
 
-    return variativeTransitiveNode;
-  }
-
-  getDefaultOptions(): SchemaConvertorVariativeOptions {
-    return defaultOptions;
-  }
-
-  registerHook(): SchemaConvertorAbstract {
-    return this;
+    return union;
   }
 
   private convertVariativeSchema(
