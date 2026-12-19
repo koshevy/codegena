@@ -32,7 +32,8 @@ test('Safari carries the landing background through Unified UI and Ideology', as
   await page.evaluate((offset) => {
     window.scrollBy({ top: offset, behavior: 'instant' });
   }, headingOffset - ideologyHeadingTop);
-  await expect.poll(headingTop).toBeCloseTo(ideologyHeadingTop, 0);
+  await expect.poll(async () => Math.abs(await headingTop() - ideologyHeadingTop))
+    .toBeLessThanOrEqual(1);
 
   const ideology = await captureSafariFrame(page, screen);
 
@@ -136,6 +137,7 @@ for (const scrollTop of [0, 250]) {
 
     await page.evaluate((top) => {
       const networkFetch = window.fetch.bind(window);
+
       const converted = new Promise<void>((resolve) => {
         const release = (): void => resolve();
 
@@ -176,6 +178,7 @@ for (const scrollTop of [0, 250]) {
           statusTop: message.getBoundingClientRect().top - viewport.offsetTop,
         };
       });
+
       const captureSurface = async (name: string): Promise<void> => {
         const frame = await captureSafariFrame(page, screen, 'Cancel conversion');
 

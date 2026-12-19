@@ -1,9 +1,28 @@
-import type { GraphPayload } from '@codegena/graph-core';
+import type { GraphPayload, GraphPayloadItemNode } from '@codegena/graph-core';
 
 import { createDeterministicSpecId } from './create-deterministic-spec-id';
 import { GraphPayloadMiniSearch } from './graph-payload-mini-search';
 import { VisitHistory } from './visit-history';
 import { searchGraph as graph } from '../../__mocks__/search-graph';
+
+function mapTitleToDeclaration(title: string, comment = ''): GraphPayloadItemNode {
+  const declaration = graph.nodes.find((node) => 'extent' in node);
+
+  if (!declaration) {
+    throw new Error('The search fixture needs a declaration.');
+  }
+
+  return {
+    ...declaration,
+    id: `${declaration.parentId}::${title}`,
+    data: {
+      ...declaration.data,
+      identifierName: title,
+      label: title,
+      text: `${comment}export interface ${title} {}`,
+    },
+  };
+}
 
 describe('GraphPayloadMiniSearch', () => {
   it('indexes all five suggestion kinds and removes warning source excerpts', () => {
@@ -37,6 +56,22 @@ describe('GraphPayloadMiniSearch', () => {
       'sourceLocation.line',
       1,
     );
+
+    search.dispose();
+    history.dispose();
+  });
+
+  it('finds generated files by terms in their code', () => {
+    const history = new VisitHistory(graph, 'spec-test');
+    const search = new GraphPayloadMiniSearch(graph, history);
+
+    const { suggestions } = search.getSearchSuggestions('activity: string');
+    const file = suggestions.find(({ kind }) => kind === 'file');
+
+    expect(file).toMatchObject({
+      title: 'activity/api-request.ts',
+      snippet: { activeLineNumber: 1 },
+    });
 
     search.dispose();
     history.dispose();
@@ -83,6 +118,47 @@ describe('GraphPayloadMiniSearch', () => {
       .find((item) => item.kind === 'declaration');
 
     expect(declaration).not.toHaveProperty('snippet');
+
+    search.dispose();
+    history.dispose();
+  });
+
+  it.each([
+    'HTTPItemReadOnly',
+    '商品ReadOnly',
+    'Cafe\u{301}ReadOnly',
+    'İtem2ReadOnly',
+  ])('matches the generated identifier %s by its token prefix', (title) => {
+    const declaration = mapTitleToDeclaration(title);
+    const fixture = { ...graph, nodes: [...graph.nodes, declaration] };
+    const history = new VisitHistory(fixture, 'spec-test');
+    const search = new GraphPayloadMiniSearch(fixture, history);
+
+    for (const query of [title.slice(0, -3), title.toLowerCase(), title]) {
+      expect(search.getSearchSuggestions(query).suggestions.map((item) => item.title))
+        .toEqual([title]);
+    }
+
+    expect(search.getSearchSuggestions('ReadO').suggestions).toEqual([]);
+
+    search.dispose();
+    history.dispose();
+  });
+
+  it('ranks same-case title matches first and shows their same-case excerpt', () => {
+    const title = 'HTTPItemReadOnly';
+    const lowercase = mapTitleToDeclaration('HTTPItemReadonly');
+    const exact = mapTitleToDeclaration(title, '// httpitemreadonly\n');
+    const fixture = { ...graph, nodes: [...graph.nodes, lowercase, exact] };
+    const history = new VisitHistory(fixture, 'spec-test');
+    const search = new GraphPayloadMiniSearch(fixture, history);
+
+    history.onGraphPayloadNodeVisited(lowercase);
+
+    const { suggestions } = search.getSearchSuggestions('HTTPItemReadO');
+
+    expect(suggestions.map((item) => item.title)).toEqual([title, 'HTTPItemReadonly']);
+    expect(suggestions[0]).toMatchObject({ snippet: { activeLineNumber: 2 } });
 
     search.dispose();
     history.dispose();
@@ -155,6 +231,7 @@ describe('GraphPayloadMiniSearch', () => {
       id: `directory-${index}`,
       type: 'directory',
     }));
+
     const files: GraphPayload['nodes'] = Array.from({ length: 40 }, (
       _, index,
     ) => ({
@@ -168,6 +245,7 @@ describe('GraphPayloadMiniSearch', () => {
       id: `file-${index}`,
       type: 'default',
     }));
+
     const declarations: GraphPayload['nodes'] = Array.from({ length: 40 }, (
       _, index,
     ) => ({
@@ -188,6 +266,7 @@ describe('GraphPayloadMiniSearch', () => {
       id: `declaration-${index}`,
       parentId: `file-${index}`,
     }));
+
     const logs: GraphPayload['logs'] = Array.from({ length: 40 }, (
       _, index,
     ) => ({
@@ -238,6 +317,7 @@ describe('GraphPayloadMiniSearch', () => {
 describe('createDeterministicSpecId', () => {
   it('normalizes object keys and JSONC formatting before hashing', async () => {
     const first = await createDeterministicSpecId({ b: 2, a: 1 });
+
     const second = await createDeterministicSpecId(
       '{ // same specification\n "a": 1, "b": 2 }',
     );

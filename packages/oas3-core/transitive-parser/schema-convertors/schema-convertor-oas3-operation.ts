@@ -11,6 +11,7 @@ import type {
   TransitiveNode,
 } from '@codegena/oas3-core/transitive-node';
 
+import { getStructurePropertyFlags } from '../../transitive-utils';
 import { isReconstructedObjectJsoncValue } from '../reconstruct-jsonc-value';
 import {
   SchemaConvertorAbstract,
@@ -19,8 +20,7 @@ import {
 import {
   createOas3HeaderStructure,
   getOas3OperationParameters,
-  getOas3ParameterSchemaPath,
-  getYamlParameterSource,
+  getOas3ParameterSource,
   mergeOas3HeaderStructures,
   resolveOas3RequestBody,
   type ParameterAtPath,
@@ -138,11 +138,9 @@ export class SchemaConvertorOas3Operation extends SchemaConvertorAbstract<
       false,
     );
 
-    const hasCookieParameters = parameters.some(({ parameter }) => (
-      parameter.in === 'cookie'
-    ));
+    const hasCookies = parameters.some(({ parameter }) => parameter.in === 'cookie');
 
-    if (hasCookieParameters) {
+    if (hasCookies) {
       this.logger.warn(
         { node: this.source.node },
         `Ignored cookie parameters of ${method.toUpperCase()} ${path}.`,
@@ -162,9 +160,7 @@ export class SchemaConvertorOas3Operation extends SchemaConvertorAbstract<
       return undefined;
     }
 
-    const selected = entries.filter(({ parameter }) => (
-      parameter.in === target
-    ));
+    const selected = entries.filter(({ parameter }) => parameter.in === target);
 
     if (!selected.length) {
       return undefined;
@@ -177,9 +173,12 @@ export class SchemaConvertorOas3Operation extends SchemaConvertorAbstract<
       ]),
     );
 
+    const nestedTransitiveNodes = Object.values(properties);
+
     const structure: StructureTransitiveNode = {
-      declarationSource: getYamlParameterSource(this.jsoncTree, this.path, selected),
-      nestedTransitiveNodes: Object.values(properties),
+      ...getStructurePropertyFlags(nestedTransitiveNodes),
+      declarationSource: getOas3ParameterSource(this.jsoncTree, this.path, selected),
+      nestedTransitiveNodes,
       properties,
       source: this.source,
       suggestedName,
@@ -197,8 +196,8 @@ export class SchemaConvertorOas3Operation extends SchemaConvertorAbstract<
   private processParameter({
     parameter,
     path,
+    schemaPath,
   }: ParameterAtPath): TransitiveNode {
-    const schemaPath = getOas3ParameterSchemaPath({ parameter, path });
     const node = schemaPath
       ? this.processNestedSchema({
           absPath: schemaPath,
@@ -242,6 +241,7 @@ export class SchemaConvertorOas3Operation extends SchemaConvertorAbstract<
           logger: this.logger,
           processSchema: (path) => this.processNestedSchema({
             absPath: path,
+            headerContext: 'requests',
             extendedPart: { isExcludedFromResult: true, isInline: true },
           }),
         })

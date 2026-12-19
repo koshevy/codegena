@@ -91,6 +91,21 @@ export const DirectoryHierarchy: StoryObj<typeof Playground> = {
   ),
 };
 
+export const Oas3PropertyAccess: StoryObj<typeof Playground> = {
+  args: { sourceFileId: 'oas3-property-access.json' },
+  loaders: () => convertFixtureToGraph(
+    'oas3-property-access.json', [new TypescriptParserVisitor()],
+  ),
+};
+
+export const OnePasswordPropertyAccess: StoryObj<typeof Playground> = {
+  args: { sourceFileId: 'oas3-onepassword-connect-property-access.json' },
+  loaders: () => convertFixtureToGraph(
+    'oas3-onepassword-connect-property-access.json',
+    [new TypescriptParserVisitor()],
+  ),
+};
+
 const customDirectoryReferenceResolution = {
   ...defaultFileReferenceResolution,
   directoryEntryName: 'health-check-liveness-response',

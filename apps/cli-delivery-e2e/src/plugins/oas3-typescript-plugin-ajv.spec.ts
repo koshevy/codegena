@@ -192,13 +192,6 @@ const windows = getCustomCliParams().dontSkipTestsForWindows ? describe : descri
 
 windows('PUB-02 AJV validators on Windows', () => {
   it('runs a strict consumer of guards generated from Petstore', async () => {
-    const npm = process.env['WIN_NODE_DIR']
-      + String.raw`\node_modules\npm\bin\npm-cli.js`;
-
-    await runWindowsWorkspaceCommand('node', [
-      npm, 'install', '--ignore-scripts', '@codegena/oas3-typescript@e2e',
-      `${plugin}@e2e`,
-    ]);
     await runWindowsWorkspaceCommand('npx', [
       '--offline', '--', 'oas3ts', 'convert', 'pet-store.json',
       '-o', 'generated', '--mode', 'separateFiles', '--plugins', plugin,

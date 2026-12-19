@@ -13,6 +13,7 @@ import type {
   CanHaveId,
   CanHaveNumericValue,
   HasObjectValue,
+  HasPropertyAccess,
   CanHaveRef,
   HasNot,
   CanHaveValue,
@@ -141,6 +142,7 @@ interface SchemaCommonAspect<TValue = unknown>
   CanHaveId,
   CanHaveDynamicRef,
   CanHaveRef,
+  Partial<HasPropertyAccess>,
   Partial<HasNot<Schema | boolean>> {}
 
 interface SchemaTypedAspect<

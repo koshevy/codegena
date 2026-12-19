@@ -50,6 +50,7 @@ const GlitchLine = lazy(async () => {
 interface FeatureSectionsProps {
   searchSource: GraphSearchSource;
   sectionRef: RefObject<HTMLElement | null>;
+  shouldAnimateEntrance: boolean;
 }
 
 /**
@@ -58,14 +59,17 @@ interface FeatureSectionsProps {
 export function FeatureSections({
   searchSource,
   sectionRef,
+  shouldAnimateEntrance,
 }: FeatureSectionsProps): ReactElement {
   const isNarrow = useMediaQuery('(max-width: 700px)');
   const shouldLimitEffects = useShouldLimitEffects();
   const { isTestingMode } = useContext(DevModeEnvContext);
   const hasStaticBlob = shouldLimitEffects && isTestingMode;
+
   const shouldUseNativeEntrance = isNarrow
     && shouldLimitEffects
     && CSS.supports('(-webkit-touch-callout: none) and (animation-timeline: view())');
+
   const navigate = useNavigate();
   const { search } = useLocation();
 
@@ -87,6 +91,7 @@ export function FeatureSections({
   } = useFeatureScroll(isNarrow, sectionRef, shouldLimitEffects);
 
   const hasFlatStage = shouldReduceMotion;
+
   const { stageRef, verticalOffset: blobOffset } = useProgressBlobOffset(
     blobProgress,
     isClosingSequence,
@@ -193,6 +198,7 @@ export function FeatureSections({
         sceneRef={sceneRef}
         searchSource={searchSource}
         sectionProgress={sectionProgress}
+        shouldAnimateEntrance={shouldAnimateEntrance}
         terminalProgressPercent={terminalProgressPercent}
       />
       <div
@@ -209,7 +215,11 @@ export function FeatureSections({
     </motion.div>
   );
   const renderedSafariPin = shouldUseNativeEntrance && (
-    <div className={featureSectionsClasses.safariPin}>{renderedStage}</div>
+    <div
+      className={featureSectionsClasses.safariPin}
+    >
+      {renderedStage}
+    </div>
   );
 
   return (

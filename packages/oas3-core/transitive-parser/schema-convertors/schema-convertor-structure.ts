@@ -10,6 +10,12 @@ import type {
 import type { Node } from 'jsonc-parser';
 import isEmpty from 'lodash/isEmpty';
 
+import {
+  collectStructureProperties,
+  getStructurePropertyFlags,
+  inheritPropertyAccess,
+} from '../../transitive-utils';
+import type { ActiveJsoncTree } from '../active-jsonc-tree';
 import { JsonParseError } from '../json-parse-error';
 import { isReconstructedObjectJsoncValue } from '../reconstruct-jsonc-value';
 import {
@@ -18,6 +24,8 @@ import {
 } from '../schema-convertor';
 import { getNodeErrorText } from '../utils';
 import { createSafeRegExp } from './create-safe-regexp';
+import { getAccessContext, shouldOmitOas3Property } from './oas3-utils';
+import { appendPropertyAccessDescription } from './schema-convertor-schema-annotation';
 
 export interface SchemaConvertorStructureOptions extends UnknownOptions {
   /**
@@ -111,10 +119,21 @@ export class SchemaConvertorStructure
     resultMutable: StructureTransitiveNode,
     mergedSchema: Record<string, unknown>,
   ): void {
-    resultMutable.properties = this.extractProperties(
-      resultMutable,
-      mergedSchema,
-    );
+    resultMutable.properties = this.extractProperties(resultMutable, mergedSchema);
+
+    const propertyNodes = Object.values(resultMutable.properties ?? {});
+
+    markPropertyAccess(resultMutable, propertyNodes);
+
+    const bases = this.props.referredTransitiveNodes;
+
+    if (bases?.length) {
+      // A child may extend a parent whose properties are still being converted.
+      this.props.schemaConvertorHooks.onTransactionComplete(() => {
+        applyInheritedAccess(resultMutable, bases, this.jsoncTree);
+      });
+    }
+
     resultMutable.propertyPatterns = this.extractPropertyPatterns(resultMutable);
     resultMutable.defaultKeyPattern = this.extractDefaultKeyPattern(resultMutable);
     // must be extracted last because extractAdditionalProperties
@@ -122,7 +141,7 @@ export class SchemaConvertorStructure
     resultMutable.additionalProperties = this.extractAdditionalProperties(resultMutable);
 
     if (resultMutable.properties) {
-      resultMutable.nestedTransitiveNodes = Object.values(resultMutable.properties);
+      resultMutable.nestedTransitiveNodes = propertyNodes;
     }
 
     if (resultMutable.propertyPatterns) {
@@ -194,6 +213,7 @@ export class SchemaConvertorStructure
 
     let booleanValue: boolean | undefined;
     const hasDefaultKeyPattern = !!parentTransitiveNode.defaultKeyPattern;
+
     const unevaluatedProperties = this.getDataAs(
       'boolean',
       ['unevaluatedProperties'],
@@ -232,75 +252,44 @@ export class SchemaConvertorStructure
     parentTransitiveNode: StructureTransitiveNode,
     schema: Record<string, unknown>,
   ): Record<string, TransitiveNode> | undefined {
-    const missedPropertiesFromRequired = (
-      this.extractMissedPropertiesFromRequired(parentTransitiveNode, schema)
+    const propertySchemas = this.getDataAs('object', ['properties']);
+    const propertyNames = Object.keys(propertySchemas ?? {});
+
+    const context = this.props.headerContext
+      ?? getAccessContext(this.jsoncTree, this.path);
+
+    const omitted = new Set<string>();
+
+    if (context) {
+      for (const name of propertyNames) {
+        const propertyPath = [...this.path, 'properties', name];
+
+        if (shouldOmitOas3Property(this.jsoncTree, this.logger, propertyPath, context)) {
+          omitted.add(name);
+        }
+      }
+    }
+
+    if (omitted.size) {
+      parentTransitiveNode.omittedPropertyNames = [...omitted];
+    }
+
+    const missedPropertiesFromRequired = this.extractMissedPropertiesFromRequired(
+      parentTransitiveNode,
+      schema,
+      omitted,
     );
 
-    const propertySchemas = this.getDataAs('object', [
-      'properties',
-    ]);
-
-    const explicitPropertiesByName = Object.keys(propertySchemas ?? {}).reduce(
-      (result, property) => {
-        const propertyPath = [...this.path, 'properties', property];
-        const propertySource = this.jsoncTree.getReconstructedJsonc(propertyPath);
-
-        // `false` accepts no value, so the property must not appear at all.
-        if (propertySchemas?.[property] === false) {
-          result.set(property, this.createUnknownTransitiveNode({
-            associatedPropertyName: property,
-            isNever: true,
-            isRequired: !!missedPropertiesFromRequired?.[property],
-            nestedBy: [parentTransitiveNode],
-            source: propertySource,
-          }));
-
-          return result;
-        }
-
-        const propertyNode = propertySource.node;
-        const propertyTransitiveNode = this.processNestedSchema({
-          absPath: propertyPath,
-          extendedPart: {
-            associatedPropertyName: property,
-            // todo: describe cases isInline is false!
-            //       $ref and other cases
-            isInline: true,
-            isRequired: !!missedPropertiesFromRequired?.[property],
-            nestedBy: [parentTransitiveNode],
-          },
-        });
-
-        if (!propertyTransitiveNode) {
-          this.logger.warn(
-            { node: propertyNode },
-            [
-              `Property at "${propertyPath.join('.')}" was processed as \`unknown\`.`,
-              getNodeErrorText(
-                this.source.getOriginalFileContent(),
-                propertyNode,
-                this.source.sourceFileId,
-              ),
-            ].join('\n'),
-          );
-
-          result.set(property, this.createUnknownTransitiveNode({
-            associatedPropertyName: property,
-            isRequired: !!missedPropertiesFromRequired?.[property],
-            nestedBy: [parentTransitiveNode],
-            source: propertySource,
-          }));
-        }
-        else {
-          result.set(property, propertyTransitiveNode);
-        }
-
-        return result;
-      },
-      new Map<string, TransitiveNode>(),
-    );
-
-    const explicitProperties = Object.fromEntries(explicitPropertiesByName);
+    const explicitProperties = Object.fromEntries(propertyNames
+      .filter((name) => !omitted.has(name))
+      .map((name) => [
+        name,
+        this.processProperty(
+          parentTransitiveNode,
+          name,
+          !!missedPropertiesFromRequired?.[name],
+        ),
+      ]));
 
     const combinedProperties = {
       ...this.options?.enrichPropertiesWithMissedRequired && missedPropertiesFromRequired,
@@ -308,6 +297,7 @@ export class SchemaConvertorStructure
     };
 
     if (isEmpty(explicitProperties)
+      && !omitted.size
       && !this.options?.enrichPropertiesWithMissedRequired
     ) {
       this.warnPropertiesAreIgnoredInSchema({
@@ -322,14 +312,54 @@ export class SchemaConvertorStructure
       });
     }
 
-    return isEmpty(combinedProperties)
+    return isEmpty(combinedProperties) && !omitted.size
       ? undefined
       : combinedProperties;
+  }
+
+  private processProperty(
+    parent: StructureTransitiveNode,
+    name: string,
+    isRequired: boolean,
+  ): TransitiveNode {
+    const path = [...this.path, 'properties', name];
+    const source = this.jsoncTree.getReconstructedJsonc(path);
+    const metadata = { associatedPropertyName: name, isRequired, nestedBy: [parent] };
+
+    if (source.value === false) {
+      return this.createUnknownTransitiveNode({ ...metadata, isNever: true, source });
+    }
+
+    const property = this.processNestedSchema({
+      absPath: path,
+      extendedPart: { ...metadata, isInline: true },
+    });
+
+    if (property) {
+      appendPropertyAccessDescription(property, this.jsoncTree);
+
+      return property;
+    }
+
+    this.logger.warn(
+      { node: source.node },
+      [
+        'Property at "' + path.join('.') + '" was processed as `unknown`.',
+        getNodeErrorText(
+          source.getOriginalFileContent(),
+          source.node,
+          source.sourceFileId,
+        ),
+      ].join('\n'),
+    );
+
+    return this.createUnknownTransitiveNode({ ...metadata, source });
   }
 
   private extractMissedPropertiesFromRequired(
     parentTransitiveNode: StructureTransitiveNode,
     schema: Record<string, unknown>,
+    omitted: ReadonlySet<string>,
   ): Record<string, TransitiveNode> | undefined {
     const requiredFromSchema = schema['required'];
 
@@ -337,16 +367,17 @@ export class SchemaConvertorStructure
       return undefined;
     }
 
+    const inheritedProperties = collectStructureProperties(
+      this.props.referredTransitiveNodes ?? [],
+    );
+
     const originalRequired = this.getDataAs('array', ['required']) ?? [];
-    const filledPropertiesFromReferredSchemas = this
-      .withdrawPropertiesFromReferredSchemas(
-        this.props.referredTransitiveNodes ?? [],
-        new Map(),
-      );
 
     const requiredProperties = requiredFromSchema.reduce(
       (result, requiredPropertyName) => {
-        if (typeof requiredPropertyName !== 'string') {
+        if (typeof requiredPropertyName !== 'string'
+          || omitted.has(requiredPropertyName)
+        ) {
           return result;
         }
 
@@ -359,7 +390,7 @@ export class SchemaConvertorStructure
             ])
           : this.source;
 
-        const referredProperty = filledPropertiesFromReferredSchemas.get(
+        const referredProperty = inheritedProperties.get(
           requiredPropertyName,
         );
 
@@ -383,55 +414,13 @@ export class SchemaConvertorStructure
     return Object.fromEntries(requiredProperties);
   }
 
-  private withdrawPropertiesFromReferredSchemas(
-    referredSchemas: TransitiveNode[],
-    accumulator: Map<string, TransitiveNode>,
-    visited = new Set<TransitiveNode>(),
-  ): Map<string, TransitiveNode> {
-    return referredSchemas.reduce((result, referredTransitiveNode) => {
-      if (visited.has(referredTransitiveNode)) {
-        return result;
-      }
-
-      visited.add(referredTransitiveNode);
-
-      if (referredTransitiveNode.type === 'reference') {
-        return this.withdrawPropertiesFromReferredSchemas(
-          [referredTransitiveNode.mixin, referredTransitiveNode.ref]
-            .filter((target): target is TransitiveNode => !!target),
-          result,
-          visited,
-        );
-      }
-
-      if (referredTransitiveNode.type !== 'structure') {
-        return result;
-      }
-
-      const withProperties = Object.entries(
-        referredTransitiveNode.properties ?? {},
-      ).reduce((properties, [key, transitiveNode]) => {
-        if (!properties.has(key)) {
-          properties.set(key, transitiveNode);
-        }
-
-        return properties;
-      }, result);
-
-      return this.withdrawPropertiesFromReferredSchemas(
-        referredTransitiveNode.referredTransitiveNodes ?? [],
-        withProperties,
-        visited,
-      );
-    }, accumulator);
-  }
-
   private extractPropertyPatterns(
     parentTransitiveNode: StructureTransitiveNode,
   ): StructureTransitiveNode['propertyPatterns'] {
     let propertyPatterns: StructureTransitiveNode['propertyPatterns'];
 
     const rootSchema = this.getDataAs('object');
+
     const patternProperties = this.getDataAs(
       'object',
       ['patternProperties'],
@@ -566,4 +555,50 @@ export class SchemaConvertorStructure
 
     return regexp ?? undefined;
   }
+}
+
+function markPropertyAccess(
+  node: StructureTransitiveNode,
+  properties: TransitiveNode[],
+): void {
+  const flags = getStructurePropertyFlags(properties);
+
+  if (flags.hasReadOnlyProperties) {
+    node.hasReadOnlyProperties = true;
+  }
+
+  if (flags.hasWriteOnlyProperties) {
+    node.hasWriteOnlyProperties = true;
+  }
+}
+
+function applyInheritedAccess(
+  node: StructureTransitiveNode,
+  bases: TransitiveNode[],
+  tree: ActiveJsoncTree,
+): void {
+  const inherited = collectStructureProperties(bases);
+
+  markPropertyAccess(node, [...inherited.values()]);
+
+  if (!node.properties) {
+    return;
+  }
+
+  node.properties = Object.fromEntries(
+    Object.entries(node.properties).map(([name, property]) => {
+      const inheritedProperty = inheritPropertyAccess(property, inherited.get(name));
+
+      if (inheritedProperty !== property) {
+        appendPropertyAccessDescription(inheritedProperty, tree);
+      }
+
+      return [name, inheritedProperty];
+    }),
+  );
+
+  node.nestedTransitiveNodes = [
+    ...Object.values(node.properties),
+    ...(node.propertyPatterns ?? []).map(([, property]) => property),
+  ];
 }

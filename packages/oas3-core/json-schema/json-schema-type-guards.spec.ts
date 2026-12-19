@@ -3,6 +3,7 @@ import { join } from 'node:path';
 
 import {
   isAnchorName,
+  isHasPropertyAccess,
   isHasAnchor,
   isHasDependentRequired,
   isHasDynamicAnchor,
@@ -29,6 +30,18 @@ function loadFixture(name: string): unknown {
 }
 
 describe('json-schema-type-guards', () => {
+  it.each([
+    [{ readOnly: true }, true, false],
+    [{ writeOnly: false }, false, true],
+    [{ writeOnly: 'yes', readOnly: false }, true, false],
+    [{ readOnly: 1 }, false, false],
+    [{}, false, false],
+    [null, false, false],
+  ])('recognizes access annotations on %p', (schema, readOnly, writeOnly) => {
+    expect(isHasPropertyAccess(schema, 'readOnly')).toBe(readOnly);
+    expect(isHasPropertyAccess(schema, 'writeOnly')).toBe(writeOnly);
+  });
+
   describe('schema anchors', () => {
     it.each([
       ['item', true],

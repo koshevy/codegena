@@ -1,6 +1,7 @@
 import {
   doAdditionOfTransitiveNodes,
 } from './do-addition-of-transitive-nodes';
+import { collectStructureProperties } from './structure-property-access';
 import {
   createArray,
   createBooleanScalar,
@@ -72,6 +73,88 @@ describe('doAdditionOfTransitiveNodes', () => {
       },
     });
   });
+
+  it('keeps an inherited requirement when collecting a redeclared field', () => {
+    const text = createStringScalar({ type: 'string' });
+    const base = createStructure({ id: { ...text, isRequired: true } });
+
+    const derived = {
+      ...createStructure({ id: text }),
+      referredTransitiveNodes: [base],
+    };
+
+    expect(collectStructureProperties([derived]).get('id')?.isRequired).toBe(true);
+    expect(text.isRequired).toBeUndefined();
+  });
+
+  it('carries inherited access marks onto merged local properties', () => {
+    const text = createStringScalar({ type: 'string' });
+
+    const base = createStructure({
+      id: { ...text, isReadOnly: true },
+      secret: { ...text, isWriteOnly: true },
+    });
+
+    const local = createStructure({ id: text, secret: text });
+
+    const derived = {
+      ...createStructure({ name: text }),
+      referredTransitiveNodes: [base],
+    };
+
+    const expected = {
+      hasReadOnlyProperties: true,
+      hasWriteOnlyProperties: true,
+      properties: {
+        id: { isReadOnly: true },
+        secret: { isWriteOnly: true },
+      },
+    };
+
+    expect(doAdditionOfTransitiveNodes(local, derived)).toMatchObject(expected);
+    expect(doAdditionOfTransitiveNodes(derived, local)).toMatchObject(expected);
+  });
+
+  it.each(['local', 'inherited'] as const)(
+    'keeps a %s description and one access note in either merge order',
+    (descriptionLocation) => {
+      const text = createStringScalar({ type: 'string' });
+      const source = { ...text.source, jsonPath: ['components', 'schemas', 'Pet'] };
+
+      const note = [
+        'The schema marks this field `readOnly`.',
+        'OpenAPI response variants omit it.',
+      ].join(' ');
+
+      const marked = createStructure({
+        id: { ...text, source, isReadOnly: true, annotations: { description: note } },
+      });
+
+      const description = { description: 'Stable ID.' };
+
+      const described = createStructure({
+        id: {
+          ...text,
+          source,
+          ...(descriptionLocation === 'local'
+            ? { annotations: description }
+            : { referredTransitiveNodes: [{ ...text, annotations: description }] }),
+        },
+      });
+
+      const expected = {
+        properties: {
+          id: {
+            isReadOnly: true,
+            annotations: { description: ['Stable ID.', note].join('\n\n') },
+          },
+        },
+      };
+
+      expect(doAdditionOfTransitiveNodes(described, marked)).toMatchObject(expected);
+      expect(doAdditionOfTransitiveNodes(marked, described)).toMatchObject(expected);
+    },
+  );
 
   it('should keep distinct structure property patterns', () => {
     const coreValue = createStructure({
@@ -160,6 +243,7 @@ describe('doAdditionOfTransitiveNodes', () => {
       createStructure({}),
       second,
     );
+
     const firstPair = doAdditionOfTransitiveNodes(first, second);
     const result = doAdditionOfTransitiveNodes(firstPair, third);
 
@@ -199,6 +283,7 @@ describe('doAdditionOfTransitiveNodes', () => {
       ...createStructure({}),
       propertyPatterns: [[/^CORE_/, createUnknown({})]],
     };
+
     const firstPair = doAdditionOfTransitiveNodes(first, second);
     const result = doAdditionOfTransitiveNodes(firstPair, pattern);
 
@@ -365,6 +450,7 @@ describe('doAdditionOfTransitiveNodes', () => {
       source: createUnknown({ $ref: '#/$defs/Properties' }).source,
       type: 'reference' as const,
     };
+
     const first = createStructure({ payload: firstRef });
     const second = createStructure({ payload: secondRef });
     const result = doAdditionOfTransitiveNodes(first, second);
@@ -431,6 +517,7 @@ describe('doAdditionOfTransitiveNodes', () => {
       source: createUnknown({ const: ['Legacy'] }).source,
       type: 'array',
     };
+
     const first = createStructure({ tag: createArray(firstItem) });
     const second = createStructure({ tag: createArray(secondItem) });
     const result = doAdditionOfTransitiveNodes(first, second);
@@ -519,6 +606,7 @@ describe('doAdditionOfTransitiveNodes', () => {
         isRequired: true,
       },
     });
+
     const first = createArray(createArray(firstItem));
     const second = createArray(createArray(secondItem));
     const result = doAdditionOfTransitiveNodes(first, second);
@@ -556,6 +644,7 @@ describe('doAdditionOfTransitiveNodes', () => {
         isRequired: true,
       },
     }));
+
     const booleanItem = createBooleanScalar({ type: 'boolean' });
     const prefixItems: ArrayTransitiveNode = {
       ...createArray(createUnknown({})),
@@ -563,6 +652,7 @@ describe('doAdditionOfTransitiveNodes', () => {
       itemsTuple: [booleanItem, booleanItem],
       nestedTransitiveNodes: [booleanItem, booleanItem],
     };
+
     const firstPair = doAdditionOfTransitiveNodes(lengthOnly, commonItems);
     const secondPair = doAdditionOfTransitiveNodes(firstPair, requiredItems);
     const result = doAdditionOfTransitiveNodes(secondPair, prefixItems);
@@ -619,6 +709,7 @@ describe('doAdditionOfTransitiveNodes', () => {
   it('should replace minimum-length placeholders with later array items', () => {
     const booleanItem = createBooleanScalar({ type: 'boolean' });
     const stringItem = createStringScalar({ type: 'string' });
+
     const prefixItems: ArrayTransitiveNode = {
       ...createArray(createUnknown({})),
       itemsInCommon: undefined,
@@ -819,6 +910,7 @@ describe('doAdditionOfTransitiveNodes', () => {
       createStringScalar({ type: 'string' }),
       createBooleanScalar({ type: 'boolean' }),
     ]);
+
     const second = createUnion([createUnknown({})]);
     const mergedUnions = doAdditionOfTransitiveNodes(first, second);
     const result = doAdditionOfTransitiveNodes(
@@ -878,6 +970,7 @@ describe('doAdditionOfTransitiveNodes', () => {
       ...createUnknown({ type: 'string' }),
       isNever: true,
     };
+
     const second = createStringScalar({ type: 'string' });
 
     expect(doAdditionOfTransitiveNodes(first, second)).toBe(first);

@@ -12,19 +12,11 @@ import type { VisitorFnProps } from '../../../typescript-parser-visitor-fn';
 
 export function createNamespaceTypeAlias(
   alias: string,
-  node: TransitiveNode | undefined,
-  props: VisitorFnProps,
-): Statement | null {
-  if (!node) {
-    return null;
-  }
-
-  const result = props.getAnotherByTransitiveNode(node);
-  const referencedType = extractTransitiveNodeIdentifier(
-    node,
-    result,
-    props.transitiveNode,
-  );
+  node: TransitiveNode,
+  result: ReturnType<VisitorFnProps['getAnotherByTransitiveNode']>,
+  owner: TransitiveNode,
+): Statement {
+  const referencedType = extractTransitiveNodeIdentifier(node, result, owner);
 
   const typeParameters = (
     typeof result !== 'function' && isTypeAliasDeclaration(result.ast)

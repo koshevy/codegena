@@ -1,4 +1,5 @@
 import { addArrayTransitiveNodes } from './add-array-transitive-nodes';
+import { addStructureTransitiveNodes } from './add-structure-transitive-nodes';
 import { combineDifferentPropertyValues } from './combine-different-property-values';
 import {
   createTransitiveNodeWithAddedRange,
@@ -8,15 +9,8 @@ import {
   areMainNodeTypesEqual,
   hasSignificantNodeDifference,
 } from './has-significant-node-difference';
-import { intersectRangeOfValues } from './intersect-range-of-values';
-import {
-  mergeStructureAdditionalProperties,
-} from './merge-structure-additional-properties';
-import { mergeStructurePatterns } from './merge-structure-patterns';
-import type {
-  StructureTransitiveNode,
-  TransitiveNode,
-} from '../transitive-node';
+import { inheritPropertyAccess } from './structure-property-access';
+import type { TransitiveNode } from '../transitive-node';
 
 /**
  * Combines constraints from two transitive nodes. Shared value ranges are
@@ -52,7 +46,7 @@ export function doAdditionOfTransitiveNodes(
   }
 
   if (first.type === 'structure' && second.type === 'structure') {
-    return addStructureTransitiveNodes(first, second);
+    return addStructureTransitiveNodes(first, second, addStructureProperty);
   }
 
   if (first.type === 'array' && second.type === 'array') {
@@ -80,61 +74,13 @@ export function doAdditionOfTransitiveNodes(
   return createTransitiveNodeWithAddedRange(first, second);
 }
 
-function addStructureTransitiveNodes(
-  first: StructureTransitiveNode,
-  second: StructureTransitiveNode,
-): StructureTransitiveNode {
-  const propertiesByName = Object.entries(second.properties ?? {}).reduce(
-    (result, [propertyName, secondProperty]) => {
-      const firstProperty = result.get(propertyName);
-
-      result.set(propertyName, firstProperty
-        ? addStructureProperty(firstProperty, secondProperty)
-        : secondProperty);
-
-      return result;
-    },
-    new Map<string, TransitiveNode>(Object.entries(first.properties ?? {})),
-  );
-
-  const rangeOfValues = intersectRangeOfValues(first, second);
-
-  const { defaultKeyPattern, propertyPatterns } = mergeStructurePatterns(
-    first,
-    second,
-    addStructureProperty,
-  );
-
-  const additionalProperties = mergeStructureAdditionalProperties(
-    first,
-    second,
-    addStructureProperty,
-  );
-
-  return {
-    ...first,
-    additionalProperties,
-    defaultKeyPattern,
-    isNever: first.isNever
-      || second.isNever
-      || rangeOfValues?.length === 0,
-    nestedTransitiveNodes: [
-      ...propertiesByName.values(),
-      ...(propertyPatterns ?? []).map(([, node]) => node),
-    ],
-    properties: Object.fromEntries(propertiesByName),
-    propertyPatterns,
-    rangeOfValues,
-  };
-}
-
 function addStructureProperty(
   first: TransitiveNode,
   second: TransitiveNode,
 ): TransitiveNode {
   const isRequired = first.isRequired || second.isRequired;
-  const firstWithRequired = { ...first, isRequired };
-  const secondWithRequired = { ...second, isRequired };
+  const firstWithRequired = inheritPropertyAccess({ ...first, isRequired }, second);
+  const secondWithRequired = inheritPropertyAccess({ ...second, isRequired }, first);
 
   if (first.isNever || second.isNever) {
     return doAdditionOfTransitiveNodes(firstWithRequired, secondWithRequired);
@@ -158,7 +104,7 @@ function addStructureProperty(
   );
 
   if (intersection) {
-    return intersection;
+    return inheritPropertyAccess(intersection, firstWithRequired);
   }
 
   if (first.type === 'union' || second.type === 'union') {
@@ -212,7 +158,7 @@ function createPropertyUnion(
   second: TransitiveNode,
 ): TransitiveNode {
   return {
-    ...addUnionTransitiveNodes(first, second),
+    ...inheritPropertyAccess(addUnionTransitiveNodes(first, second), first),
     isInline: true,
     isRequired: first.isRequired || second.isRequired,
   };

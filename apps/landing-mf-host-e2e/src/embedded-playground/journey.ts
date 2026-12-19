@@ -8,10 +8,11 @@ import {
 export const onePasswordExample = '1Password small API set (67 declarations)';
 
 export function getExampleButton(page: Page, label: string): Locator {
-  // The entering illustration keeps its controls inert until it settles.
-  return page.getByRole('group', { name: 'Feature illustration' })
+  // Check the button's ancestors without scanning the mounted Playground.
+  return page.locator('#landing-page-content')
+    .getByRole('group', { name: 'Feature illustration' })
     .getByRole('button', { name: label, exact: true })
-    .and(page.locator(':not([inert] *)'));
+    .locator('xpath=self::*[not(ancestor-or-self::*[@inert])]');
 }
 
 export async function startEmbeddedPlayground(

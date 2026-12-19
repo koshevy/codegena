@@ -89,6 +89,7 @@ test('fits selected activity files after exploring external relations', async ({
 
   await expect.poll(() => graph.evaluate((canvas) => {
     const viewport = canvas.getBoundingClientRect();
+
     const bounds = Array.from(
       canvas.querySelectorAll('.react-flow__node-file.selected'),
       (node) => node.getBoundingClientRect(),
@@ -110,6 +111,7 @@ test('reveals the activity import in the graph after directory selection', async
 }) => {
   const graph = await openGraphAndDetails(page, 'selected');
   const origin = 'activity/activity-get-api-requests-response.ts';
+
   const target = graph.getByRole('group', {
     name: 'activity/api-request.ts generated file',
     exact: true,
@@ -210,8 +212,9 @@ test('directory selection reveals direct details and active relations', async ({
   const details = page.getByRole('region', {
     name: 'Generated file details',
   });
+
   const firstFile = getFileCard(page, 'items/_common/field.ts');
-  const secondFile = getFileCard(page, 'items/_common/full-item.ts');
+  const secondFile = getFileCard(page, 'items/_common/full-item-read-only.ts');
   const barrel = getFileCard(page, 'items/_common/index.ts');
 
   await expect(firstFile).toBeInViewport();
@@ -235,6 +238,7 @@ test('directory selection reveals direct details and active relations', async ({
 
   const placementColor = await page.getByText('Placement', { exact: true })
     .evaluate((element) => getComputedStyle(element).color);
+
   const importColor = await page.getByText('Import', { exact: true })
     .evaluate((element) => getComputedStyle(element).color);
 
@@ -249,7 +253,7 @@ test('directory selection reveals direct details and active relations', async ({
       imports: activeColors.filter((color) => color === importColor).length,
       placements: activeColors.filter((color) => color === placementColor).length,
     };
-  }).toEqual({ imports: 8, placements: 6 });
+  }).toEqual({ imports: 10, placements: 7 });
   expect(browserMessages).toEqual([]);
 });
 
@@ -271,6 +275,7 @@ test('graph warning reveal shows the warning and hides the shortcut', async ({
     name: /^Warning: oas3-onepassword-connect\.json:/,
   });
   const warning = warnings.first();
+
   const warningShortcut = page.getByRole('button', {
     name: 'Scroll to warnings in generated file details',
   });

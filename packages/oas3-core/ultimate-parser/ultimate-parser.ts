@@ -77,26 +77,25 @@ export class UltimateParser {
     ] = this.ensureCachesAndOccurrences(visitor);
 
     const { isInline } = transitiveNode;
-    const transitiveNodeCacheKey = transitiveNode.options?.[
-      'transitiveNodeCacheKey'
-    ];
 
-    const uniqueKey = [
+    const { headerContext, transitiveNodeCacheKey } = transitiveNode.options ?? {};
+
+    const wrapping = transitiveNode.type === 'structure'
+      || transitiveNode.type === 'intersection'
+      ? transitiveNode.applyingWrappingLogic
+      : undefined;
+
+    const uniqueKey = JSON.stringify([
       transitiveNode.source.sourceFileId,
-      '#',
-      ...transitiveNode.source.jsonPath,
-      `#${transitiveNode.type}`,
-      ...(transitiveNode.name || transitiveNode.suggestedName
-        ? [`#${transitiveNode.name ?? transitiveNode.suggestedName}`]
-        : []),
-      ...(transitiveNode.type === 'scalar'
-        ? [`#${transitiveNode.scalarType}`]
-        : []),
-      ...(isInline ? ['#inline'] : []),
-      ...(typeof transitiveNodeCacheKey === 'string'
-        ? [`#${transitiveNodeCacheKey}`]
-        : []),
-    ].join('/');
+      transitiveNode.source.jsonPath,
+      transitiveNode.type,
+      transitiveNode.name ?? transitiveNode.suggestedName,
+      transitiveNode.type === 'scalar' ? transitiveNode.scalarType : undefined,
+      !!isInline,
+      typeof headerContext === 'string' ? headerContext : undefined,
+      wrapping,
+      typeof transitiveNodeCacheKey === 'string' ? transitiveNodeCacheKey : undefined,
+    ]);
 
     const alreadyCached = visitorCaches.get(
       uniqueKey,

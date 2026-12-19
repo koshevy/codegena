@@ -114,6 +114,7 @@ export function processSchema({
   alreadyProcessedSchemas,
   convertors,
   flatProcessedSchemas,
+  headerContext,
   jsoncTree,
   logger = defaultLogger,
   options,
@@ -133,15 +134,19 @@ export function processSchema({
   const reconstructedValue = jsoncTree.getReconstructedJsonc(path);
   const alreadyProcessedSchema = alreadyProcessedSchemas.get(node);
 
-  if (!skipCaching && !schemaMixin && alreadyProcessedSchema) {
+  const canUseSourceCache = !skipCaching && !schemaMixin && !headerContext;
+
+  if (canUseSourceCache && alreadyProcessedSchema) {
     return alreadyProcessedSchema;
   }
 
   let transitiveNode: TransitiveNode | null = null;
+
   const convertorProps = {
     alreadyProcessedSchemas,
     convertors,
     flatProcessedSchemas,
+    headerContext,
     jsoncTree,
     logger,
     options,
@@ -176,7 +181,11 @@ export function processSchema({
       ?? transitiveNode?.suggestedName
       ?? referredWithName;
 
-    if (transitiveNode && !skipCaching && !schemaMixin) {
+    if (transitiveNode && headerContext) {
+      transitiveNode.options = { ...transitiveNode.options, headerContext };
+    }
+
+    if (transitiveNode && canUseSourceCache) {
       alreadyProcessedSchemas.set(node, transitiveNode);
     }
 
@@ -251,6 +260,7 @@ export function extractTransitiveNodesFromSchema<
   }: ExtractTransitiveNodesFromSchemaProps<TMergedConvertorOptions>,
 ): TransitiveNode[] {
   const transactionCompleteCallbacks: Array<() => void> = [];
+
   const jsoncTree = new ActiveJsoncTree(
     activeTreeOptions,
     jsoncOptions,
@@ -291,25 +301,26 @@ export function extractTransitiveNodesFromSchema<
   const alreadyProcessedSchemas = new WeakMap<Node, TransitiveNode>();
   const flatProcessedSchemas = new Set<TransitiveNode>();
 
-  void processSchema({
-    alreadyProcessedSchemas,
-    convertors,
-    flatProcessedSchemas,
-    jsoncTree,
-    logger,
-    options: mergedConvertorOptions,
-    path: [],
-    processNestedSchema,
-    referredWithName: rootSchemaName,
-    schemaConvertorHooks,
-  });
+  try {
+    void processSchema({
+      alreadyProcessedSchemas,
+      convertors,
+      flatProcessedSchemas,
+      jsoncTree,
+      logger,
+      options: mergedConvertorOptions,
+      path: [],
+      processNestedSchema,
+      referredWithName: rootSchemaName,
+      schemaConvertorHooks,
+    });
+  }
+  finally {
+    transactionCompleteCallbacks.forEach((callback) => {
+      callback();
+    });
+  }
 
-  const result = [...flatProcessedSchemas].toReversed()
+  return [...flatProcessedSchemas].toReversed()
     .filter(({ name, suggestedName }) => name || suggestedName);
-
-  transactionCompleteCallbacks.forEach((callback) => {
-    callback();
-  });
-
-  return result;
 }

@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 
 import { stubClipboardWrites } from './clipboard';
 
-test('Light and Dark stories keep their named appearance', async ({ page }) => {
+test('the Light story keeps its appearance when the system is dark', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto(getStoryUrl('codegena-playground--light'));
 
@@ -16,7 +16,10 @@ test('Light and Dark stories keep their named appearance', async ({ page }) => {
     'aria-checked',
     'true',
   );
+});
 
+test('the Dark story paints before search starts', async ({ page }) => {
+  const playground = page.locator('.Playground__root');
   const registrationStarted = Promise.withResolvers<void>();
   const releaseRegistration = Promise.withResolvers<void>();
 
@@ -57,6 +60,7 @@ test('Light and Dark stories keep their named appearance', async ({ page }) => {
 
     const searchInitialization = page.waitForResponse((response) => {
       const request = response.request();
+
       const isSearchResponse = response.url().endsWith('/api/graph-search')
         && response.fromServiceWorker();
 

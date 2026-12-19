@@ -1,3 +1,5 @@
+import type { HasPropertyAccess } from '@codegena/oas3-core/json-schema';
+
 import type {
   ReconstructedJsoncValue,
   ReconstructedObjectJsoncValue,
@@ -52,14 +54,12 @@ export interface HasSubTypes<
 /**
  * @see https://json-schema.org/understanding-json-schema/reference/annotations
  */
-export interface AbstractTransitiveNodeAnnotations {
+export interface AbstractTransitiveNodeAnnotations extends Partial<HasPropertyAccess> {
   comment?: string;
   default?: unknown;
   deprecated?: boolean;
   description?: string;
   examples?: unknown;
-  readOnly?: boolean;
-  writeOnly?: boolean;
   title?: string;
 }
 
@@ -79,7 +79,9 @@ export interface AbstractTransitiveNode {
    * and available only by local link
    */
   isExcludedFromResult?: boolean;
-  /** Marks a type generated from incomplete or unsupported schema details. */
+  /**
+   * Marks a type generated from incomplete or unsupported schema details.
+   */
   isFallbackType?: boolean;
   isInline?: boolean;
   /**
@@ -93,8 +95,7 @@ export interface AbstractTransitiveNode {
   isWriteOnly?: boolean;
   name?: string;
   /**
-   * Transitive nodes that includes this one in theirs {@link nestedTransitiveNodes}
-   * Transitive nodes that includes this one in theirs {@link nestedTransitiveNodes}
+   * Parents that include this node in their {@link nestedTransitiveNodes}.
    */
   nestedBy?: TransitiveNode[];
   /**
@@ -102,7 +103,9 @@ export interface AbstractTransitiveNode {
    * properties, array items.
    */
   nestedTransitiveNodes?: TransitiveNode[];
-  /** Schemas whose matching values must be excluded from this node. */
+  /**
+   * Schemas whose matching values must be excluded from this node.
+   */
   not?: TransitiveNode[];
   options?: Record<string, unknown>;
   rangeOfValues?: unknown[];
@@ -152,17 +155,27 @@ export interface ArrayTransitiveNode extends AbstractTransitiveNode {
   type: 'array';
 }
 
+export type PropertyWrappingLogic = keyof HasPropertyAccess;
+
 export interface StructureTransitiveNode<TKey extends string = string>
   extends AbstractTransitiveNode {
 
   additionalProperties?: TransitiveNode | false;
   /**
+   * Omits properties marked with the selected access mode when rendering.
+   */
+  applyingWrappingLogic?: PropertyWrappingLogic;
+  /**
    * By default, record key is `string`.
    * JsonSchema's `propertyNames` allows to change it to custom pattern.
+   *
+   * Every pattern must match when several `propertyNames` schemas combine.
    */
-  /** Every pattern must match when several `propertyNames` schemas combine. */
   defaultKeyPattern?: RegExp | RegExp[];
+  hasReadOnlyProperties?: boolean;
+  hasWriteOnlyProperties?: boolean;
   isRecursive?: boolean;
+  omittedPropertyNames?: string[];
   properties?: Record<TKey, TransitiveNode>;
   propertyPatterns?: [RegExp, TransitiveNode][];
   source: ReconstructedObjectJsoncValue;
@@ -237,6 +250,11 @@ export interface UnionTransitiveNode extends AbstractTransitiveNode, HasMixin {
 export interface IntersectionTransitiveNode
   extends AbstractTransitiveNode, HasMixin {
 
+  applyingWrappingLogic?: PropertyWrappingLogic;
+  /**
+   * Property names selected for this access projection before rendering.
+   */
+  projectedPropertyNames?: readonly string[];
   type: 'intersection';
 }
 

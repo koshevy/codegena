@@ -33,6 +33,7 @@ export interface SchemaConvertorProps<
   convertors: SchemaConvertor[];
   flatProcessedSchemas: Set<TransitiveNode>;
   jsoncTree: ActiveJsoncTree;
+  headerContext?: 'requests' | 'response headers';
   logger: Logger;
   options?: TOptions;
   path: string[];
@@ -52,6 +53,7 @@ export interface SchemaConvertorProps<
 export interface ProcessNestedSchemaProps
   extends Pick<
     SchemaConvertorProps,
+    | 'headerContext'
     | 'schemaMixin'
     | 'skipCaching'
     | 'skipConvertors'
@@ -165,9 +167,20 @@ implements Omit<
     );
   }
 
+  /**
+   * A reusable Header Object can be used on both sides of the same operation.
+   * References outside the header continue to share their ordinary identity.
+   */
+  protected createUniqueIdByPath(path: string[]): string {
+    const context = isComponentHeader(path) ? this.props.headerContext : undefined;
+
+    return JSON.stringify([this.jsoncTree.getSourceFileId(), context, path]);
+  }
+
   protected mergeSchemaWithMixin(schema: object): Record<string, unknown> {
     const mergedSchema = merge({}, this.props.schemaMixin ?? {}, schema);
     const mixinRequired = this.props.schemaMixin?.['required'];
+
     const schemaRequired = 'required' in schema
       ? schema.required
       : undefined;
@@ -185,6 +198,7 @@ implements Omit<
   protected processNestedSchema({
     absPath,
     extendedPart = {},
+    headerContext = this.props.headerContext,
     skipCaching = false,
     skipConvertors,
     schemaMixin,
@@ -199,6 +213,7 @@ implements Omit<
     const originalTransitiveNode = this.props.processNestedSchema({
       ...this.props,
       path: absPath,
+      headerContext: isComponentHeader(absPath) ? headerContext : undefined,
       schemaMixin: nestedSchemaMixin,
       skipAddingToResult: extendedPart.isExcludedFromResult,
       skipCaching: skipCaching || !!nestedSchemaMixin,
@@ -319,6 +334,10 @@ implements Omit<
    * Registers cleanup for the end of the current schema conversion.
    */
   abstract registerHook(hooks: SchemaConvertorHooks): SchemaConvertorAbstract;
+}
+
+function isComponentHeader(path: string[]): boolean {
+  return path[0] === 'components' && path[1] === 'headers';
 }
 
 export type SchemaConvertorConstructor<

@@ -1,33 +1,13 @@
 import { expect, test } from '@mobilewright/test';
-import type { Page, Screen } from 'mobilewright';
 
 import { attachSafariScreenshot } from './attach-safari-screenshot';
 import {
   openReturningSafariLanding,
   scrollToFeatureProgress,
-  tapSafariPoint,
 } from './landing-safari';
+import { tapSafariControl as tapControl } from './safari-native-surface';
 
 const onePassword = '1Password small API set (67 declarations)';
-
-async function tapControl(
-  page: Page,
-  screen: Screen,
-  control: ReturnType<Page['getByRole']>,
-): Promise<void> {
-  await control.waitFor({ state: 'visible' });
-
-  const bounds = await control.boundingBox();
-
-  if (!bounds) {
-    throw new Error('The Playground control is outside the viewport.');
-  }
-
-  await tapSafariPoint(page, screen, {
-    x: bounds.x + bounds.width / 2,
-    y: bounds.y + bounds.height / 2,
-  });
-}
 
 test('iPhone Safari switches between the three Playground panels', async ({
   device,
@@ -91,18 +71,18 @@ test('iPhone Safari switches between the three Playground panels', async ({
   expect(iconColors.size).toBe(1);
 
   const tree = playground.getByRole('tree', { name: 'Generated files' });
-  const file = tree
-    .locator('[role="treeitem"][data-node-id="_common/error-response.ts"]');
+  const file = tree.getByRole('treeitem', {
+    name: /(?:^|\s)error-response\.ts(?:\s|$)/,
+  });
 
   await tapControl(page, screen, list);
   await tapControl(page, screen, playground.getByRole('button', { name: 'By filename' }));
 
   const expandCommon = tree.getByRole('button', { name: /^Expand \.\/_common$/ });
-  const selectedFile = file.locator(':scope > .MuiTreeItem-content.Mui-selected');
 
   await tapControl(page, screen, expandCommon);
   await tapControl(page, screen, file.getByText('error-response.ts', { exact: true }));
-  await selectedFile.waitFor({ state: 'visible' });
+  await expect.poll(() => file.getAttribute('aria-checked')).toBe('true');
 
   await tapControl(page, screen, schema);
   await expect.poll(() => schema.getAttribute('aria-pressed')).toBe('true');
@@ -208,7 +188,7 @@ test('iPhone Safari switches between the three Playground panels', async ({
   await tapControl(page, screen, navigate);
   await expect.poll(() => list.getAttribute('aria-pressed')).toBe('true');
   await expect.poll(() => typeScript.getAttribute('aria-pressed')).toBe('false');
-  await selectedFile.waitFor({ state: 'visible' });
+  await expect.poll(() => file.getAttribute('aria-checked')).toBe('true');
   await tree.getByRole('button', { name: 'Collapse ./_common', exact: true })
     .waitFor({ state: 'visible' });
   await details.waitFor({ state: 'hidden' });
@@ -235,6 +215,7 @@ test('iPhone Safari keeps the Playground loading controls above its toolbar', as
 
   await page.evaluate(() => {
     const fetchNormally = window.fetch.bind(window);
+
     const waitForConversion = new Promise<void>((resolve) => {
       window.addEventListener('release-test-conversion', () => resolve(), { once: true });
     });
@@ -307,10 +288,12 @@ test('iPhone Safari fills Generated file details with one warning-free file', as
   const file = tree.getByRole('treeitem', { name: /(?:^|\s)item\.ts(?:\s|$)/ });
   const details = page.getByRole('region', { name: 'Generated file details' });
   const items = tree.getByRole('button', { name: 'Expand ./items', exact: true });
+
   const common = tree.getByRole('button', {
     name: 'Expand ./items/_common',
     exact: true,
   });
+
   const typeScript = page.getByRole('button', { name: 'TypeScript', exact: true });
 
   await tapControl(page, screen, list);
@@ -359,11 +342,16 @@ test('iPhone Safari fills Generated file details with one warning-free file', as
 
   await attachSafariScreenshot(info, screen, 'Full-height selected file');
 
-  await screen.swipe('up', { distance: 365, duration: 590, startX: 175, startY: 645 });
+  // The access annotations add enough lines to require a second swipe.
+  const swipe = { distance: 365, duration: 590, startX: 175, startY: 645 };
+
+  await screen.swipe('up', swipe);
+  await screen.swipe('up', swipe);
   await expect.poll(() => page.evaluate(() => {
     const region = document.querySelector(
       '[role="region"][aria-label="Generated file details"]',
     );
+
     const viewport = window.visualViewport;
     const monaco = region?.querySelector('.monaco-editor');
     const lastProperty = [...(monaco?.querySelectorAll('.view-line') ?? [])]

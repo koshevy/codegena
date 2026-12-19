@@ -32,6 +32,7 @@ const config: StorybookConfig = {
     ...[
       'account.schema.jsonc',
       'comprehensive.jsonc',
+      'oas3-onepassword-connect-property-access.json',
       'oas3-onepassword-connect.json',
     ].map((name) => ({
       from: fileURLToPath(import.meta.resolve(`@codegena/oas3-example-specs/${name}`)),

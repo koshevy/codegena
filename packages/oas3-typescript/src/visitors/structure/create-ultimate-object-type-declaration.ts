@@ -13,6 +13,7 @@ import { extractPropertySignatures } from './extract-property-signatures';
 import { extractReferredIdentifiers } from './extract-referred-identifiers';
 import { extractReferredTypes } from './extract-referred-types';
 import {
+  createEmptyObjectType,
   createFallbackObjectType,
   createTypeAliasDeclaration,
   hasInlineTransitiveNodes,
@@ -29,11 +30,13 @@ export function createUltimateObjectTypeDeclaration(props: VisitorFnProps & {
     name,
     transitiveNode,
   } = props;
+
   const patternsType = extractPropertyPatterns(props);
   const propertySignatures = extractPropertySignatures(props);
   const { node, jsonPath } = transitiveNode.source;
   const { referredTransitiveNodes = [] } = transitiveNode;
   const defaultObjectTypeWarning = 'Used Record<string, unknown> as a fallback.';
+
   const currentPathStringified = jsonPath.length
     ? jsonPath.join('.')
     : 'root schema';
@@ -45,6 +48,7 @@ export function createUltimateObjectTypeDeclaration(props: VisitorFnProps & {
   );
 
   const hasRefs = referredTransitiveNodes.length > 0;
+
   const containsInlineTransitiveNodes = hasInlineTransitiveNodes(
     referredTransitiveNodes,
   );
@@ -127,6 +131,15 @@ export function createUltimateObjectTypeDeclaration(props: VisitorFnProps & {
       return transitiveNode.isInline
         ? patternsType
         : createTypeAliasDeclaration(name, patternsType);
+    }
+
+    const hasOmissions = transitiveNode.omittedPropertyNames?.length
+      || transitiveNode.applyingWrappingLogic;
+
+    if (!hasRefs && hasOmissions) {
+      const empty = createEmptyObjectType();
+
+      return transitiveNode.isInline ? empty : createTypeAliasDeclaration(name, empty);
     }
 
     return null;

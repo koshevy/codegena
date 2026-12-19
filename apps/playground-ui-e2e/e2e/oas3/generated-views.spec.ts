@@ -242,6 +242,7 @@ test('reveals a source declaration inside collapsed graph directories', async ({
 
   const vaults = getGraphNode(graphView, 'vaults');
   const listAll = getGraphNode(graphView, 'vaults/list-all');
+
   const targetNode = getGraphNode(
     graphView,
     'vaults/list-all/response-vaults-list-all.ts::ResponseVaultsListAll',
@@ -343,6 +344,7 @@ test('shows generated directories in graph and list views', async ({
 
   const graphView = page.locator('.react-flow');
   const health = getGraphNode(graphView, 'health');
+
   const operationFile = getGraphNode(
     graphView,
     'health/check-liveness/index.ts',
@@ -372,9 +374,11 @@ test('shows generated directories in graph and list views', async ({
 
   const tree = page.getByRole('tree', { name: 'Generated files' });
   const healthItem = tree.locator('[data-node-id="health"]');
+
   const checkLivenessItem = tree.locator(
     '[data-node-id="health/check-liveness"]',
   );
+
   const operationItem = tree.locator(
     '[data-node-id="health/check-liveness/index.ts"]',
   );
@@ -462,6 +466,7 @@ test('keeps directory names readable across the 20vw count threshold', async ({
 
   const directory = tree.locator('[data-node-id="health/check-liveness"]');
   const name = directory.getByText('check-liveness', { exact: true });
+
   const description = directory.getByRole('note', {
     includeHidden: true,
     name: '0 directories · 3 files',
@@ -477,6 +482,7 @@ test('keeps directory names readable across the 20vw count threshold', async ({
   const nameRight = await name.evaluate((element) => (
     element.getBoundingClientRect().right
   ));
+
   const descriptionLeft = await description.evaluate((element) => (
     element.getBoundingClientRect().left
   ));
@@ -503,7 +509,7 @@ test('shows total file and folder chips for the active list sort', async ({
   await page.getByRole('button', { name: 'List', exact: true }).click();
 
   const fileCountStatus = page.getByRole('status', {
-    name: '72 generated files in this specification',
+    name: '75 generated files in this specification',
   });
 
   const folderCountStatus = page.getByRole('status', {
@@ -511,7 +517,7 @@ test('shows total file and folder chips for the active list sort', async ({
   });
 
   await expect(fileCountStatus).toBeVisible();
-  await expect(fileCountStatus).toHaveText('72');
+  await expect(fileCountStatus).toHaveText('75');
   await expect(folderCountStatus).toBeVisible();
   await expect(folderCountStatus).toHaveText('22');
 
@@ -528,7 +534,7 @@ test('shows total file and folder chips for the active list sort', async ({
   await expect(folderCountStatus).toBeVisible();
   await fileCountStatus.hover();
   await expect(page.getByRole('tooltip', {
-    name: '72 generated files in this specification',
+    name: '75 generated files in this specification',
   })).toBeVisible();
   await folderCountStatus.hover();
   await expect(page.getByRole('tooltip', {
@@ -549,6 +555,7 @@ test('updates the edge legend as 1Password directories expand and collapse', asy
   await page.getByRole('button', { name: 'Graph', exact: true }).click();
 
   const graphView = page.locator('.react-flow');
+
   const legendItems = page.getByRole('list', {
     name: 'Visible edge types',
   }).getByRole('listitem');
@@ -639,6 +646,7 @@ test('lists files by source location without directory rows', async ({ page }) =
 
   const tree = page.getByRole('tree', { name: 'Generated files' });
   const directory = tree.locator('[data-node-id="health"]');
+
   const nestedFile = tree.locator(
     '[data-node-id="health/check-liveness/index.ts"]',
   );
@@ -693,9 +701,12 @@ test('lists files by source location without directory rows', async ({ page }) =
     'metrics/response-metrics-query-server-metrics.ts',
     '_common/error-response.ts',
     '_common/file.ts',
+    'files/get-file-details/file-read-only.ts',
     'vaults/_common/vault.ts',
+    'vaults/get-details/vault-read-only.ts',
     'items/_common/generator-recipe.ts',
     'items/_common/item.ts',
+    'items/_common/full-item-read-only.ts',
     'items/_common/full-item.ts',
     'items/_common/field.ts',
     'activity/api-request.ts',
@@ -836,6 +847,7 @@ test('selects graph directories and their direct children', async ({
   const health = getGraphNode(graphView, 'health');
   const checkLiveness = getGraphNode(graphView, 'health/check-liveness');
   const indexFile = getGraphNode(graphView, 'index.ts');
+
   const operationFile = getGraphNode(
     graphView,
     'health/check-liveness/index.ts',
@@ -1135,6 +1147,7 @@ test('shows a long graph file path on one line when it fits', async ({ page }) =
   const path = `${directory}/query-parameters-files-get-all-files-inside-item.ts`;
   const tooltipTitle = `File ./${path}`;
   const title = graph.getByRole('heading', { exact: true, name: `File ${path}` });
+
   const tooltip = page.getByRole('tooltip', { exact: true, name: tooltipTitle })
     .getByText(tooltipTitle, { exact: true });
 
@@ -1368,6 +1381,7 @@ test('collapses graph and list directories from shared menus', async ({
 
   const tree = page.getByRole('tree', { name: 'Generated files' });
   const fileId = 'activity/query-parameters-activity-get-api-requests.ts';
+
   const activityFile = tree.getByRole('treeitem', {
     name: /query-parameters-activity-get-api-requests\.ts/,
   });
@@ -1467,9 +1481,11 @@ test('graph glyph actions keep selected declarations and reveal unselected ones'
   const graph = page.locator('.react-flow');
   const declaration = getGraphNode(graph, 'index.ts::Api1PasswordConnect');
   const file = getGraphNode(graph, 'index.ts');
+
   const declarationGlyph = declaration.getByRole('button', {
     name: 'Reveal source and code for Api1PasswordConnect',
   });
+
   const warningGlyph = declaration.getByRole('button', {
     name: 'Reveal warnings for Api1PasswordConnect',
   });
@@ -1527,6 +1543,7 @@ test('list glyph actions keep selected declarations and reveal unselected ones',
   const declarationGlyph = declaration.getByRole('button', {
     name: 'Select Api1PasswordConnect declaration',
   });
+
   const warningGlyph = declaration.getByRole('button', {
     name: 'Reveal warnings for Api1PasswordConnect',
   });

@@ -7,13 +7,15 @@ import {
 } from '@codegena/oas3-core/oas3';
 
 import { getLocalReferencePath } from './get-local-reference-path';
-import { type ActiveJsoncTree, isYamlSourceFile } from '../../active-jsonc-tree';
+import { shouldOmitOas3Property } from './oas3-direct-property-access';
+import type { ActiveJsoncTree } from '../../active-jsonc-tree';
 import type { ReconstructedJsoncValue } from '../../reconstruct-jsonc-value';
 
 export interface ParameterAtPath {
   declarationPath: string[];
   parameter: Parameter;
   path: string[];
+  schemaPath: string[] | null;
 }
 
 /**
@@ -49,7 +51,13 @@ function mapParameterAtPath(
     return undefined;
   }
 
-  return { declarationPath: path, parameter: resolved, path: referencePath ?? path };
+  const entry = {
+    declarationPath: path,
+    parameter: resolved,
+    path: referencePath ?? path,
+  };
+
+  return { ...entry, schemaPath: getOas3ParameterSchemaPath(entry) };
 }
 
 /**
@@ -108,21 +116,19 @@ export function getOas3OperationParameters(
     ] as const),
   );
 
-  return [...latestByIdentity.values()];
+  return [...latestByIdentity.values()].filter(({ schemaPath }) => (
+    !schemaPath || !shouldOmitOas3Property(jsoncTree, logger, schemaPath)
+  ));
 }
 
 /**
- * Reveals the YAML parameter list that contributes to a generated declaration.
+ * Reveals the parameter list that contributes to a generated declaration.
  */
-export function getYamlParameterSource(
+export function getOas3ParameterSource(
   tree: ActiveJsoncTree,
   operationPath: string[],
   entries: ParameterAtPath[],
 ): ReconstructedJsoncValue | undefined {
-  if (!isYamlSourceFile(tree.getSourceFileId())) {
-    return undefined;
-  }
-
   const entry = entries.find(({ declarationPath }) => (
     declarationPath[operationPath.length] === 'parameters'
   )) ?? entries[0];

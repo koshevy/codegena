@@ -245,14 +245,6 @@ export class SchemaConvertorArray extends SchemaConvertorAbstract<
     return unionTransitiveNode;
   }
 
-  private createUniqueIdByPath(path: string[]): string {
-    return [
-      this.props.jsoncTree.getSourceFileId(),
-      '#',
-      ...path,
-    ].join('/');
-  }
-
   private getItems(
     schema: Record<string, unknown>,
   ): ArrayItemSchema | unknown[] | undefined {

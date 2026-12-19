@@ -5,6 +5,7 @@ import type {
 import { doAdditionOfTransitiveNodes } from '@codegena/oas3-core/transitive-parser';
 import kebabCase from 'lodash/kebabCase';
 import {
+  isTypeLiteralNode,
   isTypeNode,
   type Node as TsNode,
 } from 'typescript';
@@ -20,8 +21,10 @@ import {
   flattenInlineIntersectionParts,
 } from './flatten-inline-intersection-parts';
 import { getRenderableVariants } from './get-renderable-variants';
+import { renderInlineOmission } from './render-inline-omission';
 import {
   createAstToString,
+  createEmptyObjectType,
   createTypeAliasDeclaration,
 } from '../../ast-utils';
 import {
@@ -32,6 +35,11 @@ import type {
   TypescriptParserVisitorFn,
   VisitorFnProps,
 } from '../../typescript-parser-visitor-fn';
+import {
+  createPropertyOmission,
+  getOmittedPropertyNames,
+  isEmptyStructure,
+} from '../structure';
 
 export const visitorSomeOf: TypescriptParserVisitorFn = ({
   getAnotherByTransitiveNode,
@@ -45,6 +53,14 @@ export const visitorSomeOf: TypescriptParserVisitorFn = ({
     && transitiveNode.type !== 'union'
   ) {
     return null;
+  }
+
+  const wrapped = transitiveNode.type === 'intersection'
+    ? createPropertyOmission(transitiveNode, { getAnotherByTransitiveNode, logger })
+    : null;
+
+  if (wrapped) {
+    return wrapped;
   }
 
   const identifierName = createTypeIdentifierName({
@@ -73,6 +89,7 @@ export const visitorSomeOf: TypescriptParserVisitorFn = ({
         ),
         relativeFilePath: `${kebabCase(identifierName)}.ts`,
       };
+
   const { ast, relativeFilePath } = result;
   const toString = createAstToString(ast, relativeFilePath);
 
@@ -85,6 +102,12 @@ export const visitorSomeOf: TypescriptParserVisitorFn = ({
     toString,
   };
 };
+
+function getDirectOmissions(part: TransitiveNode): string[] {
+  const structure = part.type === 'reference' && part.isInline ? part.mixin : part;
+
+  return structure?.type === 'structure' ? structure.omittedPropertyNames ?? [] : [];
+}
 
 function createIntersectionAst({
   getAnotherByTransitiveNode,
@@ -188,13 +211,28 @@ function createIntersectionAst({
     referredTransitiveNodes: bases,
   };
 
-  const interfaceDeclaration = createAllOfInterfaceDeclaration({
-    getAnotherByTransitiveNode,
-    identifierName: declarationName,
-    logger,
-    microContext,
-    transitiveNode: compatibleTransitiveNode,
-  });
+  const mode = transitiveNode.isInline ? transitiveNode.applyingWrappingLogic : undefined;
+
+  const { projectedPropertyNames } = transitiveNode;
+
+  const projectionKeys = mode
+    ? projectedPropertyNames ?? getOmittedPropertyNames(transitiveNode, mode)
+    : [];
+
+  const omitted = new Set([
+    ...projectionKeys,
+    ...mergedParts.flatMap((part) => getDirectOmissions(part)),
+  ]);
+
+  const interfaceDeclaration = omitted.size
+    ? null
+    : createAllOfInterfaceDeclaration({
+        getAnotherByTransitiveNode,
+        identifierName: declarationName,
+        logger,
+        microContext,
+        transitiveNode: compatibleTransitiveNode,
+      });
 
   if (interfaceDeclaration) {
     return {
@@ -203,16 +241,35 @@ function createIntersectionAst({
     };
   }
 
-  const type = createIntersectionType(
+  // A fully omitted branch must not prohibit keys required by a sibling.
+  const hasEmptyMixin = bases.length > 0
+    && ownStructure?.omittedPropertyNames?.length
+    && isEmptyStructure(ownStructure);
+
+  const retainedParts = hasEmptyMixin ? bases : mergedParts;
+  const intersection = createIntersectionType(
     {
       ...compatibleTransitiveNode,
       mixin: null,
-      referredTransitiveNodes: mergedParts.map((part) => (
+      referredTransitiveNodes: retainedParts.map((part) => (
         part === ownStructure && typedStructure ? typedStructure : part
       )),
     },
     getAnotherByTransitiveNode,
+    (part) => renderInlineOmission(part, {
+      getAnotherByTransitiveNode,
+      logger,
+      microContext,
+      name: declarationName,
+      omitted,
+      transitiveNode,
+    }),
   );
+
+  const isEmptyProjection = omitted.size > 0
+    && isTypeLiteralNode(intersection)
+    && !intersection.members.length;
+  const type = isEmptyProjection ? createEmptyObjectType() : intersection;
 
   return {
     ast: transitiveNode.isInline

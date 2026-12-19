@@ -1,6 +1,8 @@
 import { getStoryUrl } from '@codegena/util-e2e';
 import { expect, test } from '@playwright/test';
 
+import { openGitHubStory } from './github-story';
+
 test('colors the large GitHub specification after graph conversion', async ({
   page,
 }) => {
@@ -8,10 +10,7 @@ test('colors the large GitHub specification after graph conversion', async ({
 
   await page.clock.install();
 
-  await page.goto(getStoryUrl('codegena-playground--git-hub-rest-api-with-persistence'));
-  await expect(page.getByRole('status', {
-    name: '5257 generated files in this specification',
-  })).toBeVisible({ timeout: 90_000 });
+  await openGitHubStory(page);
 
   const sourceFrame = page.locator('.Playground__source [aria-busy]');
 
@@ -75,6 +74,7 @@ test('blends JSON syntax in after reloading with both side panels open', async (
       const frame = document.querySelector('.Playground__source [aria-busy]');
       const hasCode = Boolean(frame?.querySelector('.view-lines')
         ?.textContent?.trim());
+
       const hasColoredTokens = Boolean(frame?.querySelector(
         '.view-line span[class*="mtk"]:not(.mtk1)',
       ));

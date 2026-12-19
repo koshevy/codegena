@@ -50,8 +50,8 @@ index for a graph. It offers two methods:
 
 - `getSearchSuggestions(query?)` returns ordered `suggestions` and an
   `isTruncated` flag. With fewer than three query characters, it returns the
-  default suggestions. Otherwise, every query term must match; prefixes also
-  match.
+  default suggestions. Otherwise, every query term must match. MiniSearch
+  tokenizes the complete generated file text and supports prefixes of its tokens.
 - `getAutoSuggestion(query)` returns MiniSearch's best completion, or an empty
   string when there is none.
 

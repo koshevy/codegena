@@ -15,5 +15,6 @@ export type * from './has-if';
 export type * from './has-not';
 export type * from './has-numeric-value';
 export type * from './has-object-value';
+export type * from './has-property-access';
 export type * from './has-ref';
 export type * from './has-string-value';

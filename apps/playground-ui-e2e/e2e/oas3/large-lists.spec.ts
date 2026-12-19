@@ -1,7 +1,6 @@
-import { getStoryUrl } from '@codegena/util-e2e';
 import { expect, test } from '@playwright/test';
 
-const storyUrl = getStoryUrl('codegena-playground--git-hub-rest-api-with-persistence');
+import { openGitHubStory } from './github-story';
 
 test('shows editor and graph loading skeletons during the large conversion', async ({
   page,
@@ -30,10 +29,7 @@ test('shows editor and graph loading skeletons during the large conversion', asy
     });
   });
 
-  await page.goto(storyUrl);
-  await expect(page.getByRole('status', {
-    name: '5257 generated files in this specification',
-  })).toBeVisible({ timeout: 90_000 });
+  await openGitHubStory(page);
 
   await expect(page.locator('html')).toHaveAttribute('data-saw-source-skeleton', 'true');
   await expect(page.locator('html')).toHaveAttribute('data-saw-graph-skeleton', 'true');
@@ -48,10 +44,7 @@ test('keeps the large file list scrollable and selection stable', async ({
 }) => {
   test.setTimeout(120_000);
 
-  await page.goto(storyUrl);
-  await expect(page.getByRole('status', {
-    name: '5257 generated files in this specification',
-  })).toBeVisible({ timeout: 90_000 });
+  await openGitHubStory(page);
 
   await page.getByRole('button', { name: 'List', exact: true }).click();
 
@@ -110,10 +103,7 @@ test('expands a large-tree row with the keyboard without selecting it', async ({
 }) => {
   test.setTimeout(120_000);
 
-  await page.goto(storyUrl);
-  await expect(page.getByRole('status', {
-    name: '5257 generated files in this specification',
-  })).toBeVisible({ timeout: 90_000 });
+  await openGitHubStory(page);
   await page.getByRole('button', { name: 'List', exact: true }).click();
 
   const tree = page.getByRole('tree', { name: 'Generated files' });
@@ -131,10 +121,7 @@ test('expands a large-tree row with the keyboard without selecting it', async ({
 test('selects a virtual file leaf without an expand control', async ({ page }) => {
   test.setTimeout(120_000);
 
-  await page.goto(storyUrl);
-  await expect(page.getByRole('status', {
-    name: '5257 generated files in this specification',
-  })).toBeVisible({ timeout: 90_000 });
+  await openGitHubStory(page);
   await page.getByRole('button', { name: 'List', exact: true }).click();
 
   const tree = page.getByRole('tree', { name: 'Generated files' });
@@ -179,10 +166,7 @@ test('keeps a newly selected directory visible after scrolling the large tree', 
 }) => {
   test.setTimeout(120_000);
 
-  await page.goto(storyUrl);
-  await expect(page.getByRole('status', {
-    name: '5257 generated files in this specification',
-  })).toBeVisible({ timeout: 90_000 });
+  await openGitHubStory(page);
   await page.getByRole('button', { name: 'List', exact: true }).click();
 
   const tree = page.getByRole('tree', { name: 'Generated files' });

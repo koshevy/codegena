@@ -22,12 +22,14 @@ export const visitorRequestRecord: TypescriptParserVisitorFn = (props) => {
   ).filter((entry) => entry[1] !== undefined);
 
   const mediaTypes = contentEntries.map(([mediaType]) => mediaType);
+
   const contentCases = contentEntries.map(([key, node]) => ({
     key,
     type: getOas3TypeNode(
       node,
       getAnotherByTransitiveNode,
       transitiveNode,
+      'writeOnly',
     ),
   }));
 

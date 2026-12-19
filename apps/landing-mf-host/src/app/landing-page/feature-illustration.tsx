@@ -67,6 +67,7 @@ interface FeatureIllustrationProps {
   sceneRef: Ref<HTMLDivElement>;
   searchSource: GraphSearchSource;
   sectionProgress: MotionValue<number>;
+  shouldAnimateEntrance: boolean;
   terminalProgressPercent: number;
 }
 
@@ -85,6 +86,7 @@ export function FeatureIllustration({
   sceneRef,
   searchSource,
   sectionProgress,
+  shouldAnimateEntrance,
   terminalProgressPercent,
 }: FeatureIllustrationProps): ReactElement {
   const orbitAngle = useOrbitAngle();
@@ -93,7 +95,7 @@ export function FeatureIllustration({
   const shouldLimitEffects = useShouldLimitEffects();
   const nebulaRevealProgress = getBlobFullScaleSectionProgress();
   // Focusing a control inside the moving, clipped scene can scroll the page.
-  const [hasEntered, setHasEntered] = useState(false);
+  const [hasEntered, setHasEntered] = useState(!shouldAnimateEntrance);
 
   const handleEntranceComplete = useCallback((): void => {
     setHasEntered(true);
@@ -124,7 +126,9 @@ export function FeatureIllustration({
     case 2:
       illustrationKind = 'foldering';
       renderedContent = (
-        <FolderingIllustration scrollProgress={folderingProgress} />
+        <FolderingIllustration
+          scrollProgress={folderingProgress}
+        />
       );
       break;
     case 3:
@@ -172,7 +176,7 @@ export function FeatureIllustration({
     <FeatureIllustrationStyles
       aria-label="Feature illustration"
       data-illustration={illustrationKind}
-      initial={{ scale: 0.9, x: 100 }}
+      initial={shouldAnimateEntrance ? { scale: 0.9, x: 100 } : false}
       onAnimationComplete={handleEntranceComplete}
       ref={illustrationRef}
       role="group"

@@ -48,6 +48,7 @@ export class SchemaConvertorSomeOf extends SchemaConvertorAbstract<
     const inlineMixin = isNotSgnificantSchema(schemaMixin);
 
     const cachedItemPath = this.createUniqueIdByPath(this.path);
+
     const cachedItem = SchemaConvertorSomeOf.cachedTransitiveNodes.get(
       cachedItemPath,
     );
@@ -126,6 +127,22 @@ export class SchemaConvertorSomeOf extends SchemaConvertorAbstract<
 
     mutableTransitiveNode.mixin = mixin;
 
+    if (mutableTransitiveNode.type === 'intersection') {
+      const members = mutableTransitiveNode.referredTransitiveNodes ?? [];
+      const isReadOnly = mixin?.isReadOnly || members.some((member) => member.isReadOnly);
+
+      const isWriteOnly = mixin?.isWriteOnly
+        || members.some((member) => member.isWriteOnly);
+
+      if (isReadOnly) {
+        mutableTransitiveNode.isReadOnly = true;
+      }
+
+      if (isWriteOnly) {
+        mutableTransitiveNode.isWriteOnly = true;
+      }
+    }
+
     return mutableTransitiveNode;
   }
 
@@ -168,14 +185,6 @@ export class SchemaConvertorSomeOf extends SchemaConvertorAbstract<
     return this.createUnknownTransitiveNode({
       source: this.jsoncTree.getReconstructedJsonc(path),
     });
-  }
-
-  private createUniqueIdByPath(path: string[]): string {
-    return [
-      this.props.jsoncTree.getSourceFileId(),
-      '#',
-      ...path,
-    ].join('/');
   }
 
   private createCombinedTransitiveNode(

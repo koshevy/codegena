@@ -1,0 +1,231 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Pets API",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/pets": {
+      "post": {
+        "operationId": "savePet",
+        "parameters": [
+          {
+            "name": "session",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "writeOnly": true
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Pet"
+              }
+            },
+            "application/vnd.pets.preview+json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "name",
+                  "secret",
+                  "preview"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "readOnly": true
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "secret": {
+                    "type": "string",
+                    "writeOnly": true
+                  },
+                  "preview": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            },
+            "application/vnd.pets.read-only+json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisteredPet"
+              }
+            },
+            "application/vnd.pets.write-only+json": {
+              "schema": {
+                "$ref": "#/components/schemas/IntakePet"
+              }
+            },
+            "application/vnd.pets.unmarked+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ListedPet"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Saved pet",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Pet"
+                }
+              },
+              "application/vnd.pets.read-only+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegisteredPet"
+                }
+              },
+              "application/vnd.pets.write-only+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntakePet"
+                }
+              },
+              "application/vnd.pets.unmarked+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListedPet"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Previewed pet",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "name",
+                    "secret",
+                    "preview"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "readOnly": true
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "secret": {
+                      "type": "string",
+                      "writeOnly": true
+                    },
+                    "preview": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Pet": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/PetFields"
+          },
+          {
+            "type": "object",
+            "required": [
+              "name"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              }
+            }
+          }
+        ]
+      },
+      "PetFields": {
+        "type": "object",
+        "required": [
+          "id",
+          "secret"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "readOnly": true
+          },
+          "secret": {
+            "type": "string",
+            "writeOnly": true
+          }
+        }
+      },
+      "RegisteredPet": {
+        "type": "object",
+        "required": [
+          "name",
+          "id"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "readOnly": true
+          }
+        }
+      },
+      "IntakePet": {
+        "type": "object",
+        "required": [
+          "name",
+          "secret"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "secret": {
+            "type": "string",
+            "writeOnly": true
+          }
+        }
+      },
+      "ListedPet": {
+        "type": "object",
+        "required": [
+          "name",
+          "id",
+          "secret"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "secret": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

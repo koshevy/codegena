@@ -43,7 +43,7 @@ test('shows file and directory totals in Generated file details', async ({
 
   const allFiles = header.getByRole('status', {
     exact: true,
-    name: '72 generated files total',
+    name: '75 generated files total',
   });
 
   await expect(counts).toHaveCount(0);
@@ -77,11 +77,11 @@ test('shows file and directory totals in Generated file details', async ({
   await expect(counts).toHaveCount(1);
 
   await header.getByRole('button', { name: 'Show all' }).click();
-  await expect(allFiles).toHaveText('72');
+  await expect(allFiles).toHaveText('75');
   await expect(counts).toHaveCount(1);
 
   await allFiles.hover();
-  await expect(page.getByRole('tooltip', { name: '72 generated files total' }))
+  await expect(page.getByRole('tooltip', { name: '75 generated files total' }))
     .toBeVisible();
 });
 
@@ -91,6 +91,7 @@ async function expectCenteredDeclaration(
   declarationId: string,
 ): Promise<void> {
   const file = graphView.locator(`.react-flow__node[data-id="${fileId}"]`);
+
   const declaration = graphView.locator(
     `.react-flow__node[data-id="${declarationId}"]`,
   );
@@ -243,6 +244,7 @@ test('generated editors keep colors through scrolling', async ({
       element.querySelectorAll<HTMLElement>('.monaco-editor[data-uri]')
         .forEach((editor) => {
           const uri = editor.dataset['uri'];
+
           const hasText = Boolean(editor.querySelector('.view-lines')
             ?.textContent?.trim());
 
@@ -252,6 +254,7 @@ test('generated editors keep colors through scrolling', async ({
 
           const isPending = editor.closest('[aria-busy]')
             ?.getAttribute('aria-busy') === 'true';
+
           const hasSyntaxColor = Boolean(editor.querySelector(
             '.view-line span[class*="mtk"]:not(.mtk1)',
           ));

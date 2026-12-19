@@ -1,3 +1,4 @@
+import { transform } from 'motion';
 import {
   type MotionValue,
   useMotionValueEvent,
@@ -5,7 +6,7 @@ import {
   useScroll,
   useTransform,
 } from 'motion/react';
-import { type RefObject, useState } from 'react';
+import { type RefObject, useLayoutEffect, useState } from 'react';
 
 import { blobFullScale, getClosingBlobScale, mobileBlobFullScale } from './blob-growth';
 import {
@@ -23,6 +24,11 @@ import {
   peelEntranceScrollTop,
   promptReadyScrollTop,
 } from '../feature-story';
+
+const getMobileStoryProgress = transform(
+  mobileFeatureChapterStarts,
+  featureChapterStarts,
+);
 
 interface FeatureScrollState {
   activeStep: number;
@@ -108,8 +114,10 @@ export function useFeatureScroll(
     blobProgress,
     (progress) => getClosingBlobScale(progress, fullBlobScale),
   );
+
   const blobBackdropOpacity = useTransform(closingBlobScale, [3, fullBlobScale], [0, 1]);
   const folderingProgress = useTransform(storyProgress, getFolderingProgress);
+
   const isBlobCoveringScreen = useIsBlobCoveringScreen(
     isClosingSequence,
     closingBlobScale,
@@ -123,6 +131,29 @@ export function useFeatureScroll(
 
   useMotionValueEvent(storyStep, 'change', setActiveStep);
   useMotionValueEvent(terminalProgress, 'change', setTerminalProgressPercent);
+
+  useLayoutEffect(() => {
+    // ScrollRestoration applies the saved position before the route's layout effects.
+    const section = stageRef.current;
+
+    if (!section || window.scrollY === 0) {
+      return;
+    }
+
+    const { height, top } = section.getBoundingClientRect();
+    const travel = height - window.innerHeight;
+
+    if (travel <= 0) {
+      return;
+    }
+
+    const progress = Math.max(0, Math.min(1, -top / travel));
+    const restoredProgress = isNarrow ? getMobileStoryProgress(progress) : progress;
+
+    scrollProgress.set(progress);
+    storyStep.set(getActiveStep(restoredProgress));
+    terminalProgress.set(getTerminalProgressPercent(restoredProgress));
+  }, [isNarrow, scrollProgress, stageRef, storyStep, terminalProgress]);
 
   return {
     activeStep,

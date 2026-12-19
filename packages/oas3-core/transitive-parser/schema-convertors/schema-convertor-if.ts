@@ -30,6 +30,7 @@ export class SchemaConvertorIf extends SchemaConvertorAbstract<
     }
 
     const cachedItemPath = this.createUniqueIdByPath(this.path);
+
     const cachedItem = SchemaConvertorIf.cachedTransitiveNodes.get(
       cachedItemPath,
     );
@@ -114,13 +115,5 @@ export class SchemaConvertorIf extends SchemaConvertorAbstract<
     return this.createUnknownTransitiveNode({
       source: this.jsoncTree.getReconstructedJsonc(path),
     });
-  }
-
-  private createUniqueIdByPath(path: string[]): string {
-    return [
-      this.props.jsoncTree.getSourceFileId(),
-      '#',
-      ...path,
-    ].join('/');
   }
 }

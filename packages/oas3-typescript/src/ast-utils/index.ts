@@ -1,6 +1,7 @@
 export * from './are-types-simply-equal';
 export * from './compress-type-nodes';
 export * from './create-ast-to-string';
+export { createEmptyObjectType } from './create-empty-object-type';
 export * from './create-fallback-key-type';
 export * from './create-fallback-object-type';
 export * from './create-fallback-type';

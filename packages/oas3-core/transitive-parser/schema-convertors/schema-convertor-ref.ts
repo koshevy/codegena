@@ -78,6 +78,7 @@ export class SchemaConvertorRef extends SchemaConvertorAbstract<
       source: this.source,
       suggestedName: this.props.referredWithName,
     } as RefTransitiveNode;
+
     const refSuggestedName = localPath.at(-1);
 
     SchemaConvertorRef.cachedTransitiveNodes.set(
@@ -115,6 +116,15 @@ export class SchemaConvertorRef extends SchemaConvertorAbstract<
     refTransitiveNode ||= this.createFallbackTransitiveNode();
 
     mutableTransitiveNode.ref = refTransitiveNode;
+
+    if (refTransitiveNode.isReadOnly) {
+      mutableTransitiveNode.isReadOnly = true;
+    }
+
+    if (refTransitiveNode.isWriteOnly) {
+      mutableTransitiveNode.isWriteOnly = true;
+    }
+
     mutableTransitiveNode.mixin = this.processNestedSchema({
       absPath: this.path,
       extendedPart: {
@@ -164,14 +174,6 @@ export class SchemaConvertorRef extends SchemaConvertorAbstract<
       isRequired: true,
       source: this.source,
     });
-  }
-
-  private createUniqueIdByPath(path: string[]): string {
-    return [
-      this.props.jsoncTree.getSourceFileId(),
-      '#',
-      ...path,
-    ].join('/');
   }
 
   private mapDynamicRefToJsonPointer(

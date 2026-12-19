@@ -1,12 +1,10 @@
-import type {
-  AbstractTransitiveNodeAnnotations,
-  TransitiveNode,
-} from '@codegena/oas3-core/transitive-node';
+import type { TransitiveNode } from '@codegena/oas3-core/transitive-node';
+import { getInheritedAnnotations } from '@codegena/oas3-core/transitive-utils';
 
 export function createTsDocComment(
   transitiveNode: TransitiveNode,
 ): string | null {
-  const annotations = getInheritedAnnotations(transitiveNode, new Set());
+  const annotations = getInheritedAnnotations(transitiveNode);
   const comments = collectComments(transitiveNode);
   const sections: string[] = [];
   const titleTrimmed = annotations.title?.trim();
@@ -93,41 +91,6 @@ export function createTsDocComment(
     ...lines.map((line) => line ? ` * ${line}` : ' *'),
     ' ',
   ].join('\n');
-}
-
-function getInheritedAnnotations(
-  transitiveNode: TransitiveNode,
-  visited: Set<TransitiveNode>,
-): AbstractTransitiveNodeAnnotations {
-  if (visited.has(transitiveNode)) {
-    return {};
-  }
-
-  visited.add(transitiveNode);
-
-  const annotations: AbstractTransitiveNodeAnnotations = {
-    ...transitiveNode.annotations,
-  };
-
-  const referredNodes = [
-    ...transitiveNode.referredTransitiveNodes ?? [],
-    ...(transitiveNode.type === 'reference' ? [transitiveNode.ref] : []),
-  ];
-
-  for (const referredNode of referredNodes) {
-    if (referredNode.name || referredNode.suggestedName) {
-      continue;
-    }
-
-    const inherited = getInheritedAnnotations(referredNode, visited);
-
-    annotations.deprecated ??= inherited.deprecated;
-    annotations.title ??= inherited.title;
-    annotations.description ??= inherited.description;
-    annotations.examples ??= inherited.examples;
-  }
-
-  return annotations;
 }
 
 function collectComments(root: TransitiveNode): {

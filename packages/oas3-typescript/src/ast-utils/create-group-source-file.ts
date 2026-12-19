@@ -3,9 +3,14 @@ import {
   createSourceFile,
   factory,
   isDeclarationStatement,
+  isIdentifier,
   isImportDeclaration,
+  isNamedImports,
+  isTypeAliasDeclaration,
+  isTypeReferenceNode,
   ScriptKind,
   ScriptTarget,
+  type DeclarationStatement,
   type SourceFile,
   type Statement,
 } from 'typescript';
@@ -29,9 +34,18 @@ export function createGroupSourceFile(
 
   const documentedNodes = new Set<TransitiveNode>();
   const imports = surroundingStatements.filter(isImportDeclaration);
+
   const trailingStatements = surroundingStatements.filter((statement) => (
     !isImportDeclaration(statement)
   ));
+
+  const shadowsOmit = groupedItems.some(({ identifierName }) => identifierName === 'Omit')
+    || imports.some(({ importClause }) => {
+      const bindings = importClause?.namedBindings;
+
+      return bindings && isNamedImports(bindings)
+        && bindings.elements.some(({ name }) => name.text === 'Omit');
+    });
 
   const declarations = groupedItems.map((item) => {
     if (!isDeclarationStatement(item.ast)) {
@@ -52,7 +66,7 @@ export function createGroupSourceFile(
       throw new Error('A grouped TypeScript result must remain a declaration.');
     }
 
-    return declaration;
+    return shadowsOmit ? qualifyOmitUtility(declaration) : declaration;
   });
 
   return factory.updateSourceFile(sourceFile, [
@@ -61,4 +75,32 @@ export function createGroupSourceFile(
     ...declarations,
     ...trailingStatements,
   ]);
+}
+
+function qualifyOmitUtility(declaration: DeclarationStatement): DeclarationStatement {
+  if (!isTypeAliasDeclaration(declaration)
+    || !isTypeReferenceNode(declaration.type)
+    || !isIdentifier(declaration.type.typeName)
+    || declaration.type.typeName.text !== 'Omit'
+    || declaration.type.typeArguments?.length !== 2
+  ) {
+    return declaration;
+  }
+
+  const utility = factory.createQualifiedName(
+    factory.createIdentifier('globalThis'),
+    'Omit',
+  );
+
+  return factory.updateTypeAliasDeclaration(
+    declaration,
+    declaration.modifiers,
+    declaration.name,
+    declaration.typeParameters,
+    factory.updateTypeReferenceNode(
+      declaration.type,
+      utility,
+      declaration.type.typeArguments,
+    ),
+  );
 }

@@ -1,14 +1,17 @@
 import kebabCase from 'lodash/kebabCase';
 
+import { createPropertyOmission } from './create-property-omission';
 import {
   createUltimateObjectTypeDeclaration,
 } from './create-ultimate-object-type-declaration';
+import { omitInlineProperties } from './omit-inline-properties';
 import { createAstToString } from '../../ast-utils';
 import { createTypeIdentifierName } from '../../misc-utils';
 import { programmingLanguageInfo } from '../../programming-language-info';
 import type {
   TypescriptParserVisitorFn,
 } from '../../typescript-parser-visitor-fn';
+import { renderInlineStructureProjection } from '../some-of/render-inline-omission';
 
 export const visitorStructure: TypescriptParserVisitorFn = ({
   getAnotherByTransitiveNode,
@@ -21,6 +24,17 @@ export const visitorStructure: TypescriptParserVisitorFn = ({
     return null;
   }
 
+  const wrapped = createPropertyOmission(transitiveNode, {
+    getAnotherByTransitiveNode,
+    logger,
+  });
+
+  if (wrapped) {
+    return wrapped;
+  }
+
+  const structure = omitInlineProperties(transitiveNode);
+
   const name = createTypeIdentifierName({
     name: transitiveNode.name,
     suggestedName: suggestedName ?? transitiveNode.suggestedName,
@@ -29,13 +43,16 @@ export const visitorStructure: TypescriptParserVisitorFn = ({
     reserveName: !transitiveNode.isInline,
   });
 
-  const ast = createUltimateObjectTypeDeclaration({
+  const declarationProps = {
     getAnotherByTransitiveNode,
     logger,
     microContext,
     name,
-    transitiveNode,
-  });
+    transitiveNode: structure,
+  };
+
+  const ast = renderInlineStructureProjection(transitiveNode, structure, declarationProps)
+    ?? createUltimateObjectTypeDeclaration(declarationProps);
 
   const relativeFilePath = `${kebabCase(name)}.ts`;
   const toString = createAstToString(ast, relativeFilePath);

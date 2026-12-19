@@ -9,7 +9,10 @@ import {
   type Dependency,
 } from './can-share-dependency-variants';
 import { createDependencyPart } from './create-dependency-part';
-import { getUnconditionalDependencies } from './get-unconditional-dependencies';
+import {
+  excludeOmittedDependencies,
+  getUnconditionalDependencies,
+} from './get-unconditional-dependencies';
 import type {
   StructureTransitiveNode,
   TransitiveNode,
@@ -18,27 +21,24 @@ import type {
 import { dependentRequiredConstraintOption } from '../../transitive-utils';
 import {
   SchemaConvertorAbstract,
-  type SchemaConvertorHooks,
   type UnknownOptions,
 } from '../schema-convertor';
 
 export type SchemaConvertorDependentRequiredOptions = UnknownOptions;
 
-const defaultOptions: SchemaConvertorDependentRequiredOptions = {};
-
 export class SchemaConvertorDependentRequired extends SchemaConvertorAbstract<
   SchemaConvertorDependentRequiredOptions
 > {
-  private static cachedTransitiveNodes = new WeakMap<Node, UnionTransitiveNode>();
+  private static readonly variants = {
+    'schema': new WeakMap<Node, UnionTransitiveNode>(),
+    'requests': new WeakMap<Node, UnionTransitiveNode>(),
+    'response headers': new WeakMap<Node, UnionTransitiveNode>(),
+  };
 
   convert(): StructureTransitiveNode | UnionTransitiveNode | null {
     const schema = this.getDataAs('object');
-    const dependentRequired = this.jsoncTree.getData([
-      ...this.path,
-      'dependentRequired',
-    ]);
 
-    if (dependentRequired === undefined) {
+    if (!schema || !Object.hasOwn(schema, 'dependentRequired')) {
       return null;
     }
 
@@ -56,12 +56,13 @@ export class SchemaConvertorDependentRequired extends SchemaConvertorAbstract<
       return null;
     }
 
-    const cachedItem = SchemaConvertorDependentRequired.cachedTransitiveNodes.get(
-      this.source.node,
-    );
+    const context = this.props.headerContext ?? 'schema';
+    const cache = SchemaConvertorDependentRequired.variants[context];
+    const cacheKey = this.source.node;
+    const cached = cache.get(cacheKey);
 
-    if (cachedItem) {
-      return cachedItem;
+    if (cached) {
+      return cached;
     }
 
     const union: UnionTransitiveNode = {
@@ -72,7 +73,8 @@ export class SchemaConvertorDependentRequired extends SchemaConvertorAbstract<
       type: 'union',
     };
 
-    SchemaConvertorDependentRequired.cachedTransitiveNodes.set(this.source.node, union);
+    cache.set(cacheKey, union);
+    this.props.schemaConvertorHooks.onTransactionComplete(() => cache.delete(cacheKey));
 
     const original = this.processNestedSchema({
       absPath: this.path,
@@ -88,7 +90,7 @@ export class SchemaConvertorDependentRequired extends SchemaConvertorAbstract<
     });
 
     if (original?.type !== 'structure') {
-      SchemaConvertorDependentRequired.cachedTransitiveNodes.delete(this.source.node);
+      cache.delete(cacheKey);
       this.logger.warn(
         { node: this.source.node },
         'Ignored dependentRequired: nested conversion did not produce a structure.',
@@ -97,13 +99,17 @@ export class SchemaConvertorDependentRequired extends SchemaConvertorAbstract<
       return null;
     }
 
-    const required = getUnconditionalDependencies(original, schema.dependentRequired);
+    const retained = excludeOmittedDependencies(
+      schema.dependentRequired,
+      original.omittedPropertyNames,
+    );
+    const required = getUnconditionalDependencies(original, retained);
 
     if (required.length) {
       this.applyRequiredProperties(original, required);
     }
 
-    const dependencies = Object.entries(schema.dependentRequired).filter(([
+    const dependencies = Object.entries(retained).filter(([
       key,
       names,
     ]) => (
@@ -112,7 +118,7 @@ export class SchemaConvertorDependentRequired extends SchemaConvertorAbstract<
     ));
 
     if (!dependencies.length) {
-      SchemaConvertorDependentRequired.cachedTransitiveNodes.delete(this.source.node);
+      cache.delete(cacheKey);
       delete original.isExcludedFromResult;
       if (!required.length) {
         this.logger.warn(
@@ -144,14 +150,10 @@ export class SchemaConvertorDependentRequired extends SchemaConvertorAbstract<
   }
 
   getDefaultOptions(): SchemaConvertorDependentRequiredOptions {
-    return defaultOptions;
+    return {};
   }
 
-  registerHook(hooks: SchemaConvertorHooks): SchemaConvertorAbstract {
-    hooks.onTransactionComplete(() => {
-      SchemaConvertorDependentRequired.cachedTransitiveNodes = new WeakMap();
-    });
-
+  registerHook(): SchemaConvertorAbstract {
     return this;
   }
 

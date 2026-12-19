@@ -1,5 +1,23 @@
 import type { StructureTransitiveNode } from '../../transitive-node';
 
+/**
+ * Removed fields can neither trigger a dependency nor be required by one.
+ */
+export function excludeOmittedDependencies(
+  dependencies: Record<string, string[]>,
+  omittedNames?: readonly string[],
+): Record<string, string[]> {
+  if (!omittedNames?.length) {
+    return dependencies;
+  }
+
+  const omitted = new Set(omittedNames);
+
+  return Object.fromEntries(Object.entries(dependencies)
+    .filter(([name]) => !omitted.has(name))
+    .map(([name, targets]) => [name, targets.filter((key) => !omitted.has(key))]));
+}
+
 export function getUnconditionalDependencies(
   original: StructureTransitiveNode,
   dependencies: Record<string, string[]>,

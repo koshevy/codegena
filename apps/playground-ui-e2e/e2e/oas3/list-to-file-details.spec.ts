@@ -247,7 +247,7 @@ test('selecting a nested list directory reveals its direct files', async ({
   await expect(common).toBeInViewport();
 
   const firstFile = getFileCard(page, 'items/_common/field.ts');
-  const secondFile = getFileCard(page, 'items/_common/full-item.ts');
+  const secondFile = getFileCard(page, 'items/_common/full-item-read-only.ts');
   const details = page.locator('.GeneratedFileDetails__root');
 
   await expect(firstFile).toBeInViewport();
@@ -282,6 +282,7 @@ test('list warning reveal hides shortcut after Show all', async ({ page }) => {
   const warning = details.getByRole('article', {
     name: 'Warning: oas3-onepassword-connect.json:1526:21',
   }).filter({ hasText: 'Property "maximum"' });
+
   const warningShortcut = page.getByRole('button', {
     name: 'Scroll to warnings in generated file details',
   });

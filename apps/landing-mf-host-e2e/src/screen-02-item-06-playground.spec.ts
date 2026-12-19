@@ -1,9 +1,19 @@
+import type { Page } from '@playwright/test';
+
 import { expect, test } from '../fixtures';
 import { getExampleButton } from './embedded-playground';
 import {
   observeLandingDiagnostics,
   scrollSecondScreenTo,
 } from './landing-journey';
+
+const githubExample = {
+  label: 'Edge case for GitHub (5000+ declarations)',
+  query: 'PublicEvent',
+  result: /^PublicEvent\b/,
+  specUrl: '/specifications/github.json',
+  title: 'GitHub v3 REST API',
+};
 
 const examples = [
   {
@@ -20,16 +30,13 @@ const examples = [
     specUrl: '/specifications/one-password.json',
     title: '1Password Connect',
   },
-  {
-    label: 'Edge case for GitHub (5000+ declarations)',
-    query: 'PublicEvent',
-    result: /^PublicEvent\b/,
-    specUrl: '/specifications/github.json',
-    title: 'GitHub v3 REST API',
-  },
+  githubExample,
 ] as const;
 
-examples.forEach(({ label, query, result, specUrl, title }) => {
+function testExampleJourney(
+  { label, query, result, specUrl, title }: typeof examples[number],
+  prepareReturn?: (page: Page) => Promise<void>,
+): void {
   test(`02.06 — opens ${title} in the federated Playground`, async ({ page }) => {
     test.setTimeout(120_000);
 
@@ -39,6 +46,7 @@ examples.forEach(({ label, query, result, specUrl, title }) => {
     await scrollSecondScreenTo(page, 15.5 / 17);
 
     const landingUrl = page.url();
+    const landingScrollY = await page.evaluate(() => window.scrollY);
     const button = getExampleButton(page, label);
 
     const converted = page.waitForResponse((candidate) => {
@@ -108,10 +116,23 @@ examples.forEach(({ label, query, result, specUrl, title }) => {
     await expect(overlay).toBeVisible();
 
     await overlay.getByRole('button', { name: 'Open navigation menu' }).click();
+    await prepareReturn?.(page);
     await page.getByRole('link', { name: 'Return to landing', exact: true }).click();
+    await expect(page).toHaveURL(landingUrl);
     await expect(overlay).toHaveCount(0);
-    await expect(button).toBeVisible();
+    await expect(button).toBeInViewport({ timeout: 5_000 });
+    expect(await page.evaluate(() => window.scrollY)).toBe(landingScrollY);
     expectNoDiagnostics();
+  });
+}
+
+examples.forEach((example) => testExampleJourney(example));
+
+test.describe('GitHub return under 8× CPU throttling', { tag: '@desktop-menu' }, () => {
+  testExampleJourney(githubExample, async (page) => {
+    const session = await page.context().newCDPSession(page);
+
+    await session.send('Emulation.setCPUThrottlingRate', { rate: 8 });
   });
 });
 

@@ -130,6 +130,7 @@ export function ApplicationLayout({
       Cancel conversion
     </NavigationCancelStyles>
   );
+
   const renderedPendingPage = isPlayground
     ? <PlaygroundConvertingPlaceholder />
     : <RouteLoading label="Loading documentation" />;
@@ -161,7 +162,9 @@ export function ApplicationLayout({
     />
   );
   const renderedConstructionNotice = underConstructionDisclamerText && (
-    <UnderConstruction disclamerText={underConstructionDisclamerText}>
+    <UnderConstruction
+      disclamerText={underConstructionDisclamerText}
+    >
       {renderedCookieNotice}
     </UnderConstruction>
   );
@@ -174,9 +177,9 @@ export function ApplicationLayout({
       >
         {renderedConstructionNotice || renderedCookieNotice}
       </CookieNoticeSlot>
+      {renderedScrollRestoration}
       <Outlet context={outletContext} />
       {renderedLoading}
-      {renderedScrollRestoration}
     </>
   );
 }

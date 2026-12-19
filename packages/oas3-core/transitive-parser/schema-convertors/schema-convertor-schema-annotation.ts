@@ -1,7 +1,11 @@
+import { getAccessContext } from './oas3-utils';
+import { isOas3DocumentForConversion } from '../../oas3';
 import type {
   AbstractTransitiveNodeAnnotations,
   TransitiveNode,
 } from '../../transitive-node';
+import { getInheritedAnnotations, getPropertyAccessNotes } from '../../transitive-utils';
+import type { ActiveJsoncTree } from '../active-jsonc-tree';
 import {
   SchemaConvertorAbstract,
   type UnknownOptions,
@@ -23,6 +27,44 @@ const booleanAnnotations = [
   ['writeOnly', 'writeOnly'],
 ] as const;
 
+/**
+ * Appends access notes to the description of an extracted reusable OpenAPI property.
+ */
+export function appendPropertyAccessDescription(
+  property: TransitiveNode,
+  tree: ActiveJsoncTree,
+): void {
+  const { isReadOnly, isWriteOnly, annotations } = property;
+
+  if (!isReadOnly && !isWriteOnly) {
+    return;
+  }
+
+  const [root, section] = property.source.jsonPath;
+  const isReusableModel = root === 'components' && section === 'schemas';
+
+  if (!isReusableModel || !isOas3DocumentForConversion(tree.getData([]))) {
+    return;
+  }
+
+  const sourceDescription = annotations?.description
+    ?? getInheritedAnnotations(property).description;
+
+  const description = sourceDescription?.trim();
+  const existingSections = description?.split('\n\n') ?? [];
+
+  const notes = getPropertyAccessNotes(property).filter((note) => (
+    !existingSections.includes(note)
+  ));
+
+  if (notes.length) {
+    property.annotations = {
+      ...annotations,
+      description: [...(description ? [description] : []), ...notes].join('\n\n'),
+    };
+  }
+}
+
 export class SchemaConvertorSchemaAnnotation extends SchemaConvertorAbstract<
   SchemaConvertorSchemaAnnotationOptions
 > {
@@ -40,6 +82,10 @@ export class SchemaConvertorSchemaAnnotation extends SchemaConvertorAbstract<
     }
 
     const annotations = Object.fromEntries(annotationsByName);
+    const accessMarks = {
+      ...(annotations['readOnly'] === true && { isReadOnly: true }),
+      ...(annotations['writeOnly'] === true && { isWriteOnly: true }),
+    };
 
     const transitiveNode = this.processNestedSchema({
       absPath: this.path,
@@ -58,6 +104,7 @@ export class SchemaConvertorSchemaAnnotation extends SchemaConvertorAbstract<
       );
 
       return {
+        ...accessMarks,
         annotations,
         source: this.source,
         type: 'unknown',
@@ -65,6 +112,14 @@ export class SchemaConvertorSchemaAnnotation extends SchemaConvertorAbstract<
     }
 
     delete transitiveNode.isExcludedFromResult;
+    if (accessMarks.isReadOnly) {
+      transitiveNode.isReadOnly = true;
+    }
+
+    if (accessMarks.isWriteOnly) {
+      transitiveNode.isWriteOnly = true;
+    }
+
     transitiveNode.annotations = {
       ...transitiveNode.annotations,
       ...annotations,
@@ -108,11 +163,19 @@ export class SchemaConvertorSchemaAnnotation extends SchemaConvertorAbstract<
     for (const [schemaKey, annotationKey] of booleanAnnotations) {
       const value = schema[schemaKey];
 
-      if (typeof value === 'boolean') {
-        annotations.set(annotationKey, value);
+      if (typeof value !== 'boolean') {
+        if (value !== undefined) {
+          this.warnInvalidAnnotation(schemaKey);
+        }
+
+        continue;
       }
-      else if (value !== undefined) {
-        this.warnInvalidAnnotation(schemaKey);
+
+      const isDirectAccess = schemaKey !== 'deprecated'
+        && (this.props.headerContext ?? getAccessContext(this.jsoncTree, this.path));
+
+      if (!isDirectAccess) {
+        annotations.set(annotationKey, value);
       }
     }
 

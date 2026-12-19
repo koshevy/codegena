@@ -1,16 +1,30 @@
+import { createTestingLogger } from '@codegena/oas3-core/logger';
+import { extractTransitiveNodesFromSchema } from '@codegena/oas3-core/transitive-parser';
+import {
+  UltimateParser,
+  type UltimateParserVisitorResultGroup,
+} from '@codegena/oas3-core/ultimate-parser';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, posix } from 'node:path';
 import {
   createProgram,
+  createSourceFile,
   flattenDiagnosticMessageText,
+  getJSDocCommentsAndTags,
   getPreEmitDiagnostics,
+  getTextOfJSDocComment,
+  isInterfaceDeclaration,
+  isJSDoc,
+  isPropertySignature,
+  type JSDoc,
   ModuleKind,
   ModuleResolutionKind,
   ScriptTarget,
 } from 'typescript';
 
 import { jsonSchemaToTypescript } from '../../json-schema-to-typescript';
+import { TypescriptParserVisitor } from '../../typescript-parser-visitor';
 import type {
   TypescriptParserVisitorResult,
 } from '../../typescript-parser-visitor-result';
@@ -47,6 +61,20 @@ const operationBreadcrumbsFixturePath = join(
   '../__fixtures__/oas3-operation-breadcrumbs.json',
 );
 
+const accessFixturePath = join(
+  __dirname,
+  '../__fixtures__/oas3-access-declarations.json',
+);
+
+const accessMemberNames = [
+  'PathParametersSaveItem',
+  'QueryParametersSaveItem',
+  'RequestSaveItem',
+  'RequestHeadersSaveItem',
+  'ResponseSaveItem',
+  'ResponseHeadersSaveItem',
+];
+
 async function renderDeclaration(
   items: TypescriptParserVisitorResult[],
   name: string,
@@ -62,7 +90,802 @@ async function renderDeclaration(
   return item.toString();
 }
 
+async function expectCompiles(
+  groups: UltimateParserVisitorResultGroup[],
+  usageSource: string,
+): Promise<void> {
+  const outputDirectory = mkdtempSync(join(tmpdir(), 'codegena-oas3-'));
+
+  try {
+    const fileNames = await Promise.all(groups.map(async (group) => {
+      const fileName = join(outputDirectory, group.fileName);
+
+      mkdirSync(dirname(fileName), { recursive: true });
+      writeFileSync(fileName, await group.toString());
+
+      return fileName;
+    }));
+
+    const usageFileName = join(outputDirectory, 'usage.ts');
+
+    writeFileSync(usageFileName, usageSource);
+
+    const program = createProgram([...fileNames, usageFileName], {
+      module: ModuleKind.ESNext,
+      moduleResolution: ModuleResolutionKind.Bundler,
+      noEmit: true,
+      skipLibCheck: true,
+      strict: true,
+      target: ScriptTarget.ES2022,
+      verbatimModuleSyntax: true,
+    });
+
+    const diagnostics = getPreEmitDiagnostics(program)
+      .map(({ messageText }) => (
+        flattenDiagnosticMessageText(messageText, '\n')
+      ));
+
+    expect(diagnostics).toEqual([]);
+  }
+  finally {
+    rmSync(outputDirectory, { force: true, recursive: true });
+  }
+}
+
 describe('OpenAPI visitors', () => {
+  it.each(['singleFile', 'separateFiles'] as const)(
+    'keeps HTTP type names and omits incompatible inline fields in %s mode',
+    async (mode) => {
+      const groups = await jsonSchemaToTypescript({
+        mode,
+        srcFilePath: accessFixturePath,
+      });
+      const items = groups.flatMap(({ groupedItems }) => groupedItems);
+
+      const operationPrefix = /^(?:PathParameters|QueryParameters|Request|Response)/;
+      const operationNames = items.flatMap(({ identifierName }) => (
+        identifierName && operationPrefix.test(identifierName)
+          ? [identifierName]
+          : []
+      ));
+
+      expect(operationNames.toSorted()).toEqual(accessMemberNames.toSorted());
+
+      const request = await renderDeclaration(items, 'RequestSaveItem');
+      const response = await renderDeclaration(items, 'ResponseSaveItem');
+      const query = await renderDeclaration(items, 'QueryParametersSaveItem');
+      const requestHeaders = await renderDeclaration(items, 'RequestHeadersSaveItem');
+      const responseHeaders = await renderDeclaration(items, 'ResponseHeadersSaveItem');
+
+      expect(request).toContain('ItemRecordWriteOnly');
+      expect(request).toContain('token: string;');
+      expect(request).not.toMatch(/\bserverId\??:/);
+      expect(response).toContain('ItemRecordReadOnly');
+      expect(response).toContain('serverId: string;');
+      expect(response).not.toMatch(/\btoken\??:/);
+      expect(query).toContain('cursor?: string;');
+      expect(query).not.toContain('serverCursor');
+      expect(requestHeaders).toContain('"X-Client"?: string;');
+      expect(requestHeaders).not.toContain('X-Server');
+      expect(responseHeaders).toContain('"X-Result"?: string;');
+      expect(responseHeaders).toContain('"X-Trace"?: TraceId;');
+      expect(responseHeaders).not.toContain('X-Internal');
+      expect(responseHeaders).not.toContain('OpenAPI response variants omit it.');
+    },
+  );
+
+  it('resolves each operation member once and tracks its dependencies in order', () => {
+    const logger = createTestingLogger([]);
+
+    const nodes = extractTransitiveNodesFromSchema({
+      logger,
+      srcFilePath: accessFixturePath,
+    });
+    const operation = nodes.find((node) => node.type === 'entrypointRecord');
+
+    if (!operation) {
+      throw new Error('Expected the saveItem operation.');
+    }
+
+    const visitor = new TypescriptParserVisitor();
+    const parser = new UltimateParser([visitor], logger);
+    const render = jest.spyOn(parser, 'renderTransitiveNodeWithoutImports');
+    const group = parser.renderAllTransitiveNodesInSingleFile(visitor, [operation]);
+
+    const resolved = render.mock.calls.flatMap(([, node]) => (
+      node.suggestedName && accessMemberNames.includes(node.suggestedName)
+        ? [node.suggestedName]
+        : []
+    ));
+
+    const dependencies = group.groupedItems[0].dependencies?.map((dependency) => (
+      typeof dependency === 'function' ? 'deferred' : dependency.identifierName
+    ));
+
+    expect(resolved).toEqual(accessMemberNames);
+    expect(dependencies).toEqual([
+      'ItemRecordWriteOnly',
+      'ItemRecord',
+      'TraceId',
+      'ItemRecordReadOnly',
+      ...accessMemberNames,
+    ]);
+  });
+
+  it('adds access notes to reusable fields with and without descriptions', async () => {
+    const groups = await jsonSchemaToTypescript({
+      mode: 'singleFile',
+      srcFilePath: accessFixturePath,
+    });
+
+    const output = await groups[0].toString();
+    const sourceFile = createSourceFile('output.ts', output, ScriptTarget.Latest, true);
+
+    const model = sourceFile.statements.filter(isInterfaceDeclaration)
+      .find(({ name }) => name.text === 'ItemRecord');
+
+    const fields = model?.members.filter(isPropertySignature) ?? [];
+
+    const fieldDoc = (name: string): JSDoc | undefined => {
+      const field = fields.find((member) => member.name.getText(sourceFile) === name);
+
+      return field ? getJSDocCommentsAndTags(field).find(isJSDoc) : undefined;
+    };
+
+    const fieldDescription = (name: string): string | undefined => (
+      getTextOfJSDocComment(fieldDoc(name)?.comment)?.replaceAll(/\s+/g, ' ')
+    );
+
+    const readOnlyNote = [
+      'The schema marks this field `readOnly`.',
+      'OpenAPI response variants omit it.',
+    ].join(' ');
+
+    const writeOnlyNote = [
+      'The schema marks this field `writeOnly`.',
+      'OpenAPI request variants omit it.',
+    ].join(' ');
+
+    expect(fieldDescription('id')).toBe(`The stable item identifier. ${readOnlyNote}`);
+    expect(fieldDescription('version')).toBe(readOnlyNote);
+    expect(fieldDescription('token')).toBe(`A one-time token. ${writeOnlyNote}`);
+    expect(fieldDescription('secret')).toBe(writeOnlyNote);
+    expect(fieldDescription('trace')).toBe(readOnlyNote);
+
+    const privateRemarks = fieldDoc('token')?.tags?.find(({ tagName }) => (
+      tagName.text === 'privateRemarks'
+    ));
+
+    expect(getTextOfJSDocComment(privateRemarks?.comment))
+      .toBe('Rotate this token after use.');
+  });
+
+  it.each([
+    [true, false],
+    [false, true],
+    [true, true],
+    [false, false],
+  ])('projects a component with read-only %s and write-only %s marks', async (
+    readOnly,
+    writeOnly,
+  ) => {
+    const content = {
+      'application/json': { schema: { $ref: '#/components/schemas/Pet' } },
+    };
+
+    const groups = await jsonSchemaToTypescript({
+      jsoncTextData: JSON.stringify({
+        openapi: '3.0.3',
+        info: { title: 'Pets API', version: '1.0.0' },
+        paths: {
+          '/pets': {
+            post: {
+              operationId: 'savePet',
+              requestBody: { content },
+              responses: {
+                '200': { description: 'Saved pet', content },
+                '201': { description: 'Created pet', content },
+              },
+            },
+          },
+        },
+        components: {
+          schemas: {
+            Pet: {
+              type: 'object',
+              properties: {
+                id: { type: 'string', readOnly },
+                tag: { type: 'string', readOnly },
+                secret: { type: 'string', writeOnly },
+                name: { type: 'string' },
+              },
+            },
+          },
+        },
+      }),
+      mode: 'separateFiles',
+      srcFileId: 'pets.json',
+    });
+
+    const items = groups.flatMap(({ groupedItems }) => groupedItems);
+    const aliasNames = items.map(({ identifierName }) => identifierName);
+
+    expect(aliasNames.filter((name) => name === 'PetReadOnly'))
+      .toHaveLength(Number(readOnly));
+    expect(aliasNames.filter((name) => name === 'PetWriteOnly'))
+      .toHaveLength(Number(writeOnly));
+
+    if (readOnly) {
+      expect(await renderDeclaration(items, 'PetReadOnly'))
+        .toBe('export type PetReadOnly = Omit<Pet, "id" | "tag">;');
+    }
+
+    if (writeOnly) {
+      expect(await renderDeclaration(items, 'PetWriteOnly'))
+        .toBe('export type PetWriteOnly = Omit<Pet, "secret">;');
+    }
+
+    expect(await renderDeclaration(items, 'RequestSavePet'))
+      .toMatch(writeOnly ? /\? PetWriteOnly\b/ : /\? Pet\b/);
+    expect(await renderDeclaration(items, 'ResponseSavePet'))
+      .toMatch(readOnly ? /\? PetReadOnly\b/ : /\? Pet\b/);
+
+    const pet = groups.find(({ groupedItems }) => groupedItems.some(
+      ({ identifierName }) => identifierName === 'Pet',
+    ));
+
+    expect(pet).toBeDefined();
+
+    const projections = groups.filter(({ groupedItems }) => groupedItems.some(
+      ({ identifierName }) => identifierName === 'PetReadOnly'
+        || identifierName === 'PetWriteOnly',
+    ));
+
+    projections.forEach((group) => {
+      expect(group.relatedGroups).toContain(pet);
+    });
+  });
+
+  it.each(['object', 'intersection', 'reference mixin'] as const)(
+    'omits fields directly in an inline %s',
+    async (composition) => {
+      const schema = {
+        type: 'object',
+        properties: {
+          serverId: { type: 'string', readOnly: true },
+          secret: { type: 'string', writeOnly: true },
+          name: { type: 'string' },
+        },
+      };
+
+      const inlineSchemas = {
+        'object': schema,
+        'intersection': {
+          allOf: [
+            { $ref: '#/components/schemas/Pet' },
+            { type: 'object', required: ['serverId', 'secret'] },
+          ],
+        },
+        'reference mixin': {
+          $ref: '#/components/schemas/Pet',
+          type: 'object',
+          properties: { name: { type: 'string' } },
+        },
+      };
+
+      const content = { 'application/json': { schema: inlineSchemas[composition] } };
+
+      const groups = await jsonSchemaToTypescript({
+        jsoncTextData: JSON.stringify({
+          openapi: composition === 'reference mixin' ? '3.1.0' : '3.0.3',
+          info: { title: 'Pets API', version: '1.0.0' },
+          paths: {
+            '/pets': {
+              post: {
+                operationId: 'savePet',
+                parameters: [{
+                  name: 'token',
+                  in: 'query',
+                  schema: { type: 'string', writeOnly: true },
+                }, {
+                  name: 'offset',
+                  in: 'query',
+                  schema: { type: 'integer' },
+                }],
+                requestBody: { content },
+                responses: { '200': { description: 'Saved pet', content } },
+              },
+            },
+          },
+          ...(composition !== 'object' && {
+            components: {
+              schemas: {
+                BasePet: schema,
+                Pet: {
+                  allOf: [
+                    { $ref: '#/components/schemas/BasePet' },
+                    { type: 'object', properties: { extra: { type: 'string' } } },
+                  ],
+                },
+              },
+            },
+          }),
+        }),
+        mode: 'singleFile',
+        srcFileId: 'pets.json',
+      });
+
+      const { groupedItems } = groups[0];
+      const request = await renderDeclaration(groupedItems, 'RequestSavePet');
+      const response = await renderDeclaration(groupedItems, 'ResponseSavePet');
+      const query = await renderDeclaration(groupedItems, 'QueryParametersSavePet');
+
+      const inputField = composition === 'object' ? 'secret' : 'serverId';
+      const outputField = composition === 'object' ? 'serverId' : 'secret';
+
+      expect(request).toContain(`${inputField}?: string;`);
+      expect(request).not.toMatch(new RegExp(String.raw`\b${outputField}\??:`));
+      expect(request).toContain('name?: string;');
+      expect(response).toContain(`${outputField}?: string;`);
+      expect(response).not.toMatch(new RegExp(String.raw`\b${inputField}\??:`));
+      expect(response).toContain('name?: string;');
+      expect(query).toBe([
+        'export interface QueryParametersSavePet {',
+        '    token?: string;',
+        '    offset?: number;',
+        '}',
+      ].join('\n'));
+      expect(groupedItems.map(({ identifierName }) => identifierName))
+        .not.toContain('QueryParametersSavePetWriteOnly');
+    },
+  );
+
+  it.each([
+    {
+      scenario: 'an inline reference with a direct omission',
+      schema: {
+        $ref: '#/components/schemas/Base',
+        type: 'object',
+        properties: {
+          id: { type: 'string', readOnly: true },
+          extra: { type: 'string' },
+        },
+      },
+      expected: ['{', '    extra?: string;', '    name: string;', '}'].join('\n'),
+    },
+    {
+      scenario: 'an inline reference with an omitted override as its only property',
+      schema: {
+        $ref: '#/components/schemas/Base',
+        type: 'object',
+        properties: { id: { type: 'string', readOnly: true } },
+      },
+      expected: ['{', '    name: string;', '}'].join('\n'),
+    },
+    {
+      scenario: 'a required field redeclared alongside an inherited omission',
+      schema: {
+        $ref: '#/components/schemas/Secret',
+        type: 'object',
+        properties: { name: { type: 'string' } },
+      },
+      expected: ['{', '    name: string;', '}'].join('\n'),
+    },
+    {
+      scenario: 'a terminal reference whose only property is omitted',
+      schema: {
+        $ref: '#/components/schemas/Token',
+        type: 'object',
+        required: ['token'],
+      },
+      expected: ['{', '    [key: string]: never;', '}'].join('\n'),
+    },
+    {
+      scenario: 'a terminal allOf with only an omitted reference',
+      schema: { allOf: [{ $ref: '#/components/schemas/Token' }] },
+      expected: ['{', '    [key: string]: never;', '}'].join('\n'),
+    },
+    {
+      scenario: 'an omitted reference alongside a required sibling',
+      schema: {
+        allOf: [
+          { $ref: '#/components/schemas/Token' },
+          {
+            type: 'object',
+            properties: { name: { type: 'string' } },
+            required: ['name'],
+          },
+        ],
+      },
+      expected: ['{} & {', '    name: string;', '}'].join('\n'),
+    },
+    {
+      scenario: 'an empty outer mixin with a named allOf base',
+      schema: {
+        type: 'object',
+        properties: { token: { type: 'string', readOnly: true } },
+        allOf: [{ $ref: '#/components/schemas/Base' }],
+      },
+      expected: 'Base',
+    },
+  ])('preserves unaffected request fields in $scenario', async ({ schema, expected }) => {
+    const groups = await jsonSchemaToTypescript({
+      jsoncTextData: JSON.stringify({
+        openapi: '3.1.0',
+        info: { title: 'Pets API', version: '1.0.0' },
+        paths: {
+          '/pets': {
+            post: {
+              operationId: 'savePet',
+              requestBody: { content: { 'application/json': { schema } } },
+              responses: { 204: { description: 'Saved pet' } },
+            },
+          },
+        },
+        components: {
+          schemas: {
+            Base: {
+              type: 'object',
+              required: ['name'],
+              properties: { id: { type: 'string' }, name: { type: 'string' } },
+            },
+            Token: {
+              type: 'object',
+              properties: { token: { type: 'string', writeOnly: true } },
+            },
+            Secret: {
+              type: 'object',
+              required: ['name'],
+              properties: {
+                name: { type: 'string' },
+                token: { type: 'string', writeOnly: true },
+              },
+            },
+          },
+        },
+      }),
+      mode: 'singleFile',
+      srcFileId: 'pets.json',
+    });
+
+    const request = await renderDeclaration(groups[0].groupedItems, 'RequestSavePet');
+
+    expect(request).toBe([
+      'export type RequestSavePet<TContentType extends "application/json"',
+      '= "application/json"> = TContentType extends "application/json"',
+      `? ${expected} : never;`,
+    ].join(' '));
+  });
+
+  it.each(['structure', 'intersection'] as const)(
+    'keeps an untouched named %s as a dependency in an inline projection',
+    async (kind) => {
+      const schema = {
+        allOf: [
+          {
+            $ref: '#/components/schemas/Pet',
+            type: 'object',
+            properties: { serverId: { type: 'string', readOnly: true } },
+          },
+          { type: 'object', properties: { name: { type: 'string' } }, required: ['name'] },
+        ],
+      };
+
+      const groups = await jsonSchemaToTypescript({
+        jsoncTextData: JSON.stringify({
+          openapi: '3.1.0',
+          info: { title: 'Pets API', version: '1.0.0' },
+          paths: {
+            '/pets': {
+              post: {
+                operationId: 'savePet',
+                requestBody: { content: { 'application/json': { schema } } },
+                responses: { 204: { description: 'Saved pet' } },
+              },
+            },
+          },
+          components: {
+            schemas: {
+              Pet: {
+                allOf: [
+                  { $ref: '#/components/schemas/Identified' },
+                  { $ref: '#/components/schemas/Tagged' },
+                ],
+              },
+              Identified: {
+                type: 'object',
+                properties: {
+                  serverId: { type: 'string' },
+                  alias: { type: 'string' },
+                },
+              },
+              TagLabel: {
+                type: 'object',
+                properties: { tag: { type: 'string' } },
+              },
+              Tagged: kind === 'structure'
+                ? { type: 'object', properties: { tag: { type: 'string' } } }
+                : { allOf: [
+                    { $ref: '#/components/schemas/TagLabel' },
+                    { type: 'object', properties: { active: { type: 'boolean' } } },
+                  ] },
+            },
+          },
+        }),
+        mode: 'separateFiles',
+        srcFileId: 'pets.json',
+      });
+
+      const request = groups.find(({ fileName }) => fileName === 'save-pet/request-save-pet.ts');
+      const tagged = groups.find(({ fileName }) => fileName === 'save-pet/tagged.ts');
+
+      expect(tagged).toBeDefined();
+      expect(request?.relatedGroups).toContain(tagged);
+
+      const requestSource = await request?.toString();
+
+      expect(requestSource).toContain(`import type { Tagged } from './tagged';`);
+      expect(requestSource).toMatch(/&\s*Tagged\b/);
+      expect(requestSource).toContain('alias?: string;');
+      expect(requestSource).toContain('name: string;');
+      expect(requestSource).not.toContain('serverId');
+      expect(requestSource).not.toContain('tag?:');
+      await expectCompiles(groups, [
+        `import type { RequestSavePet } from './save-pet/request-save-pet';`,
+        'const request: RequestSavePet = { name: "Pet", tag: "adopted" };',
+        'export const selectedTag = request.tag;',
+      ].join('\n'));
+    },
+  );
+
+  it.each(['singleFile', 'separateFiles'] as const)(
+    'uses the global utility when a component shadows Omit in %s mode',
+    async (mode) => {
+      const model = {
+        type: 'object',
+        properties: {
+          id: { type: 'string', readOnly: true },
+          name: { type: 'string' },
+        },
+      };
+
+      const groups = await jsonSchemaToTypescript({
+        jsoncTextData: JSON.stringify({
+          openapi: '3.1.0',
+          info: { title: 'Pets API', version: '1.0.0' },
+          paths: {
+            '/pets': {
+              get: {
+                operationId: 'getPet',
+                responses: {
+                  '200': {
+                    description: 'Pet',
+                    content: {
+                      'application/json': {
+                        schema: { $ref: '#/components/schemas/Pet' },
+                      },
+                      'text/json': { schema: { $ref: '#/components/schemas/Omit' } },
+                    },
+                  },
+                },
+              },
+            },
+          },
+          components: { schemas: { Pet: model, Omit: model } },
+        }),
+        mode,
+        srcFileId: 'pets.json',
+      });
+
+      const files = await Promise.all(groups.map((group) => group.toString()));
+      const output = files.join('\n');
+      const utility = mode === 'singleFile' ? 'globalThis.Omit' : 'Omit';
+
+      expect(output).toContain('export interface Omit {');
+      expect(output).toContain(
+        `export type OmitReadOnly = globalThis.Omit<Omit, 'id'>;`,
+      );
+      expect(output).toContain(
+        `export type PetReadOnly = ${utility}<Pet, 'id'>;`,
+      );
+    },
+  );
+
+  it.each(['singleFile', 'separateFiles'] as const)(
+    'compiles empty and composed requests alongside a Record model in %s mode',
+    async (mode) => {
+      const record = { $ref: '#/components/schemas/Record' };
+
+      const omittedId = {
+        type: 'object',
+        properties: { id: { type: 'string', readOnly: true } },
+      };
+
+      const composed = {
+        allOf: [
+          { ...record, ...omittedId },
+          {
+            type: 'object',
+            required: ['name'],
+            properties: { name: { type: 'string' } },
+          },
+        ],
+      };
+
+      const content = {
+        'application/json': { schema: omittedId },
+        'application/record+json': { schema: record },
+        'application/composed+json': { schema: composed },
+      };
+
+      const groups = await jsonSchemaToTypescript({
+        jsoncTextData: JSON.stringify({
+          openapi: '3.1.0',
+          info: { title: 'Pets API', version: '1.0.0' },
+          paths: {
+            '/pets': {
+              post: {
+                operationId: 'savePet',
+                requestBody: { content },
+                responses: { 204: { description: 'Saved pet' } },
+              },
+            },
+          },
+          components: {
+            schemas: {
+              Record: {
+                type: 'object',
+                required: ['id'],
+                properties: { id: { type: 'string' } },
+              },
+            },
+          },
+        }),
+        mode,
+        srcFileId: 'pets.json',
+      });
+
+      const modulePath = mode === 'singleFile'
+        ? './types'
+        : './save-pet/request-save-pet';
+
+      await expectCompiles(groups, `import type { RequestSavePet } from '${modulePath}';
+
+type Empty = RequestSavePet<'application/json'>;
+type Named = RequestSavePet<'application/record+json'>;
+type Composed = RequestSavePet<'application/composed+json'>;
+
+const empty: Empty = {};
+const record: Named = { id: '1' };
+const composed: Composed = { name: 'Rex' };
+
+type Reject<T extends false> = T;
+type NoId = Reject<{ id: string } extends Empty ? true : false>;
+type NoText = Reject<string extends Empty ? true : false>;
+type NoInheritedId = Reject<'id' extends keyof Composed ? true : false>;
+type NameRequired = Reject<{} extends Composed ? true : false>;`);
+    },
+  );
+
+  it('keeps OpenAPI access notes out of standalone JSON Schema', async () => {
+    const groups = await jsonSchemaToTypescript({
+      jsoncTextData: JSON.stringify({
+        type: 'object',
+        properties: {
+          id: { type: 'string', readOnly: true },
+          token: { type: 'string', writeOnly: true },
+        },
+      }),
+      mode: 'singleFile',
+      srcFileId: 'pet.json',
+    });
+
+    expect(await groups[0].toString()).toBe([
+      'export interface Pet {',
+      '  id?: string;',
+      '  token?: string;',
+      '}',
+    ].join('\n'));
+  });
+
+  it('keeps an omitted input field out of a sibling allOf requirement', async () => {
+    const schema = {
+      allOf: [
+        {
+          type: 'object',
+          properties: { id: { type: 'string', readOnly: true } },
+        },
+        {
+          type: 'object',
+          required: ['id', 'name'],
+          properties: { name: { type: 'string' } },
+        },
+      ],
+    };
+
+    const groups = await jsonSchemaToTypescript({
+      jsoncTextData: JSON.stringify({
+        openapi: '3.0.3',
+        info: { title: 'Pets API', version: '1.0.0' },
+        paths: {
+          '/pets': {
+            post: {
+              operationId: 'savePet',
+              requestBody: { content: { 'application/json': { schema } } },
+              responses: { 204: { description: 'Saved pet' } },
+            },
+          },
+        },
+      }),
+      mode: 'singleFile',
+      srcFileId: 'pets.json',
+    });
+
+    const request = await renderDeclaration(groups[0].groupedItems, 'RequestSavePet');
+
+    expect(request).toContain('name: string;');
+    expect(request).not.toMatch(/\bid\??:/);
+    expect(request).not.toContain('[key: string]: never;');
+  });
+
+  it.each([false, true])('omits inherited fields with a reference mixin of %s', async (
+    hasMixin,
+  ) => {
+    const content = {
+      'application/json': { schema: { $ref: '#/components/schemas/Pet' } },
+    };
+
+    const pet = hasMixin
+      ? {
+          $ref: '#/components/schemas/BasePet',
+          type: 'object',
+          properties: { name: { type: 'string' } },
+        }
+      : {
+          allOf: [
+            { $ref: '#/components/schemas/BasePet' },
+            { type: 'object', properties: { name: { type: 'string' } } },
+          ],
+        };
+
+    const groups = await jsonSchemaToTypescript({
+      jsoncTextData: JSON.stringify({
+        openapi: hasMixin ? '3.1.0' : '3.0.3',
+        info: { title: 'Pets API', version: '1.0.0' },
+        paths: {
+          '/pets': {
+            post: {
+              operationId: 'savePet',
+              requestBody: { content },
+              responses: { '200': { description: 'Saved pet', content } },
+            },
+          },
+        },
+        components: {
+          schemas: {
+            Pet: pet,
+            BasePet: {
+              type: 'object',
+              properties: {
+                id: { type: 'string', readOnly: true },
+                secret: { type: 'string', writeOnly: true },
+              },
+            },
+          },
+        },
+      }),
+      mode: 'singleFile',
+      srcFileId: 'pets.json',
+    });
+
+    const { groupedItems } = groups[0];
+
+    expect(await renderDeclaration(groupedItems, 'PetReadOnly'))
+      .toBe('export type PetReadOnly = Omit<Pet, "id">;');
+    expect(await renderDeclaration(groupedItems, 'PetWriteOnly'))
+      .toBe('export type PetWriteOnly = Omit<Pet, "secret">;');
+  });
+
   it.each([
     ['3.0.3', 'null | string'],
     ['3.1.0', 'string'],
@@ -1010,21 +1833,7 @@ export type {
   PathParametersInventoryGetItem,
 } from './path-parameters-inventory-get-item';`);
 
-    const outputDirectory = mkdtempSync(join(tmpdir(), 'codegena-oas3-'));
-
-    try {
-      const fileNames = await Promise.all(groups.map(async (group) => {
-        const fileName = join(outputDirectory, group.fileName);
-
-        mkdirSync(dirname(fileName), { recursive: true });
-        writeFileSync(fileName, await group.toString());
-
-        return fileName;
-      }));
-
-      const usageFileName = join(outputDirectory, 'usage.ts');
-
-      const usageSource = `import type InventoryService from './index';
+    const usageSource = `import type InventoryService from './index';
 import type { RequestInventoryCreateItem } from './catalog/create-item/request-inventory-create-item';
 import type { ResponseInventoryGetItem } from './catalog/get-item/response-inventory-get-item';
 
@@ -1050,28 +1859,7 @@ const invalid: RequestInventoryCreateItem<'text/plain'> = jsonRequest;
 
 void [textRequest, notFound, found, missingHeaders, item, problem, invalid];`;
 
-      writeFileSync(usageFileName, usageSource);
-
-      const program = createProgram([...fileNames, usageFileName], {
-        module: ModuleKind.ESNext,
-        moduleResolution: ModuleResolutionKind.Bundler,
-        noEmit: true,
-        skipLibCheck: true,
-        strict: true,
-        target: ScriptTarget.ES2022,
-        verbatimModuleSyntax: true,
-      });
-
-      const diagnostics = getPreEmitDiagnostics(program)
-        .map(({ messageText }) => (
-          flattenDiagnosticMessageText(messageText, '\n')
-        ));
-
-      expect(diagnostics).toEqual([]);
-    }
-    finally {
-      rmSync(outputDirectory, { force: true, recursive: true });
-    }
+    await expectCompiles(groups, usageSource);
   });
 
   it('keeps a declaration named Index and supports numeric OpenAPI paths', async () => {

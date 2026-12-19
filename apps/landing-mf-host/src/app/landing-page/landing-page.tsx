@@ -62,7 +62,13 @@ export function LandingPage({
 }: LandingPageProps): ReactElement {
   const pageContentRef = useRef<HTMLDivElement>(null);
   const featureSectionsRef = useRef<HTMLElement>(null);
-  const [areFeaturesReady, setAreFeaturesReady] = useState(false);
+
+  const [featureState, setFeatureState] = useState({
+    areFeaturesReady: false,
+    shouldAnimateEntrance: !haveFeaturesLoaded,
+  });
+
+  const { areFeaturesReady, shouldAnimateEntrance } = featureState;
   const canRenderFeatures = haveFeaturesLoaded || hasPainted;
   const canEnhancePreview = !!preview && hasPainted && !haveFeaturesLoaded;
   const loadEnhancement = canEnhancePreview ? loadLandingFeatures : undefined;
@@ -74,7 +80,7 @@ export function LandingPage({
     && enhancement !== 'unavailable';
 
   const handleFeaturesReady = useCallback((): void => {
-    setAreFeaturesReady(true);
+    setFeatureState((current) => ({ ...current, areFeaturesReady: true }));
     onFeaturesReady?.();
   }, [onFeaturesReady]);
 
@@ -85,6 +91,7 @@ export function LandingPage({
       appBuildId={appBuildId}
       onReady={handleFeaturesReady}
       sectionRef={featureSectionsRef}
+      shouldAnimateEntrance={shouldAnimateEntrance}
     />
   );
 
@@ -120,9 +127,17 @@ export function LandingPage({
             canLoadDeferredContent={hasPainted}
             featureSectionsRef={featureSectionsRef}
           />
-          <Suspense fallback={preview?.renderedSections}>{renderedFeatures}</Suspense>
+          <Suspense
+            fallback={preview?.renderedSections}
+          >
+            {renderedFeatures}
+          </Suspense>
         </main>
-        <Suspense fallback={preview?.renderedFooter}>{renderedFooter}</Suspense>
+        <Suspense
+          fallback={preview?.renderedFooter}
+        >
+          {renderedFooter}
+        </Suspense>
       </div>
       {renderedScrollbar}
     </LandingPageStyles>

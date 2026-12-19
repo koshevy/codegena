@@ -188,6 +188,7 @@ test('reveals and refocuses a declaration from the source editor', async ({
 
   const graphView = page.locator('.react-flow');
   const viewport = graphView.locator('.react-flow__viewport');
+
   const targetNode = getGraphNode(
     graphView,
     'array-min-max-with-refs.ts::ArrayMinMaxWithRefs',
@@ -318,6 +319,7 @@ test('reveals the same declaration again after scrolling away', async ({ page })
   const selectedDeclaration = fileList.locator(
     '[aria-checked="true"][data-node-id*="::"]',
   );
+
   const expectedId = 'array-min-max-with-refs.ts::ArrayMinMaxWithRefs';
 
   await expect(selectedDeclaration).toHaveAttribute('data-node-id', expectedId);
@@ -338,12 +340,16 @@ test('preserves graph and list state across view switches', async ({ page }) => 
   const graphView = page.locator('.PlaygroundGeneratedOutputView__view').first();
   const listView = page.locator('.PlaygroundGeneratedOutputView__view').last();
   const viewport = graphView.locator('.react-flow__viewport');
+  const zoomIn = graphView.getByRole('button', { name: 'Zoom In' });
 
-  await expect(graphView.getByRole('button', { name: 'Zoom In' })).toBeVisible();
+  await expect(graphView.getByRole('group', {
+    name: 'comprehensive-schema.ts generated file',
+  })).toBeVisible({ timeout: 15_000 });
+  await expect(zoomIn).toBeVisible();
 
   const originalTransform = await viewport.getAttribute('style');
 
-  await graphView.getByRole('button', { name: 'Zoom In' }).click();
+  await zoomIn.click();
   await expect.poll(() => viewport.getAttribute('style')).not.toBe(originalTransform);
 
   const zoomedTransform = await waitForStableGraphTransform(viewport);
@@ -411,6 +417,7 @@ test('syncs single and Shift-multiple selections across views', async ({ page })
 
   const graphView = page.locator('.PlaygroundGeneratedOutputView__view').first();
   const listView = page.locator('.PlaygroundGeneratedOutputView__view').last();
+
   const accountGraphNode = graphView.getByRole('group', {
     name: 'account.ts generated file',
   });
@@ -554,6 +561,7 @@ test('activates comprehensive edges from either node and restores them on clear'
   });
 
   const importEdge = getGraphEdge(graphView, 'comprehensive-schema.ts->first-level.ts');
+
   const referenceEdge = getGraphEdge(
     graphView,
     'comprehensive-schema.ts::ComprehensiveSchema->first-level.ts::FirstLevel',

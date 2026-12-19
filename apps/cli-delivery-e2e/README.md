@@ -48,8 +48,9 @@ npm exec -- nx run cli-delivery-e2e:e2e --dontSkipTestsForWindows=true --testNam
 - **PUB-02** runs Windows Node.js under Wine, converts 1Password Connect with
   the published CLI, and compiles and runs the strict consumer on TypeScript 6.0.3.
   Docker installs the pinned compiler at build time. Windows Node.js runs it directly.
-  A second Windows case installs the AJV validators plugin, generates guards from Petstore and
-  executes the compiled guard against valid and invalid request bodies.
+  Suite setup installs the published CLI and AJV plugin once in the Windows
+  workspace. The second Windows case generates Petstore guards, compiles a
+  strict consumer and runs it against valid and invalid request bodies.
 
 - **PUB-03** checks that all three npm executable names print only the version from the
   installed package’s `package.json`. [Version tests](src/version.spec.ts)

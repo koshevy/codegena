@@ -16,6 +16,7 @@ import type {
   HasRef,
   HasOneOfVariants,
   HasPatternProperties,
+  HasPropertyAccess,
   HasPropertyNames,
 } from './aspects';
 import {
@@ -341,6 +342,24 @@ export function isHasPropertyNames(
     && 'pattern' in possibleSchema.propertyNames
     && typeof possibleSchema.propertyNames.pattern === 'string'
   );
+}
+
+/**
+ * A malformed sibling annotation must not invalidate a valid access mark.
+ */
+export function isHasPropertyAccess<TKey extends keyof HasPropertyAccess>(
+  schema: unknown,
+  key: TKey,
+): schema is {
+  [TAccess in TKey]: Pick<HasPropertyAccess, TAccess>
+}[TKey] {
+  if (!schema || typeof schema !== 'object' || Array.isArray(schema)) {
+    return false;
+  }
+
+  return key === 'readOnly'
+    ? 'readOnly' in schema && typeof schema.readOnly === 'boolean'
+    : 'writeOnly' in schema && typeof schema.writeOnly === 'boolean';
 }
 
 export function isHasDependentRequired(

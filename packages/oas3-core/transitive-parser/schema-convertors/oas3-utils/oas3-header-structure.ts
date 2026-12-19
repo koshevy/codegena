@@ -10,6 +10,14 @@ import type {
 import isEqual from 'lodash/isEqual';
 
 import { getLocalReferencePath } from './get-local-reference-path';
+import {
+  getAccessContext,
+  shouldOmitOas3Property,
+} from './oas3-direct-property-access';
+import {
+  getStructurePropertyFlags,
+  inheritPropertyAccess,
+} from '../../../transitive-utils';
 import type { ActiveJsoncTree } from '../../active-jsonc-tree';
 import { isReconstructedObjectJsoncValue } from '../../reconstruct-jsonc-value';
 
@@ -19,8 +27,6 @@ export interface Oas3HeaderStructureProps {
   logger: Logger;
   processSchema: (path: string[]) => TransitiveNode | null;
 }
-
-type HeaderProperties = NonNullable<StructureTransitiveNode['properties']>;
 
 /**
  * Converts a Header Object map while preserving each header's JSONC source.
@@ -47,55 +53,99 @@ export function createOas3HeaderStructure({
     return null;
   }
 
-  const properties: HeaderProperties = Object.fromEntries(
-    Object.entries(headers).flatMap(([name, header]) => {
-      const referencePath = isReferenceObject(header)
-        ? getLocalReferencePath(header.$ref)
-        : null;
+  const context = getAccessContext(jsoncTree, headersPath);
+  const entries = new Map<string, TransitiveNode>();
 
-      const resolvedHeader = referencePath
-        ? jsoncTree.getData(referencePath)
-        : header;
+  for (const [name, header] of Object.entries(headers)) {
+    const referencePath = isReferenceObject(header)
+      ? getLocalReferencePath(header.$ref)
+      : null;
 
-      const headerPath = referencePath ?? [...headersPath, name];
+    const resolvedHeader = referencePath
+      ? jsoncTree.getData(referencePath)
+      : header;
 
-      if (!isHeaderParameter(resolvedHeader)) {
-        logger.warn(
-          {
-            node: jsoncTree.getNode([...headersPath, name]),
-            path: [...headersPath, name],
-          },
-          `Skipped unsupported OpenAPI header "${name}".`,
-        );
+    const headerPath = referencePath ?? [...headersPath, name];
 
-        return [];
-      }
+    if (!isHeaderParameter(resolvedHeader)) {
+      logger.warn(
+        {
+          node: jsoncTree.getNode([...headersPath, name]),
+          path: [...headersPath, name],
+        },
+        `Skipped unsupported OpenAPI header "${name}".`,
+      );
 
-      const schemaPath = [...headerPath, 'schema'];
-      const node = resolvedHeader.schema === undefined
-        ? null
-        : processSchema(schemaPath);
+      continue;
+    }
 
-      if (!node) {
-        logger.warn(
-          { node: jsoncTree.getNode(headerPath), path: headerPath },
-          `OpenAPI header "${name}" has no supported schema; used unknown.`,
-        );
-      }
+    const schemaPath = [...headerPath, 'schema'];
 
-      return [[name, node ?? {
-        source: jsoncTree.getReconstructedJsonc(headerPath),
-        type: 'unknown',
-      }]];
-    }),
-  );
+    if (shouldOmitOas3Property(jsoncTree, logger, schemaPath, context)) {
+      continue;
+    }
+
+    const node = resolvedHeader.schema === undefined
+      ? null
+      : processSchema(schemaPath);
+
+    if (!node) {
+      logger.warn(
+        { node: jsoncTree.getNode(headerPath), path: headerPath },
+        `OpenAPI header "${name}" has no supported schema; used unknown.`,
+      );
+    }
+
+    entries.set(name, node ?? {
+      source: jsoncTree.getReconstructedJsonc(headerPath),
+      type: 'unknown',
+    });
+  }
+
+  const properties = Object.fromEntries(entries);
+  const nestedTransitiveNodes = Object.values(properties);
+
+  if (!nestedTransitiveNodes.length) {
+    return null;
+  }
 
   return {
-    nestedTransitiveNodes: Object.values(properties),
+    ...getStructurePropertyFlags(nestedTransitiveNodes),
+    nestedTransitiveNodes,
     properties,
     source,
     type: 'structure',
   };
+}
+
+function mergeHeaderVariants(
+  previous: TransitiveNode | undefined,
+  node: TransitiveNode,
+): TransitiveNode {
+  if (!previous) {
+    return node;
+  }
+
+  const variants = previous.type === 'union'
+    ? previous.referredTransitiveNodes ?? []
+    : [previous];
+
+  const hasMatchingVariant = variants.some((variant) => (
+    isEqual(variant.source.value, node.source.value)
+  ));
+
+  if (hasMatchingVariant) {
+    return previous;
+  }
+
+  return inheritPropertyAccess({
+    mixin: null,
+    referredTransitiveNodes: [...variants, node],
+    source: previous.source,
+    isReadOnly: previous.isReadOnly,
+    isWriteOnly: previous.isWriteOnly,
+    type: 'union',
+  }, node);
 }
 
 /**
@@ -111,47 +161,22 @@ export function mergeOas3HeaderStructures(
     return undefined;
   }
 
-  const properties = structures
-    .flatMap((structure) => (
-      Object.entries(structure.properties ?? {})
-    ))
-    .reduce<HeaderProperties>((merged, [name, node]) => {
-      const previous = merged[name];
+  const merged = new Map<string, TransitiveNode>();
 
-      if (!previous) {
-        // False-positive: object created by Object.create(null)
-        // eslint-disable-next-line secure-coding/detect-object-injection
-        merged[name] = node;
+  for (const structure of structures) {
+    const entries = Object.entries(structure.properties ?? {});
 
-        return merged;
-      }
+    for (const [name, node] of entries) {
+      merged.set(name, mergeHeaderVariants(merged.get(name), node));
+    }
+  }
 
-      const variants = previous.type === 'union'
-        ? previous.referredTransitiveNodes ?? []
-        : [previous];
-
-      const hasMatchingVariant = variants.some((variant) => (
-        isEqual(variant.source.value, node.source.value)
-      ));
-
-      if (hasMatchingVariant) {
-        return merged;
-      }
-
-      // False-positive: object created by Object.create(null)
-      // eslint-disable-next-line secure-coding/detect-object-injection
-      merged[name] = {
-        mixin: null,
-        referredTransitiveNodes: [...variants, node],
-        source: previous.source,
-        type: 'union',
-      };
-
-      return merged;
-    }, Object.create(null));
+  const properties = Object.fromEntries(merged);
+  const nestedTransitiveNodes = Object.values(properties);
 
   return {
-    nestedTransitiveNodes: Object.values(properties),
+    ...getStructurePropertyFlags(nestedTransitiveNodes),
+    nestedTransitiveNodes,
     properties,
     source: first.source,
     ...(first.declarationSource && {

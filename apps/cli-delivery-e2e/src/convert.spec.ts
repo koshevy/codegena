@@ -79,6 +79,7 @@ describe('oas3ts convert', () => {
       const { stdout } = await runPublishedCli([
         'convert', schema, '-o', 'single', '--mode=singleFile',
       ]);
+
       const files = await runWorkspaceCommand('ls', ['single'], cliConsumer);
       const content = await runWorkspaceCommand('cat', ['single/types.ts'], cliConsumer);
 
@@ -101,6 +102,7 @@ describe('oas3ts convert', () => {
       const expectedFile = await readFile(join(
         __dirname, '__fixtures__/inline-object-composition-properties.ts.txt',
       ), 'utf8');
+
       const file = await runWorkspaceCommand('cat', [
         'separate/inline-object-composition-properties.ts',
       ], cliConsumer);
@@ -206,9 +208,8 @@ describe('oas3ts convert', () => {
       expect(stripVTControlCharacters(platform.stdout).trim()).toBe('win32');
 
       const conversion = await runWindowsWorkspaceCommand('npx', [
-        '--yes',
+        '--offline',
         '--loglevel=warn',
-        '--package=@codegena/oas3-typescript@e2e',
         '--',
         'oas3-typescript',
         'convert',

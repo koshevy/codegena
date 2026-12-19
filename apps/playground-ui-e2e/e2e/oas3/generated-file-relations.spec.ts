@@ -2,12 +2,13 @@ import { getStoryUrl } from '@codegena/util-e2e';
 import { expect, test } from '@playwright/test';
 
 const sourceFile = '_common/file.ts';
-const nestedResponse = 'files/get-file-details/response-files-get-file-details.ts';
+const fileProjection = 'files/get-file-details/file-read-only.ts';
 const relatedModel = 'items/_common/full-item.ts';
 const sharedBarrel = '_common/index.ts';
+
 const filesInOtherDirectories = [
   'files/get-all-inside-item/files-get-all-files-inside-item-response.ts',
-  nestedResponse,
+  fileProjection,
   relatedModel,
 ];
 
@@ -91,12 +92,12 @@ test('reveals every related file through collapsed directories', async ({ page }
   await header.click({ button: 'right' });
   await page.getByRole('menuitem', { name: 'Collapse all directories' }).click();
 
-  const responseNode = page.getByRole('group', {
+  const projectionNode = page.getByRole('group', {
     exact: true,
-    name: `${nestedResponse} generated file`,
+    name: `${fileProjection} generated file`,
   });
 
-  await expect(responseNode).toBeHidden();
+  await expect(projectionNode).toBeHidden();
   await showAll.click();
   await relations.click();
   await expect(showSelected).toHaveAttribute('aria-pressed', 'true');

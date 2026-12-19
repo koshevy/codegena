@@ -1531,6 +1531,7 @@ code-scanning/_common/code-scanning-alert-dismissed-reason.ts
 code-scanning/_common/code-scanning-alert-environment.ts
 code-scanning/_common/code-scanning-alert-instance.ts
 code-scanning/_common/code-scanning-alert-location.ts
+code-scanning/_common/code-scanning-alert-read-only.ts
 code-scanning/_common/code-scanning-alert-rule-summary.ts
 code-scanning/_common/code-scanning-alert-rule.ts
 code-scanning/_common/code-scanning-alert-severity.ts
@@ -1550,6 +1551,7 @@ code-scanning/_common/code-scanning-analysis-tool.ts
 code-scanning/_common/code-scanning-analysis-url.ts
 code-scanning/_common/code-scanning-analysis.ts
 code-scanning/_common/code-scanning-autofix-description.ts
+code-scanning/_common/code-scanning-autofix-read-only.ts
 code-scanning/_common/code-scanning-autofix-started-at.ts
 code-scanning/_common/code-scanning-autofix-status.ts
 code-scanning/_common/code-scanning-autofix.ts
@@ -1573,6 +1575,7 @@ code-scanning/create-variant-analysis/index.ts
 code-scanning/create-variant-analysis/path-parameters-code-scanning-create-variant-analysis.ts
 code-scanning/create-variant-analysis/request-code-scanning-create-variant-analysis.ts
 code-scanning/create-variant-analysis/response-code-scanning-create-variant-analysis.ts
+code-scanning/delete-analysis/code-scanning-analysis-deletion-read-only.ts
 code-scanning/delete-analysis/code-scanning-analysis-deletion.ts
 code-scanning/delete-analysis/index.ts
 code-scanning/delete-analysis/path-parameters-code-scanning-delete-analysis.ts
@@ -1590,6 +1593,7 @@ code-scanning/get-ai-scan-enablement/response-code-scanning-get-ai-scan-enableme
 code-scanning/get-alert/index.ts
 code-scanning/get-alert/path-parameters-code-scanning-get-alert.ts
 code-scanning/get-alert/response-code-scanning-get-alert.ts
+code-scanning/get-analysis/code-scanning-analysis-read-only.ts
 code-scanning/get-analysis/index.ts
 code-scanning/get-analysis/path-parameters-code-scanning-get-analysis.ts
 code-scanning/get-analysis/response-code-scanning-get-analysis.ts
@@ -1603,6 +1607,7 @@ code-scanning/get-default-setup/code-scanning-default-setup.ts
 code-scanning/get-default-setup/index.ts
 code-scanning/get-default-setup/path-parameters-code-scanning-get-default-setup.ts
 code-scanning/get-default-setup/response-code-scanning-get-default-setup.ts
+code-scanning/get-sarif/code-scanning-sarifs-status-read-only.ts
 code-scanning/get-sarif/code-scanning-sarifs-status.ts
 code-scanning/get-sarif/index.ts
 code-scanning/get-sarif/path-parameters-code-scanning-get-sarif.ts
@@ -1663,6 +1668,7 @@ code-scanning/update-default-setup/request-code-scanning-update-default-setup.ts
 code-scanning/update-default-setup/response-code-scanning-update-default-setup.ts
 code-scanning/upload-sarif/code-scanning-analysis-sarif-file.ts
 code-scanning/upload-sarif/code-scanning-ref-full.ts
+code-scanning/upload-sarif/code-scanning-sarifs-receipt-read-only.ts
 code-scanning/upload-sarif/code-scanning-sarifs-receipt.ts
 code-scanning/upload-sarif/index.ts
 code-scanning/upload-sarif/path-parameters-code-scanning-upload-sarif.ts
@@ -2167,6 +2173,7 @@ credentials/response-credentials-revoke.ts
 dependabot/_common/alert-auto-dismissed-at.ts
 dependabot/_common/dependabot-alert-dismissal-request-simple.ts
 dependabot/_common/dependabot-alert-package.ts
+dependabot/_common/dependabot-alert-read-only.ts
 dependabot/_common/dependabot-alert-security-advisory.ts
 dependabot/_common/dependabot-alert-security-vulnerability.ts
 dependabot/_common/dependabot-alert-with-repository.ts
@@ -4806,6 +4813,7 @@ secret-scanning/_common/nullable-secret-scanning-first-detected-location.ts
 secret-scanning/_common/secret-scanning-alert-metadata.ts
 secret-scanning/_common/secret-scanning-alert-resolution.ts
 secret-scanning/_common/secret-scanning-alert-state.ts
+secret-scanning/_common/secret-scanning-alert-with-metadata-read-only.ts
 secret-scanning/_common/secret-scanning-alert-with-metadata.ts
 secret-scanning/_common/secret-scanning-custom-pattern-to-create.ts
 secret-scanning/_common/secret-scanning-custom-pattern-to-delete.ts
@@ -4911,6 +4919,7 @@ security-advisories/_common/global-advisory.ts
 security-advisories/_common/index.ts
 security-advisories/_common/repository-advisory-credit.ts
 security-advisories/_common/repository-advisory-description-validation-error.ts
+security-advisories/_common/repository-advisory-read-only.ts
 security-advisories/_common/repository-advisory-vulnerability.ts
 security-advisories/_common/repository-advisory.ts
 security-advisories/_common/security-advisory-credit-types.ts
@@ -4932,6 +4941,7 @@ security-advisories/create-repository-advisory/path-parameters-security-advisori
 security-advisories/create-repository-advisory/repository-advisory-create.ts
 security-advisories/create-repository-advisory/request-security-advisories-create-repository-advisory.ts
 security-advisories/create-repository-advisory/response-security-advisories-create-repository-advisory.ts
+security-advisories/get-global-advisory/global-advisory-read-only.ts
 security-advisories/get-global-advisory/index.ts
 security-advisories/get-global-advisory/path-parameters-security-advisories-get-global-advisory.ts
 security-advisories/get-global-advisory/response-security-advisories-get-global-advisory.ts
@@ -5293,6 +5303,9 @@ exports[`TypeScript separate-file output smoke renders every 1Password output fi
   /**
    * Path of the Connect API that can be used to download the contents of this
    * file.
+   *
+   * The schema marks this field \`readOnly\`. OpenAPI response variants omit
+   * it.
    */
   content_path?: string;
   /**
@@ -5332,6 +5345,9 @@ export interface ApiRequest {
   requestId?: \`\${string}-\${string}-\${string}-\${string}-\${string}\`;
   /**
    * The time at which the request was processed by the server.
+   *
+   * The schema marks this field \`readOnly\`. OpenAPI response variants omit
+   * it.
    */
   timestamp?: \`\${number}-\${number}-\${number}T\${number}:\${number}:\${number}\${string}\`;
   action?: 'READ' | 'CREATE' | 'UPDATE' | 'DELETE';
@@ -5525,6 +5541,12 @@ export type ResponseFilesGetContent<
   : unknown;",
   },
   {
+    "fileName": "files/get-file-details/file-read-only.ts",
+    "source": "import type { File } from '../../_common/file';
+
+export type FileReadOnly = Omit<File, 'content_path'>;",
+  },
+  {
     "fileName": "files/get-file-details/index.ts",
     "source": "export type { ResponseFilesGetFileDetails } from './response-files-get-file-details';
 export type {
@@ -5532,7 +5554,8 @@ export type {
 } from './query-parameters-files-get-file-details';
 export type {
   PathParametersFilesGetFileDetails,
-} from './path-parameters-files-get-file-details';",
+} from './path-parameters-files-get-file-details';
+export type { FileReadOnly } from './file-read-only';",
   },
   {
     "fileName": "files/get-file-details/path-parameters-files-get-file-details.ts",
@@ -5550,7 +5573,7 @@ export type {
   },
   {
     "fileName": "files/get-file-details/response-files-get-file-details.ts",
-    "source": "import type { File } from '../../_common/file';
+    "source": "import type { FileReadOnly } from './file-read-only';
 import type { ErrorResponse } from '../../_common/error-response';
 
 export type ResponseFilesGetFileDetails<
@@ -5558,7 +5581,7 @@ export type ResponseFilesGetFileDetails<
   TContentType extends 'application/json' = 'application/json',
 > = TCode extends 200
   ? TContentType extends 'application/json'
-    ? File
+    ? FileReadOnly
     : never
   : TCode extends 401
     ? TContentType extends 'application/json'
@@ -5706,6 +5729,7 @@ export namespace Api1PasswordConnect {
       > = _GetDetails.ResponseVaultsGetDetails<TCode, TContentType>;
       export type PathParametersVaultsGetDetails =
         _GetDetails.PathParametersVaultsGetDetails;
+      export type VaultReadOnly = _GetDetails.VaultReadOnly;
     }
   }
   export namespace _Common {
@@ -5727,6 +5751,7 @@ export namespace Api1PasswordConnect {
       export type Field = _ItemsCommon.Field;
       export type GeneratorRecipe = _ItemsCommon.GeneratorRecipe;
       export type Item = _ItemsCommon.Item;
+      export type FullItemReadOnly = _ItemsCommon.FullItemReadOnly;
     }
     export namespace CreateNewItem {
       export type ResponseItemsCreateNewItem<
@@ -5804,6 +5829,7 @@ export namespace Api1PasswordConnect {
         _GetFileDetails.QueryParametersFilesGetFileDetails;
       export type PathParametersFilesGetFileDetails =
         _GetFileDetails.PathParametersFilesGetFileDetails;
+      export type FileReadOnly = _GetFileDetails.FileReadOnly;
     }
     export namespace GetContent {
       export type ResponseFilesGetContent<
@@ -5863,6 +5889,7 @@ export namespace Api1PasswordConnect {
     export type ErrorResponse = _Common2.ErrorResponse;
     export type VaultsListAllResponse = _ListAll.VaultsListAllResponse;
     export type Vault = _VaultsCommon.Vault;
+    export type VaultReadOnly = _GetDetails.VaultReadOnly;
     export type ItemsGetAllResponse = _GetAll.ItemsGetAllResponse;
     export type Item = _ItemsCommon.Item;
     export type FullItem = _ItemsCommon.FullItem;
@@ -5873,9 +5900,11 @@ export namespace Api1PasswordConnect {
      */
     export type GeneratorRecipe = _ItemsCommon.GeneratorRecipe;
     export type File = _Common2.File;
+    export type FullItemReadOnly = _ItemsCommon.FullItemReadOnly;
     export type Patch = _UpdateSubsetAttributes.Patch;
     export type FilesGetAllFilesInsideItemResponse =
       _GetAllInsideItem.FilesGetAllFilesInsideItemResponse;
+    export type FileReadOnly = _GetFileDetails.FileReadOnly;
     export type FilesGetContentResponse = _GetContent.FilesGetContentResponse;
     export type HealthCheckLivenessResponse = _CheckLiveness.HealthCheckLivenessResponse;
     export type HealthServerStateCheckResponse =
@@ -5917,9 +5946,21 @@ export interface Field {
   recipe?: GeneratorRecipe;
   /**
    * For fields with a purpose of \`PASSWORD\` this is the entropy of the value
+   *
+   * The schema marks this field \`readOnly\`. OpenAPI response variants omit
+   * it.
    */
   entropy?: number;
 }",
+  },
+  {
+    "fileName": "items/_common/full-item-read-only.ts",
+    "source": "import type { FullItem } from './full-item';
+
+export type FullItemReadOnly = Omit<
+  FullItem,
+  'state' | 'createdAt' | 'updatedAt' | 'lastEditedBy'
+>;",
   },
   {
     "fileName": "items/_common/full-item.ts",
@@ -5959,7 +6000,8 @@ export interface GeneratorRecipe {
     "source": "export type { FullItem } from './full-item';
 export type { Field } from './field';
 export type { GeneratorRecipe } from './generator-recipe';
-export type { Item } from './item';",
+export type { Item } from './item';
+export type { FullItemReadOnly } from './full-item-read-only';",
   },
   {
     "fileName": "items/_common/item.ts",
@@ -6000,9 +6042,25 @@ export type { Item } from './item';",
     primary?: boolean;
   }[];
   favorite?: boolean;
+  /**
+   * The schema marks this field \`readOnly\`. OpenAPI response variants omit
+   * it.
+   */
   state?: 'ARCHIVED' | 'DELETED';
+  /**
+   * The schema marks this field \`readOnly\`. OpenAPI response variants omit
+   * it.
+   */
   createdAt?: \`\${number}-\${number}-\${number}T\${number}:\${number}:\${number}\${string}\`;
+  /**
+   * The schema marks this field \`readOnly\`. OpenAPI response variants omit
+   * it.
+   */
   updatedAt?: \`\${number}-\${number}-\${number}T\${number}:\${number}:\${number}\${string}\`;
+  /**
+   * The schema marks this field \`readOnly\`. OpenAPI response variants omit
+   * it.
+   */
   lastEditedBy?: string;
 }",
   },
@@ -6030,7 +6088,7 @@ export type RequestItemsCreateNewItem<
   },
   {
     "fileName": "items/create-new-item/response-items-create-new-item.ts",
-    "source": "import type { FullItem } from '../_common/full-item';
+    "source": "import type { FullItemReadOnly } from '../_common/full-item-read-only';
 import type { ErrorResponse } from '../../_common/error-response';
 
 export type ResponseItemsCreateNewItem<
@@ -6038,7 +6096,7 @@ export type ResponseItemsCreateNewItem<
   TContentType extends 'application/json' = 'application/json',
 > = TCode extends 200
   ? TContentType extends 'application/json'
-    ? FullItem
+    ? FullItemReadOnly
     : never
   : TCode extends 400
     ? TContentType extends 'application/json'
@@ -6156,7 +6214,7 @@ export type {
   },
   {
     "fileName": "items/get-details-by-id/response-items-get-details-by-id.ts",
-    "source": "import type { FullItem } from '../_common/full-item';
+    "source": "import type { FullItemReadOnly } from '../_common/full-item-read-only';
 import type { ErrorResponse } from '../../_common/error-response';
 
 export type ResponseItemsGetDetailsById<
@@ -6164,7 +6222,7 @@ export type ResponseItemsGetDetailsById<
   TContentType extends 'application/json' = 'application/json',
 > = TCode extends 200
   ? TContentType extends 'application/json'
-    ? FullItem
+    ? FullItemReadOnly
     : never
   : TCode extends 401
     ? TContentType extends 'application/json'
@@ -6207,7 +6265,7 @@ export type RequestItemsUpdateItemDetails<
   },
   {
     "fileName": "items/update-item-details/response-items-update-item-details.ts",
-    "source": "import type { FullItem } from '../_common/full-item';
+    "source": "import type { FullItemReadOnly } from '../_common/full-item-read-only';
 import type { ErrorResponse } from '../../_common/error-response';
 
 export type ResponseItemsUpdateItemDetails<
@@ -6215,7 +6273,7 @@ export type ResponseItemsUpdateItemDetails<
   TContentType extends 'application/json' = 'application/json',
 > = TCode extends 200
   ? TContentType extends 'application/json'
-    ? FullItem
+    ? FullItemReadOnly
     : never
   : TCode extends 400
     ? TContentType extends 'application/json'
@@ -6277,7 +6335,7 @@ export type RequestItemsUpdateSubsetAttributes<
   },
   {
     "fileName": "items/update-subset-attributes/response-items-update-subset-attributes.ts",
-    "source": "import type { FullItem } from '../_common/full-item';
+    "source": "import type { FullItemReadOnly } from '../_common/full-item-read-only';
 import type { ErrorResponse } from '../../_common/error-response';
 
 export type ResponseItemsUpdateSubsetAttributes<
@@ -6285,7 +6343,7 @@ export type ResponseItemsUpdateSubsetAttributes<
   TContentType extends 'application/json' = 'application/json',
 > = TCode extends 200
   ? TContentType extends 'application/json'
-    ? FullItem
+    ? FullItemReadOnly
     : never
   : TCode extends 401
     ? TContentType extends 'application/json'
@@ -6352,7 +6410,15 @@ export type ResponseMetricsQueryServerMetrics<
    */
   items?: number;
   type?: 'USER_CREATED' | 'PERSONAL' | 'EVERYONE' | 'TRANSFER';
+  /**
+   * The schema marks this field \`readOnly\`. OpenAPI response variants omit
+   * it.
+   */
   createdAt?: \`\${number}-\${number}-\${number}T\${number}:\${number}:\${number}\${string}\`;
+  /**
+   * The schema marks this field \`readOnly\`. OpenAPI response variants omit
+   * it.
+   */
   updatedAt?: \`\${number}-\${number}-\${number}T\${number}:\${number}:\${number}\${string}\`;
 }",
   },
@@ -6361,7 +6427,8 @@ export type ResponseMetricsQueryServerMetrics<
     "source": "export type { ResponseVaultsGetDetails } from './response-vaults-get-details';
 export type {
   PathParametersVaultsGetDetails,
-} from './path-parameters-vaults-get-details';",
+} from './path-parameters-vaults-get-details';
+export type { VaultReadOnly } from './vault-read-only';",
   },
   {
     "fileName": "vaults/get-details/path-parameters-vaults-get-details.ts",
@@ -6371,7 +6438,7 @@ export type {
   },
   {
     "fileName": "vaults/get-details/response-vaults-get-details.ts",
-    "source": "import type { Vault } from '../_common/vault';
+    "source": "import type { VaultReadOnly } from './vault-read-only';
 import type { ErrorResponse } from '../../_common/error-response';
 
 export type ResponseVaultsGetDetails<
@@ -6379,7 +6446,7 @@ export type ResponseVaultsGetDetails<
   TContentType extends 'application/json' = 'application/json',
 > = TCode extends 200
   ? TContentType extends 'application/json'
-    ? Vault
+    ? VaultReadOnly
     : never
   : TCode extends 401
     ? TContentType extends 'application/json'
@@ -6394,6 +6461,12 @@ export type ResponseVaultsGetDetails<
           ? ErrorResponse
           : never
         : unknown;",
+  },
+  {
+    "fileName": "vaults/get-details/vault-read-only.ts",
+    "source": "import type { Vault } from '../_common/vault';
+
+export type VaultReadOnly = Omit<Vault, 'createdAt' | 'updatedAt'>;",
   },
   {
     "fileName": "vaults/list-all/index.ts",

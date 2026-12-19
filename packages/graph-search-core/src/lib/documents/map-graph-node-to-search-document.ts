@@ -13,9 +13,11 @@ export function mapGraphNodeToSearchDocument(
     const directoryCount = children.filter((child) => (
       child.data.kind === 'directory'
     )).length;
+
     const fileCount = children.filter((child) => (
       child.data.kind === 'group'
     )).length;
+
     const directoryTitle = data.relativeDirectoryPath;
 
     return {
@@ -56,6 +58,7 @@ export function mapGraphNodeToSearchDocument(
 
   const title = data.identifierName ?? data.label;
   const fileName = data.relativeFilePath.split('/').at(-1) ?? data.relativeFilePath;
+
   const formattedText = parent?.data.kind === 'group'
     ? parent.data.text
     : undefined;

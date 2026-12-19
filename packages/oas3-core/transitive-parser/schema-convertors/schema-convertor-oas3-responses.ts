@@ -123,6 +123,7 @@ export class SchemaConvertorOas3Responses extends SchemaConvertorAbstract<
       : null;
 
     const responsePath = referencePath ?? [...this.path, status];
+
     const responseData = referencePath
       ? this.jsoncTree.getData(referencePath)
       : response;
@@ -153,6 +154,7 @@ export class SchemaConvertorOas3Responses extends SchemaConvertorAbstract<
           logger: this.logger,
           processSchema: (path) => this.processNestedSchema({
             absPath: path,
+            headerContext: 'response headers',
             extendedPart: { isExcludedFromResult: true, isInline: true },
           }),
         })

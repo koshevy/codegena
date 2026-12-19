@@ -9,6 +9,7 @@ import {
   SchemaConvertorAbstract,
   type UnknownOptions,
 } from '../schema-convertor';
+import { shouldOmitOas3Property } from './oas3-utils';
 
 export type SchemaConvertorOas3ContentOptions = UnknownOptions;
 
@@ -25,10 +26,11 @@ export class SchemaConvertorOas3Content extends SchemaConvertorAbstract<
     }
 
     const subTypes: Record<string, JsonSchemaTransitiveNode> = Object.fromEntries(
-      Object.entries(content).map(([mediaType, media]) => [
-        mediaType,
-        this.processMediaSchema(mediaType, media),
-      ]),
+      Object.entries(content).flatMap(([mediaType, media]) => {
+        const node = this.processMediaSchema(mediaType, media);
+
+        return node ? [[mediaType, node]] : [];
+      }),
     );
 
     return {
@@ -50,7 +52,7 @@ export class SchemaConvertorOas3Content extends SchemaConvertorAbstract<
   private processMediaSchema(
     mediaType: string,
     media: MediaContent,
-  ): JsonSchemaTransitiveNode {
+  ): JsonSchemaTransitiveNode | undefined {
     const mediaPath = [...this.path, mediaType];
 
     if (media.schema === undefined) {
@@ -65,6 +67,11 @@ export class SchemaConvertorOas3Content extends SchemaConvertorAbstract<
     }
 
     const schemaPath = [...mediaPath, 'schema'];
+
+    if (shouldOmitOas3Property(this.jsoncTree, this.logger, schemaPath)) {
+      return undefined;
+    }
+
     const node = this.processNestedSchema({
       absPath: schemaPath,
       extendedPart: { isExcludedFromResult: true, isInline: true },

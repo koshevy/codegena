@@ -55,10 +55,7 @@ export function extractPropertySignatures({
         factory.createKeywordTypeNode(SyntaxKind.NeverKeyword),
       );
 
-      return addTransitiveNodeComment(
-        neverPropertySignature,
-        resolvedProperty,
-      );
+      return addTransitiveNodeComment(neverPropertySignature, resolvedProperty);
     }
 
     const { isInline, source } = resolvedProperty;
@@ -77,8 +74,8 @@ export function extractPropertySignatures({
       const nestedExtractingResult = getAnotherByTransitiveNode(
         resolvedProperty,
       );
-      const isCycledDependency = typeof nestedExtractingResult === 'function';
 
+      const isCycledDependency = typeof nestedExtractingResult === 'function';
       const resolvedType = isCycledDependency || !isInline
         ? extractTransitiveNodeIdentifier(
             resolvedProperty,

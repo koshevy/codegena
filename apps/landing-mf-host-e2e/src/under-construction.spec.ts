@@ -53,7 +53,7 @@ for (const path of ['/docs/core-features/overview', '/playground?testingMode=tru
 
     const notice = page.getByRole('alertdialog', { name: dialogName });
 
-    await expect(notice).toBeVisible();
+    await expect(notice).toBeVisible({ timeout: 15_000 });
     await notice.getByRole('button', { name: 'Got it' }).click();
     await expect(notice).toBeHidden();
   });

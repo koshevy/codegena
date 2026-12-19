@@ -14,6 +14,9 @@ import {
 import type {
   TypescriptParserVisitorFn,
 } from '../../typescript-parser-visitor-fn';
+import type {
+  TypescriptParserVisitorResult,
+} from '../../typescript-parser-visitor-result';
 
 export const visitorEntrypointRecord: TypescriptParserVisitorFn = (props) => {
   const { getAnotherByTransitiveNode, transitiveNode } = props;
@@ -22,31 +25,31 @@ export const visitorEntrypointRecord: TypescriptParserVisitorFn = (props) => {
     return null;
   }
 
-  const aliases = [
-    createNamespaceTypeAlias('PathParameters', transitiveNode.pathParameters, props),
-    createNamespaceTypeAlias('QueryParameters', transitiveNode.queryParameters, props),
-    createNamespaceTypeAlias('Request', transitiveNode.request, props),
-    createNamespaceTypeAlias('RequestHeaders', transitiveNode.request?.headers, props),
-    createNamespaceTypeAlias('Response', transitiveNode.response, props),
-    createNamespaceTypeAlias(
-      'ResponseHeaders',
-      transitiveNode.response?.headerRecord,
-      props,
-    ),
-  ].filter((statement): statement is Statement => statement !== null);
+  const members = [
+    ['PathParameters', transitiveNode.pathParameters],
+    ['QueryParameters', transitiveNode.queryParameters],
+    ['Request', transitiveNode.request],
+    ['RequestHeaders', transitiveNode.request?.headers],
+    ['Response', transitiveNode.response],
+    ['ResponseHeaders', transitiveNode.response?.headerRecord],
+  ] as const;
 
-  const nestedNodes = [
-    transitiveNode.pathParameters,
-    transitiveNode.queryParameters,
-    transitiveNode.request,
-    transitiveNode.request?.headers,
-    transitiveNode.response,
-    transitiveNode.response?.headerRecord,
-  ].filter((node) => node !== undefined);
+  const aliases: Statement[] = [];
+  const nestedResults: TypescriptParserVisitorResult[] = [];
 
-  const nestedResults = nestedNodes
-    .map((item) => getAnotherByTransitiveNode(item))
-    .filter((nestedResult) => typeof nestedResult !== 'function');
+  for (const [label, node] of members) {
+    if (!node) {
+      continue;
+    }
+
+    const member = getAnotherByTransitiveNode(node);
+
+    aliases.push(createNamespaceTypeAlias(label, node, member, transitiveNode));
+
+    if (typeof member !== 'function') {
+      nestedResults.push(member);
+    }
+  }
 
   const schemas = collectOperationSchemaResults(nestedResults);
   const libMembers = schemas.map(({ name, result: schemaResult }) => ({

@@ -10,12 +10,14 @@ interface LandingFeaturesProps {
   appBuildId: string;
   onReady: () => void;
   sectionRef: RefObject<HTMLElement | null>;
+  shouldAnimateEntrance: boolean;
 }
 
 export function LandingFeatures({
   appBuildId,
   onReady,
   sectionRef,
+  shouldAnimateEntrance,
 }: LandingFeaturesProps): ReactElement {
   const searchSource = useGithubSearchSource(appBuildId);
 
@@ -26,6 +28,7 @@ export function LandingFeatures({
       <FeatureSections
         searchSource={searchSource}
         sectionRef={sectionRef}
+        shouldAnimateEntrance={shouldAnimateEntrance}
       />
       <Infographics />
     </>

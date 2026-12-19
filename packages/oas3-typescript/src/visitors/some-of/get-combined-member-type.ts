@@ -1,7 +1,4 @@
-import type {
-  CombinedTransitiveNode,
-  TransitiveNode,
-} from '@codegena/oas3-core/transitive-node';
+import type { TransitiveNode } from '@codegena/oas3-core/transitive-node';
 import {
   isTypeNode,
   type TypeNode,
@@ -17,7 +14,7 @@ export interface GetCombinedMemberTypeProps
   extends Pick<VisitorFnProps, 'getAnotherByTransitiveNode'> {
 
   part: TransitiveNode;
-  transitiveNode: CombinedTransitiveNode;
+  transitiveNode: TransitiveNode;
 }
 
 export function getCombinedMemberType({

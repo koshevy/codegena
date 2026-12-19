@@ -51,6 +51,15 @@ give an HTTP operation a stable source location or name.
   status keys and a declaration name, allowing visitors to render headers in
   their own file. Request header parameters and direct request headers still
   combine within the request.
+- **Property access projections:** Structures carry their own and inherited
+  read-only and write-only property marks. The TypeScript visitor omits
+  read-only fields in referenced response models and write-only fields in
+  referenced request models. Named projections depend on their original
+  declarations. On a property declared directly in a request or parameter,
+  `readOnly` omits the property and `writeOnly` is redundant. On a property
+  declared directly in a response or response header, `writeOnly` omits the
+  property and `readOnly` is redundant. The parser warns in both cases and
+  explains that access annotations are meaningful on reusable models only.
 
 ## Limits and trade-offs
 
@@ -64,6 +73,8 @@ give an HTTP operation a stable source location or name.
 ## Verification
 
 The [parser specification](../transitive-parser/extract-transitive-nodes-from-schema.spec.ts)
-uses the 1Password Connect and Beeceptor Storefront documents plus focused
-header-by-status and fallback cases. The large GitHub REST description is
-outside this change's inspected fixtures.
+uses 1Password Connect, Beeceptor Storefront, and focused cases for headers,
+access annotations, and fallbacks. The full GitHub REST description is covered by
+the [TypeScript graph tests](../../oas3-typescript/src/typescript-parser-visitor.graph-relations.spec.ts)
+and the [Playground conversion test](../../../apps/playground-ui-e2e/e2e/oas3/conversion.spec.ts).
+They check generated dependencies and compile the downloaded output.

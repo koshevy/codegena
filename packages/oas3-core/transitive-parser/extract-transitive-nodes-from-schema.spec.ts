@@ -1,5 +1,6 @@
 import type { SchemaObject } from '@codegena/oas3-core/json-schema';
 import {
+  CollectingLogger,
   createTestingLogger,
   type Logger,
 } from '@codegena/oas3-core/logger';
@@ -335,7 +336,6 @@ describe('extractTransitiveNodesFromSchema with default convertors', () => {
       const patternTrimmed = String(pattern).replaceAll('/', '');
 
       expect(transitiveNode.associatedKeyPattern).toBe(patternTrimmed);
-      expect(transitiveNode.associatedKeyPattern).toBe(patternTrimmed);
       expect(transitiveNode.nestedTransitiveNodes).toBeFalsy();
       expect(transitiveNode.nestedBy?.at(0)).toBe(objectTransitiveNode);
       expect(transitiveNode.source.jsonPath).toEqual([
@@ -572,6 +572,32 @@ describe('extractTransitiveNodesFromSchema with default convertors', () => {
       '$defs',
       'ResolvedObjectTypePartial',
     ]);
+  });
+
+  it('links recursive references across files through the resolver', () => {
+    function readFile(srcFileId: string): TransitiveNode {
+      const target = srcFileId === 'first.json' ? 'second.json' : 'first.json';
+
+      const [root] = extractTransitiveNodesFromSchema({
+        jsoncTextData: JSON.stringify({ $ref: target + '#/value' }),
+        logger,
+        mergedConvertorOptions: {
+          externalSchemaResolver: ({ fileName }) => readFile(fileName),
+        },
+        srcFileId,
+      });
+
+      return root;
+    }
+
+    const first = readFile('first.json');
+
+    if (first.type !== 'reference' || first.ref.type !== 'reference') {
+      throw new Error('Expected a recursive reference.');
+    }
+
+    expect(first.ref.source.sourceFileId).toBe('second.json');
+    expect(first.ref.ref).toBe(first);
   });
 
   it('should resolve a local reference with a hyphenated component name', () => {
@@ -1006,6 +1032,94 @@ describe('extractTransitiveNodesFromSchema with default convertors', () => {
       },
       type: 'array',
     });
+  });
+
+  it.each([
+    [true, false],
+    [false, true],
+    [true, true],
+    [false, false],
+  ])('marks structures with read-only %s and write-only %s', (readOnly, writeOnly) => {
+    const [node] = extractTransitiveNodesFromSchema({
+      jsoncTextData: JSON.stringify({
+        type: 'object',
+        properties: {
+          id: { type: 'string', readOnly },
+          secret: { type: 'string', writeOnly },
+        },
+      }),
+      srcFileId: 'pet.json',
+      logger,
+    });
+
+    if (node?.type !== 'structure') {
+      throw new Error('Expected a structure.');
+    }
+
+    expect(node.properties?.['id'].isReadOnly ?? false).toBe(readOnly);
+    expect(node.properties?.['secret'].isWriteOnly ?? false).toBe(writeOnly);
+    expect(node.hasReadOnlyProperties ?? false).toBe(readOnly);
+    expect(node.hasWriteOnlyProperties ?? false).toBe(writeOnly);
+  });
+
+  it('inherits property access marks from referenced ancestors', () => {
+    const nodes = extractTransitiveNodesFromSchema({
+      jsoncTextData: JSON.stringify({
+        $ref: '#/$defs/Parent',
+        type: 'object',
+        properties: { id: { type: 'string' }, name: { type: 'string' } },
+        $defs: {
+          Parent: {
+            $ref: '#/$defs/Base',
+            type: 'object',
+            properties: { secret: { type: 'string', writeOnly: true } },
+          },
+          Base: {
+            type: 'object',
+            properties: { id: { type: 'string', readOnly: true } },
+          },
+        },
+      }),
+      srcFileId: 'pet.json',
+      logger,
+    });
+
+    const pet = nodes.find(({ source }) => !source.jsonPath.length);
+
+    expect(pet).toMatchObject({
+      type: 'reference',
+      mixin: {
+        type: 'structure',
+        hasReadOnlyProperties: true,
+        hasWriteOnlyProperties: true,
+        properties: { id: { isReadOnly: true } },
+      },
+    });
+  });
+
+  it('inherits marks when a child extends its still incomplete parent', () => {
+    const nodes = extractTransitiveNodesFromSchema({
+      logger,
+      jsoncTextData: JSON.stringify({
+        type: 'object',
+        properties: {
+          child: { $ref: '#/$defs/Child' },
+          id: { type: 'string', readOnly: true },
+        },
+        $defs: {
+          Child: {
+            $ref: '#',
+            type: 'object',
+            properties: { label: { type: 'string' } },
+          },
+        },
+      }),
+      srcFileId: 'recursive.json',
+    });
+
+    const child = nodes.find(({ suggestedName }) => suggestedName === 'Child');
+
+    expect(child).toMatchObject({ mixin: { hasReadOnlyProperties: true } });
   });
 
   it('should extract every type of a variative schema into a union', () => {
@@ -1742,11 +1856,15 @@ describe('OpenAPI 3 transitive nodes', () => {
               parameters: [{
                 in: 'header',
                 name: 'X-Trace',
-                schema: { type: 'string' },
+                schema: { type: 'string', writeOnly: true },
               }],
               requestBody: {
                 content: { 'application/json': { schema: { type: 'object' } } },
-                headers: { 'X-Client': { schema: { type: 'integer' } } },
+                headers: {
+                  'X-Client': { schema: { type: 'integer' } },
+                  'X-Trace': { schema: { type: 'integer' } },
+                  'X-Server': { schema: { type: 'string', readOnly: true } },
+                },
               },
               responses: { 204: { description: 'Created' } },
             },
@@ -1761,12 +1879,316 @@ describe('OpenAPI 3 transitive nodes', () => {
       });
       const [entrypoint] = getDocument(nodes).entrypoints;
 
-      expect(entrypoint.request?.headers?.properties).toMatchObject({
-        'X-Trace': { type: 'scalar' },
-        'X-Client': { type: 'scalar' },
+      expect(entrypoint.request?.headers).toMatchObject({
+        properties: {
+          'X-Trace': { type: 'union' },
+          'X-Client': { type: 'scalar' },
+        },
       });
+      expect(entrypoint.request?.headers?.properties)
+        .not.toHaveProperty('X-Server');
+      expect(entrypoint.request?.headers)
+        .not.toHaveProperty('hasWriteOnlyProperties');
     },
   );
+
+  it('omits incompatible OpenAPI fields and keeps marks on reusable models', () => {
+    const nodes = extractTransitiveNodesFromSchema({
+      srcFilePath: getFixturePath('oas3-terminal-access.json'),
+      logger,
+    });
+
+    const [entrypoint] = getDocument(nodes).entrypoints;
+    const request = entrypoint.request?.content?.subTypes['application/json'];
+
+    const response = entrypoint.response?.content?.subTypes['200']
+      ?.subTypes['application/json'];
+
+    const headers = entrypoint.response?.headers?.['200'];
+
+    const shared = nodes.find(({ source }) => (
+      source.jsonPath.join('/') === 'components/schemas/Shared'
+    ));
+
+    expect(entrypoint.queryParameters?.declarationSource?.jsonPath)
+      .toEqual(['paths', '/items', 'post', 'parameters']);
+    expect(entrypoint.queryParameters?.properties).toMatchObject({
+      limit: { type: 'scalar' },
+      inactive: { type: 'scalar' },
+    });
+    expect(entrypoint.queryParameters?.properties).not.toHaveProperty('serverId');
+    expect(request).toMatchObject({ properties: { secret: { isRequired: true } } });
+    expect(request).not.toHaveProperty('properties.id');
+    expect(response).toMatchObject({ properties: { id: { isRequired: true } } });
+    expect(response).not.toHaveProperty('properties.secret');
+    expect(headers?.properties).toMatchObject({
+      'X-Visible': { type: 'scalar' },
+      'X-Cached': { type: 'scalar' },
+    });
+    expect(headers).not.toHaveProperty('hasReadOnlyProperties');
+    expect(headers?.properties).not.toHaveProperty('X-Hidden');
+    expect(headers?.properties).not.toHaveProperty('X-Internal');
+    expect(entrypoint.response?.headers?.['201']).toBeUndefined();
+    expect(shared).toMatchObject({
+      properties: {
+        id: {
+          isReadOnly: true,
+          annotations: {
+            description: [
+              'Stable item ID.\n\nThe schema marks this field `readOnly`.',
+              'OpenAPI response variants omit it.',
+            ].join(' '),
+          },
+        },
+        secret: {
+          isWriteOnly: true,
+          annotations: {
+            description: [
+              'The schema marks this field `writeOnly`.',
+              'OpenAPI request variants omit it.',
+            ].join(' '),
+          },
+        },
+        inheritedId: {
+          isReadOnly: true,
+          annotations: {
+            description: [
+              'Inherited ID.\n\nThe schema marks this field `readOnly`.',
+              'OpenAPI response variants omit it.',
+            ].join(' '),
+          },
+        },
+        trace: {
+          isReadOnly: true,
+          annotations: {
+            description: [
+              'Trace identifier.\n\nThe schema marks this field `readOnly`.',
+              'OpenAPI response variants omit it.',
+            ].join(' '),
+          },
+        },
+      },
+    });
+  });
+
+  it('leaves standalone JSON Schema property descriptions intact', () => {
+    const nodes = extractTransitiveNodesFromSchema({
+      jsoncTextData: JSON.stringify({
+        $ref: '#/components/schemas/Shared',
+        components: {
+          schemas: {
+            Shared: {
+              type: 'object',
+              properties: {
+                id: { type: 'string', readOnly: true, description: 'Stable ID.' },
+              },
+            },
+          },
+        },
+      }),
+      logger,
+      srcFileId: 'standalone.json',
+    });
+
+    const shared = nodes.find(({ source }) => (
+      source.jsonPath.join('/') === 'components/schemas/Shared'
+    ));
+
+    expect(shared).toMatchObject({
+      properties: {
+        id: { isReadOnly: true, annotations: { description: 'Stable ID.' } },
+      },
+    });
+  });
+
+  it('reports one source-located access warning per affected annotation', () => {
+    const sourceFileId = 'oas3-terminal-access.json';
+    const sourceText = loadFixtureFile(sourceFileId);
+    const collector = new CollectingLogger({ sourceFileId, sourceText });
+
+    extractTransitiveNodesFromSchema({
+      jsoncTextData: sourceText,
+      logger: collector.logger,
+      srcFileId: sourceFileId,
+    });
+
+    const reason = 'Access annotations are meaningful on reusable models only.';
+    const warnings = collector.getLogs()
+      .filter(({ message }) => message.endsWith(reason))
+      .map(({ jsoncNode, level, message }) => ({
+        level,
+        fileName: jsoncNode?.fileName,
+        line: jsoncNode?.line,
+        message,
+      }))
+      .toSorted((first, second) => (first.line ?? 0) - (second.line ?? 0));
+
+    const expected = [
+      [9, 'Ignored redundant "writeOnly" annotation in OpenAPI parameters.'],
+      [10, 'Omitted property marked "readOnly" in OpenAPI parameters.'],
+      [20, 'Omitted property marked "readOnly" in OpenAPI requests.'],
+      [21, 'Ignored redundant "writeOnly" annotation in OpenAPI requests.'],
+      [22, 'Ignored redundant "writeOnly" annotation in OpenAPI requests.'],
+      [32, 'Ignored redundant "readOnly" annotation in OpenAPI response headers.'],
+      [33, 'Omitted property marked "writeOnly" in OpenAPI response headers.'],
+      [43, 'Ignored redundant "readOnly" annotation in OpenAPI responses.'],
+      [44, 'Omitted property marked "writeOnly" in OpenAPI responses.'],
+      [54, 'Omitted property marked "writeOnly" in OpenAPI response headers.'],
+      [63, 'Ignored redundant "readOnly" annotation in OpenAPI response headers.'],
+      [64, 'Omitted property marked "writeOnly" in OpenAPI response headers.'],
+    ];
+
+    expect(warnings).toEqual(expected.map(([line, message]) => ({
+      level: 'warn',
+      fileName: sourceFileId,
+      line,
+      message: `${message} ${reason}`,
+    })));
+  });
+
+  it('reports shared parameter and header annotations once per source', () => {
+    const headers = { Trace: { $ref: '#/components/headers/Trace' } };
+    const responses = {
+      200: { description: 'OK', headers },
+      201: { description: 'Created', headers },
+    };
+
+    const schema = {
+      openapi: '3.1.0',
+      info: { title: 'Items', version: '1' },
+      paths: {
+        '/items': {
+          parameters: [{
+            in: 'query',
+            name: 'id',
+            schema: { type: 'string', readOnly: true },
+          }],
+          get: { operationId: 'getItem', responses },
+          post: { operationId: 'postItem', responses },
+        },
+      },
+      components: {
+        headers: { Trace: { schema: { type: 'string', writeOnly: true } } },
+      },
+    };
+
+    const nodes = extractTransitiveNodesFromSchema({
+      logger,
+      jsoncTextData: JSON.stringify(schema),
+      srcFileId: 'shared.json',
+    });
+
+    expect(getDocument(nodes).entrypoints).toHaveLength(2);
+    expect(logsCollection.filter((message) => message.includes('Omitted property')))
+      .toHaveLength(2);
+  });
+
+  it('uses the direction of each header reference without changing models', () => {
+    const headers = { Audit: { $ref: '#/components/headers/Audit' } };
+
+    const properties = {
+      id: { type: 'string', readOnly: true },
+      secret: { type: 'string', writeOnly: true },
+    };
+
+    const schema = {
+      openapi: '3.1.0',
+      info: { title: 'Items', version: '1' },
+      paths: {
+        '/items': {
+          post: {
+            operationId: 'postItem',
+            requestBody: {
+              content: { 'application/json': { schema: { type: 'string' } } },
+              headers,
+            },
+            responses: { 200: { description: 'OK', headers } },
+          },
+        },
+      },
+      components: {
+        headers: {
+          Audit: {
+            schema: {
+              type: 'object',
+              properties: {
+                ...properties,
+                model: { $ref: '#/components/schemas/Model' },
+                details: {
+                  type: 'object',
+                  properties: { ...properties, trace: { type: 'string' } },
+                  dependentRequired: { secret: ['trace'] },
+                },
+              },
+            },
+          },
+        },
+        schemas: { Model: { type: 'object', properties } },
+      },
+    };
+
+    const nodes = extractTransitiveNodesFromSchema({
+      logger,
+      jsoncTextData: JSON.stringify(schema),
+      srcFileId: 'headers.json',
+    });
+
+    const [entrypoint] = getDocument(nodes).entrypoints;
+    const request = entrypoint.request?.headers?.properties?.['Audit'];
+    const response = entrypoint.response?.headers?.['200']?.properties?.['Audit'];
+
+    expect(request).toHaveProperty('properties.secret');
+    expect(request).not.toHaveProperty('properties.id');
+    expect(response).toHaveProperty('properties.id');
+    expect(response).not.toHaveProperty('properties.secret');
+    expect(request).toHaveProperty('properties.details.type', 'union');
+    expect(response).toHaveProperty('properties.details.type', 'structure');
+    expect(request).toHaveProperty('properties.model.ref.properties.id.isReadOnly', true);
+    expect(response).toHaveProperty(
+      'properties.model.ref.properties.secret.isWriteOnly',
+      true,
+    );
+  });
+
+  it('keeps omitted request fields out of dependent requirements', () => {
+    const schema = {
+      type: 'object',
+      properties: {
+        id: { type: 'string', readOnly: true },
+        name: { type: 'string' },
+        token: { type: 'string' },
+      },
+      required: ['name'],
+      dependentRequired: { name: ['id'], id: ['token'], token: ['id'] },
+    };
+
+    const nodes = extractTransitiveNodesFromSchema({
+      logger,
+      jsoncTextData: JSON.stringify({
+        openapi: '3.1.0',
+        info: { title: 'Items', version: '1' },
+        paths: {
+          '/items': {
+            post: {
+              operationId: 'postItem',
+              requestBody: { content: { 'application/json': { schema } } },
+              responses: { 200: { description: 'OK' } },
+            },
+          },
+        },
+      }),
+      srcFileId: 'dependent.json',
+    });
+
+    const [entrypoint] = getDocument(nodes).entrypoints;
+    const request = entrypoint.request?.content?.subTypes['application/json'];
+
+    expect(request).toMatchObject({
+      type: 'structure',
+      properties: { name: { isRequired: true }, token: { isRequired: false } },
+    });
+    expect(request).not.toHaveProperty('properties.id');
+  });
 
   it('keeps a usable fallback for content without a schema', () => {
     const schema = {
@@ -2249,6 +2671,75 @@ describe('dependentRequired schema conversion', () => {
       logsCollection,
       'nested conversion did not produce a structure',
     )).toBeTruthy();
+  });
+
+  it('distinguishes slashes in property names from nested paths', () => {
+    const payment = {
+      type: 'object',
+      properties: { card: { type: 'string' }, address: { type: 'string' } },
+      dependentRequired: { card: ['address'] },
+    };
+
+    const [node] = extractTransitiveNodesFromSchema({
+      jsoncTextData: JSON.stringify({
+        type: 'object',
+        properties: {
+          'a/properties/b': payment,
+          'a': { type: 'object', properties: { b: payment } },
+        },
+      }),
+      logger,
+      srcFileId: 'slash.json',
+    });
+
+    if (node.type !== 'structure' || node.properties?.['a'].type !== 'structure') {
+      throw new Error('Expected a nested structure.');
+    }
+
+    const flat = node.properties['a/properties/b'];
+    const nested = node.properties['a'].properties?.['b'];
+
+    expect(flat.source.jsonPath).toEqual(['properties', 'a/properties/b']);
+    expect(nested?.source.jsonPath).toEqual(['properties', 'a', 'properties', 'b']);
+  });
+
+  it('discards recursive placeholders after a conversion throws', () => {
+    const srcFileId = 'retry-payment.json';
+    const dependentRequired = { card: ['address'] };
+
+    expect(() => extractTransitiveNodesFromSchema({
+      logger,
+      srcFileId,
+      jsoncTextData: JSON.stringify({
+        type: 'object',
+        properties: { card: { $ref: '#/$defs/Missing' } },
+        dependentRequired,
+      }),
+    })).toThrow(/Missing/);
+
+    const [node] = extractTransitiveNodesFromSchema({
+      logger,
+      srcFileId,
+      jsoncTextData: JSON.stringify({
+        type: 'object',
+        properties: {
+          card: { $ref: '#/$defs/Card' },
+          address: { type: 'string' },
+        },
+        dependentRequired,
+        $defs: { Card: { type: 'string' } },
+      }),
+    });
+
+    if (node.type !== 'union') {
+      throw new Error('Expected dependent requirements.');
+    }
+
+    expect(node.referredTransitiveNodes).toHaveLength(2);
+    expect(node.referredTransitiveNodes?.[1]).toHaveProperty(
+      'properties.card.ref.scalarType',
+      'string',
+    );
   });
 
   it('should not reuse dependency variants across generations of the same source', () => {

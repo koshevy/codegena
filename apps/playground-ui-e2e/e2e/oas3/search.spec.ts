@@ -1,19 +1,42 @@
 import { collectBrowserDiagnostics, getStoryUrl } from '@codegena/util-e2e';
-import { expect, type Locator, test } from '@playwright/test';
+import { expect, test, type Locator, type Page, type Response } from '@playwright/test';
 
 import {
   expectGeneratedLine,
   expectSourceLine,
   getFileCard,
 } from './file-details-navigation';
+import { openGitHubStory } from './github-story';
 
 const storyUrl = getStoryUrl(
   'codegena-playground--one-password-connect-with-persistence',
 );
+
 const searchName = [
   'Search generated files, directories, declarations,',
   'specification, and warnings',
 ].join(' ');
+
+function waitForSearchResponse(page: Page, query: string): Promise<Response> {
+  return page.waitForResponse((response) => {
+    const request = response.request();
+    const isSearchRequest = response.url().endsWith('/api/graph-search')
+      && request.method() === 'POST';
+
+    if (!isSearchRequest) {
+      return false;
+    }
+
+    const body: unknown = request.postDataJSON();
+
+    return typeof body === 'object'
+      && body !== null
+      && 'action' in body
+      && body.action === 'search'
+      && 'query' in body
+      && body.query === query;
+  });
+}
 
 async function scrollToSuggestion(
   listbox: Locator,
@@ -40,14 +63,7 @@ test('keeps search available without console errors after reloading the story', 
   await page.getByRole('button', { name: 'Search in files and directories' }).click();
   await expect(page.getByRole('option').first()).toBeVisible();
 
-  const searchResponse = page.waitForResponse((response) => {
-    const request = response.request();
-
-    return response.url().endsWith('/api/graph-search')
-      && request.method() === 'POST'
-      && request.postDataJSON()?.action === 'search'
-      && request.postDataJSON()?.query === 'ApiRequest';
-  });
+  const searchResponse = waitForSearchResponse(page, 'ApiRequest');
 
   await page.getByRole('combobox', { name: searchName }).fill('ApiRequest');
 
@@ -57,6 +73,55 @@ test('keeps search available without console errors after reloading the story', 
   await expect(page.getByRole('option', { name: /^ApiRequest\b/ })).toBeVisible();
 
   expect(errors).toEqual([]);
+});
+
+test('matches generated declarations and files by a code token prefix', async ({
+  page,
+}) => {
+  await page.goto(getStoryUrl('codegena-playground--one-password-property-access'));
+  await page.getByRole('button', { name: 'Search in files and directories' }).click();
+
+  const query = page.getByRole('combobox', { name: searchName });
+  const declaration = page.getByRole('option', { name: /^FullItemReadOnly\b/ });
+
+  await expectDeclaration('FullItem');
+  await expectToStayMountedWhile(declaration, async () => {
+    await expectDeclaration('FullItemRead');
+    await expectDeclaration('FullItemReadOnly');
+  });
+  await declaration.click();
+
+  await expect(page.getByRole('heading', {
+    exact: true,
+    name: 'items/_common/full-item-read-only.ts',
+  })).toBeVisible();
+
+  async function expectDeclaration(term: string): Promise<void> {
+    const [response] = await Promise.all([
+      waitForSearchResponse(page, term),
+      query.fill(term),
+    ]);
+
+    expect(response.ok()).toBe(true);
+
+    const result: unknown = await response.json();
+
+    const matchingFile = expect.objectContaining({
+      kind: 'file',
+      title: 'items/_common/full-item-read-only.ts',
+      snippet: expect.anything(),
+    });
+
+    expect(result).toMatchObject({
+      suggestions: expect.arrayContaining([
+        expect.objectContaining({ kind: 'declaration', title: 'FullItemReadOnly' }),
+        matchingFile,
+      ]),
+    });
+    await expect(declaration).toBeVisible();
+    await expect(declaration.getByRole('list', { name: 'Matching code excerpt' })
+      .getByText(term, { exact: true }).first()).toBeVisible();
+  }
 });
 
 test('shows compact default suggestions without scrolling', async ({ page }) => {
@@ -163,14 +228,7 @@ test('search reveals a declaration across the generated and source views', async
 
   expect(centerOffset).toBeLessThan(2);
 
-  const searchResponse = page.waitForResponse((response) => {
-    const request = response.request();
-
-    return response.url().endsWith('/api/graph-search')
-      && request.method() === 'POST'
-      && request.postDataJSON()?.action === 'search'
-      && request.postDataJSON()?.query === 'ApiRequest';
-  });
+  const searchResponse = waitForSearchResponse(page, 'ApiRequest');
 
   await page.getByRole('combobox', {
     name: searchName,
@@ -335,9 +393,7 @@ test('search keeps a matching suggestion enabled while typing', async ({
   const suggestion = page.getByRole('option', { name: declarationName });
 
   await search.fill('api');
-  await expect(firstSuggestion).toHaveAccessibleName(
-    /^TypeScript activity\/api-request\.ts/,
-  );
+  await expect(firstSuggestion).toHaveAccessibleName(/^TypeScript activity\//);
   await expect(suggestion).toBeVisible();
   await expect(suggestion).toHaveAttribute('aria-disabled', 'false');
 
@@ -524,10 +580,7 @@ test('keeps files and declarations in broad GitHub search results', async ({
 }) => {
   test.setTimeout(120_000);
 
-  await page.goto(getStoryUrl('codegena-playground--git-hub-rest-api-with-persistence'));
-  await expect(page.getByRole('status', {
-    name: '5257 generated files in this specification',
-  })).toBeVisible({ timeout: 90_000 });
+  await openGitHubStory(page);
 
   await page.getByRole('button', {
     name: 'Search in files and directories',
@@ -578,10 +631,7 @@ test('keeps keyboard navigation usable across the large suggestion list', async 
 }) => {
   test.setTimeout(120_000);
 
-  await page.goto(getStoryUrl('codegena-playground--git-hub-rest-api-with-persistence'));
-  await expect(page.getByRole('status', {
-    name: '5257 generated files in this specification',
-  })).toBeVisible({ timeout: 90_000 });
+  await openGitHubStory(page);
 
   await page.getByRole('button', {
     name: 'Search in files and directories',
@@ -611,10 +661,7 @@ test('prioritizes matching-case declaration titles and file excerpts', async ({
 }) => {
   test.setTimeout(120_000);
 
-  await page.goto(getStoryUrl('codegena-playground--git-hub-rest-api-with-persistence'));
-  await expect(page.getByRole('status', {
-    name: '5257 generated files in this specification',
-  })).toBeVisible({ timeout: 90_000 });
+  await openGitHubStory(page);
 
   await page.getByRole('button', {
     name: 'Search in files and directories',
@@ -635,10 +682,7 @@ test('reveals the same-case Users match in the specification excerpt', async ({
 }) => {
   test.setTimeout(120_000);
 
-  await page.goto(getStoryUrl('codegena-playground--git-hub-rest-api-with-persistence'));
-  await expect(page.getByRole('status', {
-    name: '5257 generated files in this specification',
-  })).toBeVisible({ timeout: 90_000 });
+  await openGitHubStory(page);
 
   await page.getByRole('button', {
     name: 'Search in files and directories',
