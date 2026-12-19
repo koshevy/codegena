@@ -17,6 +17,7 @@ import {
   SchemaConvertorHooks,
   type UnknownOptions,
 } from '../schema-convertor';
+import { applyDiscriminator, readSomeOfDiscriminator } from './some-of-discriminator';
 
 export type SchemaConvertorSomeOfOptions = UnknownOptions;
 
@@ -38,11 +39,21 @@ export class SchemaConvertorSomeOf extends SchemaConvertorAbstract<
       return null;
     }
 
+    const discriminator = 'discriminator' in schema
+      ? readSomeOfDiscriminator(
+          this.jsoncTree.getReconstructedJsonc([...this.path, 'discriminator']),
+        )
+      : undefined;
+
     const commonSchema = { ...schema };
 
     delete commonSchema['allOf'];
     delete commonSchema['anyOf'];
     delete commonSchema['oneOf'];
+
+    if (discriminator) {
+      delete commonSchema['discriminator'];
+    }
 
     const schemaMixin = this.mergeSchemaWithMixin(commonSchema);
     const inlineMixin = isNotSgnificantSchema(schemaMixin);
@@ -141,6 +152,15 @@ export class SchemaConvertorSomeOf extends SchemaConvertorAbstract<
       if (isWriteOnly) {
         mutableTransitiveNode.isWriteOnly = true;
       }
+    }
+
+    if (discriminator && mutableTransitiveNode.referredTransitiveNodes) {
+      const members = mutableTransitiveNode.referredTransitiveNodes;
+
+      // Reference targets can still be recursive placeholders during conversion.
+      this.props.schemaConvertorHooks.onTransactionComplete(() => {
+        applyDiscriminator(members, discriminator, this.logger);
+      });
     }
 
     return mutableTransitiveNode;

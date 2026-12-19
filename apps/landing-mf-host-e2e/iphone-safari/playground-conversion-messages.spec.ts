@@ -22,10 +22,50 @@ const messages = [
 ];
 
 const cancelName = 'Cancel conversion';
+const captionMarkPrefix = 'playground-conversion-caption:';
+
+async function recordCaptionChanges(page: Page): Promise<void> {
+  await page.evaluate((markPrefix) => {
+    let previousCaption = '';
+
+    const observer = new MutationObserver(() => {
+      const caption = document.querySelector(
+        '[data-playground-pending] [role="status"] p',
+      )?.textContent;
+
+      if (!caption || caption === previousCaption) {
+        return;
+      }
+
+      previousCaption = caption;
+      performance.mark(markPrefix + caption);
+    });
+
+    observer.observe(document.body, {
+      characterData: true,
+      childList: true,
+      subtree: true,
+    });
+  }, captionMarkPrefix);
+}
+
+function readCaptionInterval(page: Page, before: string, after: string): Promise<number> {
+  return page.evaluate(({ prefix, earlier, later }) => {
+    const [first] = performance.getEntriesByName(prefix + earlier, 'mark');
+    const [second] = performance.getEntriesByName(prefix + later, 'mark');
+
+    if (!first || !second) {
+      throw new Error('Missing conversion caption timestamps.');
+    }
+
+    return second.startTime - first.startTime;
+  }, { prefix: captionMarkPrefix, earlier: before, later: after });
+}
 
 async function holdConversion(page: Page): Promise<() => Promise<void>> {
   await page.evaluate(() => {
     const fetchResource = window.fetch.bind(window);
+
     const ready = new Promise<void>((resolve) => {
       window.addEventListener('release-conversion-messages', () => resolve(), {
         once: true,
@@ -94,7 +134,6 @@ async function expectConversionProgress(
 ): Promise<void> {
   await expect.poll(() => message.textContent()).toBe(messages[0]);
 
-  let messageTime = performance.now();
   const before = await readPosition(page);
 
   await expect.poll(() => readVisibleGlyph(page)).toBeGreaterThanOrEqual(0);
@@ -114,13 +153,11 @@ async function expectConversionProgress(
       timeout: 7500,
     }).toBe(caption);
 
-    const nextMessageTime = performance.now();
-    const interval = nextMessageTime - messageTime;
+    const interval = await readCaptionInterval(page, messages[index], caption);
 
     expect(interval, 'Each caption is given six seconds')
       .toBeGreaterThan(index === 0 ? 4700 : 5500);
     expect(interval).toBeLessThan(6700);
-    messageTime = nextMessageTime;
     expect(await readPosition(page)).toEqual(before);
 
     if (index === 3) {
@@ -151,6 +188,7 @@ test('iPhone Safari cycles the branded artwork and advances its messages', async
   };
 
   try {
+    await recordCaptionChanges(page);
     await tapHeroPlayground(page, screen);
     await pending.waitFor({ state: 'visible' });
     await expectConversionProgress(page, pending.locator('p'), capture);

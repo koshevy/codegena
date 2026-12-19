@@ -4,11 +4,12 @@ import type { Theme } from '@mui/material/styles';
 export function getDocumentationContentsCss(theme: Theme): string {
   return `
   & .table-of-contents__link {
-    font-size: var(--documentation-article-font-size);
+    font-size: 0.9375rem;
   }
 
   & .theme-doc-toc-desktop .table-of-contents__link {
     color: ${theme.palette.text.secondary};
+    font-size: 0.91rem;
     position: relative;
   }
 

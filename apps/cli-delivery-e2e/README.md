@@ -99,6 +99,12 @@ npm exec -- nx run cli-delivery-e2e:e2e --dontSkipTestsForWindows=true --testNam
   Malformed YAML and cyclic aliases report their source locations.
   [YAML tests](src/yaml.spec.ts) · [AJV guard generation](src/plugins/oas3-typescript-plugin-ajv.spec.ts)
 
+- **PUB-11** converts the OpenAPI discriminator fixture with the published CLI.
+  A strict TypeScript consumer assigns both response variants and narrows them
+  by `kind`. A separate consumer pairs each tag with the other variant’s
+  fields and reads those fields after narrowing. The test checks all four
+  compiler diagnostics. [Discriminator tests](src/convert.spec.ts)
+
 Jest removes its containers and registry storage unless you pass
 `--skipShootDownVirtualFs=true`. Run
 `npm exec -- nx run cli-delivery-e2e:docker-compose-build` to build the

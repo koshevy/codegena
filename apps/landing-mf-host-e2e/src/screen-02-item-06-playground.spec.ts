@@ -108,6 +108,8 @@ function testExampleJourney(
     const search = page.getByRole('combobox');
 
     await expect(search).toBeFocused();
+    // The generated files can be ready before the search worker finishes indexing.
+    await expect(page.getByRole('option').first()).toBeVisible({ timeout: 30_000 });
     await search.fill(query);
     await expect(page.getByRole('option', {
       name: result,

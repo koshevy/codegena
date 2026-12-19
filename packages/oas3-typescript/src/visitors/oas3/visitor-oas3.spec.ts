@@ -5,6 +5,7 @@ import {
   type UltimateParserVisitorResultGroup,
 } from '@codegena/oas3-core/ultimate-parser';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, posix } from 'node:path';
 import {
@@ -59,6 +60,10 @@ const operationIdentitiesFixturePath = join(
 const operationBreadcrumbsFixturePath = join(
   __dirname,
   '../__fixtures__/oas3-operation-breadcrumbs.json',
+);
+
+const discriminatorFixturePath = createRequire(__filename).resolve(
+  '@codegena/oas3-example-specs/oas3-discriminator.json',
 );
 
 const accessFixturePath = join(
@@ -344,6 +349,29 @@ describe('OpenAPI visitors', () => {
     projections.forEach((group) => {
       expect(group.relatedGroups).toContain(pet);
     });
+  });
+
+  it('generates required discriminator literals on inline and named branches', async () => {
+    const groups = await jsonSchemaToTypescript({
+      mode: 'singleFile',
+      srcFilePath: discriminatorFixturePath,
+    });
+
+    const { groupedItems } = groups[0];
+
+    expect(await renderDeclaration(groupedItems, 'Cat')).toBe([
+      'export interface Cat {',
+      '    name: string;',
+      '}',
+    ].join('\n'));
+    expect(await renderDeclaration(groupedItems, 'Pet')).toBe([
+      'export type Pet = (Cat & {',
+      '    kind: "cat";',
+      '}) | {',
+      '    barks: boolean;',
+      '    kind: "dog";',
+      '};',
+    ].join('\n'));
   });
 
   it.each(['object', 'intersection', 'reference mixin'] as const)(

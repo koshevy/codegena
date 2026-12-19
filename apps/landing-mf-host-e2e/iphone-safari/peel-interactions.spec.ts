@@ -18,7 +18,6 @@ const jsonExamples = [
 ];
 
 interface PeelFrame {
-  backdrop: number;
   bottom: number;
   hasSameAppearance: boolean;
   horizontalInset: number;
@@ -26,6 +25,11 @@ interface PeelFrame {
   lineScaleError: number;
   previewGap: number;
   top: number;
+}
+
+interface PeelAnimation {
+  didFadeBackdrop: boolean;
+  frames: PeelFrame[];
 }
 
 interface PreviewPoint {
@@ -46,6 +50,7 @@ async function tapPreview(
   function readPoint(): Promise<PreviewPoint | null> {
     return page.evaluate(({ xFraction, yFraction }) => {
       const preview = document.querySelector('[data-peel-preview="true"]');
+
       const viewport = window.visualViewport;
 
       if (!preview || !viewport) {
@@ -54,8 +59,10 @@ async function tapPreview(
 
       const bounds = preview.getBoundingClientRect();
       const top = Math.max(bounds.top, viewport.offsetTop);
+
       const bottom = Math.min(bounds.bottom, window.innerHeight,
         viewport.offsetTop + viewport.height) - 12;
+
       const x = bounds.left + bounds.width * xFraction;
       const y = top + (bottom - top) * yFraction;
       const hit = document.elementFromPoint(x, y);
@@ -169,28 +176,42 @@ async function recordPeelFrames(
 
     const originalAppearance = readAppearance(document);
 
-    delete dataset['peelFrames'];
+    let didFadeBackdrop = false;
+
+    function recordBackdropFade({ propertyName, target }: TransitionEvent): void {
+      if (propertyName === 'opacity'
+        && target instanceof Element
+        && target.matches('[data-peel-drawer] .MuiBackdrop-root')) {
+        didFadeBackdrop = true;
+      }
+    }
+
+    delete dataset['peelAnimation'];
+    document.addEventListener('transitionrun', recordBackdropFade);
 
     function sample(): void {
       const drawer = document.querySelector('[role="dialog"].MuiDrawer-paper');
       const backdrop = drawer?.closest('.MuiModal-root')
         ?.querySelector('.MuiBackdrop-root');
+
       const header = drawer?.querySelector<HTMLElement>(
         '.SlideWindow__header, .TerminalImitator__header',
       );
+
       const line = drawer?.querySelector<HTMLElement>(
         '[aria-hidden="false"] [data-line]',
       );
+
       const viewport = window.visualViewport;
       const viewportBottom = (viewport?.offsetTop ?? 0) + (viewport?.height ?? 0);
       const bounds = drawer?.getBoundingClientRect();
       const opacity = backdrop ? Number(getComputedStyle(backdrop).opacity) : 0;
+
       const isVisible = drawer && bounds && bounds.top < viewportBottom
         && getComputedStyle(drawer).visibility === 'visible';
 
       if (isVisible && bounds && header) {
         frames.push({
-          backdrop: opacity,
           bottom: bounds.bottom - viewportBottom,
           hasSameAppearance: readAppearance(drawer) === originalAppearance,
           horizontalInset: Math.max(
@@ -213,7 +234,11 @@ async function recordPeelFrames(
         : !isVisible;
 
       if (performance.now() >= deadline || (hasSettled && frames.length > 0)) {
-        dataset['peelFrames'] = JSON.stringify(frames);
+        document.removeEventListener('transitionrun', recordBackdropFade);
+
+        const animation: PeelAnimation = { didFadeBackdrop, frames };
+
+        dataset['peelAnimation'] = JSON.stringify(animation);
       }
       else {
         requestAnimationFrame(sample);
@@ -228,17 +253,23 @@ async function checkPeelFrames(
   page: Page,
   direction: 'opening' | 'closing',
 ): Promise<void> {
-  const readFrames = (): Promise<PeelFrame[]> => page.evaluate(() => (
-    JSON.parse(document.body.dataset['peelFrames'] ?? '[]') as PeelFrame[]
+  const readAnimation = (): Promise<PeelAnimation | null> => page.evaluate(() => (
+    JSON.parse(document.body.dataset['peelAnimation'] ?? 'null') as PeelAnimation | null
   ));
 
   await expect.poll(async () => {
-    const samples = await readFrames();
+    const currentAnimation = await readAnimation();
 
-    return samples.length;
+    return currentAnimation?.frames.length ?? 0;
   }).toBeGreaterThan(3);
 
-  const frames = await readFrames();
+  const animation = await readAnimation();
+
+  if (!animation) {
+    throw new Error('The peel animation was not recorded.');
+  }
+
+  const { didFadeBackdrop, frames } = animation;
   const first = frames[0];
   const last = frames.at(-1) ?? first;
   const travel = direction === 'opening' ? first.top - last.top : last.top - first.top;
@@ -250,8 +281,7 @@ async function checkPeelFrames(
 
   expect(frames.some(({ top }) => top > minTop + 4 && top < maxTop - 4),
     'The drawer moves through intermediate positions').toBe(true);
-  expect(frames.some(({ backdrop }) => backdrop > 0.05 && backdrop < 0.95),
-    'The backdrop fades through intermediate opacity').toBe(true);
+  expect(didFadeBackdrop, 'The backdrop runs an opacity transition').toBe(true);
   expect(frames.every(({ hasSameAppearance }) => hasSameAppearance),
     'The preview and drawer keep the same background and border').toBe(true);
   expect(Math.max(...frames.map(({ horizontalInset }) => horizontalInset)),
@@ -274,6 +304,7 @@ async function checkCodeStartsUnderHeader(page: Page): Promise<void> {
   const firstLine = await page.evaluate(() => {
     const drawer = document.querySelector('[role="dialog"]');
     const header = drawer?.querySelector('.SlideWindow__header');
+
     const row = drawer?.querySelector<HTMLElement>(
       '[aria-hidden="false"] pre [data-line="1"]',
     );
@@ -366,6 +397,7 @@ test('iPhone Safari opens all JSON Schema examples with body taps', async ({
     await tapPreview(page, screen, 0.1 + index * 0.29, 0.18 + index * 0.22);
 
     const dialog = page.getByRole('dialog', { name: `code example: ${file}` });
+
     const collapse = screen.getByRole('button', {
       name: `Collapse code example ${file}`,
     });

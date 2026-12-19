@@ -199,6 +199,47 @@ describe('oas3ts convert', () => {
     });
   });
 
+  describe('PUB-11 OpenAPI discriminator', () => {
+    const directory = '/tmp/consumers/oas3-discriminator';
+    const project = directory + '/discriminator';
+
+    beforeAll(async () => {
+      await runPublishedCli([
+        'convert', '/opt/e2e/shared-specifications/oas3-discriminator.json',
+        '-o', 'generated',
+      ], directory);
+    });
+
+    it('compiles valid responses and narrows them by the discriminator', async () => {
+      const result = await compileConsumer(project, typescript6Version, 'tsconfig.json');
+
+      expect(result).toEqual({ stdout: '', stderr: '' });
+    });
+
+    it('rejects exchanged variant fields in payloads and narrowed branches', async () => {
+      const excessProperty = 'Object literal may only specify known properties, and';
+      const catType = 'Cat & { kind: "cat"; }';
+      const dogType = '{ barks: boolean; kind: "dog"; }';
+      const diagnostics = [
+        `invalid.ts(5,53): error TS2353: ${excessProperty}`
+        + ` 'barks' does not exist in type '${catType}'.`,
+        `invalid.ts(6,53): error TS2353: ${excessProperty}`
+        + ` 'name' does not exist in type '${dogType}'.`,
+        `invalid.ts(10,16): error TS2339: Property 'barks'`
+        + ` does not exist on type '${catType}'.`,
+        `invalid.ts(13,14): error TS2339: Property 'name'`
+        + ` does not exist on type '${dogType}'.`,
+      ];
+
+      await expect(
+        compileConsumer(project, typescript6Version, 'tsconfig.invalid.json'),
+      ).rejects.toMatchObject({
+        stderr: '',
+        stdout: diagnostics.join('\n') + '\n',
+      });
+    });
+  });
+
   describeWindows('PUB-02 smoke test for Windows', () => {
     it('converts 1Password Connect and runs the compiled consumer', async () => {
       const platform = await runWindowsWorkspaceCommand('node', [

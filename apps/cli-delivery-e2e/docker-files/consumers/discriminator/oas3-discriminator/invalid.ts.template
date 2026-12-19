@@ -1,0 +1,14 @@
+import type { ResponseGetPet } from './generated/get-pet';
+
+type Pet = ResponseGetPet<200, 'application/json'>;
+
+export const catWithDogFields: Pet = { kind: 'cat', barks: true };
+export const dogWithCatFields: Pet = { kind: 'dog', name: 'Misty' };
+
+export function readOtherVariant(pet: Pet): string | boolean {
+  if (pet.kind === 'cat') {
+    return pet.barks;
+  }
+
+  return pet.name;
+}
