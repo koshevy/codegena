@@ -1,4 +1,4 @@
-import type { ThemeMode } from '@codegena/ui-unified/menus';
+import type { ThemeModeControl } from '@codegena/ui-theme';
 import { createContext } from 'react';
 
 export interface DocumentationLocation {
@@ -20,10 +20,7 @@ export interface DocumentationNavigation {
 }
 
 export interface DocumentationHostProps {
-  appearance?: {
-    mode: ThemeMode;
-    onModeChange: (mode: ThemeMode) => void;
-  };
+  appearance?: ThemeModeControl;
   navigation?: DocumentationNavigation;
 }
 

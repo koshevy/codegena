@@ -194,15 +194,15 @@ The desktop dolly case captures the full-screen handoff while conversion waits.
 
 ## Documentation routes
 
-- **Implemented · P0 — DOCS-00:** Hold the Nx-configured remote download, check the HTML
+- **Implemented · P0 — DOCS-00:** Hold the Docs application script, check the HTML
   preloader, then display documentation and dismiss the line.
 - **Implemented · P0 — DOCS-01:** Open `/docs/core-features/overview` directly, follow
   an article link, use Back/Forward, and reload the article at its browser URL.
 - **Implemented · P0 — DOCS-02:** Open the docs home through the desktop header
   and follow Get started. The docs header is transparent at the top and shares
   the landing header’s surface, height, and shadow after scrolling.
-- **Implemented · P0 — DOCS-03:** Confirm landing does not fetch remote entries
-  until navigation requests one. Open Docs through the footer and landing menu
+- **Implemented · P0 — DOCS-03:** Confirm that hosted Landing opens Docs
+  without a preliminary HEAD request or federation download. Open Docs through the footer and landing menu
   on desktop and iPhone 15.
 - **Implemented · P0 — DOCS-04:** Open Docs from the embedded Playground's
   desktop menu. On phones, return to landing and open Docs from its menu.
@@ -214,8 +214,9 @@ The desktop dolly case captures the full-screen handoff while conversion waits.
   switch themes, and verify that Blog selection does not also select Docs.
 - **Implemented · P0 — DOCS-07:** Open the default 1Password Playground from
   docs, verify its encoded `specUrl`, reload, and return to landing.
-- **Implemented · P0 — DOCS-08:** Navigate from the terminal to articles and
-  back without reloading; documentation styles must not add terminal pads.
+- **Implemented · P0 — DOCS-08:** Follow the CLI feature link to the Generate
+  TypeScript section. Check the fragment and visible section across Back and
+  Forward, and confirm the terminal keeps its original styles.
 - **Implemented · P0 — DOCS-09:** Open `/docs` directly and verify the native
   header gutters and hidden skip link, proving that layout CSS is active.
 - **Implemented · P1 — DOCS-10:** Follow an article by keyboard; Tab must start
@@ -246,17 +247,17 @@ The desktop dolly case captures the full-screen handoff while conversion waits.
   never overlaps the next section.
 - **Implemented · P1 — DOCS-19:** Follow an article heading from the desktop
   contents menu, then scroll to the next heading and check that the highlight moves.
-- **Implemented · P0 — DOCS-20:** Fail the documentation remote download,
-  verify the recovery placeholder, and reload the same article successfully.
+- **Implemented · P0 — DOCS-20:** Block the Docs application script, read the
+  generated article, and reload the same URL with hydration enabled.
 
 - **Implemented · P1 — DOCS-21:** Fetch the LLM documentation index from
   the landing origin at `/llms.txt` and verify its plain-text response.
 - **Implemented · P1 — DOCS-22:** Open the embedded roadmap at the YAML row,
   follow the comparison link, and check that Back returns to the original anchor.
 - **Implemented · P1 — DOCS-23:** Open Docs from the desktop overlay and visit
-  the Why? article. Follow the Codegena logo back in the same document and compare
-  the menu typography, colors, and spacing. Check that both routes use the single
-  Golos Text stylesheet and font loaded by the landing page.
+  the Why? article. Follow the Codegena logo back to Landing and compare
+  menu typography, colors, and spacing. Check that both documents load the
+  same Golos Text face once, with the Docs font declaration inlined.
 - **Implemented · P1 — Landing typography:** Check representative descriptions,
   buttons, and documentation links for Roboto. Check that the main headings and
   navigation overlay use Golos Text.
@@ -276,19 +277,29 @@ Docker Compose.
 - **SSR-02.** Hold the startup script, then let the welcome view hydrate while
   the feature bundle is pending. Verify the saved theme, retained server
   content, and handoff to the live story at the same height. Open and reload
-  federated Docs.
+  static Docs. Verify the Landing theme appears in Docs, then change it there
+  and follow the home link to see the same choice on Landing.
 - **SSR-03.** Open `/playground` directly and see the default 1Password
   specification converted in the federated Playground.
 - **SSR-04.** Fail the interactive bundle request and verify the complete
   server-rendered page stays available. Open Docs and return to the landing
   within the same browser session. Verify the live story loads on return.
-- **SSR-05.** Wait for the startup files to cache. Reload the home page and
-  verify the empty React root mounts the live welcome from cached assets.
-  Verify the first code example has highlighted source before scrolling. Evict the reset
-  stylesheet and reload to verify SSR returns.
+- **SSR-05.** Wait for the worker to cache startup files. Reload and check the
+  full server-rendered home page, cached assets, and highlighted code example.
+  Evict the reset stylesheet and verify the next reload also includes full HTML.
 - **SSR-06.** Hold the bootstrap bundle on mobile. Verify the menu button is
   visible and disabled. Release the bundle, open the menu with one click,
   and follow Personal data privacy.
+- **SSR-07.** Open `/docs` with JavaScript disabled, follow the directory redirect,
+  and check the article heading, canonical URL, and status for a missing article.
+- **SSR-08.** Fail the regular Docs stylesheet and deferred scripts. Verify the
+  saved theme, sidebar and article colors, and blocking fonts on the visible article.
+- **SSR-09.** Delay the Docs scripts. Verify the loading bar stays over the page
+  while the content is hidden, then release the scripts and check the article appears.
+- **SSR-10.** Fail a lazy Docs script while the entry scripts load. Verify the
+  generated article is readable and the loading bar disappears.
+- **SSR-11.** Request Landing and an article twice. Check Caddy's cache hits,
+  browser revalidation and the query-string bypass.
 
 ## Quality metrics
 

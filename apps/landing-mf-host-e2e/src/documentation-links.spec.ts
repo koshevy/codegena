@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 import { expect, test } from '../fixtures';
 import {
@@ -6,6 +6,21 @@ import {
   openDocumentationNavigation,
 } from './documentation-journey';
 import { observeLandingDiagnostics, scrollLandingTo } from './landing-journey';
+
+async function readSettledColor(
+  target: Locator,
+  property: 'background-color' | 'color',
+): Promise<string> {
+  return target.evaluate(async (element, key) => {
+    const transitions = element.getAnimations().filter((animation) => (
+      animation instanceof CSSTransition && animation.transitionProperty === key
+    ));
+
+    await Promise.allSettled(transitions.map((transition) => transition.finished));
+
+    return getComputedStyle(element).getPropertyValue(key);
+  }, property);
+}
 
 async function openContents(
   page: Page,
@@ -44,17 +59,19 @@ test('DOCS-12 — contents links stay on the article and reveal its section', as
   });
 
   await expect(contentsLink).toHaveCSS('font-size', isMobile ? '15px' : '13.125px');
+
+  const heading = page.getByRole('heading', { name: 'Use as a library', level: 2 });
+
   await contentsLink.click();
   await expect(page).toHaveURL('/docs/guide/get-started#use-as-a-library');
-  await expect(page.getByRole('heading', { name: 'Use as a library', level: 2 }))
-    .toBeInViewport();
+  await expect(heading).toBeInViewport();
   await page.goBack();
   await expect(page).toHaveURL('/docs/guide/get-started');
   await page.goForward();
   await expect(page).toHaveURL('/docs/guide/get-started#use-as-a-library');
+  await expect(heading).toBeInViewport();
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Use as a library', level: 2 }))
-    .toBeInViewport();
+  await expect(heading).toBeInViewport();
   expectNoDiagnostics();
 });
 
@@ -224,9 +241,8 @@ test('DOCS-17 — the desktop sidebar scrolls independently without jumping @des
     const contents = page.locator('.theme-doc-toc-desktop');
     const pageScrollbar = page.locator('.os-scrollbar-vertical.os-theme-codegena-window');
 
-    const thumbColor = await pageScrollbar.evaluate((element) => (
-      getComputedStyle(element).getPropertyValue('--os-handle-bg').trim()
-    ));
+    const thumb = pageScrollbar.locator('.os-scrollbar-handle');
+    const thumbColor = await readSettledColor(thumb, 'background-color');
 
     const expectedScrollbarColor = `${thumbColor} rgba(0, 0, 0, 0)`;
 
@@ -292,7 +308,10 @@ test('DOCS-19 — desktop contents highlight the active heading @desktop-menu',
       exact: true,
     });
 
-    const inactiveColor = await library.evaluate((link) => getComputedStyle(link).color);
+    await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
+    await expect(library).not.toHaveClass(/\btable-of-contents__link--active\b/);
+
+    const inactiveColor = await readSettledColor(library, 'color');
 
     await assistant.click();
     await expect(assistant).toHaveClass(/\btable-of-contents__link--active\b/);

@@ -64,11 +64,51 @@ test('paints the Comparisons background and preloads Golos before mounting', asy
   ))).toEqual([fontUrl]);
 });
 
+test('shows a styled Literals page after the static Docs preloader', {
+  tag: '@docs-build',
+}, async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+
+  const releaseScripts = Promise.withResolvers<void>();
+
+  await page.route(/\/assets\/js\/main\.[\da-f]+\.js$/, async (route) => {
+    await releaseScripts.promise;
+    await route.continue();
+  });
+
+  const content = page.locator('#__docusaurus');
+  const bar = page.getByRole('status', { name: 'Loading documentation' });
+  const navbar = content.getByRole('navigation', { name: 'Main', includeHidden: true });
+
+  const sidebarLink = content.getByRole('navigation', {
+    name: 'Docs sidebar',
+    includeHidden: true,
+  }).getByRole('link', { name: 'Why?', exact: true, includeHidden: true });
+
+  try {
+    await page.goto('/core-features/json-schema/literals', { waitUntil: 'commit' });
+    await expect(bar).toBeVisible();
+    await expect(page.locator('script[src="/remoteEntry.js"]')).toHaveCount(0);
+    await expect(content).toHaveCSS('opacity', '0');
+    await expect(navbar).toHaveCSS('display', 'flex');
+    await expect(sidebarLink).toHaveCSS('color', 'rgb(238, 241, 244)');
+  }
+  finally {
+    releaseScripts.resolve();
+  }
+
+  await expect(content).toHaveCSS('opacity', '1');
+  await expect(bar).toBeHidden();
+  await expect(page.getByRole('heading', { level: 1, name: 'Literals' })).toBeVisible();
+  await expect(navbar).toHaveCSS('display', 'flex');
+});
+
 test('keeps article heading styles separate from the footer', async ({ page }) => {
   await page.goto('/guide/ui-playground/work-locally');
 
   const article = page.getByRole('article');
   const graphHeading = article.getByRole('heading', { name: /^Graph viewer/, level: 3 });
+
   const declarationHeading = article.getByRole('heading', {
     name: /^Declaration types/,
     level: 4,
@@ -93,8 +133,10 @@ test('uses Roboto for article paragraphs and alerts', async ({ page }) => {
     'Everything runs in the browser, you can run it locally.',
     { exact: true },
   );
+
   const alert = article.getByRole('alert')
     .filter({ hasText: 'The Playground will soon do more' });
+
   const navigation = page.getByRole('navigation', { name: 'Main', exact: true });
 
   await expect(prose).toHaveCSS('font-family', /^"?Roboto"?,/);
@@ -138,6 +180,7 @@ const ajvVisits = process.env['DOCUMENTATION_E2E_SERVER'] === 'production'
 
 test('paints AJV links in light mode on the first client render', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
+  await page.addInitScript(() => localStorage.setItem('codegena:theme', 'system'));
 
   const firstPaintColors: string[] = [];
 
@@ -332,7 +375,9 @@ test('aligns the header and article layout on a wide screen', async ({ page }) =
 
   const header = page.getByRole('navigation', { name: 'Main', exact: true })
     .locator('.navbar__inner');
+
   const content = page.locator('.main-wrapper');
+
   const sidebar = page.getByRole('complementary').filter({
     has: page.getByRole('navigation', { name: 'Docs sidebar' }),
   });

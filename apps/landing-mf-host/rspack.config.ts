@@ -21,21 +21,23 @@ export default async function createLandingConfig(
     CopyRspackPlugin,
     DefinePlugin,
   } = await import('@rspack/core');
+
   const buildId = process.env['CODEGENA_BUILD_ID']
     ?? process.env['NX_TASK_HASH']
     ?? randomUUID();
+
   const isProduction = !env['RSPACK_SERVE'];
   const mode = isProduction ? 'production' : 'development';
   const configRequire = createRequire(__filename);
   const faviconPath = configRequire.resolve(
     '@codegena/ui-unified/assets/codegena-favicon.svg',
   );
+
   const resetStylesPath = configRequire.resolve('@codegena/ui-theme/assets/reset.css');
 
   const warmupOptions = {
     buildId,
     chunkGroups: bundleWarmupConfig.chunkGroups,
-    clientShellGroup: bundleWarmupConfig.clientShellGroup,
     manifestPath: bundleWarmupConfig.manifestPath,
     remotePath: bundleWarmupConfig.remotePath,
   };

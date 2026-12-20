@@ -14,7 +14,9 @@ network settings used by Compose.
 
 Caddy serves [https://localhost](https://localhost) via port 443 on loopback.
 TCP serves HTTPS and UDP serves HTTP/3. Nx builds the SSR server, renderer,
-and browser assets before Compose packages them into the Bun image.
+browser assets, and the static Docs build before Compose packages them into
+the Bun image. Hono redirects `/docs` to `/docs/` and serves the generated
+articles and assets from the Docs directory.
 
 - Run `npm exec -- nx run landing-mf-host-ssr:docker-compose-build` to build
   the image without starting containers.
@@ -94,13 +96,20 @@ To open the site in a browser, import the exported certificate into the
 browser's trust store or the system trust store it uses.
 The `caddy-data` volume keeps the certificate authority across restarts.
 
-## Cache headers
+## Caching
 
-Caddy compresses eligible responses with Zstandard or gzip. Successfully served
-static files with a content hash get a one-year immutable cache lifetime.
-HTML and `service-worker.js` require revalidation. Stable URLs for remote
-entries, manifests, and other unhashed files keep the upstream cache policy.
-The build-specific HTML for a warm reload retains `no-store`.
+Caddy uses [cache-handler](https://github.com/caddyserver/cache-handler) to keep
+public Landing and Docs HTML in memory for 60 seconds. A repeated GET can
+return `Cache-Status: Souin; hit`. Requests with a query string, authorization
+or a byte range bypass this cache. Redirects and errors use `no-store`.
+
+Cache entries expire automatically. Compose restarts Caddy when it updates the
+SSR service, clearing the previous release's pages. Hono returns the full
+server-rendered home page on every request it receives.
+
+Caddy compresses eligible responses with Zstandard or gzip. Browsers revalidate
+HTML, the service worker, the Docs startup script, federation entries and
+manifests. Content-hashed static files have a one-year immutable lifetime.
 
 ## Security
 
@@ -121,8 +130,8 @@ removes Go JOSE v3 and selects `golang.org/x/net` v0.62.0.
 
 The build also uses OpenTelemetry Logs SDK v1.47.0 for CVE-2026-128085
 and `golang.org/x/crypto` v0.59.0, which moves OpenPGP out of the
-module affected by GO-2026-5932. The builder stage is temporary until a
-stable Caddy release includes these fixes.
+module affected by GO-2026-5932. The builder stage includes the pinned cache
+module alongside these fixes.
 [OpenTelemetry advisory](https://github.com/open-telemetry/opentelemetry-go/security/advisories/GHSA-q7gw-24fr-5p69)
 · [Go advisory](https://pkg.go.dev/vuln/GO-2026-5932)
 

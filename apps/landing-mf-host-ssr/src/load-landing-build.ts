@@ -10,7 +10,10 @@ interface LandingBuildPaths {
 }
 
 interface LandingRenderer {
-  createLandingRenderer: (buildId: string) => LandingBuild['renderLanding'];
+  createLandingRenderer: (
+    buildId: string,
+    indexHtml: string,
+  ) => LandingBuild['renderLanding'];
   warmupManifestPath: string;
 }
 
@@ -51,10 +54,9 @@ export async function loadLandingBuild({
     readFile(join(clientRoot, renderer.warmupManifestPath), 'utf8'),
   ]);
   const buildId = getBuildId(JSON.parse(manifestText));
-  const renderLanding = renderer.createLandingRenderer(buildId);
+  const renderLanding = renderer.createLandingRenderer(buildId, indexHtml);
 
   return {
-    buildId,
     clientRoot,
     indexHtml,
     renderLanding,

@@ -8,9 +8,8 @@ import { nxE2EPreset } from '@nx/playwright/preset';
 import { defineConfig } from '@playwright/test';
 
 const baseURL = 'http://127.0.0.1:8113';
-const serverTarget = process.env['DOCUMENTATION_E2E_SERVER'] === 'production'
-  ? 'serve-static'
-  : 'serve:e2e';
+const isProductionBuild = process.env['DOCUMENTATION_E2E_SERVER'] === 'production';
+const serverTarget = isProductionBuild ? 'serve-static' : 'serve:e2e';
 
 export default defineConfig({
   ...nxE2EPreset(import.meta.dirname, { testDir: './src' }),
@@ -44,11 +43,11 @@ export default defineConfig({
   projects: [
     {
       ...desktopChromiumProject,
-      grepInvert: /@touch/,
+      grepInvert: isProductionBuild ? /@touch/ : /@touch|@docs-build/,
     },
     {
       ...mobileChromiumProject,
-      grepInvert: /@mouse/,
+      grepInvert: isProductionBuild ? /@mouse/ : /@mouse|@docs-build/,
     },
   ],
 });

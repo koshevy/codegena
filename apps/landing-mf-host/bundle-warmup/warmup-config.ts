@@ -5,7 +5,6 @@ import type {
 
 import config from './bundle-warmup-config.json';
 
-const { clientShellGroup } = config;
 const bundleWarmupConfig: BundleWarmupConfig<
   keyof typeof config.warmupGroups.warmAfterPaintedGroups,
   keyof typeof config.warmupGroups.extrasGroups
@@ -15,7 +14,10 @@ export const csrExtrasGroups: BundleWarmupExtrasGroups<'landingCompletelyLoaded'
   bundleWarmupConfig.warmupGroups.extrasGroups
 );
 export const ssrExtrasGroups: BundleWarmupExtrasGroups<'landingCompletelyLoaded'> = {
-  landingCompletelyLoaded: [clientShellGroup, ...csrExtrasGroups.landingCompletelyLoaded],
+  landingCompletelyLoaded: [
+    'landing-startup',
+    ...csrExtrasGroups.landingCompletelyLoaded,
+  ],
 };
 
 export default bundleWarmupConfig;

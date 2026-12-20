@@ -38,10 +38,11 @@ decision-makers: Codegena project maintainers
   initial route. Rspack's `ProvidePlugin` replaces Docusaurus Link's
   `window.docusaurus` lookup with an import of its navigation helper. The
   federated wrapper **MUST NOT** write that browser global.
-- **🎨 Theme:** Docusaurus owns the selected color mode. The layout adapter
-  reads it and supplies the matching `ui-theme` instance to MUI. Infima
-  variables derive from that same theme. An embedding host MAY supply an
-  explicit appearance value and change handler; those become the shared owner.
+- **🎨 Theme.** `@codegena/ui-theme` owns the saved preference used by standalone
+  Docs and Landing. The generated Docs HTML applies it before the React app
+  starts. The layout adapter applies the matching MUI theme and synchronizes
+  Docusaurus and Infima. An embedding host MAY supply an explicit appearance
+  value and change handler.
   Documentation and landing share the window scrollbar. The desktop sidebar
   uses Docusaurus's layout and scrolls within its own viewport. The docs columns
   use the shared scrollbar colors.
@@ -90,8 +91,8 @@ while exposing one mountable application surface.
   with the remote entry. Documentation content is bundled into that release.
   Cross-origin hosts need access to the remote's fonts and other assets.
   The host MUST provide its React and JSX runtime instances to the remote.
-  Browser tests cover a production-built remote in both the production and
-  development landing host, as well as matching standalone fixture builds.
+  The landing development host and the standalone federation fixture use the
+  remote. Hono serves the generated Docs build under `/docs/` in production.
 - **⚠️ Browser CSS:** Scoped styles require native `@scope` and `:has()` support.
   Browser checks must verify actual layout, as mounted text alone does not
   establish that documentation styles applied.

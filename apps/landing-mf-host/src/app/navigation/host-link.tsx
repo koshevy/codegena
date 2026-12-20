@@ -12,7 +12,9 @@ export function HostLink({
   ...props
 }: AnchorHTMLAttributes<HTMLAnchorElement>): ReactElement {
   const navigate = useLinkClickHandler<HTMLAnchorElement>(href, { target });
-  const isHostPath = href.startsWith('/');
+  // Router loader requests omit the fragment needed for Docs section links.
+  const isDocsSection = href.startsWith('/docs/') && href.includes('#');
+  const isHostPath = href.startsWith('/') && !isDocsSection;
 
   const handleClick = useCallback<NonNullable<typeof onClick>>((event): void => {
     onClick?.(event);

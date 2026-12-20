@@ -10,11 +10,22 @@ and the same footer component as the landing page.
 npm exec -- nx serve documentation-mf-remote
 ```
 
-Open `http://127.0.0.1:8103`. Build output goes to
-`dist/apps/documentation-mf-remote`:
+Open `http://127.0.0.1:8103`.
+
+## Build static files
 
 ```bash
 npm exec -- nx build documentation-mf-remote
+```
+
+The static site is generated in `dist/apps/documentation-mf-remote`. The
+directory contains prerendered HTML for each route, browser assets, and
+`sitemap.xml`. Publish the directory as the site root on a static file host.
+
+To build and preview the static files at `http://127.0.0.1:8113`, run:
+
+```bash
+npm exec -- nx run documentation-mf-remote:serve-static
 ```
 
 Docusaurus Faster selects **Rspack**. The local `rspack.config.mjs` adds
@@ -24,6 +35,9 @@ Webpack.
 
 The Nx serve target uses an in-memory compiler cache because Rspack
 can fail to render the development HTML template when it reuses its disk cache.
+
+The landing SSR build uses `documentation-mf-remote:build-hosted` to generate
+`dist/apps/documentation-mf-remote-hosted` for the `/docs/` mount in Docker.
 
 ## Embed the remote
 

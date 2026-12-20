@@ -29,6 +29,7 @@ async function startLanding(): Promise<void> {
 
   const router = createAppRouter({
     appBuildId,
+    shouldCheckStaticDocs: !devModeEnv.isDevMode && !hasServerMarkup,
     extrasGroups,
     initialLanding,
     loadDocumentation: () => import('documentation-mf-remote/App'),

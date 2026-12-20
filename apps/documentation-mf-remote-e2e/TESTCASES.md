@@ -4,6 +4,7 @@ Run `npm exec -- nx run documentation-mf-remote-e2e:e2e`.
 Use headless desktop Chrome and iPhone 15 with isolated contexts and no retries.
 
 - **Implemented · P0 — Documentation home:** Open the root page and follow Get started.
+  Standalone HTML loads without requesting the federation container.
   Check that an old Generate TypeScript bookmark redirects without a hydration
   error in the prebuilt docs. See that the Comparisons card always shows a moving
   gradient, which stands still with reduced motion.
@@ -90,3 +91,6 @@ Use headless desktop Chrome and iPhone 15 with isolated contexts and no retries.
 The default run uses the development server on port 8113 and a federation host
 on port 8114. Use `DOCUMENTATION_E2E_SERVER=production` to run the same journeys
 against the production build. Starter articles are MDX files.
+
+The production appearance check delays the main script on Literals and
+verifies the loading bar, styled navigation, and article reveal.

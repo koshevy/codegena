@@ -1,58 +1,44 @@
-import { useColorMode } from '@docusaurus/theme-common';
-import useMediaQuery from '@mui/material/useMediaQuery';
-import { useContext, useEffect, useSyncExternalStore } from 'react';
-
-import { DocumentationHostContext } from '../navigation';
-
-function subscribeToDocumentColorMode(onChange: () => void): () => void {
-  const observer = new MutationObserver(onChange);
-
-  observer.observe(document.documentElement, { attributeFilter: ['data-theme'] });
-
-  return () => observer.disconnect();
-}
-
-function readDocumentColorMode(): 'dark' | 'light' | undefined {
-  const mode = document.documentElement.dataset['theme'];
-
-  return mode === 'dark' || mode === 'light' ? mode : undefined;
-}
+import type { ThemeMode } from '@codegena/ui-theme';
+import useIsBrowser from '@docusaurus/core/lib/client/exports/useIsBrowser';
+import { type ColorMode, useColorMode } from '@docusaurus/theme-common';
+import { useEffect } from 'react';
 
 /**
- * Use the host's explicit choice when embedded and keep Infima in that same mode.
+ * Keep Docusaurus's built-in controls in sync without writing a second preference.
  */
-export function useDocumentationColorMode(): 'dark' | 'light' {
-  const { appearance } = useContext(DocumentationHostContext);
-
+export function useDocumentationColorMode(themeMode: ThemeMode): void {
   const {
-    colorMode,
+    colorModeChoice,
     setColorMode,
   } = useColorMode();
 
-  const isSystemDark = useMediaQuery('(prefers-color-scheme: dark)');
-  const mode = appearance?.mode;
-
-  // Docusaurus seeds the HTML theme before the client-rendered app mounts.
-  const documentColorMode = useSyncExternalStore(
-    subscribeToDocumentColorMode,
-    readDocumentColorMode,
-    () => colorMode,
-  );
+  const isBrowser = useIsBrowser();
 
   useEffect(() => {
-    if (mode !== undefined) {
-      setColorMode(mode === 'system' ? null : mode);
+    if (!isBrowser) {
+      return;
     }
+
+    const choice = themeMode === 'system' ? null : themeMode;
+
+    const isThemeApplied = colorModeChoice === choice
+      && document.documentElement.dataset['themeChoice'] === themeMode;
+
+    if (isThemeApplied) {
+      return;
+    }
+
+    // Docusaurus implements the persistence option but omits it from its types.
+    const applyColorMode: (
+      mode: ColorMode | null,
+      options: { persist: false },
+    ) => void = setColorMode;
+
+    applyColorMode(choice, { persist: false });
   }, [
-    mode,
+    colorModeChoice,
+    isBrowser,
     setColorMode,
+    themeMode,
   ]);
-
-  if (!mode) {
-    return documentColorMode ?? colorMode;
-  }
-
-  const systemMode = isSystemDark ? 'dark' : 'light';
-
-  return mode === 'system' ? systemMode : mode;
 }

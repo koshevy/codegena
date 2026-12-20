@@ -4,12 +4,12 @@ date: 2026-11-16
 decision-makers: Codegena project maintainers
 ---
 
-# Route landing and federated applications through one host session
+# Keep embedded routes in one session and serve static Docs through Hono
 
 ## Decision
 
-> **One host browser data router MUST own `/`, `/docs/*`, and
-> `/playground/:specUrl`. Changing between these views MUST NOT reload the page.**
+> **The host router MUST keep Landing and Playground in one browser session.
+> Hono MUST serve generated Docs pages under `/docs/`.**
 
 - **🧭 Explicit URLs:** `/` shows landing. `/docs/*` shows documentation.
   `/playground` redirects to the 1Password example; `/playground/:specUrl`
@@ -21,9 +21,9 @@ decision-makers: Codegena project maintainers
   warms navigation overlays as soon as their base views mount. Landing
   warms the Playground UI after the landing features are ready. Example
   selection owns conversion and editor
-  initialization. The docs route loads separately and preloads
-  the requested article before mounting. In-app navigation keeps the shared
-  converting placeholder for pending specifications.
+  initialization. In-app navigation keeps the shared converting placeholder
+  for pending specifications. The embedded Docs loader preloads the requested
+  article before mounting it.
 - **⏳ First paint:** Host HTML links to the shared UI theme reset so the
   background and loading line can render before scripts. The first committed
   route or route error removes the startup class. The router still owns
@@ -41,22 +41,23 @@ decision-makers: Codegena project maintainers
   and `loadPlaygroundView`. The host request signal owns cancellation;
   leaving a route aborts unfinished conversion. The remote MUST NOT create
   another router for these embedded sessions.
-- **📚 Articles:** Docusaurus retains its private Router 5 context under
-  `/docs`. A history adapter forwards navigation to the host and mirrors its
-  current location. It MUST NOT install a second browser-history owner.
-  The host keeps Router 7, including its DOM subpath, outside federation
-  sharing; the two incompatible router APIs remain private.
-- **🎨 Appearance:** The host supplies its theme choice and change handler to
-  both remotes. Docusaurus synchronizes its own theme provider with that
-  choice, including when its standalone HTML initializer has not run.
-- **🔗 Menus:** Header, overlays, and footer use router-aware links for host
-  paths. Example selection updates `specUrl`. Returning to landing restores
-  its saved scroll position rather than creating a separate page session.
-  Article fragment links also use host navigation so they retain the current
-  article and participate in browser history and menu blockers. Root-relative
-  bundle URLs avoid a document-wide base URL that would redirect fragments.
-- **🌐 Hosting:** The host release includes both remotes' matching assets.
-  Development and preview servers MUST return host HTML for page URLs.
+- **📚 Articles.** Server-rendered Landing opens generated Docs directly.
+  The development host embeds Docs through federation. Only the production
+  client shell needs a `HEAD` request to distinguish a direct Playground visit
+  on Hono from a static SPA host. Hono marks Docs with `X-Codegena-Docs: static`.
+  Embedded Docs forwards navigation to the host through a history adapter.
+  The Docusaurus Router 5 runtime and host Router 7 runtime remain private.
+- **🎨 Appearance.** Landing and static Docs read and write `codegena:theme`
+  on their shared origin through `@codegena/ui-theme`. The host still supplies
+  its appearance controls to embedded views.
+- **🔗 Menus.** Header, overlays, and footer use router-aware links for host
+  paths. Example selection updates `specUrl`. The embedded Playground returns
+  to the saved landing scroll position. Embedded article fragment links use
+  host navigation and retain the current article. Root-relative bundle URLs
+  preserve fragment handling.
+- **🌐 Hosting.** The release includes matching federation assets and the
+  generated Docs directory. The development host serves its browser entry
+  document for embedded article URLs.
 - **🎨 Loaded styles:** Documentation CSS activates only while its wrapper is
   mounted. Leaving docs MUST NOT restyle the landing page or Playground.
   Bootstrap supplies `DevModeEnvContext` for the session, so route changes
@@ -65,25 +66,27 @@ decision-makers: Codegena project maintainers
 
 ## Why
 
-A page reload discards application state and repeats initialization. Separate
-Playground memory routers also conceal the selected specification from the
-address bar. Host-owned routes provide normal URLs and one navigation lifetime
-without forcing Docusaurus's Router 5 into the host's Router 7 share scope.
+Sharing a browser session preserves the Playground conversion and keeps the
+selected specification in the address bar. Serving generated Docs pages gives
+direct requests the article HTML. The development host keeps the federation
+integration so it can open the same URLs during local development.
 
 ## Costs and limits
 
-- **✅ One session:** Navigation retains the host theme and browser history.
-  Conversion still runs through PWA and app-owned workers.
+- **✅ Embedded session.** Landing and Playground retain the host theme and
+  browser history. Conversion runs through PWA and app-owned workers.
 - **⚠️ Two router versions:** Docusaurus needs its Router 5 context, but all
   embedded navigation goes through the host. The adapter must preserve URL
   resolution, state, Back/Forward, and cancellation.
-- **⚠️ Deployment:** A host release includes matching remote assets. Static
-  hosting needs an HTML fallback for direct article and specification links.
+- **⚠️ Document navigation.** Static Docs links leave the host session. The
+  shared theme preference applies across the document navigation.
 
 ## Verification
 
-- Desktop and iPhone 15 journeys open and reload articles and specifications,
-  switch examples, navigate Back/Forward, and return to landing without a reload.
+- Desktop and iPhone 15 journeys open static Docs from Landing, reload the
+  article, and return with the same saved theme.
+- Playground journeys switch examples and navigate Back and Forward within
+  the host session.
 - Header checks compare height, background, and shadow with landing, and verify
   the selected article group, theme control, and GitHub icon link.
 - Browser tests cover delayed downloads, conversion cancellation, navigation

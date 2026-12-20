@@ -1,7 +1,6 @@
 {
   "manifestPath": "bundle-warmup.json",
   "remotePath": "playground-remote/mf-manifest.json",
-  "clientShellGroup": "landing-startup",
   "warmupGroups": {
     "warmAfterPaintedGroups": {
       "landing": ["navigation"],

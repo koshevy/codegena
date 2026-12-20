@@ -7,7 +7,6 @@ const welcomeHeading = /Code generation on steroids/;
 const featureBundle = '**/landing-features*.js';
 
 interface StartupBundleManifest {
-  clientShellGroup: string;
   groups: Record<string, string[]>;
 }
 
@@ -20,19 +19,19 @@ async function readStartupAssets(page: Page): Promise<{
 
     return response.json();
   });
-  const files = manifest.groups[manifest.clientShellGroup] ?? [];
+  const files = manifest.groups['landing-startup'] ?? [];
   const resetStylesheet = files.find((file) => (
     /^\/assets\/ui-theme\/reset\.[a-f0-9]+\.css$/.test(file)
   ));
 
   if (!resetStylesheet) {
-    throw new Error('The client shell group must include the hashed reset stylesheet.');
+    throw new Error('The startup group must include the hashed reset stylesheet.');
   }
 
   return { files, resetStylesheet };
 }
 
-test('uses client rendering on reload while the startup assets are cached', async ({
+test('keeps server rendering on reload with cached startup assets', async ({
   context,
   page,
 }) => {
@@ -62,8 +61,8 @@ test('uses client rendering on reload while the startup assets are cached', asyn
   const warmHtml = await warmReload?.text();
 
   expect(warmReload?.fromServiceWorker()).toBe(true);
-  expect(warmHtml).toContain('<body>');
-  expect(warmHtml).toContain('<div id="root"></div>');
+  expect(warmHtml).toContain('data-server-rendered="true"');
+  expect(warmHtml).toContain('Complexity management');
   await expect(page.getByRole('status', { name: 'Loading Codegena' })).toBeHidden();
   await expect(page.getByRole('heading', { level: 1, name: welcomeHeading }))
     .toBeVisible();
@@ -71,6 +70,7 @@ test('uses client rendering on reload while the startup assets are cached', asyn
   const editor = page.getByRole('region', {
     name: 'Generated code editor for inline-object-composition-patterns.ts',
   });
+
   const examples = page.getByRole('region', { name: 'Generated TypeScript examples' });
 
   await expect(examples).toContainText('InlineObjectCompositionPatterns');
@@ -103,6 +103,62 @@ async function revealLandingNavigation(page: Page, isMobile: boolean): Promise<L
 
 test.describe('Server markup', () => {
   test.use({ javaScriptEnabled: false });
+
+  test('redirects to the static Docs directory and serves articles', async ({ page }) => {
+    const response = await page.goto('/docs?source=landing');
+    const redirect = await response?.request().redirectedFrom()?.response();
+
+    expect(redirect?.status()).toBe(308);
+    expect(redirect?.headers()['location']).toBe('/docs/?source=landing');
+    expect(response?.status()).toBe(200);
+
+    await expect(page.getByRole('heading', { name: 'Codegena Documentation' }))
+      .toBeVisible();
+
+    const article = await page.goto('/docs/guide/get-started');
+
+    expect(article?.status()).toBe(200);
+    await expect(page.locator('script[src="/docs/assets/js/startup.docs.js"]'))
+      .toHaveCount(1);
+    await expect(page.locator('script:not([src]):not([type="application/ld+json"])'))
+      .toHaveCount(0);
+
+    await expect(page.getByRole('heading', { name: 'Get started', level: 1 }))
+      .toBeVisible();
+    await expect(page.locator('#__docusaurus')).toHaveCSS('opacity', '1');
+    await expect(page.getByRole('status', { name: 'Loading documentation' }))
+      .toBeHidden();
+    await expect(page.locator('head link[rel="canonical"]')).toHaveAttribute(
+      'href', 'https://codegena.dev/docs/guide/get-started',
+    );
+
+    const missing = await page.goto('/docs/not-a-published-article');
+
+    expect(missing?.status()).toBe(404);
+  });
+
+  test('Caddy reuses public pages and bypasses query requests', async ({ page }) => {
+    await page.goto('/');
+    await page.goto('/docs/guide/get-started');
+
+    const landing = await page.goto('/');
+
+    expect(landing?.headers()['cache-status']).toContain('hit');
+    expect(landing?.headers()['cache-control']).toBe('no-cache');
+    await expect(page.getByRole('heading', { level: 1, name: welcomeHeading }))
+      .toBeVisible();
+
+    const article = await page.goto('/docs/guide/get-started');
+
+    expect(article?.headers()['cache-status']).toContain('hit');
+    await expect(page.getByRole('heading', { name: 'Get started', level: 1 }))
+      .toBeVisible();
+
+    const uncached = await page.goto(homeUrl);
+
+    expect(uncached?.headers()['cache-status']).toBeUndefined();
+    expect(await uncached?.text()).toContain('data-server-rendered="true"');
+  });
 
   test('shows the whole landing page without JavaScript', async ({ page }) => {
     await page.goto(homeUrl);
@@ -184,7 +240,7 @@ test('enables the mobile navigation button after hydration', {
     .toBeVisible();
 });
 
-test('hydrates the landing heading and opens the federated docs', async ({
+test('hydrates the landing heading and opens static Docs', async ({
   isMobile,
   page,
 }) => {
@@ -253,8 +309,24 @@ test('hydrates the landing heading and opens the federated docs', async ({
     });
 
     await expect(articleHeading).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
     await page.reload();
     await expect(articleHeading).toBeVisible();
+
+    const docsHeader = page.getByRole('navigation', { name: 'Main', exact: true });
+
+    await docsHeader.getByRole('button', { name: 'Theme: Light' }).click();
+    await page.getByRole('menuitemradio', { name: 'Dark', exact: true }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+
+    const savedTheme = await page.evaluate(() => ({
+      mode: localStorage.getItem('codegena:theme'),
+      legacyDocsMode: localStorage.getItem('theme-codegena-documentation'),
+    }));
+
+    expect(savedTheme).toEqual({ mode: 'dark', legacyDocsMode: null });
+    await docsHeader.getByRole('link', { name: 'Codegena home' }).click();
+    await expect(page.getByRole('button', { name: 'Theme: Dark' })).toBeVisible();
     expect(errors).toEqual([]);
   }
   finally {
@@ -276,7 +348,6 @@ test('keeps the server-rendered page when the feature bundle fails', async ({
   await page.goto(homeUrl);
 
   const response = await failure;
-  const timeOrigin = await page.evaluate(() => performance.timeOrigin);
 
   expect(response.status()).toBe(503);
 
@@ -295,9 +366,114 @@ test('keeps the server-rendered page when the feature bundle fails', async ({
   await expect(page.getByRole('heading', { level: 1, name: 'Codegena Documentation' }))
     .toBeVisible();
 
+  const pendingLandingResponse = page.waitForResponse((candidate) => {
+    const url = new URL(candidate.url());
+
+    return candidate.request().isNavigationRequest() && url.pathname === '/';
+  });
+
   await footer.getByRole('link', { name: 'Codegena home' }).click();
+
+  const landingResponse = await pendingLandingResponse;
+
+  expect(landingResponse.ok()).toBe(true);
   await expect(page.getByRole('group', { name: 'Feature illustration' })).toBeAttached();
-  expect(await page.evaluate(() => performance.timeOrigin)).toBe(timeOrigin);
+});
+
+test('styles Docs text and links before the regular styles load', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.addInitScript(() => {
+    localStorage.setItem('codegena:theme', 'dark');
+  });
+  await page.route(/\/docs\/assets\/(?:css\/|js\/(?!startup\.))/, (route) => (
+    route.abort()
+  ));
+
+  await page.goto('/docs/guide/get-started');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'false');
+
+  const documentation = page.locator('.CodegenaDocumentation');
+  const article = documentation.getByRole('article');
+
+  const sidebarLink = documentation.getByRole('navigation', {
+    name: 'Docs sidebar',
+    includeHidden: true,
+  }).getByRole('link', { name: 'Why?', exact: true, includeHidden: true });
+
+  await expect(documentation).toHaveCSS('background-color', 'rgb(18, 21, 26)');
+  await expect(documentation).toHaveCSS('background-image', /^radial-gradient\(/);
+  await expect(sidebarLink).toHaveCSS('color', 'rgb(238, 241, 244)');
+  await expect(sidebarLink).toHaveCSS('font-family', /Golos Text/);
+  await expect(article.locator('p').first()).toHaveCSS('color', 'rgb(238, 241, 244)');
+  await expect(article.locator('p').first()).toHaveCSS('font-family', /Roboto/);
+  await expect(article.getByRole('link', { name: 'Why Codegena?', exact: true }).first())
+    .toHaveCSS('color', 'rgb(130, 201, 201)');
+  await expect(article.getByRole('heading', { level: 1, name: 'Get started' }))
+    .toBeVisible();
+
+  const fontDisplays = await page.evaluate(async () => {
+    await document.fonts.ready;
+
+    return [...document.fonts]
+      .filter((font) => font.status === 'loaded')
+      .map((font) => font.display);
+  });
+
+  expect(fontDisplays).toEqual(['block', 'block']);
+});
+
+test('shows the Docs loading bar until the styled article is ready', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'no-preference' });
+
+  const releaseScripts = Promise.withResolvers<void>();
+
+  await page.route(/\/docs\/assets\/js\/(?!startup\.)/, async (route) => {
+    await releaseScripts.promise;
+    await route.continue();
+  });
+
+  const bar = page.getByRole('status', { name: 'Loading documentation' });
+  const content = page.locator('#__docusaurus');
+
+  try {
+    const startupResponse = page.waitForResponse('/docs/assets/js/startup.docs.js');
+
+    await page.goto('/docs/guide/get-started', { waitUntil: 'commit' });
+
+    const startup = await startupResponse;
+
+    expect(startup.status()).toBe(200);
+    expect(startup.headers()['cache-control']).toBe('no-cache');
+    await expect(bar).toBeVisible();
+    await expect(bar).toHaveCSS('position', 'fixed');
+    await expect(content).toHaveCSS('opacity', '0');
+  }
+  finally {
+    releaseScripts.resolve();
+  }
+
+  await expect(content).toHaveCSS('transition-property', 'opacity');
+  await expect(content).toHaveCSS('opacity', '1');
+  await expect(bar).toBeHidden();
+  await expect(page.getByRole('heading', { level: 1, name: 'Get started' }))
+    .toBeVisible();
+});
+
+test('shows the static article after a lazy Docs chunk fails', async ({ page }) => {
+  const lazyScript = /\/docs\/assets\/js\/(?!main\.|runtime~main\.|startup\.)[^/]+\.js$/;
+
+  await page.route(lazyScript, (route) => route.abort(), { times: 1 });
+
+  const failedScript = page.waitForEvent('requestfailed', (request) => (
+    lazyScript.test(request.url())
+  ));
+
+  await page.goto('/docs/core-features/json-schema/literals');
+  await failedScript;
+
+  await expect(page.getByRole('heading', { name: 'Literals', level: 1 })).toBeVisible();
+  await expect(page.getByRole('status', { name: 'Loading documentation' })).toBeHidden();
 });
 
 test('opens the federated Playground from a direct request', async ({ page }) => {

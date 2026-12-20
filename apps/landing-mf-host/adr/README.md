@@ -9,8 +9,8 @@ Requirement words follow the [repository convention](../../../adr/README.md#requ
    — background search, worker outputs, and the editor's language boundary.
 2. [Open Playground examples through Module Federation](002-open-federated-playground-examples.md)
    — selected specifications, embedded routing, and overlay lifetime.
-3. [Serve documentation as an independent federated route](003-serve-documentation-as-an-independent-route.md)
-   — browser article URLs under `/docs`, shared navigation, and deployment.
+3. [Keep embedded routes in one session and serve static Docs through Hono](003-serve-documentation-as-an-independent-route.md)
+   — production article URLs, the development federation path, and the shared theme.
 4. [Keep the landing first render within 1.05 MB](004-keep-first-render-within-startup-budget.md)
    — the cold-load byte budget and when background downloads start.
 5. [Render the landing page on the server](005-render-the-landing-shell-on-the-server.md)

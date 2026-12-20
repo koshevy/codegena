@@ -43,6 +43,7 @@ services:
     depends_on:
       ssr:
         condition: service_healthy
+        restart: true
     ports:
       - "${CADDY_BIND_ADDRESS:?}:443:${CADDY_HTTPS_PORT:?}/tcp"
       - "${CADDY_BIND_ADDRESS:?}:443:${CADDY_HTTPS_PORT:?}/udp"

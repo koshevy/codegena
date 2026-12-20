@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
@@ -21,3 +22,14 @@ export const documentationFontFiles = documentationFonts
     from: require.resolve(`@codegena/ui-theme/assets/${file}`),
     to: `assets/ui-theme/${file}`,
   }));
+
+/**
+ * Inline the existing font declarations for the standalone Docs first paint.
+ */
+export function blockingDocumentationFontCss(baseUrl) {
+  return documentationFonts.map(({ asset, stylesheet }) => (
+    readFileSync(require.resolve(`@codegena/ui-theme/assets/${stylesheet}`), 'utf8')
+      .replace('font-display: swap', 'font-display: block')
+      .replace(`url('./${asset}')`, `url('${baseUrl}assets/ui-theme/${asset}')`)
+  )).join('\n');
+}

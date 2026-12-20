@@ -78,7 +78,8 @@
       },
       "dependsOn": [
         "landing-mf-host:rspack:build",
-        "landing-mf-host:build-renderer"
+        "landing-mf-host:build-renderer",
+        "documentation-mf-remote:build-hosted"
       ]
     },
     "serve": {

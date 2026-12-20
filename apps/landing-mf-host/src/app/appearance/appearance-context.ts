@@ -1,4 +1,4 @@
-import type { ThemeMode } from '@codegena/ui-unified/menus';
+import type { ThemeMode } from '@codegena/ui-theme';
 import { createContext } from 'react';
 
 export interface Appearance {

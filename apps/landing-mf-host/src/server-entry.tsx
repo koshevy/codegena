@@ -46,6 +46,7 @@ async function renderRequest(
     isDevMode: false,
     isTestingMode: requestUrl.searchParams.get('testingMode') === 'true',
   };
+
   const router = createStaticRouter(handler.dataRoutes, context);
 
   return renderToString(
@@ -63,11 +64,26 @@ async function renderRequest(
 
 export function createLandingRenderer(
   appBuildId: string,
+  indexHtml: string,
 ): (request: Request) => Promise<string> {
+  // Rspack supplies the page and its hashed assets. Only the app root varies by URL.
+  const [before, after, duplicate] = indexHtml.split('<div id="root"></div>');
+
+  if (after === undefined || duplicate !== undefined) {
+    throw new Error('The Landing page needs one empty app root.');
+  }
+
+  const pageStart = before.replace('<body class="GlobalCSS__preloading">', '<body>')
+    + '<div id="root" data-server-rendered="true">';
+
   const renderedLanding = <LandingPageRoute preview={preview} />;
   const home = createHomeRoute(appBuildId, renderedLanding);
   const layout = createApplicationRoute(bundleWarmupConfig.warmupGroups, [home]);
   const handler = createStaticHandler([layout]);
 
-  return (request) => renderRequest(handler, request);
+  return async (request) => {
+    const content = await renderRequest(handler, request);
+
+    return `${pageStart}${content}</div>${after}`;
+  };
 }

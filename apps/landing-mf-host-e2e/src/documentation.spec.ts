@@ -103,7 +103,7 @@ test('DOCS-11 — mobile menu consumes Back before navigation @mobile-peel', asy
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
   await expect(page).toHaveURL(/\/docs\/core-features\/overview$/);
   await page.goBack();
-  await expect(page).toHaveURL(/\/docs$/);
+  await expect(page).toHaveURL('/docs/');
   await expect(page.getByRole('heading', { name: 'Codegena Documentation', level: 1 }))
     .toBeVisible();
   expectNoDiagnostics();
@@ -113,62 +113,58 @@ test('DOCS-00 — the startup line stays visible during the docs download', asyn
   page,
 }) => {
   const expectNoDiagnostics = observeLandingDiagnostics(page);
-  const download = Promise.withResolvers<void>();
   const resume = Promise.withResolvers<void>();
 
-  await page.route('**/documentation-remote/remoteEntry.js*', async (route) => {
-    download.resolve();
+  await page.route(/\/docs\/assets\/js\/main\.[\da-f]+\.js$/, async (route) => {
     await resume.promise;
     await route.continue();
-  }, { times: 1 });
+  });
 
-  const opening = page.goto('/docs');
+  const preloader = page.getByRole('status', { name: 'Loading documentation' });
 
   try {
-    await download.promise;
-
-    const preloader = page.getByRole('status', { name: 'Loading Codegena' });
-
+    await page.goto('/docs', { waitUntil: 'commit' });
     await expect(preloader).toBeInViewport();
     await expect(page.getByRole('region', { name: 'Landing feature sections' }))
       .toHaveCount(0);
-    resume.resolve();
-    await opening;
-    await expect(page.getByRole('heading', {
-      level: 1,
-      name: 'Codegena Documentation',
-      exact: true,
-    })).toBeVisible();
-    await expect(preloader).toBeHidden();
-    expectNoDiagnostics();
   }
   finally {
     resume.resolve();
-    await opening;
   }
+
+  await expect(page.getByRole('heading', {
+    level: 1,
+    name: 'Codegena Documentation',
+    exact: true,
+  })).toBeVisible();
+  await expect(preloader).toBeHidden();
+  expectNoDiagnostics();
 });
 
-test('DOCS-20 — a failed docs download offers a usable recovery page', async ({
+test('DOCS-20 — a failed download leaves the static article readable', async ({
   page,
 }) => {
   const article = '/docs/core-features/overview';
-  const remoteEntry = '**/documentation-remote/remoteEntry.js*';
+  const script = /\/docs\/assets\/js\/main\.[\da-f]+\.js$/;
+  const failure = page.waitForEvent('requestfailed', (request) => (
+    script.test(request.url())
+  ));
 
-  await page.route(remoteEntry, (route) => route.abort('failed'));
+  await page.route(script, (route) => route.abort('failed'), { times: 1 });
   await page.goto(article);
+  await failure;
 
-  await expect(page.getByRole('heading', { name: 'Couldn’t open this page' }))
-    .toBeVisible();
-  await expect(page.getByRole('main')).not.toContainText(/remoteEntry|RUNTIME-008/);
-  await expect(page.getByRole('link', { name: 'Return to landing', exact: true }))
-    .toHaveAttribute('href', '/');
+  const heading = page.getByRole('heading', { name: 'Overview', level: 1 });
+
+  await expect(heading).toBeVisible();
+  await expect(page.getByRole('status', { name: 'Loading documentation' })).toBeHidden();
+  await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'false');
 
   const expectNoDiagnostics = observeLandingDiagnostics(page);
 
-  await page.unroute(remoteEntry);
-  await page.getByRole('button', { name: 'Reload page', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Overview', level: 1 }))
-    .toBeVisible();
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
+  await expect(heading).toBeVisible();
   await expect(page).toHaveURL(article);
   expectNoDiagnostics();
 });
@@ -193,7 +189,8 @@ test('DOCS-01 — documentation deep links reload and preserve browser history',
   })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Landing feature sections' }))
     .toHaveCount(0);
-  expect(remoteRequests).toContain('/documentation-remote/remoteEntry.js');
+  expect(remoteRequests).toContain('/docs/assets/js/startup.docs.js');
+  expect(remoteRequests).not.toContain('/documentation-remote/remoteEntry.js');
 
   const footer = page.getByRole('contentinfo', { name: 'Site footer' });
   const contribute = footer.getByRole('link', { name: 'Contribute', exact: true });
@@ -285,13 +282,14 @@ test('DOCS-03 — landing footer and overlay menu open documentation', async ({
   page,
 }) => {
   const expectNoDiagnostics = observeLandingDiagnostics(page);
-  const remoteRequests: string[] = [];
+  const unnecessaryRequests: string[] = [];
 
   page.on('request', (request) => {
-    const url = new URL(request.url());
+    const { pathname } = new URL(request.url());
+    const isProbe = request.method() === 'HEAD' && pathname.startsWith('/docs');
 
-    if (url.pathname === '/documentation-remote/remoteEntry.js') {
-      remoteRequests.push(url.pathname);
+    if (isProbe || pathname === '/documentation-remote/remoteEntry.js') {
+      unnecessaryRequests.push(`${request.method()} ${pathname}`);
     }
   });
 
@@ -303,7 +301,7 @@ test('DOCS-03 — landing footer and overlay menu open documentation', async ({
   await waitForLandingFeatures(page);
   await footerDocs.scrollIntoViewIfNeeded();
   await expect(footerDocs).toHaveAttribute('href', '/docs/');
-  expect(remoteRequests).toEqual([]);
+  expect(unnecessaryRequests).toEqual([]);
   await footerDocs.click();
   await expect(page.getByRole('heading', {
     level: 1,
@@ -311,7 +309,7 @@ test('DOCS-03 — landing footer and overlay menu open documentation', async ({
     exact: true,
   })).toBeVisible();
   await expect(page).toHaveURL(/\/docs\/?$/);
-  expect(remoteRequests).toEqual(['/documentation-remote/remoteEntry.js']);
+  expect(unnecessaryRequests).toEqual([]);
 
   await page.goBack();
   await waitForLandingFeatures(page);
@@ -330,6 +328,7 @@ test('DOCS-03 — landing footer and overlay menu open documentation', async ({
     exact: true,
   })).toBeVisible();
   await expect(page).toHaveURL(/\/docs\/?$/);
+  expect(unnecessaryRequests).toEqual([]);
   expectNoDiagnostics();
 });
 
@@ -476,19 +475,21 @@ test('DOCS-08 — article history preserves the landing terminal styles', async 
 
   await expect(greeting).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
   await expect(greeting).toHaveCSS('padding', '0px');
-  await page.getByRole('button', { name: 'Open navigation menu' }).click();
-  await page.getByRole('navigation', { name: 'Navigation drawer' })
-    .getByRole('link', { name: 'Docs', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Codegena Documentation', level: 1 }))
-    .toBeVisible();
+  await page.getByRole('link', { name: 'Reveal in documentation' }).click();
+
+  const sectionUrl = '/docs/guide/get-started#generate-typescript';
+  const section = page.getByText('Convert a specification to TypeScript.');
+
+  await expect(page).toHaveURL(sectionUrl);
+  await expect(section).toBeInViewport();
 
   const footer = page.getByRole('contentinfo', { name: 'Site footer' });
 
   await footer.getByRole('link', { name: 'Core features', exact: true }).click();
   await expect(page).toHaveURL(/\/docs\/core-features\/overview$/);
   await page.goBack();
-  await expect(page.getByRole('heading', { name: 'Codegena Documentation', level: 1 }))
-    .toBeVisible();
+  await expect(page).toHaveURL(sectionUrl);
+  await expect(section).toBeInViewport();
   await page.goBack();
   await expect(page).toHaveURL(/\/\?testingMode=true$/);
   await scrollSecondScreenTo(page, 7.96 / 17);
@@ -497,8 +498,8 @@ test('DOCS-08 — article history preserves the landing terminal styles', async 
   await expect(greeting).toHaveCSS('padding', '0px');
   await expect(greeting).toHaveCSS('border-radius', '0px');
   await page.goForward();
-  await expect(page.getByRole('heading', { name: 'Codegena Documentation', level: 1 }))
-    .toBeVisible();
-  expect(await page.evaluate(() => performance.timeOrigin)).toBe(sessionStart);
+  await expect(page).toHaveURL(sectionUrl);
+  await expect(section).toBeInViewport();
+  expect(await page.evaluate(() => performance.timeOrigin)).toBeGreaterThan(sessionStart);
   expectNoDiagnostics();
 });

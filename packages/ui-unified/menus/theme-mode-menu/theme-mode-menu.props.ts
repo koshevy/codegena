@@ -1,4 +1,6 @@
-export type ThemeMode = 'light' | 'dark' | 'system';
+import type { ThemeMode } from '@codegena/ui-theme';
+
+export type { ThemeMode };
 
 export interface ThemeModeMenuProps {
   anchor: HTMLElement | null;

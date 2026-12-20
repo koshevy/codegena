@@ -1,10 +1,10 @@
 /**
  * @jest-environment jsdom
  */
+import { themeModeStorageKey } from '@codegena/ui-theme';
 import { act, renderHook } from '@testing-library/react';
 
 import { AppearanceProvider } from './appearance-provider';
-import { themePreferenceStorageKey } from './theme-preference-storage';
 import { useAppearance } from './use-appearance';
 
 describe('useAppearance', () => {
@@ -18,7 +18,7 @@ describe('useAppearance', () => {
     expect(result.current.mode).toBe('dark');
 
     act(() => result.current.setMode('light'));
-    expect(localStorage.getItem(themePreferenceStorageKey)).toBe('light');
+    expect(localStorage.getItem(themeModeStorageKey)).toBe('light');
     unmount();
 
     const restored = renderHook(useAppearance, { wrapper: AppearanceProvider });
@@ -27,17 +27,90 @@ describe('useAppearance', () => {
   });
 
   it('keeps System as the preference rather than storing a resolved color', () => {
-    localStorage.setItem(themePreferenceStorageKey, 'system');
+    localStorage.setItem(themeModeStorageKey, 'system');
 
     const { result } = renderHook(useAppearance, { wrapper: AppearanceProvider });
 
     expect(result.current.mode).toBe('system');
     act(() => result.current.setMode('dark'));
-    expect(localStorage.getItem(themePreferenceStorageKey)).toBe('dark');
+    expect(localStorage.getItem(themeModeStorageKey)).toBe('dark');
+  });
+
+  it('reads legacy preferences and saves changes to the shared key', () => {
+    localStorage.setItem('theme-codegena-documentation', 'light');
+    localStorage.setItem('codegena:landing:theme', 'system');
+
+    const { result, unmount } = renderHook(useAppearance, {
+      wrapper: AppearanceProvider,
+    });
+
+    expect(result.current.mode).toBe('system');
+    unmount();
+    localStorage.removeItem('codegena:landing:theme');
+
+    const docsPreference = renderHook(useAppearance, { wrapper: AppearanceProvider });
+
+    expect(docsPreference.result.current.mode).toBe('light');
+    act(() => docsPreference.result.current.setMode('dark'));
+    expect(localStorage.getItem(themeModeStorageKey)).toBe('dark');
+  });
+
+  it('prefers the shared choice and skips invalid legacy values', () => {
+    localStorage.setItem(themeModeStorageKey, 'system');
+    localStorage.setItem('codegena:landing:theme', 'sepia');
+    localStorage.setItem('theme-codegena-documentation', 'light');
+
+    const shared = renderHook(useAppearance, { wrapper: AppearanceProvider });
+
+    expect(shared.result.current.mode).toBe('system');
+    shared.unmount();
+    localStorage.removeItem(themeModeStorageKey);
+
+    const legacy = renderHook(useAppearance, { wrapper: AppearanceProvider });
+
+    expect(legacy.result.current.mode).toBe('light');
+  });
+
+  it('uses the default when the browser blocks storage', () => {
+    const read = jest.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new DOMException('Storage is blocked', 'SecurityError');
+    });
+
+    try {
+      const { result } = renderHook(useAppearance, { wrapper: AppearanceProvider });
+
+      expect(result.current.mode).toBe('dark');
+    }
+    finally {
+      read.mockRestore();
+    }
+  });
+
+  it('follows another tab after a local write failed', () => {
+    const { result } = renderHook(useAppearance, { wrapper: AppearanceProvider });
+
+    const write = jest.spyOn(Storage.prototype, 'setItem').mockImplementationOnce(() => {
+      throw new DOMException('Storage is full', 'QuotaExceededError');
+    });
+
+    try {
+      act(() => result.current.setMode('light'));
+      expect(result.current.mode).toBe('light');
+    }
+    finally {
+      write.mockRestore();
+    }
+
+    localStorage.setItem(themeModeStorageKey, 'system');
+    act(() => {
+      window.dispatchEvent(new StorageEvent('storage', { key: themeModeStorageKey }));
+    });
+
+    expect(result.current.mode).toBe('system');
   });
 
   it('ignores an unrecognised saved preference', () => {
-    localStorage.setItem(themePreferenceStorageKey, 'sepia');
+    localStorage.setItem(themeModeStorageKey, 'sepia');
 
     const { result } = renderHook(useAppearance, { wrapper: AppearanceProvider });
 
@@ -68,5 +141,5 @@ it('shares appearance between consumers and persists their changes', () => {
 
   expect(result.current.second.mode).toBe('light');
   expect(result.current.first).toBe(result.current.second);
-  expect(localStorage.getItem(themePreferenceStorageKey)).toBe('light');
+  expect(localStorage.getItem(themeModeStorageKey)).toBe('light');
 });

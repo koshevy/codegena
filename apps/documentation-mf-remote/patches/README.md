@@ -31,6 +31,13 @@ npm exec -- nx run documentation-mf-remote-e2e:e2e --skipNxCache
 
 ## `@docusaurus/theme-classic` 3.10.2
 
+The classic theme normally writes executable inline scripts into the document.
+The site's content security policy blocks those scripts. The patch keeps the
+SVG definitions and leaves startup to the same-origin bundle built from
+[`src/main.ts`](../src/main.ts). That entry applies the shared theme and
+Docusaurus query attributes before the page appears. The site has no
+announcement bar.
+
 Repeated route lifecycle notifications can schedule several delayed progress
 starts during a development render. A stale timer can start the bar after the
 article has finished loading, leaving it on screen indefinitely.

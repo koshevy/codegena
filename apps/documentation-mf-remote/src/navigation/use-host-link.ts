@@ -13,18 +13,27 @@ export function useHostLink(
   return useCallback((event): void => {
     onClick?.(event);
 
-    const isModifiedClick = event.altKey
+    const keepNativeAction = event.defaultPrevented
+      || event.button !== 0
+      || event.altKey
       || event.ctrlKey
       || event.metaKey
-      || event.shiftKey;
-    const hasToNavigate = navigation
-      && event.button === 0
-      && !isModifiedClick
-      && !event.defaultPrevented;
+      || event.shiftKey
+      || (!navigation && !search);
 
-    if (hasToNavigate) {
-      event.preventDefault();
-      navigation.navigate(`${path}${search}`);
+    if (keepNativeAction) {
+      return;
+    }
+
+    event.preventDefault();
+
+    const destination = path + search;
+
+    if (navigation) {
+      navigation.navigate(destination);
+    }
+    else {
+      window.location.assign(destination);
     }
   }, [
     navigation,

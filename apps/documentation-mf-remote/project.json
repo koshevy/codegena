@@ -25,6 +25,7 @@
     "build": {
       "dependsOn": ["@codegena/source:apply-dependency-patches"],
       "executor": "nx:run-commands",
+      "outputs": ["{workspaceRoot}/dist/apps/documentation-mf-remote"],
       "inputs": [
         "default",
         "^default"
@@ -32,6 +33,19 @@
       "options": {
         "command": "docusaurus build --out-dir ../../dist/apps/documentation-mf-remote",
         "cwd": "apps/documentation-mf-remote"
+      }
+    },
+    "build-hosted": {
+      "dependsOn": ["@codegena/source:apply-dependency-patches"],
+      "executor": "nx:run-commands",
+      "parallelism": false,
+      "outputs": ["{workspaceRoot}/dist/apps/documentation-mf-remote-hosted"],
+      "options": {
+        "command": "docusaurus build --out-dir ../../dist/apps/documentation-mf-remote-hosted",
+        "cwd": "apps/documentation-mf-remote",
+        "env": {
+          "CODEGENA_HOSTED_DOCS": "true"
+        }
       }
     },
     "serve-static": {

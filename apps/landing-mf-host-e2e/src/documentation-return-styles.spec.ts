@@ -96,12 +96,15 @@ test('DOCS-23 — returning from Docs preserves landing menu styles @desktop-men
 
     await sidebar.getByRole('link', { name: 'Why?', exact: true }).click();
     await expect(page).toHaveURL(/\/docs\/overview\/why$/);
-    await expect.poll(() => readGolos(page)).toEqual(sharedGolos);
+    await expect.poll(() => readGolos(page)).toEqual({
+      faces: sharedGolos.faces,
+      resources: ['/docs/assets/ui-theme/golos-text-variable.woff2'],
+    });
 
     await page.getByRole('navigation', { name: 'Main', exact: true })
       .getByRole('link', { name: 'Codegena home', exact: true }).click();
     await expect(page).toHaveURL((url) => url.pathname === '/');
-    expect(await page.evaluate(() => performance.timeOrigin)).toBe(timeOrigin);
+    expect(await page.evaluate(() => performance.timeOrigin)).toBeGreaterThan(timeOrigin);
 
     await scrollLandingTo(page, 120);
     await toggle.click();

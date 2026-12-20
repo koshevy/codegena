@@ -21,6 +21,7 @@ const pages = [
 pages.forEach(({ path, snapshot, title }) => {
   test(`captures the ${title} page`, { tag: '@docs-screenshot' }, async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
+    await page.addInitScript(() => localStorage.setItem('codegena:theme', 'system'));
     await page.goto(path);
     await expect(page.getByRole('heading', { name: title, level: 1, exact: true }))
       .toBeVisible();

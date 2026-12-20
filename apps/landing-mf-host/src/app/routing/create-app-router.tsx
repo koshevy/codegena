@@ -3,6 +3,7 @@ import {
   createBrowserRouter,
   type LoaderFunctionArgs,
   redirect,
+  redirectDocument,
 } from 'react-router-dom';
 
 import type { ApplicationLayoutProps } from './application-layout';
@@ -21,6 +22,7 @@ function redirectToPlayground({ request }: LoaderFunctionArgs): Response {
 
 interface CreateAppRouterOptions extends ApplicationLayoutProps {
   appBuildId: string;
+  shouldCheckStaticDocs: boolean;
   initialLanding?: ReactElement;
   loadDocumentation: LoadDocumentationRemote;
   loadPlayground: LoadPlaygroundRemote;
@@ -31,6 +33,7 @@ interface CreateAppRouterOptions extends ApplicationLayoutProps {
  */
 export function createAppRouter({
   appBuildId,
+  shouldCheckStaticDocs,
   extrasGroups,
   initialLanding,
   loadDocumentation,
@@ -47,6 +50,12 @@ export function createAppRouter({
     {
       path: '/docs/*',
       lazy: async () => {
+        if (initialLanding) {
+          return {
+            loader: ({ request }: LoaderFunctionArgs) => redirectDocument(request.url),
+          };
+        }
+
         const {
           createDocumentationLoader,
           DocumentationRoute,
@@ -56,7 +65,7 @@ export function createAppRouter({
 
         return {
           Component: DocumentationRoute,
-          loader: createDocumentationLoader(loadDocumentation),
+          loader: createDocumentationLoader(loadDocumentation, shouldCheckStaticDocs),
         };
       },
     },

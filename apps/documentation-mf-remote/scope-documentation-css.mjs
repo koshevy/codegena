@@ -23,6 +23,8 @@ function scopeDocumentRule(rule) {
   }
 }
 
+// The roadmap uses local fonts. SVAR's CDN faces would trigger requests
+// outside the site's font policy even though the theme supplies its own fonts.
 function removeSvarCdnFonts(root) {
   root.walkAtRules('font-face', (rule) => {
     const file = rule.source?.input.file ?? '';
@@ -44,10 +46,6 @@ function removeSvarCdnFonts(root) {
   });
 }
 
-/**
- * Keep loaded documentation CSS inactive after the host leaves docs or blog.
- * Imports and named assets remain global; visual rules follow the owned wrapper.
- */
 function wrapDocumentationCss(root, { AtRule }) {
   const source = root.source?.input.file ?? '';
   const scrollbarCss = /[/\\]overlayscrollbars[/\\]styles[/\\]overlayscrollbars\.css$/;
@@ -80,6 +78,12 @@ function wrapDocumentationCss(root, { AtRule }) {
   }
 }
 
+/**
+ * The federation host keeps the Docs stylesheet after navigation. Scope its
+ * selectors to documents with a mounted Docs view so global rules such as
+ * `pre` and `a` stop styling Landing and Playground when Docs unmounts.
+ * Imports, local fonts, keyframes and the shared scrollbar styles stay global.
+ */
 export const scopeDocumentationCss = {
   postcssPlugin: 'codegena-documentation-scope',
   Once: wrapDocumentationCss,

@@ -4,6 +4,7 @@ ARG BUN_VERSION
 FROM caddy:${CADDY_VERSION:+${CADDY_VERSION}-}builder-alpine AS caddy-builder
 # Apply the upstream dependency fixes ahead of the next Caddy release.
 RUN XCADDY_SETCAP=0 xcaddy build \
+  --with github.com/caddyserver/cache-handler@v0.17.0 \
   --output /usr/bin/caddy \
   --replace github.com/smallstep/certificates=github.com/smallstep/certificates@v0.30.3-0.20261105213751-6d5a251fbe01 \
   --replace go.opentelemetry.io/otel/sdk/log=go.opentelemetry.io/otel/sdk/log@v1.47.0 \
@@ -25,6 +26,7 @@ FROM oven/bun:${BUN_VERSION:+${BUN_VERSION}-}alpine AS ssr
 RUN apk upgrade --no-cache
 WORKDIR /app
 COPY dist/apps/landing-mf-host/ ./landing-mf-host/
+COPY dist/apps/documentation-mf-remote-hosted/ ./documentation-mf-remote-hosted/
 COPY dist/apps/landing-mf-host-renderer/renderer.cjs ./landing-mf-host-renderer/renderer.cjs
 COPY dist/apps/landing-mf-host-ssr/main.js ./landing-mf-host-ssr/main.js
 USER bun

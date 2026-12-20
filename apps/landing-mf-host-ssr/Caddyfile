@@ -2,6 +2,9 @@
 	auto_https disable_redirects
 	https_port {$CADDY_HTTPS_PORT}
 	skip_install_trust
+	cache {
+		ttl 60s
+	}
 	default_sni {$CADDY_IP_ADDRESS}
 	cert_issuer acme {
 		disable_http_challenge
@@ -30,18 +33,32 @@
 		}
 	}
 
-	@revalidateFiles path *.html *.htm /service-worker.js
+	@revalidateFiles path *.html *.htm /service-worker.js /docs/assets/js/startup.docs.js */remoteEntry.js *.json *.webmanifest
 	header @revalidateFiles >Cache-Control no-cache
 
 	header {
-		?Cache-Control no-cache
+		Cache-Control no-cache
 		Content-Security-Policy "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' 'unsafe-eval'; font-src 'self' data:; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:"
 		Permissions-Policy "camera=(), geolocation=(), microphone=()"
 		X-Frame-Options DENY
 		match header Content-Type text/html*
 	}
 
-	reverse_proxy ssr:{$LANDING_SSR_PORT}
+	@publicPages {
+		method GET
+		path_regexp ^/(docs/[^.]*)?$
+		expression `{http.request.uri.query} == ""`
+		not header Authorization *
+		not header Range *
+	}
+	route {
+		cache @publicPages
+		header {
+			Cache-Control no-store
+			match status 3xx 4xx 5xx
+		}
+		reverse_proxy ssr:{$LANDING_SSR_PORT}
+	}
 }
 
 (local_ip_tls) {
