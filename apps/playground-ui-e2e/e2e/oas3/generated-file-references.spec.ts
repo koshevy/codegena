@@ -146,7 +146,7 @@ test('scrolls back to a referenced file even when it is already selected', async
     name: 'Expand ./items/update-item-details',
   }).click();
 
-  const originName = 'response-items-update-item-details.ts';
+  const originName = 'request-items-update-item-details.ts';
   const originPath = `items/update-item-details/${originName}`;
 
   const origin = tree.getByRole('treeitem', {
@@ -173,7 +173,7 @@ test('scrolls back to a referenced file even when it is already selected', async
   await originEditor.getByRole('textbox').press('Control+End');
   await expect(activeLine).not.toHaveText('1');
 
-  const referenceLabel = 'Explore file /items/_common/full-item-read-only';
+  const referenceLabel = 'Explore file /items/_common/full-item-writable';
   const reference = originEditor.getByRole('button', {
     exact: true,
     name: referenceLabel,
@@ -185,7 +185,7 @@ test('scrolls back to a referenced file even when it is already selected', async
   await reference.click();
 
   const target = tree.getByRole('treeitem', {
-    name: /items\/_common\/full-item-read-only\.ts/,
+    name: /items\/_common\/full-item-writable\.ts/,
   });
 
   await expect(target).toBeInViewport();
@@ -193,12 +193,12 @@ test('scrolls back to a referenced file even when it is already selected', async
   await expect(origin).toHaveAttribute('aria-checked', 'true');
   await expect(activeLine).toHaveText('1');
   await expect(details.getByRole('heading', { level: 6 })).toHaveText([
-    'items/_common/full-item-read-only.ts',
+    'items/_common/full-item-writable.ts',
     originPath,
   ]);
 
   const header = page.getByRole('group', { name: 'Generated output header' });
-  const targetLabel = target.getByText('full-item-read-only.ts', { exact: true });
+  const targetLabel = target.getByText('full-item-writable.ts', { exact: true });
 
   await header.click({ button: 'right' });
   await page.getByRole('menuitem', { name: 'Expand all directories' }).click();

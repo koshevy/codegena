@@ -4,6 +4,7 @@ import type { Page } from 'mobilewright';
 import { openReturningSafariLanding, scrollToFeatureProgress } from './landing-safari';
 
 const progressName = 'Current feature scroll progress';
+const noticeTitle = 'Turn your phone vertically';
 
 interface BallPosition {
   center: number;
@@ -34,8 +35,12 @@ test('Safari resumes the JSON Schema progress ball after rotating back', async (
 }, info) => {
   const page = await openReturningSafariLanding(device, request);
   const chapter = page.getByText('01 / JSON SCHEMA', { exact: true });
+
+  const preview = page.locator(
+    '#playground [data-illustration="code"] [role="group"][aria-hidden="false"] pre',
+  );
   const notice = page.getByRole('heading', {
-    name: 'Turn your phone vertically', exact: true,
+    name: noticeTitle, exact: true,
   });
   const readPercent = async (): Promise<number> => {
     const { percent } = await readBall(page);
@@ -54,7 +59,9 @@ test('Safari resumes the JSON Schema progress ball after rotating back', async (
   await scrollToFeatureProgress(page, 0.06);
   await chapter.waitFor({ state: 'visible' });
   await expect.poll(readPercent).toBeGreaterThan(10);
+  await preview.waitFor({ state: 'visible' });
 
+  const sourceBeforeRotation = await preview.textContent();
   const before = await readBall(page);
 
   await info.attach('JSON Schema progress ball before rotation', {
@@ -63,7 +70,7 @@ test('Safari resumes the JSON Schema progress ball after rotating back', async (
 
   try {
     await device.setOrientation('landscape');
-    await notice.waitFor({ state: 'visible' });
+    await screen.getByText(noticeTitle, { exact: true }).waitFor({ state: 'visible' });
     await info.attach('Landscape portrait notice', {
       body: await screen.screenshot(), contentType: 'image/png',
     });
@@ -75,6 +82,8 @@ test('Safari resumes the JSON Schema progress ball after rotating back', async (
   await notice.waitFor({ state: 'hidden' });
   await expect.poll(readScroll).toBeCloseTo(before.scroll, 0);
   await chapter.waitFor({ state: 'visible' });
+  await preview.waitFor({ state: 'visible' });
+  await expect.poll(() => preview.textContent()).toBe(sourceBeforeRotation);
 
   const restored = await readBall(page);
 

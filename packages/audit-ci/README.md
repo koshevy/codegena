@@ -83,14 +83,3 @@ import { run } from '@codegena/audit-ci';
 
 await run({ cwd: process.cwd(), timeout: 120000 });
 ```
-
-## Checks and publishing
-
-```sh
-npm exec -- nx run @codegena/audit-ci:lint
-npm exec -- nx run @codegena/audit-ci:test
-npm pack --workspace @codegena/audit-ci --dry-run
-```
-
-Tests use Node's built-in test runner and local audit fixtures, without a registry
-connection. Development tooling follows the workspace's versions.

@@ -7,6 +7,9 @@ Use headless desktop Chrome and iPhone 15 with isolated contexts and no retries.
   Check that an old Generate TypeScript bookmark redirects without a hydration
   error in the prebuilt docs. See that the Comparisons card always shows a moving
   gradient, which stands still with reduced motion.
+- **Implemented · P1 — Page screenshots:** Compare the opening viewport of
+  Documentation home, Promising areas, and Work locally in desktop and iPhone
+  Chromium. Use light mode, reduced motion, and loaded fonts for each capture.
 - **Implemented · P0 — Documentation navigation:** Open articles in Overview, Guide,
   Quality, and Project info. Verify that the old Core features bookmark still opens
   the article at its new URL.
@@ -15,8 +18,9 @@ Use headless desktop Chrome and iPhone 15 with isolated contexts and no retries.
   demo loads.
 - **Implemented · P1 — Why illustrations:** Open the screenshot and animated
   demo in fullscreen, read the caption, and return focus to each illustration.
-- **Implemented · P1 — FAQ:** Read the question groups in the table of contents and
-  expand a question to see its answer.
+- **Implemented · P1 — FAQ:** Read the question groups in the table of contents.
+  Check that questions use body-size text and accordion spacing, then expand a
+  question to see its answer.
 - **Implemented · P1 — Roadmap:** Collapse and reopen the OpenAPI 3 task group
   from the keyboard. Follow YAML input (simple) and see the YAML comparison
   heading without reloading the page. Use Back to return to the roadmap. Scroll
@@ -69,6 +73,8 @@ Use headless desktop Chrome and iPhone 15 with isolated contexts and no retries.
   with even padding and without a highlighted row. Check that inline code has the
   same styling and shadow inside and outside alerts, with no shadow in code blocks.
   The Matrix types warning list has compact spacing above and below its items.
+  Work locally keeps its heading hierarchy, and the footer uses its own typography.
+  Prose and alerts use the local Roboto font. Headings and navigation use Golos Text.
   On wide screens, check that the header and article columns share the same
   centered width and that the sidebar has no dividing border.
 - **Implemented · P1 — React in MDX:** Read the themed callout and switch between

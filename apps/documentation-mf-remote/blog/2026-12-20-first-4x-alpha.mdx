@@ -1,0 +1,60 @@
+---
+slug: first-4x-alpha
+title: The first 4.x alpha is ready
+date: 2026-12-20
+authors: [koshevy]
+---
+
+The first alpha of Codegena 4.x is out. It has a completely new engine, and it already generates the most advanced
+TypeScript types of any OpenAPI or JSON Schema generator we know of. It isn't complete yet: plugins and a few
+OpenAPI features are still on the way.
+
+{/* truncate */}
+
+## What's in the alpha
+
+The core reads JSON Schema the way a compiler reads code. It follows every reference, keeps named types named, and
+turns the schema into precise types instead of a loose approximation. That covers the hard parts most generators skip:
+
+- [text patterns as literal types](/overview/comparisons#text-patterns-as-literal-types),
+- [dependent properties](/overview/comparisons#dependent-properties),
+- [negation](/overview/comparisons#negation) and [conditionals](/overview/comparisons#conditionals),
+- [intersections with complex objects](/overview/comparisons#intersection-hard-cases-with-complex-objects),
+- [long recursions](/overview/comparisons#long-recursions) and
+  [dynamic references](/overview/comparisons#dynamic-references).
+
+For OpenAPI, it keeps [requests for every content type](/overview/comparisons#requests-for-every-content-type),
+[responses for every status and content type](/overview/comparisons#responses-for-every-status-and-content-type),
+[`nullable`](/overview/comparisons#nullable), [`discriminator`](/overview/comparisons#discriminator), and true
+[`readOnly` and `writeOnly`](/overview/comparisons#true-readonly-and-writeonly-support) support.
+
+Don't take our word for it. [Comparisons](/overview/comparisons) runs the same schemas through openapi-typescript,
+Orval, Hey API, Kubb, OpenAPI Generator, json-schema-to-typescript and quicktype, and shows the real output side by
+side.
+
+## What's not there yet
+
+An alpha means the types are ready, but the toolkit around them isn't:
+
+- [Plugins](/guide/plugins/overview) for HTTP clients, TanStack Query and mocks are the next big step. They are the
+  most useful part of Codegena for everyday work.
+- [Parameters and headers](/overview/comparisons#parameters-and-headers) are supported incompletely, and
+  [webhooks](/overview/comparisons#webhooks) and [callbacks](/overview/comparisons#callbacks) are not supported yet.
+- Warnings and errors from the generator are not unified yet, and the Playground doesn't show fatal errors.
+- Generation is [slower than in other tools](/overview/comparisons#why-is-codegena-slower-than-others). We chose
+  complete output first and will make it faster later.
+
+[Roadmap and status](/roadmap-and-status) shows what comes next and when. We are now preparing the V4 stable release.
+
+## Try it
+
+You don't need to install anything. Follow [Get started](/guide/get-started) to convert your first specification with
+`npx oas3ts`, or open it as a graph in the Playground.
+
+If something breaks or a type looks wrong, [create a GitHub issue](https://github.com/koshevy/codegena/issues/new).
+Issues shape the roadmap.
+
+## Follow the blog
+
+We will post here often: new features, plugins, and changes to generated output. Subscribe to the
+[RSS](pathname:///blog/rss.xml) or [Atom](pathname:///blog/atom.xml) feed to keep track.

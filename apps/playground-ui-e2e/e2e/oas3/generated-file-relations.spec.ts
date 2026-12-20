@@ -2,13 +2,13 @@ import { getStoryUrl } from '@codegena/util-e2e';
 import { expect, test } from '@playwright/test';
 
 const sourceFile = '_common/file.ts';
-const fileProjection = 'files/get-file-details/file-read-only.ts';
+const fileConsumer = 'files/get-file-details/response-files-get-file-details.ts';
 const relatedModel = 'items/_common/full-item.ts';
 const sharedBarrel = '_common/index.ts';
 
 const filesInOtherDirectories = [
   'files/get-all-inside-item/files-get-all-files-inside-item-response.ts',
-  fileProjection,
+  fileConsumer,
   relatedModel,
 ];
 
@@ -94,7 +94,7 @@ test('reveals every related file through collapsed directories', async ({ page }
 
   const projectionNode = page.getByRole('group', {
     exact: true,
-    name: `${fileProjection} generated file`,
+    name: `${fileConsumer} generated file`,
   });
 
   await expect(projectionNode).toBeHidden();

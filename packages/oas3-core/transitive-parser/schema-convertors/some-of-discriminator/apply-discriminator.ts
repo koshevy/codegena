@@ -13,6 +13,7 @@ import {
   hasDiscriminatorStructure,
   hasDiscriminatorValue,
 } from './discriminator-structure';
+import { isReconstructedObjectJsoncValue } from '../../reconstruct-jsonc-value';
 
 export function applyDiscriminator(
   variants: TransitiveNode[],
@@ -43,7 +44,7 @@ function discriminateVariant(
     ? variant
     : undefined;
 
-  const { name, source } = discriminator;
+  const { name, propertySource, source: discriminatorSource } = discriminator;
   const values = getDiscriminatorValues(discriminator, variant);
   const first = values[0];
   const keys = values.map(({ key }) => key);
@@ -89,12 +90,22 @@ function discriminateVariant(
     isWriteOnly: existingProperty?.isWriteOnly,
     rangeOfValues: keys,
     scalarType: 'string',
-    source: first.source,
+    // Implicit mappings share propertyName, while the renderer caches by source.
+    source: first.source === propertySource ? variant.source : first.source,
     type: 'scalar',
   };
 
-  const structure: StructureTransitiveNode = inlineStructure
-    ?? { isExcludedFromResult: true, isInline: true, source, type: 'structure' };
+  // Use the branch's own object source to keep its tag out of other branches' caches.
+  const structureSource = isReconstructedObjectJsoncValue(variant.source)
+    ? variant.source
+    : discriminatorSource;
+
+  const structure: StructureTransitiveNode = inlineStructure ?? {
+    isExcludedFromResult: true,
+    isInline: true,
+    source: structureSource,
+    type: 'structure',
+  };
 
   const taggedStructure = addDiscriminatorProperty(structure, name, property);
 

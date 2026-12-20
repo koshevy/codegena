@@ -56,7 +56,8 @@
         "executor": "nx:run-commands",
         "options": {
           "cwd": "packages/playground-ui",
-          "command": "storybook dev --port=6006 --host=127.0.0.1 --ci --exact-port"
+          "command": "storybook dev --port=6006 --host=127.0.0.1 --ci --exact-port",
+          "env": { "PLAYGROUND_STORYBOOK_E2E": "true" }
         }
       }
     }

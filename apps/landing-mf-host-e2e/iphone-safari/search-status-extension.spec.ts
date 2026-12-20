@@ -9,6 +9,7 @@ import {
 } from './landing-safari';
 import {
   captureSafariFrame,
+  focusSafariSearchInput,
   paintedPixelFraction,
   sampleSafariChrome,
   tapHeroPlayground,
@@ -31,6 +32,7 @@ async function checkStatusPanel(
   const input = dialog.getByRole('combobox');
 
   await input.waitFor({ state: 'visible' });
+  await dialog.getByRole('option').first().waitFor({ state: 'visible' });
 
   const anchor = { native: screen.getByPlaceholder(placeholder), web: input };
   const frame = await captureSafariFrame(page, screen, anchor);
@@ -75,10 +77,7 @@ async function typeSearch(
   placeholder: string,
   query: string,
 ): Promise<void> {
-  if (!await screen.keyboard.isVisible()) {
-    await screen.getByPlaceholder(placeholder).tap();
-  }
-
+  await focusSafariSearchInput(screen, placeholder);
   await device.driver.typeText(query);
 }
 

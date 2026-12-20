@@ -82,18 +82,18 @@ test('matches generated declarations and files by a code token prefix', async ({
   await page.getByRole('button', { name: 'Search in files and directories' }).click();
 
   const query = page.getByRole('combobox', { name: searchName });
-  const declaration = page.getByRole('option', { name: /^FullItemReadOnly\b/ });
+  const declaration = page.getByRole('option', { name: /^FullItemWritable\b/ });
 
   await expectDeclaration('FullItem');
   await expectToStayMountedWhile(declaration, async () => {
-    await expectDeclaration('FullItemRead');
-    await expectDeclaration('FullItemReadOnly');
+    await expectDeclaration('FullItemWrit');
+    await expectDeclaration('FullItemWritable');
   });
   await declaration.click();
 
   await expect(page.getByRole('heading', {
     exact: true,
-    name: 'items/_common/full-item-read-only.ts',
+    name: 'items/_common/full-item-writable.ts',
   })).toBeVisible();
 
   async function expectDeclaration(term: string): Promise<void> {
@@ -108,13 +108,13 @@ test('matches generated declarations and files by a code token prefix', async ({
 
     const matchingFile = expect.objectContaining({
       kind: 'file',
-      title: 'items/_common/full-item-read-only.ts',
+      title: 'items/_common/full-item-writable.ts',
       snippet: expect.anything(),
     });
 
     expect(result).toMatchObject({
       suggestions: expect.arrayContaining([
-        expect.objectContaining({ kind: 'declaration', title: 'FullItemReadOnly' }),
+        expect.objectContaining({ kind: 'declaration', title: 'FullItemWritable' }),
         matchingFile,
       ]),
     });

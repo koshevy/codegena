@@ -1936,7 +1936,7 @@ describe('OpenAPI 3 transitive nodes', () => {
           annotations: {
             description: [
               'Stable item ID.\n\nThe schema marks this field `readOnly`.',
-              'OpenAPI response variants omit it.',
+              'OpenAPI request variants omit it.',
             ].join(' '),
           },
         },
@@ -1945,7 +1945,7 @@ describe('OpenAPI 3 transitive nodes', () => {
           annotations: {
             description: [
               'The schema marks this field `writeOnly`.',
-              'OpenAPI request variants omit it.',
+              'OpenAPI response variants omit it.',
             ].join(' '),
           },
         },
@@ -1954,7 +1954,7 @@ describe('OpenAPI 3 transitive nodes', () => {
           annotations: {
             description: [
               'Inherited ID.\n\nThe schema marks this field `readOnly`.',
-              'OpenAPI response variants omit it.',
+              'OpenAPI request variants omit it.',
             ].join(' '),
           },
         },
@@ -1963,7 +1963,7 @@ describe('OpenAPI 3 transitive nodes', () => {
           annotations: {
             description: [
               'Trace identifier.\n\nThe schema marks this field `readOnly`.',
-              'OpenAPI response variants omit it.',
+              'OpenAPI request variants omit it.',
             ].join(' '),
           },
         },

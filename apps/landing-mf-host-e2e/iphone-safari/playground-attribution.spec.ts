@@ -6,7 +6,7 @@ import { tapHeroPlayground } from './safari-native-surface';
 test('Safari centers the React Flow link below the address bar', async ({
   device, request, screen,
 }, info) => {
-  const page = await openReturningSafariLanding(device, request);
+  const page = await openReturningSafariLanding(device, request, 'light');
 
   await tapHeroPlayground(page, screen);
   await page.getByRole('button', { name: 'Graph', exact: true }).click();

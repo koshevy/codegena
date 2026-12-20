@@ -1,3 +1,4 @@
+import { fontFamilies } from '@codegena/ui-theme';
 import Box from '@mui/material/Box';
 import { styled } from '@mui/material/styles';
 
@@ -17,6 +18,11 @@ export const SearchIllustrationStyles = styled(Box)`
 
   & .MuiButton-root {
     z-index: 1;
+  }
+
+  & > .MuiButton-root,
+  & .${searchIllustrationClasses.action} > .MuiButton-root {
+    font-family: ${fontFamilies.roboto};
   }
 
   .${searchIllustrationClasses.action} {

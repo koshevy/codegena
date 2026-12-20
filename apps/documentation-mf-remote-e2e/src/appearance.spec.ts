@@ -25,7 +25,9 @@ test('paints the Comparisons background and preloads Golos before mounting', asy
 
     const preload = page.locator('link[rel="preload"][as="font"][href*="golos-text"]');
 
-    await expect(preload).toHaveAttribute('href', /\/golos-text-.*\.woff2$/);
+    await expect(preload).toHaveAttribute(
+      'href', '/assets/ui-theme/golos-text-variable.woff2',
+    );
     startupBackground = await documentRoot.evaluate((root) => {
       const surface = root.querySelector('.CodegenaDocumentation') ?? root;
 
@@ -48,7 +50,9 @@ test('paints the Comparisons background and preloads Golos before mounting', asy
     await document.fonts.ready;
 
     return [...document.fonts].some((font) => (
-      font.family.includes('Golos Text') && font.status === 'loaded'
+      font.family.includes('Golos Text')
+      && font.status === 'loaded'
+      && font.weight === '400 900'
     ));
   });
 
@@ -58,6 +62,60 @@ test('paints the Comparisons background and preloads Golos before mounting', asy
       .map(({ name }) => name)
       .filter((name) => /\/golos-text-.*\.woff2$/.test(name))
   ))).toEqual([fontUrl]);
+});
+
+test('keeps article heading styles separate from the footer', async ({ page }) => {
+  await page.goto('/guide/ui-playground/work-locally');
+
+  const article = page.getByRole('article');
+  const graphHeading = article.getByRole('heading', { name: /^Graph viewer/, level: 3 });
+  const declarationHeading = article.getByRole('heading', {
+    name: /^Declaration types/,
+    level: 4,
+  });
+
+  const footer = page.getByRole('contentinfo', { name: 'Site footer' });
+  const footerHeading = footer.getByRole('heading', { name: 'Overview', exact: true });
+
+  await expect(graphHeading).toHaveCSS('font-size', '24px');
+  await expect(graphHeading).toHaveCSS('font-weight', '500');
+  await expect(declarationHeading).toHaveCSS('font-size', '20px');
+  await expect(declarationHeading).toHaveCSS('font-weight', '500');
+  await expect(footerHeading).toHaveCSS('font-size', '14px');
+  await expect(footerHeading).toHaveCSS('font-weight', '550');
+});
+
+test('uses Roboto for article paragraphs and alerts', async ({ page }) => {
+  await page.goto('/guide/ui-playground/work-locally');
+
+  const article = page.getByRole('article');
+  const prose = article.getByText(
+    'Everything runs in the browser, you can run it locally.',
+    { exact: true },
+  );
+  const alert = article.getByRole('alert')
+    .filter({ hasText: 'The Playground will soon do more' });
+  const navigation = page.getByRole('navigation', { name: 'Main', exact: true });
+
+  await expect(prose).toHaveCSS('font-family', /^"?Roboto"?,/);
+  await expect(prose).toHaveCSS('font-size', '16px');
+  await expect(alert).toHaveCSS('font-family', /^"?Roboto"?,/);
+  await expect(alert).toHaveCSS('font-size', '16px');
+  await expect(article.getByRole('heading', { level: 1 })).toHaveCSS(
+    'font-family', /^"Golos Text",/,
+  );
+  await expect(navigation.getByRole('link', { name: 'Codegena home', exact: true }))
+    .toHaveCSS('font-family', /^"Golos Text",/);
+
+  const robotoResources = await page.evaluate(async () => {
+    await document.fonts.ready;
+
+    return performance.getEntriesByType('resource')
+      .filter(({ name }) => name.endsWith('/assets/ui-theme/roboto-latin-variable.woff2'))
+      .length;
+  });
+
+  expect(robotoResources).toBe(1);
 });
 
 async function openAjvFromPlugins(page: Page): Promise<void> {

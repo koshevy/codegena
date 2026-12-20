@@ -80,7 +80,8 @@ export function createPropertyOmission(
     ? baseType.typeName.text
     : original.name ?? original.suggestedName ?? 'ObjectType';
 
-  const suffix = mode === 'readOnly' ? 'ReadOnly' : 'WriteOnly';
+  // Named by direction: requests omit readOnly fields, responses omit writeOnly fields.
+  const suffix = mode === 'readOnly' ? 'Writable' : 'Readable';
 
   const keys = names.map((name) => factory.createLiteralTypeNode(
     factory.createStringLiteral(name),

@@ -1,4 +1,3 @@
-import Alert from '@mui/material/Alert';
 import LinearProgress, { linearProgressClasses } from '@mui/material/LinearProgress';
 import { styled } from '@mui/material/styles';
 
@@ -23,14 +22,5 @@ export const PreloaderLine = styled(LinearProgress)(({ theme }) => `
     .${linearProgressClasses.bar2Indeterminate} {
       display: none;
     }
-  }
-`);
-
-// language=postcss
-export const SlowConnectionAlert = styled(Alert)(({ theme }) => `
-  & {
-    background-color: ${theme.palette.warning.main};
-    color: ${theme.palette.warning.contrastText};
-    font-weight: 400;
   }
 `);

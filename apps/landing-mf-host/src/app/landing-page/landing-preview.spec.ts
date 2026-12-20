@@ -6,7 +6,7 @@ import { render } from '@testing-library/react';
 import { readLandingPreview } from './landing-preview';
 
 describe('readLandingPreview', () => {
-  it('keeps the server preview content while stripping executable attributes', () => {
+  it('preserves the server preview while stripping executable attributes', async () => {
     const root = document.createElement('div');
     const sections = document.createElement('div');
     const footer = document.createElement('div');
@@ -30,7 +30,7 @@ describe('readLandingPreview', () => {
     footer.append(styles, wordmark);
     root.append(sections, footer);
 
-    const { renderedSections, renderedFooter } = readLandingPreview(root);
+    const { renderedSections, renderedFooter } = await readLandingPreview(root);
     const footerPreview = render(renderedFooter).container.firstElementChild;
     const { getByRole } = render(renderedSections);
 

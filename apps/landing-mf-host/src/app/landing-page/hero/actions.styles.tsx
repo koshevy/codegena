@@ -1,3 +1,4 @@
+import { fontFamilies } from '@codegena/ui-theme';
 import Box from '@mui/material/Box';
 import { styled } from '@mui/material/styles';
 
@@ -10,6 +11,11 @@ export const ActionsStyles = styled(Box)`
     gap: 1.8rem;
     justify-content: center;
     margin-top: 2.6rem;
+  }
+
+  & > .MuiButton-root.MuiButton-sizeLarge:is(.MuiButton-contained, .MuiButton-outlined) {
+    font-family: ${fontFamilies.roboto};
+    font-weight: 400;
   }
 
   /* Keep the second action in place when its label becomes "See more". */

@@ -509,7 +509,7 @@ test('shows total file and folder chips for the active list sort', async ({
   await page.getByRole('button', { name: 'List', exact: true }).click();
 
   const fileCountStatus = page.getByRole('status', {
-    name: '75 generated files in this specification',
+    name: '73 generated files in this specification',
   });
 
   const folderCountStatus = page.getByRole('status', {
@@ -517,7 +517,7 @@ test('shows total file and folder chips for the active list sort', async ({
   });
 
   await expect(fileCountStatus).toBeVisible();
-  await expect(fileCountStatus).toHaveText('75');
+  await expect(fileCountStatus).toHaveText('73');
   await expect(folderCountStatus).toBeVisible();
   await expect(folderCountStatus).toHaveText('22');
 
@@ -534,7 +534,7 @@ test('shows total file and folder chips for the active list sort', async ({
   await expect(folderCountStatus).toBeVisible();
   await fileCountStatus.hover();
   await expect(page.getByRole('tooltip', {
-    name: '75 generated files in this specification',
+    name: '73 generated files in this specification',
   })).toBeVisible();
   await folderCountStatus.hover();
   await expect(page.getByRole('tooltip', {
@@ -701,12 +701,10 @@ test('lists files by source location without directory rows', async ({ page }) =
     'metrics/response-metrics-query-server-metrics.ts',
     '_common/error-response.ts',
     '_common/file.ts',
-    'files/get-file-details/file-read-only.ts',
     'vaults/_common/vault.ts',
-    'vaults/get-details/vault-read-only.ts',
     'items/_common/generator-recipe.ts',
     'items/_common/item.ts',
-    'items/_common/full-item-read-only.ts',
+    'items/_common/full-item-writable.ts',
     'items/_common/full-item.ts',
     'items/_common/field.ts',
     'activity/api-request.ts',

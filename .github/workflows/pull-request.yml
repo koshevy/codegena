@@ -324,6 +324,7 @@ jobs:
             // error("Boot the iPhone 17 simulator on the runner Mac")
           ')"
           node "$bridge" agent status --device "$device"
+          xcrun simctl ui "$device" appearance light
       - *install-dependencies
       - name: Run iPhone Safari E2E
         id: safari

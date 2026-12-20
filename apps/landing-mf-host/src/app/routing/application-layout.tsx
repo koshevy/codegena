@@ -1,8 +1,6 @@
 import { useBundleWarmup } from '@codegena/pwa/bundle-warmup';
 import type { BundleWarmupGroups } from '@codegena/pwa/bundle-warmup-config';
 import { setPreloadingStateOff } from '@codegena/ui-theme';
-import { UnderConstruction } from '@codegena/ui-unified/under-construction';
-import { WeUseCookies } from '@codegena/ui-unified/we-use-cookies';
 import {
   lazy,
   type ReactElement,
@@ -30,7 +28,6 @@ import { NavigationCancelStyles, NavigationPending } from './navigation-pending.
 import { RouteLoading } from './route-loading';
 import { useCancelNavigation } from './use-cancel-navigation';
 import type { LandingPageOutletContext } from '../landing-page';
-import { privacyPolicyHref, repositoryHref } from '../menu';
 import { getPlaygroundLabel } from '../playground-examples';
 
 export interface ApplicationLayoutProps extends BundleWarmupGroups<
@@ -50,6 +47,12 @@ const PlaygroundConvertingPlaceholder = lazy(async () => {
   );
 
   return { default: Placeholder };
+});
+
+const ApplicationCookieNotice = lazy(async () => {
+  const { ApplicationCookieNotice: Notice } = await import('./application-cookie-notice');
+
+  return { default: Notice };
 });
 
 function getScrollKey(location: Location): string {
@@ -155,18 +158,12 @@ export function ApplicationLayout({
     />
   );
 
-  const renderedCookieNotice = (
-    <WeUseCookies
-      privacyPolicyHref={privacyPolicyHref}
-      repoLink={repositoryHref}
-    />
-  );
-  const renderedConstructionNotice = underConstructionDisclamerText && (
-    <UnderConstruction
-      disclamerText={underConstructionDisclamerText}
-    >
-      {renderedCookieNotice}
-    </UnderConstruction>
+  const renderedCookieNotice = hasPainted && (
+    <Suspense fallback={null}>
+      <ApplicationCookieNotice
+        underConstructionDisclamerText={underConstructionDisclamerText}
+      />
+    </Suspense>
   );
 
   return (
@@ -175,7 +172,7 @@ export function ApplicationLayout({
         data-lenis-prevent
         ref={cookieNoticeRef}
       >
-        {renderedConstructionNotice || renderedCookieNotice}
+        {renderedCookieNotice}
       </CookieNoticeSlot>
       {renderedScrollRestoration}
       <Outlet context={outletContext} />

@@ -162,10 +162,10 @@ describe('OpenAPI visitors', () => {
       const requestHeaders = await renderDeclaration(items, 'RequestHeadersSaveItem');
       const responseHeaders = await renderDeclaration(items, 'ResponseHeadersSaveItem');
 
-      expect(request).toContain('ItemRecordWriteOnly');
+      expect(request).toContain('ItemRecordWritable');
       expect(request).toContain('token: string;');
       expect(request).not.toMatch(/\bserverId\??:/);
-      expect(response).toContain('ItemRecordReadOnly');
+      expect(response).toContain('ItemRecordReadable');
       expect(response).toContain('serverId: string;');
       expect(response).not.toMatch(/\btoken\??:/);
       expect(query).toContain('cursor?: string;');
@@ -209,10 +209,10 @@ describe('OpenAPI visitors', () => {
 
     expect(resolved).toEqual(accessMemberNames);
     expect(dependencies).toEqual([
-      'ItemRecordWriteOnly',
+      'ItemRecordWritable',
       'ItemRecord',
       'TraceId',
-      'ItemRecordReadOnly',
+      'ItemRecordReadable',
       ...accessMemberNames,
     ]);
   });
@@ -243,12 +243,12 @@ describe('OpenAPI visitors', () => {
 
     const readOnlyNote = [
       'The schema marks this field `readOnly`.',
-      'OpenAPI response variants omit it.',
+      'OpenAPI request variants omit it.',
     ].join(' ');
 
     const writeOnlyNote = [
       'The schema marks this field `writeOnly`.',
-      'OpenAPI request variants omit it.',
+      'OpenAPI response variants omit it.',
     ].join(' ');
 
     expect(fieldDescription('id')).toBe(`The stable item identifier. ${readOnlyNote}`);
@@ -315,25 +315,25 @@ describe('OpenAPI visitors', () => {
     const items = groups.flatMap(({ groupedItems }) => groupedItems);
     const aliasNames = items.map(({ identifierName }) => identifierName);
 
-    expect(aliasNames.filter((name) => name === 'PetReadOnly'))
+    expect(aliasNames.filter((name) => name === 'PetWritable'))
       .toHaveLength(Number(readOnly));
-    expect(aliasNames.filter((name) => name === 'PetWriteOnly'))
+    expect(aliasNames.filter((name) => name === 'PetReadable'))
       .toHaveLength(Number(writeOnly));
 
     if (readOnly) {
-      expect(await renderDeclaration(items, 'PetReadOnly'))
-        .toBe('export type PetReadOnly = Omit<Pet, "id" | "tag">;');
+      expect(await renderDeclaration(items, 'PetWritable'))
+        .toBe('export type PetWritable = Omit<Pet, "id" | "tag">;');
     }
 
     if (writeOnly) {
-      expect(await renderDeclaration(items, 'PetWriteOnly'))
-        .toBe('export type PetWriteOnly = Omit<Pet, "secret">;');
+      expect(await renderDeclaration(items, 'PetReadable'))
+        .toBe('export type PetReadable = Omit<Pet, "secret">;');
     }
 
     expect(await renderDeclaration(items, 'RequestSavePet'))
-      .toMatch(writeOnly ? /\? PetWriteOnly\b/ : /\? Pet\b/);
+      .toMatch(readOnly ? /\? PetWritable\b/ : /\? Pet\b/);
     expect(await renderDeclaration(items, 'ResponseSavePet'))
-      .toMatch(readOnly ? /\? PetReadOnly\b/ : /\? Pet\b/);
+      .toMatch(writeOnly ? /\? PetReadable\b/ : /\? Pet\b/);
 
     const pet = groups.find(({ groupedItems }) => groupedItems.some(
       ({ identifierName }) => identifierName === 'Pet',
@@ -342,8 +342,8 @@ describe('OpenAPI visitors', () => {
     expect(pet).toBeDefined();
 
     const projections = groups.filter(({ groupedItems }) => groupedItems.some(
-      ({ identifierName }) => identifierName === 'PetReadOnly'
-        || identifierName === 'PetWriteOnly',
+      ({ identifierName }) => identifierName === 'PetWritable'
+        || identifierName === 'PetReadable',
     ));
 
     projections.forEach((group) => {
@@ -371,6 +371,68 @@ describe('OpenAPI visitors', () => {
       '    barks: boolean;',
       '    kind: "dog";',
       '};',
+    ].join('\n'));
+  });
+
+  it.each([
+    ['an explicit', { cat: '#/components/schemas/Cat', dog: '#/components/schemas/Dog' }, ['cat', 'dog']],
+    ['an implicit', undefined, ['Cat', 'Dog']],
+  ] as const)('tags every named branch with its own value from %s mapping', async (
+    _kind,
+    mapping,
+    [catTag, dogTag],
+  ) => {
+    const groups = await jsonSchemaToTypescript({
+      jsoncTextData: JSON.stringify({
+        openapi: '3.1.0',
+        info: { title: 'Pets API', version: '1.0.0' },
+        paths: {
+          '/pets': {
+            get: {
+              operationId: 'getPet',
+              responses: {
+                '200': {
+                  description: 'Pet',
+                  content: {
+                    'application/json': { schema: { $ref: '#/components/schemas/Pet' } },
+                  },
+                },
+              },
+            },
+          },
+        },
+        components: {
+          schemas: {
+            Pet: {
+              oneOf: [
+                { $ref: '#/components/schemas/Cat' },
+                { $ref: '#/components/schemas/Dog' },
+              ],
+              discriminator: { propertyName: 'petType', ...(mapping && { mapping }) },
+            },
+            Cat: {
+              type: 'object',
+              required: ['petType', 'indoor'],
+              properties: { petType: { type: 'string' }, indoor: { type: 'boolean' } },
+            },
+            Dog: {
+              type: 'object',
+              required: ['petType', 'breed'],
+              properties: { petType: { type: 'string' }, breed: { type: 'string' } },
+            },
+          },
+        },
+      }),
+      mode: 'singleFile',
+      srcFileId: 'pets.json',
+    });
+
+    expect(await renderDeclaration(groups[0].groupedItems, 'Pet')).toBe([
+      'export type Pet = (Cat & {',
+      `    petType: "${catTag}";`,
+      '}) | (Dog & {',
+      `    petType: "${dogTag}";`,
+      '});',
     ].join('\n'));
   });
 
@@ -448,8 +510,8 @@ describe('OpenAPI visitors', () => {
       const response = await renderDeclaration(groupedItems, 'ResponseSavePet');
       const query = await renderDeclaration(groupedItems, 'QueryParametersSavePet');
 
-      const inputField = composition === 'object' ? 'secret' : 'serverId';
-      const outputField = composition === 'object' ? 'serverId' : 'secret';
+      const inputField = 'secret';
+      const outputField = 'serverId';
 
       expect(request).toContain(`${inputField}?: string;`);
       expect(request).not.toMatch(new RegExp(String.raw`\b${outputField}\??:`));
@@ -464,7 +526,9 @@ describe('OpenAPI visitors', () => {
         '}',
       ].join('\n'));
       expect(groupedItems.map(({ identifierName }) => identifierName))
-        .not.toContain('QueryParametersSavePetWriteOnly');
+        .not.toEqual(expect.arrayContaining([
+          expect.stringMatching(/^QueryParametersSavePet(?:Writable|Readable)$/),
+        ]));
     },
   );
 
@@ -559,14 +623,14 @@ describe('OpenAPI visitors', () => {
             },
             Token: {
               type: 'object',
-              properties: { token: { type: 'string', writeOnly: true } },
+              properties: { token: { type: 'string', readOnly: true } },
             },
             Secret: {
               type: 'object',
               required: ['name'],
               properties: {
                 name: { type: 'string' },
-                token: { type: 'string', writeOnly: true },
+                token: { type: 'string', readOnly: true },
               },
             },
           },
@@ -672,7 +736,7 @@ describe('OpenAPI visitors', () => {
       const model = {
         type: 'object',
         properties: {
-          id: { type: 'string', readOnly: true },
+          id: { type: 'string', writeOnly: true },
           name: { type: 'string' },
         },
       };
@@ -711,10 +775,10 @@ describe('OpenAPI visitors', () => {
 
       expect(output).toContain('export interface Omit {');
       expect(output).toContain(
-        `export type OmitReadOnly = globalThis.Omit<Omit, 'id'>;`,
+        `export type OmitReadable = globalThis.Omit<Omit, 'id'>;`,
       );
       expect(output).toContain(
-        `export type PetReadOnly = ${utility}<Pet, 'id'>;`,
+        `export type PetReadable = ${utility}<Pet, 'id'>;`,
       );
     },
   );
@@ -908,10 +972,10 @@ type NameRequired = Reject<{} extends Composed ? true : false>;`);
 
     const { groupedItems } = groups[0];
 
-    expect(await renderDeclaration(groupedItems, 'PetReadOnly'))
-      .toBe('export type PetReadOnly = Omit<Pet, "id">;');
-    expect(await renderDeclaration(groupedItems, 'PetWriteOnly'))
-      .toBe('export type PetWriteOnly = Omit<Pet, "secret">;');
+    expect(await renderDeclaration(groupedItems, 'PetWritable'))
+      .toBe('export type PetWritable = Omit<Pet, "id">;');
+    expect(await renderDeclaration(groupedItems, 'PetReadable'))
+      .toBe('export type PetReadable = Omit<Pet, "secret">;');
   });
 
   it.each([

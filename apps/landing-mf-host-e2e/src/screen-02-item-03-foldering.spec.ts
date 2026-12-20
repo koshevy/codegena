@@ -378,19 +378,9 @@ test('02.03 — touchpad scroll moves the folder list', {
 }, async ({ page }) => {
   const expectNoDiagnostics = observeLandingDiagnostics(page);
 
-  await openFolderingStory(page);
+  const { tree } = await openExpandedFolderingPreview(page);
+  const folders = page.getByRole('region', { name: 'Generated OnePassword folders' });
 
-  const playground = page.getByRole('region', {
-    name: 'Landing feature sections',
-  });
-
-  const folders = playground.getByRole('region', {
-    name: 'Generated OnePassword folders',
-  });
-  const tree = folders.getByRole('tree', { name: 'Generated files' });
-
-  await tree.getByRole('button', { name: 'Expand ./items' }).click();
-  await tree.getByRole('button', { name: 'Expand ./items/_common' }).click();
   await folders.hover();
 
   const folderScrollBeforeWheel = await tree.evaluate((element) => (

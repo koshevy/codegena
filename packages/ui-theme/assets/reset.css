@@ -1,10 +1,5 @@
-@font-face {
-  font-family: 'Golos Text Startup';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url('./golos-text-latin-400-normal.woff2') format('woff2');
-}
+@import url('./golos-text.css');
+@import url('./roboto.css');
 
 @font-face {
   font-family: 'JetBrains Mono';
@@ -90,7 +85,6 @@ body.GlobalCSS__preloading {
 .GlobalCSS__preloading .GlobalCSS__preloadingMessage {
   animation: reveal-preloading-message 0s 1.5s forwards;
   display: block;
-  font-family: 'Golos Text Startup', Roboto, Helvetica, Arial, sans-serif;
   font-size: 1.5rem;
   inset: 50% auto auto 50%;
   line-height: 1.4;

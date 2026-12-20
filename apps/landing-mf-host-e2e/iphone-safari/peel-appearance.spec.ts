@@ -8,7 +8,7 @@ test('iPhone Safari keeps one code surface including the gutter', async ({
   request,
   screen,
 }, testInfo) => {
-  const page = await openReturningSafariLanding(device, request);
+  const page = await openReturningSafariLanding(device, request, 'light');
   const dialogName = 'code example: activity/api-request.ts';
 
   await scrollToFeatureProgress(page, 0.09);
@@ -97,7 +97,7 @@ test('iPhone Safari keeps the code inset and title color when opening a peel', a
   request,
   screen,
 }, testInfo) => {
-  const page = await openReturningSafariLanding(device, request);
+  const page = await openReturningSafariLanding(device, request, 'light');
   const file = 'inline-object-composition-patterns.ts';
   const expand = screen.getByRole('button', { name: `Expand code example ${file}` });
   const editorLabel = `Generated code editor for ${file}`;
@@ -153,7 +153,7 @@ test('iPhone Safari keeps the same tinted header for each peel', async ({
   request,
   screen,
 }, testInfo) => {
-  const page = await openReturningSafariLanding(device, request);
+  const page = await openReturningSafariLanding(device, request, 'light');
   const tree = 'oas3-onepassword-connect.json';
   const file = 'items/update-subset-attributes/index.ts';
   const readHeader = (): Promise<string[]> => page.evaluate(() => {

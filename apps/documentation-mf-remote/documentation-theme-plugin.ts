@@ -2,7 +2,7 @@ import canvasColors from '@codegena/ui-theme/assets/canvas-colors.json';
 import type { LoadContext, Plugin } from '@docusaurus/types';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 
-import { golosFontAsset } from './documentation-font.mjs';
+import { documentationFonts } from './documentation-font.mjs';
 import { documentationRootClassName } from './documentation-root-class.mjs';
 
 const pluginName = 'codegena-documentation-theme';
@@ -64,16 +64,25 @@ export function documentationThemePlugin({
     injectHtmlTags: () => ({
       headTags: [
         { tagName: 'style', innerHTML: startupBackgroundCss },
-        {
-          tagName: 'link',
-          attributes: {
-            rel: 'preload',
-            href: `${baseUrl}${golosFontAsset}`,
-            as: 'font',
-            type: 'font/woff2',
-            crossorigin: 'anonymous',
+        ...documentationFonts.flatMap(({ asset, stylesheet }) => [
+          {
+            tagName: 'link',
+            attributes: {
+              rel: 'preload',
+              href: `${baseUrl}assets/ui-theme/${asset}`,
+              as: 'font',
+              type: 'font/woff2',
+              crossorigin: 'anonymous',
+            },
           },
-        },
+          {
+            tagName: 'link',
+            attributes: {
+              rel: 'stylesheet',
+              href: `${baseUrl}assets/ui-theme/${stylesheet}`,
+            },
+          },
+        ]),
       ],
     }),
     async contentLoaded({ actions: { createData } }) {

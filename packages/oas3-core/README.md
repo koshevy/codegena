@@ -1,11 +1,9 @@
 # @codegena/oas3-core
 
-This library was generated with [Nx](https://nx.dev).
+The core solution for Codegena. This package reads JSON Schema and OpenAPI 3
+specifications and turns them into the shared model that every Codegena
+generator builds on, such as
+[`@codegena/oas3-typescript`](../oas3-typescript/README.md).
 
-## Building
-
-Run `npm exec -- nx build @codegena/oas3-core` to build the library.
-
-## Running unit tests
-
-Run `npm exec -- nx test @codegena/oas3-core` to execute the unit tests via [Jest](https://jestjs.io).
+To start generating code from your specifications, see the
+[Get started guide](https://codegena.dev/docs/guide/get-started).

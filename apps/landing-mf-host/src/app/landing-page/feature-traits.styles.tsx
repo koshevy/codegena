@@ -1,3 +1,4 @@
+import { fontFamilies } from '@codegena/ui-theme';
 import Box from '@mui/material/Box';
 import { alpha, darken, emphasize, styled } from '@mui/material/styles';
 
@@ -35,6 +36,7 @@ export const FeatureTraitsStyles = styled(Box)(({ theme }) => {
 
   .${featureTraitsClasses.heading} {
     color: ${theme.palette.text.primary};
+    font-family: ${fontFamilies.display};
     font-size: clamp(3rem, 5vw, 5rem);
     font-weight: 600;
     letter-spacing: -0.075em;
@@ -64,6 +66,7 @@ export const FeatureTraitsStyles = styled(Box)(({ theme }) => {
 
   .${featureTraitsClasses.description} {
     color: ${theme.palette.text.secondary};
+    font-family: ${fontFamilies.roboto};
     font-size: 1.08rem;
     line-height: 1.8;
     margin: 2rem 0 2.4rem;
@@ -96,6 +99,7 @@ export const FeatureTraitsStyles = styled(Box)(({ theme }) => {
     border-bottom: 1px solid ${theme.palette.info.main};
     color: ${theme.palette.text.primary};
     display: inline-flex;
+    font-family: ${fontFamilies.roboto};
     font-size: 0.8rem;
     font-weight: 600;
     gap: 1rem;

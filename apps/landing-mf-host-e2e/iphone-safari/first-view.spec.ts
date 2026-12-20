@@ -9,36 +9,7 @@ import {
 test.use({ video: 'on' });
 
 test('iOS Safari first view', async ({ device, request, screen }, testInfo) => {
-  const { landingUrl, page: noticePage } = await openFreshSafariLanding(device, request);
-  const notice = noticePage.getByRole('alertdialog', { name: 'Site under construction' });
-  const acknowledgment = screen.getByRole('button', { name: /^got it$/i });
-
-  await expect.poll(() => notice.isVisible()).toBe(true);
-  await expect.poll(() => noticePage.evaluate(() => {
-    const scrim = document.querySelector(
-      '.MuiModal-root:has([aria-label="Site under construction"]) .MuiBackdrop-root',
-    );
-    const viewport = window.visualViewport;
-
-    if (!scrim || !viewport) {
-      return false;
-    }
-
-    const visibleBottom = viewport.offsetTop + viewport.height;
-    const hit = document.elementFromPoint(viewport.width / 2, visibleBottom - 1);
-
-    return scrim.getBoundingClientRect().bottom >= visibleBottom + 32 && hit === scrim;
-  }), { message: 'The construction backdrop extends behind the Safari toolbar' })
-    .toBe(true);
-  await testInfo.attach('Site under construction', {
-    body: await screen.screenshot(),
-    contentType: 'image/png',
-  });
-
-  await acknowledgment.tap();
-  await acknowledgment.waitFor({ state: 'hidden' });
-
-  const page = await attachSafariTab(device, landingUrl);
+  const { landingUrl, page } = await openFreshSafariLanding(device, request);
 
   const cookieLayout = (): Promise<boolean> => page.evaluate(() => {
     const actions = document.querySelector('.WeUseCookies__actions');
@@ -89,6 +60,20 @@ test('iOS Safari first view', async ({ device, request, screen }, testInfo) => {
       && isInFront(disable, second)
       && isInFront(leave, third);
   });
+
+  await page.getByRole('progressbar', { name: 'Loading landing content' })
+    .waitFor({ state: 'hidden' });
+  await expect.poll(() => page.evaluate(() => {
+    const content = document.querySelector('.Hero__content > div');
+    const artwork = document.querySelector('.Artwork__logo');
+
+    return document.fonts.status === 'loaded'
+      && content !== null
+      && artwork !== null
+      && getComputedStyle(content).opacity === '1'
+      && getComputedStyle(artwork).opacity === '1';
+  }), { message: 'The hero finishes its entrance before capturing the cookie controls' })
+    .toBe(true);
 
   await expect.poll(cookieLayout, {
     message: 'Cookie actions fit in two rows',
@@ -427,6 +412,16 @@ test('iOS Safari first view', async ({ device, request, screen }, testInfo) => {
   await featurePage.getByRole('button', {
     name: /Edge case for GitHub/i,
   }).waitFor({ state: 'visible' });
+
+  await featurePage.getByRole('heading', { name: 'Try the playground right here' })
+    .waitFor({ state: 'visible' });
+  await expect.poll(() => featurePage.evaluate(() => {
+    const traits = document.querySelector(
+      '[data-unified-ui="true"][data-blob-covering]',
+    );
+
+    return traits ? Number(getComputedStyle(traits).opacity) : 0;
+  }), { message: 'The Playground heading finishes entering before capture' }).toBe(1);
 
   const compactHeight = await featurePage.evaluate(() => (
     window.visualViewport?.height ?? 0

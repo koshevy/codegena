@@ -61,6 +61,7 @@ export const DocsHomeStyles = styled('div')(({ theme }) => `
     font-size: clamp(2rem, 6cqi, 3rem);
     font-weight: 700;
     letter-spacing: 0.02em;
+    line-height: 1.25;
     margin-bottom: calc(var(--ifm-global-spacing) * 1.5);
     text-transform: uppercase;
   }
@@ -85,6 +86,8 @@ export const DocsHomeStyles = styled('div')(({ theme }) => `
 
   .${docsHomeClasses.section} h2 {
     font-size: 1.25rem;
+    font-weight: ${theme.typography.fontWeightRegular};
+    line-height: 1.25;
     margin-bottom: var(--ifm-global-spacing);
   }
 `);

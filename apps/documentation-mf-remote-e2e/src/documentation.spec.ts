@@ -180,31 +180,24 @@ const openApiComparisons = [
   {
     feature: 'nullable',
     results: {
-      'Codegena': 'nickname: string;',
+      'Codegena': 'nickname: null | string;',
       'Hey API': 'nickname: string | null;',
     },
     source: '"nullable": true',
   },
   {
-    feature: 'readOnly',
+    feature: 'True readOnly and writeOnly support',
     results: {
-      'Codegena': '? Article : never',
-      'OpenAPI Generator': 'article: Omit<Article,',
+      'Codegena': 'export type UserReadable = Omit<User, \'password\'>;',
+      'Hey API': 'export type UserWritable = {',
+      'openapi-typescript': 'password: $Write<string>;',
     },
     source: '"readOnly": true',
   },
   {
-    feature: 'writeOnly',
-    results: {
-      'Hey API': 'export type AccountWritable = {',
-      'openapi-typescript': 'password: $Write<string>;',
-    },
-    source: '"writeOnly": true',
-  },
-  {
     feature: 'discriminator',
     results: {
-      'Codegena': 'export type Pet = Cat | Dog;',
+      'Codegena': /Cat & \{\s+petType: 'cat';\s+\}\)/,
       'openapi-typescript': 'petType: "cat";',
     },
     source: '"propertyName": "petType"',
@@ -259,6 +252,14 @@ test('expands a question on the FAQ page', async ({ page }) => {
     /^Project/,
   ]);
 
+  const questionHeading = article.getByRole('heading', {
+    level: 3,
+    name: 'Should I use the CLI or the library?',
+  });
+
+  await expect(questionHeading).toHaveCSS('font-size', '14.56px');
+  await expect(questionHeading).toHaveCSS('margin-block-start', '0px');
+  await expect(questionHeading).toHaveCSS('margin-block-end', '0px');
   await expect(question).toHaveAttribute('aria-expanded', 'false');
   await question.click();
   await expect(question).toHaveAttribute('aria-expanded', 'true');
@@ -483,7 +484,7 @@ test('compares API results across tools on the Comparisons page', async ({ page 
     .toContainText('#/components/schemas/UserRole');
 });
 
-test('shows the missing YAML support on the Comparisons page', async ({ page }) => {
+test('shows source-aware YAML support on the Comparisons page', async ({ page }) => {
   await page.goto('/overview/comparisons');
 
   const article = page.getByRole('article');
@@ -493,11 +494,12 @@ test('shows the missing YAML support on the Comparisons page', async ({ page }) 
 
   await expect(row.getByRole('link', { name: feature })).toBeVisible();
   await expect(
-    row.getByRole('cell').nth(1).getByRole('img', { name: 'Not supported' }),
+    row.getByRole('cell').nth(1).getByRole('img', { name: 'Supported', exact: true }),
   ).toBeVisible();
 
   await tabs.getByRole('tab', { name: 'Codegena' }).click();
-  await expect(await getSelectedComparisonPanel(tabs)).toContainText('user.yaml:1:1');
+  await expect(await getSelectedComparisonPanel(tabs))
+    .toContainText('// UserRole user.yaml');
 });
 
 test('shows the stress test on the Comparisons page', async ({ page }) => {
@@ -538,8 +540,8 @@ test('opens an API feature from the table on the Comparisons page', async ({ pag
 
   await expect(summary.getByRole('link')).toHaveText([
     'JSON and JSONC syntax error details',
-    'Source-aware result for YAML',
     'Source-aware result for JSON',
+    'Source-aware result for YAML',
     'External schemas and specifications',
     'External $ref in the CLI by default',
     'Result as an AST, not just text',

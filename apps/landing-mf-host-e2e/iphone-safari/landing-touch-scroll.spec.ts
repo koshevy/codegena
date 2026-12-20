@@ -4,7 +4,10 @@ import type { Page, Screen } from 'mobilewright';
 import { attachSafariScreenshot } from './attach-safari-screenshot';
 import { openReturningSafariLanding } from './landing-safari';
 
-async function swipeHero(page: Page, screen: Screen): Promise<void> {
+async function swipeHero(
+  page: Page,
+  screen: Screen,
+): Promise<string | undefined> {
   const initialScroll = await page.evaluate(() => {
     const root = document.documentElement;
 
@@ -20,9 +23,8 @@ async function swipeHero(page: Page, screen: Screen): Promise<void> {
   await screen.swipe('up', { distance: 207, duration: 720, startX: 188, startY: 620 });
   await expect.poll(() => page.evaluate(() => window.scrollY))
     .toBeGreaterThan(initialScroll + 90);
-  expect(await page.evaluate(() => (
-    document.documentElement.dataset['firstHeroTouchMove']
-  ))).toBe('false');
+
+  return page.evaluate(() => document.documentElement.dataset['firstHeroTouchMove']);
 }
 
 test('Safari scrolls landing natively before and after visiting Playground', async ({
@@ -32,7 +34,7 @@ test('Safari scrolls landing natively before and after visiting Playground', asy
   const hero = page.getByRole('region', { name: 'Welcome', exact: true });
 
   await hero.waitFor({ state: 'visible' });
-  await swipeHero(page, screen);
+  expect(await swipeHero(page, screen)).toBe('false');
   await hero.getByRole('link', { name: 'Playground', exact: true }).click();
 
   const playground = page.getByRole('main', { name: 'Specification playground' });
@@ -41,6 +43,6 @@ test('Safari scrolls landing natively before and after visiting Playground', asy
   await screen.getByRole('button', { name: /^Open navigation menu$/ }).tap();
   await screen.getByRole('link', { name: /^Return to landing$/ }).tap();
   await hero.waitFor({ state: 'visible' });
-  await swipeHero(page, screen);
+  expect(await swipeHero(page, screen)).toBe('false');
   await attachSafariScreenshot(testInfo, screen, 'Landing scrolls on return');
 });

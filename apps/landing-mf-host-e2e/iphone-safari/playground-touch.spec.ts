@@ -1,5 +1,6 @@
 import { expect, test } from '@mobilewright/test';
 import type { Page, Screen } from 'mobilewright';
+import assert from 'node:assert/strict';
 
 import { openReturningSafariLanding, tapSafariPoint } from './landing-safari';
 import { tapHeroPlayground } from './safari-native-surface';
@@ -30,7 +31,7 @@ async function openHeroPlayground(page: Page, screen: Screen): Promise<void> {
 test('Safari retains the initial scale when the JSON editor receives focus', async ({
   device, request, screen,
 }, info) => {
-  const page = await openReturningSafariLanding(device, request);
+  const page = await openReturningSafariLanding(device, request, 'light');
 
   await openHeroPlayground(page, screen);
   await tapButton(page, screen, 'JSON Schema');
@@ -60,7 +61,7 @@ test('Safari retains the initial scale when the JSON editor receives focus', asy
 test('Safari keeps Playground controls stationary and usable through swipes', async ({
   device, request, screen,
 }, info) => {
-  const page = await openReturningSafariLanding(device, request);
+  const page = await openReturningSafariLanding(device, request, 'light');
 
   await page.getByRole('region', { name: 'Welcome', exact: true })
     .getByRole('link', { name: 'Playground', exact: true }).click();
@@ -70,9 +71,7 @@ test('Safari keeps Playground controls stationary and usable through swipes', as
   const opener = screen.getByRole('button', { name: 'Open navigation menu' });
   const menu = await opener.boundingBox();
 
-  if (!menu) {
-    throw new Error('The Playground toolbar is missing.');
-  }
+  assert(menu, 'The Playground toolbar is missing.');
 
   await page.evaluate(() => {
     const toolbar = document.querySelector<HTMLElement>(
@@ -225,16 +224,14 @@ function readPositions(page: Page): Promise<FilePositions> {
 test('Safari chains generated code scrolling into the file list', async ({
   device, request, screen,
 }, info) => {
-  const page = await openReturningSafariLanding(device, request);
+  const page = await openReturningSafariLanding(device, request, 'light');
 
   await openAllFilesAtIndex(page, screen);
 
   const editor = page.getByRole('region', { name: indexEditorLabel });
   const code = await editor.boundingBox();
 
-  if (!code) {
-    throw new Error('The generated index.ts has no visible hit target.');
-  }
+  assert(code, 'The generated index.ts has no visible hit target.');
 
   const overflow = await page.evaluate((name) => {
     const pre = document.querySelector(`pre[aria-label="${name}"]`);
@@ -282,7 +279,7 @@ test('Safari chains generated code scrolling into the file list', async ({
 test('Safari file details stay steady and highlighted between short swipes', async ({
   device, request, screen,
 }, info) => {
-  const page = await openReturningSafariLanding(device, request);
+  const page = await openReturningSafariLanding(device, request, 'light');
 
   await openAllFilesAtIndex(page, screen);
   await page.getByRole('region', { name: indexEditorLabel })
@@ -391,7 +388,7 @@ test('Safari file details stay steady and highlighted between short swipes', asy
 test('Safari opens index.ts diagnostics in Generated file details', async ({
   device, request, screen,
 }, info) => {
-  const page = await openReturningSafariLanding(device, request);
+  const page = await openReturningSafariLanding(device, request, 'light');
 
   await openHeroPlayground(page, screen);
   await tapButton(page, screen, 'List');

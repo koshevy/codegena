@@ -13,6 +13,7 @@ import { measureDeclarationIcons } from './measure-declaration-icons';
 import { observeFileScroll, readFileScrollMeasurements } from './observe-file-scroll';
 import {
   captureSafariFrame,
+  paintedPixelFraction,
   sampleSafariChrome,
   tapHeroPlayground,
 } from './safari-native-surface';
@@ -486,7 +487,7 @@ test('iPhone Safari defaults to System appearance for a fresh visit', async ({
 test('the Safari JSON editor scrolls sideways without a floating scrollbar', async ({
   device, request, screen,
 }, info) => {
-  const page = await openReturningSafariLanding(device, request);
+  const page = await openReturningSafariLanding(device, request, 'light');
 
   await openHeroPlayground(page, screen);
   await tapButton(page, screen, 'JSON Schema');
@@ -536,11 +537,14 @@ test('the Safari JSON editor scrolls sideways without a floating scrollbar', asy
 test('Safari aligns GitHub declaration icons with their generated lines', async ({
   device, request, screen,
 }, info) => {
-  const page = await openReturningSafariLanding(device, request);
+  const page = await openReturningSafariLanding(device, request, 'light');
 
   await openGitHubPlayground(page, screen);
   await tapButton(page, screen, 'TypeScript');
   await tapButton(page, screen, 'Show all');
+
+  const beforeScroll = await captureSafariFrame(page, screen);
+  const original = await sampleSafariChrome(page, beforeScroll, true);
 
   await screen.swipe('up', { distance: 210, duration: 550, startX: 397, startY: 685 });
 
@@ -551,7 +555,11 @@ test('Safari aligns GitHub declaration icons with their generated lines', async 
     );
 
     if (target) {
+      // Center the file without leaving Safari's document shifted.
+      const documentTop = window.scrollY;
+
       target.scrollIntoView({ block: 'center', behavior: 'instant' });
+      window.scrollTo({ top: documentTop, behavior: 'instant' });
 
       return true;
     }
@@ -566,7 +574,10 @@ test('Safari aligns GitHub declaration icons with their generated lines', async 
   const checkIcons = async (caption: string): Promise<void> => {
     const frame = await captureSafariFrame(page, screen);
     const icons = await measureDeclarationIcons(page, frame);
+    const chrome = await sampleSafariChrome(page, frame, true);
 
+    expect(paintedPixelFraction(chrome.wordmark, original.wordmark), caption)
+      .toBeLessThan(0.15);
     await info.attach(caption, { body: frame.body, contentType: 'image/png' });
 
     for (const icon of icons) {

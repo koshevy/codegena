@@ -3,6 +3,7 @@ import { ThemeOptions } from '@mui/material';
 export const fontFamilies = {
   display: '"Golos Text", "Roboto", "Helvetica", "Arial", sans-serif',
   mono: '"JetBrains Mono", "SFMono-Regular", Consolas, monospace',
+  roboto: '"Roboto", "Golos Text", "Helvetica", "Arial", sans-serif',
   text: '"Golos Text", "Roboto", "Helvetica", "Arial", sans-serif',
   ui: '"Golos Text", "Roboto", "Helvetica", "Arial", sans-serif',
 };

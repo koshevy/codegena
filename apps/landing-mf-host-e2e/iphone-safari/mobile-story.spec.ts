@@ -10,7 +10,7 @@ test('iPhone Safari strengthens the prompt and shortens the first chapters', asy
   request,
   screen,
 }, testInfo) => {
-  const page = await openReturningSafariLanding(device, request);
+  const page = await openReturningSafariLanding(device, request, 'light');
 
   await page.evaluate(() => window.scrollTo({ top: 650, behavior: 'instant' }));
   await page.getByRole('textbox', { name: 'Prompt to copy into your AI assistant' })

@@ -22,10 +22,8 @@ export const { warmAfterPaintedGroups } = bundleWarmupConfig.warmupGroups;
 
 export { csrExtrasGroups, ssrExtrasGroups };
 
-export const underConstructionDisclamerText = [
-  'Site under construction until December\u{a0}15.',
-  'Content may be incomplete or inaccurate.',
-].join(' ');
+// The construction notice is off. Set a text here to show it again.
+export const underConstructionDisclamerText: string | undefined = undefined;
 
 export const bundleWarmupRuntime: BundleWarmupRuntime = {
   buildId: appBuildId,

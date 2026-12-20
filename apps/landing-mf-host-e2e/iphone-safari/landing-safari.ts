@@ -52,6 +52,7 @@ export async function scrollToFeatureProgress(
 export async function openSafariLanding(
   device: Device,
   request: { get: (url: string) => Promise<Pick<Response, 'text'>> },
+  theme: 'dark' | 'light' = 'dark',
 ): Promise<{ landingUrl: string; page: Page }> {
   const landingUrl = `${landingOrigin}/?safariE2e=${randomUUID()}`;
 
@@ -72,7 +73,23 @@ export async function openSafariLanding(
 
   await device.openUrl(landingUrl);
 
-  return { landingUrl, page: await attachSafariTab(device, landingUrl) };
+  const page = await attachSafariTab(device, landingUrl);
+  const needsReload = await page.evaluate((mode) => {
+    const key = 'codegena:landing:theme';
+    const previousMode = localStorage.getItem(key);
+
+    localStorage.setItem(key, mode);
+
+    return previousMode !== mode;
+  }, theme);
+
+  if (needsReload) {
+    await page.reload();
+
+    return { landingUrl, page: await attachSafariTab(device, landingUrl) };
+  }
+
+  return { landingUrl, page };
 }
 
 export async function openFreshSafariLanding(
@@ -84,19 +101,15 @@ export async function openFreshSafariLanding(
   // The simulator persists the origin's decisions and may reuse the active tab.
   await page.evaluate(() => {
     localStorage.removeItem('codegena:cookie-consent');
-    sessionStorage.removeItem('codegena:under-construction');
   });
   await page.reload();
 
   return { landingUrl, page: await attachSafariTab(device, landingUrl) };
 }
 
-export async function dismissLandingNotices(page: Page, screen: Screen): Promise<void> {
-  const notice = screen.getByRole('button', { name: /^got it$/i });
+export async function dismissCookieNotice(page: Page, screen: Screen): Promise<void> {
   const accept = screen.getByRole('button', { name: /^disable analytics$/i });
 
-  await notice.tap();
-  await notice.waitFor({ state: 'hidden' });
   await accept.tap();
   await page.getByRole('region', { name: 'Cookies and privacy' })
     .waitFor({ state: 'hidden' });
@@ -145,7 +158,6 @@ export async function openReturningSafariLanding(
 
   await page.evaluate(() => {
     localStorage.setItem('codegena:cookie-consent', 'disableAnalytics');
-    sessionStorage.setItem('codegena:under-construction', 'acknowledged');
   });
   await page.reload();
 

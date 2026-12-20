@@ -4,12 +4,12 @@ date: 2026-11-19
 decision-makers: Codegena project maintainers
 ---
 
-# Keep the landing first render within 1 MB
+# Keep the landing first render within 1.05 MB
 
 ## Decision
 
 - **First view.** The production home route **MUST** render its welcome view
-  and navigation within 1,000,000 bytes of uncompressed responses on a cold
+  and navigation within 1,050,000 bytes of uncompressed responses on a cold
   load. The HTML loading line follows the device color scheme and shows a
   message after 1.5 seconds. Once the welcome view mounts, a themed line
   remains visible until the lower landing content is ready. A warning

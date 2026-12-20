@@ -151,13 +151,21 @@ test('iPhone Safari keeps search excerpt line numbers inside the gutter', async 
   });
 
   await dialog.getByRole('combobox').waitFor({ state: 'visible' });
-  await screen.getByPlaceholder('Try something like "PublicEvent"').fill('Event');
+
+  const input = screen.getByPlaceholder('Try something like "PublicEvent"');
+
+  await input.fill('Event');
+  await expect.poll(() => screen.keyboard.isVisible()).toBe(true);
 
   const result = dialog.getByRole('option', { name: /IssuesListEvents/ }).first();
 
   const excerpt = result.getByRole('list', { name: 'Matching code excerpt' });
 
   await excerpt.waitFor({ state: 'visible' });
+
+  const inputBounds = await input.boundingBox();
+
+  expect(inputBounds).not.toBeNull();
 
   const layout = await page.evaluate(() => {
     const excerpts = document.querySelectorAll('[aria-label="Matching code excerpt"]');
@@ -167,11 +175,14 @@ test('iPhone Safari keeps search excerpt line numbers inside the gutter', async 
     const column = viewport?.closest('.SearchSuggestionsCodeSnippet__panel')
       ?.querySelector('.SearchSuggestionsCodeSnippet__gutterColumn');
 
-    if (!viewport || !column) {
-      throw new Error('The search excerpt has no gutter column.');
+    const results = viewport?.closest('[role="listbox"]');
+
+    if (!viewport || !column || !results) {
+      throw new Error('The search excerpt has no results list or gutter column.');
     }
 
-    viewport.scrollIntoView({ block: 'center', inline: 'nearest' });
+    results.scrollTop += viewport.getBoundingClientRect().top
+      - results.getBoundingClientRect().top;
     viewport.scrollLeft = viewport.scrollWidth;
 
     const columnBounds = column.getBoundingClientRect();
@@ -202,6 +213,12 @@ test('iPhone Safari keeps search excerpt line numbers inside the gutter', async 
     };
   });
 
+  await expect.poll(async () => {
+    const bounds = await input.boundingBox();
+
+    return bounds?.y;
+  }, { message: 'Scrolling an excerpt keeps the native search field in place' })
+    .toBe(inputBounds?.y);
   await testInfo.attach('Search excerpt after horizontal scrolling', {
     body: await screen.screenshot(),
     contentType: 'image/png',

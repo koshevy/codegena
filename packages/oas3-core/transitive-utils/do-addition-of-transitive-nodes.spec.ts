@@ -123,7 +123,7 @@ describe('doAdditionOfTransitiveNodes', () => {
 
       const note = [
         'The schema marks this field `readOnly`.',
-        'OpenAPI response variants omit it.',
+        'OpenAPI request variants omit it.',
       ].join(' ');
 
       const marked = createStructure({

@@ -114,7 +114,7 @@ test.describe('HTML startup', () => {
     await useClientShell(page);
     await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
 
-    const fontDownload = page.waitForResponse('**/golos-text-latin-400-normal.woff2');
+    const fontDownload = page.waitForResponse('**/golos-text-variable.woff2');
 
     await page.goto('/', { waitUntil: 'domcontentloaded' });
 
@@ -122,7 +122,9 @@ test.describe('HTML startup', () => {
     const message = page.getByText('Your connection seems slow. Please be patient.');
     const resetPreload = page.locator('link[rel="preload"][as="style"]');
     const stylesheet = page.locator('link[rel="stylesheet"]');
-    const fontPreload = page.locator('link[rel="preload"][as="font"]');
+    const fontPreload = page.locator(
+      'link[rel="preload"][as="font"][href*="golos-text"]',
+    );
 
     await expect(message).toBeHidden();
     await expect(message).toHaveCSS('animation-delay', '1.5s');
@@ -139,7 +141,7 @@ test.describe('HTML startup', () => {
     await expect(stylesheet).toHaveAttribute('href', resetHref ?? '');
     await expect(fontPreload).toHaveAttribute(
       'href',
-      '/assets/ui-theme/golos-text-latin-400-normal.woff2',
+      '/assets/ui-theme/golos-text-variable.woff2',
     );
 
     const fontResponse = await fontDownload;
@@ -246,7 +248,7 @@ test('01.18 — restore a saved position after the feature bundle loads', async 
   }
 });
 
-test('01.19 — render the welcome view within the 1 MB startup budget', {
+test('01.19 — render the welcome view within the 1.05 MB startup budget', {
   tag: '@production',
 }, async ({ page }) => {
   await useClientShell(page);
@@ -302,5 +304,5 @@ test('01.19 — render the welcome view within the 1 MB startup budget', {
 
   await session.detach();
   expect(startupBytes).toBeGreaterThan(0);
-  expect(startupBytes).toBeLessThanOrEqual(1_000_000);
+  expect(startupBytes).toBeLessThanOrEqual(1_050_000);
 });

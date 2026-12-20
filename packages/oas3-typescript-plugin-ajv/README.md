@@ -1,149 +1,230 @@
-# Codegena AJV validators for TypeScript
+# AJV precompiled validators plugin
 
-Generate precompiled AJV validators from your OpenAPI or JSON Schema document.
-Each `is…` export checks an `unknown` value and narrows its TypeScript type
-when the check succeeds.
+> ℹ️ **Note.** This plugin is a part of the [Codegena](https://codegena.dev/docs) project.
+> This guide is also published on the Codegena site:
+> [AJV validators plugin](https://codegena.dev/docs/guide/plugins/ajv-validators).
+> See how Codegena compares with other generators in
+> [Comparisons](https://codegena.dev/docs/overview/comparisons), and what is
+> coming next in [Roadmap and status](https://codegena.dev/docs/roadmap-and-status).
 
-> [!NOTE]
-> **Why precompile AJV validators?** AJV generates JavaScript when it compiles
-> schemas. A strict browser Content Security Policy blocks runtime compilation
-> unless `script-src` allows `'unsafe-eval'`. The plugin compiles schemas during
-> code generation, so the browser can run the validators without relaxing its
-> policy. [AJV guidance on Content Security Policy](https://ajv.js.org/security.html#content-security-policy)
+Once the schemas are extracted from a specification, it seems natural to use them for validation. In reality, it is
+not that simple. The most popular and full-featured JSON Schema validator is [AJV](https://ajv.js.org/), and it can't
+be used as is under a strict [CSP](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP)
+because [AJV needs `'unsafe-eval'`](https://ajv.js.org/security.html#content-security-policy). A production-ready application
+always has such a policy, so the only way is to use [precompiled AJV validators](https://ajv.js.org/standalone.html).
 
-## 🚀 Generate and inspect
+The Codegena AJV plugin for the TypeScript generator extracts requests, responses, parameters and reusable models,
+precompiles AJV validators for them and adds advanced types.
 
-Install the CLI and the AJV plugin.
+> ⚠️ **Warning.** AJV doesn't cover all of JSON Schema validation. For example, it
+> [doesn't support circular references](https://ajv.js.org/security.html#circular-references-in-javascript-objects),
+> which are an important part of [Codegena's functionality](https://codegena.dev/docs/core-features/json-schema/references-and-recursion).
+> The problem with [Zod](https://codegena.dev/docs/guide/plugins/zod) is even deeper. Test how your schemas check data,
+> and don't rely on the validators completely in really complex cases.
+
+## Generate code
+
+Install the TypeScript generator and the plugin:
 
 ```sh
 npm install -D @codegena/oas3-typescript @codegena/oas3-typescript-plugin-ajv
 ```
 
-To follow the examples below, save the [response matrix example](examples/response-matrices.json)
-as `response-matrices.json`.
+Run the plugin from the [CLI](https://codegena.dev/docs/guide/cli#plugins):
 
-```sh
-npx oas3ts convert response-matrices.json -o generated --mode=separateFiles \
+```bash
+npx oas3ts convert specs/api.json -o generated \
   --plugins=@codegena/oas3-typescript-plugin-ajv
 ```
 
-In separate-files mode, validators mirror the generated type directories under
-`generated/_ajv-validators/`. Their filenames start with `is-`. Single-file
-mode writes them to `generated/_ajv-validators/is-types.ts` by default.
+Or from code with the [TypeScript library](https://codegena.dev/docs/guide/typescript-library/learn-the-api):
 
-To explore the same validators and their references in the Playground, run:
+```typescript
+import { jsonSchemaToTypescript } from '@codegena/oas3-typescript';
+import AjvValidators from '@codegena/oas3-typescript-plugin-ajv';
 
-```sh
-npx oas3ts graph response-matrices.json --format=web \
-  --plugins=@codegena/oas3-typescript-plugin-ajv
+await jsonSchemaToTypescript(
+  { srcFilePath: 'specs/api.json', mode: 'separateFiles' },
+  [new AjvValidators()],
+);
 ```
 
-## Types of generated validators
-
-### Responses and requests (matrix types)
-
-Response validators select a schema by HTTP status and media type. Request
-validators accept a media type when the request body declares more than one.
-
-`isResponseGetMixed(value, 200, 'text/plain')` checks the plain-text success
-response for `GET /mixed`. A successful check narrows `value` to `string`.
-
-```ts
-import {
-  isResponseGetMixed,
-} from './generated/_ajv-validators/matrix/get-mixed/is-response-get-mixed';
-
-function readText(value: unknown) {
-  if (isResponseGetMixed(value, 200, 'text/plain')) {
-    return value.toUpperCase();
-  }
-
-  throw new Error(isResponseGetMixed.errors?.[0]?.message ?? 'Invalid response');
-}
-
-readText('ready'); // 'READY'
-```
-
-Omit a selector to try the schemas that match the selector you supplied.
-
-```ts
-isResponseGetMixed({ count: 2 }, 200); // true: any media type for 200
-isResponseGetMixed({ reason: 'Unauthorized' }, undefined, 'application/json'); // true
-isResponseGetMixed('OK', 401, 'text/plain'); // false: this pair is undeclared
-```
-
-An unsupported status or media type throws. When at least one alternative has a
-schema, a declared media type without a schema accepts any value. The plugin
-emits a body guard only when at least one alternative has a schema. Response
-status selectors follow the generated response type, which omits statuses
-without headers or a body.
-
-### Parameters
-
-- **Body.** Request body schemas produce validators such as
-  `isRequestCreatePet`.
-- **Path and query.** The plugin validates decoded path and query objects.
-  `isQueryParametersGetMixed` checks the query object for
-  `GET /mixed`, including required `limit` and optional `includeDetails`.
-- **Request headers.** `isRequestHeadersGetMixed` checks the headers for the
-  same operation, including required `x-request-id` and optional `x-client`.
-- **Response headers.** Pass the response status when the operation declares
-  headers for multiple response variants.
-
-Pass decoded values using the field names from the generated TypeScript types.
-
-```ts
-import {
-  isQueryParametersGetMixed,
-} from './generated/_ajv-validators/matrix/get-mixed/is-query-parameters-get-mixed';
-import {
-  isRequestHeadersGetMixed,
-} from './generated/_ajv-validators/matrix/get-mixed/is-request-headers-get-mixed';
-
-isQueryParametersGetMixed({ limit: 10, includeDetails: true }); // true
-isQueryParametersGetMixed({ limit: '10' }); // false
-isQueryParametersGetMixed.errors?.[0]?.instancePath; // '/limit'
-
-isRequestHeadersGetMixed({ 'x-request-id': 'req-123', 'x-client': 'web' }); // true
-isRequestHeadersGetMixed({ 'x-request-id': 'invalid' }); // false
-isRequestHeadersGetMixed.errors?.[0]?.instancePath; // '/x-request-id'
-```
-
-### Reusable data models
-
-Named models generated from schemas such as `components.schemas.Success` get
-their own validators. Schema references are resolved during generation.
-
-```ts
-import { isSuccess } from './generated/_ajv-validators/matrix/_common/is-success';
-
-const body: unknown = { count: 2 };
-if (isSuccess(body)) {
-  console.log(body.count); // 2
-}
-```
-
-## 🩺 Validation errors
-
-Read `.errors` immediately after the call. It contains the last AJV failure
-when all matching validators fail and is cleared after a successful call.
-
-```ts
-if (!isResponseGetMixed({ count: 'two' }, 200, 'application/json')) {
-  console.log(isResponseGetMixed.errors?.[0]?.instancePath); // '/count'
-  console.log(isResponseGetMixed.errors?.[0]?.message); // 'must be integer'
-}
-```
-
-> [!WARNING]
-> Review generation warnings before using validators to reject input. A schema
-> compilation failure can produce a guard that accepts every value. An
-> unsupported RE2JS pattern makes the guard reject every value for that
-> schema or selected response alternative. For OpenAPI
-> `type: string, format: binary`, the generated guard checks for a `Blob`.
-
-## Required runtime dependencies
+The generated code needs these runtime dependencies in your project:
 
 - `ajv` `^8.20.0`
 - `ajv-formats` `^2.1.1`
 - `re2js` `^2.10.0`
+
+## Check requests before sending
+
+You can check the data before sending it. Each request guard works both as a validator and as a type guard: it checks
+the value at runtime, and if the value is valid, TypeScript narrows it to the request type. Guards exist for request
+bodies and for path and query parameters.
+
+> ℹ️ **Note.** Learn how Codegena turns requests and responses into types in
+> [Responses and requests](https://codegena.dev/docs/core-features/openapi/responses-and-requests) and
+> [Matrix types](https://codegena.dev/docs/core-features/openapi/matrix-types).
+
+```typescript
+import {
+  isRequestCreatePet,
+} from './generated/_ajv-validators/pets/create-pet/is-request-create-pet';
+
+async function createPet(body: unknown): Promise<void> {
+  if (isRequestCreatePet(body)) {
+    // Here body is RequestCreatePet, so it can be sent as is
+    console.debug('Starting create pet', body.name); // string
+    await fetch('/pets', { method: 'POST', body: JSON.stringify(body) });
+  }
+  else {
+    const [error] = isRequestCreatePet.errors ?? [];
+
+    throw new Error(`Invalid pet: ${error?.instancePath} ${error?.message}`);
+  }
+}
+
+await createPet({ id: '1', name: 'Rex' }); // THROWS Invalid pet: /id must be integer
+```
+
+### Address any content type
+
+If the request body has several content types, pass the one you send as the second argument. For example, when
+`createPet` also accepts `application/x-www-form-urlencoded` with `name` and `tag`:
+
+```typescript
+import {
+  isRequestCreatePet,
+} from './generated/_ajv-validators/pets/create-pet/is-request-create-pet';
+
+const fields = Object.fromEntries(new FormData(form));
+
+if (isRequestCreatePet(fields, 'application/x-www-form-urlencoded')) {
+  // Here fields has name: string and tag?: string
+  await fetch('/pets', {
+    method: 'POST',
+    body: new URLSearchParams(fields),
+  });
+}
+else {
+  console.warn(
+    'Pet creation was skipped, see details',
+    isRequestCreatePet.errors,
+  );
+}
+```
+
+## Guard responses
+
+You can check a response before using it. Each response guard works both as a validator and as a type guard: it checks
+the value at runtime, and if the value is valid, TypeScript narrows it with the same
+[matrix type](https://codegena.dev/docs/core-features/openapi/matrix-types). Pass the status to check the body of that
+status.
+
+```typescript
+import {
+  isResponseShowPetById,
+} from './generated/_ajv-validators/pets/show-pet-by-id/is-response-show-pet-by-id';
+
+async function getPetName(petId: number): Promise<string> {
+  const response = await fetch(`/pets/${petId}`);
+  const body: unknown = await response.json();
+
+  if (isResponseShowPetById(body, 200)) {
+    // Here body is Pet
+    return body.name; // string
+  }
+  else {
+    const [error] = isResponseShowPetById.errors ?? [];
+
+    throw new Error(`Invalid pet: ${error?.instancePath} ${error?.message}`);
+  }
+}
+
+await getPetName(1); // THROWS Invalid pet: /id must be integer, if the body is { id: '1', name: 'Rex' }
+```
+
+### Address any status
+
+Pass the status from the response. Each check then narrows the body to the type of that status:
+
+```typescript
+import {
+  isResponseShowPetById,
+} from './generated/_ajv-validators/pets/show-pet-by-id/is-response-show-pet-by-id';
+
+async function describePet(petId: number): Promise<string> {
+  const response = await fetch(`/pets/${petId}`);
+  const body: unknown = await response.json();
+  const { status } = response;
+
+  if (status === 200 && isResponseShowPetById(body, status)) {
+    // Here body is Pet
+    return `Found ${body.name}`;
+  }
+
+  if (status === 404 && isResponseShowPetById(body, status)) {
+    // Here body is Error
+    return `Not found: ${body.message}`;
+  }
+
+  throw new Error(`Unexpected response ${status}`);
+}
+```
+
+### Address any response content type
+
+If a response has several content types, pass the content type after the status. For example, when `showPetById`
+returns `200` as `application/json` or `image/png`:
+
+```typescript
+isResponseShowPetById(pet, 200, 'application/json'); // true, pet is Pet
+isResponseShowPetById(pet, 200, 'image/png'); // false
+isResponseShowPetById(image, 200, 'image/png'); // true, image is Blob
+isResponseShowPetById(image, 200, 'application/json'); // false
+isResponseShowPetById(pet, 200); // true, pet is Pet | Blob
+```
+
+The status comes first, then the media type. Both are optional. Pass `undefined` to skip the status and select only the
+media type.
+
+## Validate any reusable model
+
+The plugin also adds a guard for each reusable model from `components.schemas`. Use it for data that doesn't come with
+a request or a response, such as a cached value or a message from another window. For example, `isPet` checks a `Pet`:
+
+```typescript
+import { isPet } from './generated/_ajv-validators/pets/_common/is-pet';
+
+const cached: unknown = JSON.parse(localStorage.getItem('pet') ?? 'null');
+
+if (isPet(cached)) {
+  // Here cached is Pet
+  console.log(cached.name); // string
+}
+
+isPet({ id: 1, name: 'Rex' }); // true
+isPet({ id: '1', name: 'Rex' }); // false, isPet.errors[0] is "/id must be integer"
+```
+
+## TypeScript forbids unsupported content types and codes
+
+The guard accepts only the content types that the document declares for the response. Any other literal is a compile
+error, so TypeScript catches a mistyped or undocumented content type before the code runs:
+
+```typescript
+isResponseShowPetById(pet, 200, 'text/html');
+// Argument of type '"text/html"' is not assignable to parameter of type
+// '"application/json" | "image/png" | undefined'.
+```
+
+## Validation errors
+
+When a check fails, `.errors` on the guard holds the AJV errors. Read it right after the call, because the next call
+replaces it:
+
+```typescript
+if (!isResponseCreatePet({ id: 1, name: 'Rex' }, 201)) {
+  isResponseCreatePet.errors?.[0]?.instancePath; // '/id'
+  isResponseCreatePet.errors?.[0]?.message; // 'must be string'
+}
+```

@@ -2,6 +2,15 @@ import type { Locator, Page, Screen } from 'mobilewright';
 
 import { tapSafariPoint } from './landing-safari';
 
+export async function focusSafariSearchInput(
+  screen: Screen,
+  placeholder: string,
+): Promise<void> {
+  if (!await screen.keyboard.isVisible()) {
+    await screen.getByPlaceholder(placeholder).tap();
+  }
+}
+
 export async function tapHeroPlayground(page: Page, screen: Screen): Promise<void> {
   const link = page.getByRole('region', { name: 'Welcome', exact: true })
     .getByRole('link', { name: 'Playground', exact: true });
@@ -72,6 +81,7 @@ export function encodeSafariFrame({ body }: SafariFrame): string {
 }
 
 interface SafariChrome {
+  bottomPreviewPixels: number;
   bottomSeam: number;
   topContrast: number;
   topSeam: number;
@@ -126,8 +136,23 @@ export async function sampleSafariChrome(
         ).data].filter((_value, index) => index % 20 === 1)
       : [];
 
+    // Sample the preview beneath the viewport, to the left of the compact address pill.
+    const previewTop = bottom + Math.round(4 * scale);
+    const previewHeight = Math.min(Math.round(36 * scale), canvas.height - previewTop);
+    const previewPixels = previewHeight > 0
+      ? paint.getImageData(
+        Math.round(width * 0.08),
+        previewTop,
+        Math.round(width * 0.26),
+        previewHeight,
+      ).data
+      : [];
+
     return {
       wordmark,
+      bottomPreviewPixels: previewPixels.filter((value, index) => (
+        index % 4 === 1 && value >= 96
+      )).length,
       bottomSeam: Math.max(...columns.map((x) => (
         difference(color(x, bottom - 6), color(x, bottom + 6))
       ))),

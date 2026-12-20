@@ -36,6 +36,7 @@ export function usePlaygroundNavigation(): {
   ]);
 
   const handleReturn = useCallback((): void => {
+    setIsMenuOpen(false);
     void navigate(homeHref);
   }, [
     homeHref,

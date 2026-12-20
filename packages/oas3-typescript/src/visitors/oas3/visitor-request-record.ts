@@ -29,7 +29,7 @@ export const visitorRequestRecord: TypescriptParserVisitorFn = (props) => {
       node,
       getAnotherByTransitiveNode,
       transitiveNode,
-      'writeOnly',
+      'readOnly',
     ),
   }));
 

@@ -1,3 +1,4 @@
+import { fontFamilies } from '@codegena/ui-theme';
 import Box from '@mui/material/Box';
 import { styled } from '@mui/material/styles';
 
@@ -26,7 +27,8 @@ export const InfographicsItemStyles = styled(Box)(({ theme }) => `
     letter-spacing: 0.1em;
   }
 
-  h3 {
+  & > h3 {
+    font-family: ${fontFamilies.display};
     font-size: clamp(1.5rem, 2.5vw, 2.5rem);
     font-weight: 500;
     letter-spacing: -0.055em;
@@ -35,6 +37,7 @@ export const InfographicsItemStyles = styled(Box)(({ theme }) => `
 
   p {
     color: ${theme.palette.text.secondary};
+    font-family: ${fontFamilies.roboto};
     font-size: 1rem;
     font-weight: 400;
     line-height: 1.65;

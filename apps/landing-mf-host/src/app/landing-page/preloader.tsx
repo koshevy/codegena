@@ -1,7 +1,12 @@
-import Snackbar from '@mui/material/Snackbar';
-import { type ReactElement, useEffect, useState } from 'react';
+import { lazy, type ReactElement, Suspense, useEffect, useState } from 'react';
 
-import { PreloaderLine, SlowConnectionAlert } from './preloader.styles';
+import { PreloaderLine } from './preloader.styles';
+
+const SlowConnectionWarning = lazy(async () => {
+  const { SlowConnectionWarning: Warning } = await import('./slow-connection-warning');
+
+  return { default: Warning };
+});
 
 export function Preloader(): ReactElement {
   const [showsSlowConnection, setShowsSlowConnection] = useState(false);
@@ -13,19 +18,9 @@ export function Preloader(): ReactElement {
   }, []);
 
   const renderedWarning = showsSlowConnection && (
-    <Snackbar
-      anchorOrigin={{ horizontal: 'center', vertical: 'bottom' }}
-      open
-      transitionDuration={0}
-    >
-      <SlowConnectionAlert
-        role="status"
-        severity="warning"
-        variant="filled"
-      >
-        Your connection still seems slow. Please wait for the page to finish loading.
-      </SlowConnectionAlert>
-    </Snackbar>
+    <Suspense fallback={null}>
+      <SlowConnectionWarning />
+    </Suspense>
   );
 
   return (

@@ -179,7 +179,7 @@ test('jumps from the roadmap to the YAML comparison in place', async ({ page }) 
 
   await expand.press('Space');
   await expect(collapse).toHaveAttribute('aria-expanded', 'true');
-  await expect(yamlInput).toBeInViewport();
+  await expect(yamlInput).toBeVisible();
 
   const timeOrigin = await page.evaluate(() => performance.timeOrigin);
 

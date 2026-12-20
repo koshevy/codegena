@@ -56,14 +56,3 @@ File titles show the full path; declarations show their filename beneath the
 name. A warning uses its graph log message as the title, with no description.
 The source decides which items match; `GraphSearch` reports the selected item to
 its caller.
-
-## Verify
-
-- `npm exec -- nx run @codegena/graph-search-ui:lint`
-- `npm exec -- nx run @codegena/graph-search-ui:test`
-- `npm exec -- nx run @codegena/graph-search-ui:build`
-- `npm exec -- nx run playground-ui-e2e:e2e` for the composed search journey
-
-The [local ADR](adr/README.md) explains the boundary between suggestion UI and
-host navigation. The [Playground test catalogue](../../apps/playground-ui-e2e/TESTCASES.md)
-tracks the browser path.

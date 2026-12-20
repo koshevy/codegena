@@ -1,95 +1,179 @@
-# OpenAPI 3.x to TypeScript
+![Codegena v4: most powerful OpenAPI to TypeScript generator](https://raw.githubusercontent.com/koshevy/codegena/codegena-4.x/assets/readme/codegena-hero.png)
 
-| NPM Package name    |
-|---------------------|
-| `@codegena/oas3-typescript` |
+# Most powerful OpenAPI to TypeScript generator
 
-Generate TypeScript declarations from JSON Schema and OpenAPI 3 schemas.
-Built on `@codegena/oas3-core`, it handles schema types, references, and compositions.
+Turn your OpenAPI 3 and JSON Schema specs into TypeScript code you'd actually
+want to read.
 
-## Try the CLI from a local checkout
+<p align="center">
+  <a href="https://codegena.dev/docs"><b>📘 Documentation</b></a> •
+  <a href="https://codegena.dev/docs/overview/comparisons"><b>⚖️ Comparisons</b></a> •
+  <a href="https://codegena.dev/docs/roadmap-and-status"><b>🗺️ Roadmap and status</b></a> •
+  <a href="https://codegena.dev/docs/overview/why"><b>💡 Why Codegena</b></a>
+</p>
 
-From the repository root, run `npx nx run oas3-typescript:build-cli`,
-then `npx oas3ts --version` to check the linked executable.
+> ℹ️ **Note.** This package is a part of the [Codegena](https://codegena.dev/docs)
+> project, which is now in its stabilisation period. See how Codegena compares
+> with other generators in [Comparisons](https://codegena.dev/docs/overview/comparisons),
+> and what is coming next in [Roadmap and status](https://codegena.dev/docs/roadmap-and-status).
 
-## Convert a specification to TypeScript
+## Contents
 
-```sh
-npx oas3ts convert schema.json
+- [Use with an AI assistant](#use-with-an-ai-assistant)
+- [The fastest way](#the-fastest-way)
+- [Install globally using npm](#install-globally-using-npm)
+- [Use as a library](#use-as-a-library)
+- [Plugins](#plugins)
+- [What's next](#whats-next)
+
+This guide shows you how to start using Codegena in **about two minutes of
+reading**. Still deciding whether Codegena is right for you? Read
+[Why Codegena?](https://codegena.dev/docs/overview/why), then look through the
+[core features](https://codegena.dev/docs/core-features/overview) to see what
+it can do in more depth.
+
+## Use with an AI assistant
+
+Codegena publishes an [`llms.txt`](https://codegena.dev/llms.txt) file for AI
+assistants. Give it to Claude, Codex, Qwen or any other coding assistant and ask
+for what you need:
+
+```text
+Read https://codegena.dev/llms.txt.
+Then use oas3ts to generate TypeScript types from the 'onepassword-connect' example.
+Also show graph in web UI and tell me how can I use Codegena to improve my productivity.
 ```
 
-Both `convert` and `graph` accept a local path or an HTTP or HTTPS URL to a JSON
-Schema or OpenAPI specification. Quote URLs that contain query parameters.
-`convert` writes separate files to `./generated` by default. Use
-`--mode=singleFile` to combine declarations into `types.ts`, or `-o` to choose
-another directory. You can also pass the input through `--schemaFilePath`.
+> ℹ️ **Note.** The site **codegena.dev** is new, and search engines may not
+> index it yet. So mention `llms.txt` just for insurance.
 
-## Add parser visitors
+## The fastest way
 
-Install each plugin in the project where you run `oas3ts`. Pass npm package names,
-package entrypoints or local files to `--plugins`, separated by commas. A path that
-starts with `./`, `../` or `/` is a local file; a relative path is resolved from the
-current working directory. Both `convert` and `graph` run the built-in TypeScript
-visitor first, followed by the plugins in order. A plugin must default-export a
-class that implements `UltimateParserVisitor`. The CLI
-passes `{ sourceLocation }` to its constructor. Graphs with plugins are rebuilt on
-each run so a changed plugin takes effect immediately.
+> ℹ️ **Note.** You need Node.js 22 or later and npm 11 or later. If you don't
+> have them yet, [download Node.js](https://nodejs.org/en/download) for your OS.
+> It includes npm.
+
+You don't need to install Codegena itself. Run the CLI with `npx` and check that
+it works:
 
 ```sh
-npm install @codegena/oas3-typescript-plugin-ajv
-npx oas3ts graph https://petstore3.swagger.io/api/v3/openapi.json --plugins=@codegena/oas3-typescript-plugin-ajv
+npx oas3ts@4 --help
 ```
 
-## Explore a specification graph
-
-`npx oas3ts graph <schema>` writes graph-core’s JSON to stdout. The `nodes` array
-contains generated files and declarations with their TypeScript source. The
-`edges` array records imports, references and directory membership. Conversion
-diagnostics and their source locations are in `logs`.
+Convert a specification to TypeScript. The schema can be a local path or an
+HTTP(S) URL:
 
 ```sh
-npx oas3ts graph github.json --silent=true > github.graph.json
-npx oas3ts graph "https://petstore3.swagger.io/api/v3/openapi.json" --format=web
-npx oas3ts graph account.jsonc --format=graphviz | dot -Tsvg -o account.svg
+npx oas3ts@4 convert "https://petstore3.swagger.io/api/v3/openapi.json"
 ```
 
-**JSON** is the default. **Web** opens the graph in the local Playground and
-prints its URL. The source editor displays indented JSON and JSONC, with
-declaration links and warnings pointing to the displayed lines. Press Ctrl+C to stop the server. **Graphviz** writes directed
-DOT, including file-to-declaration links. The last example uses Graphviz’s
-`dot` executable to render the SVG.
+The generated files land in `./generated`. Use `-o <directory>` to write them
+somewhere else.
 
-The global `--silent` option defaults to `false`. Set it to `true` to hide
-greetings, progress and server messages. Errors still go to stderr. Graph JSON
-and DOT go to stdout in either mode.
+Open a local specification, here a YAML file, as a graph in the Playground:
 
-The CLI reuses the converted graph from the system temporary directory when the
-specification checksum, filename and CLI version match. Web mode serves the
-selected graph from `static/playground-mf-remote/tmp/<sha256>.json` inside the
-installed package. This directory must be writable. Local graphs are excluded
-from npm packages.
+```sh
+npx oas3ts@4 graph ./openapi.yaml --format=web
+```
 
-## Convert a schema to a graph
+Read the [CLI guide](https://codegena.dev/docs/guide/cli) for all commands and
+options.
 
-Pass a TypeScript visitor in the visitors array when the graph should contain
-TypeScript declarations.
+## Install globally using npm
+
+To get the `oas3ts` command without `npx`, install it globally with
+[npm](https://docs.npmjs.com/downloading-and-installing-node-js-and-npm):
+
+```sh
+npm i oas3ts@4 -g
+```
+
+Then use it as a global binary:
+
+```sh
+oas3ts --help
+```
+
+## Use as a library
+
+Call the generator from a build script or your own tool. Add the package to your
+project:
+
+```sh
+npm i -D @codegena/oas3-typescript
+```
+
+The `jsonSchemaToTypescript` function returns the generated files, and you
+decide where to write them:
 
 ```ts
-import { convertSourceToGraph } from '@codegena/graph-core/conversion';
-import { TypescriptParserVisitor } from '@codegena/oas3-typescript';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { dirname, join, resolve } from 'node:path';
+import { jsonSchemaToTypescript } from '@codegena/oas3-typescript';
 
-const graph = await convertSourceToGraph(
-  { sourceFileId, sourceText },
-  [new TypescriptParserVisitor()],
+const files = await jsonSchemaToTypescript({
+  srcFilePath: resolve('openapi.json'),
+  mode: 'separateFiles',
+});
+
+for (const file of files) {
+  const path = join('generated', file.fileName);
+
+  await mkdir(dirname(path), { recursive: true });
+  await writeFile(path, await file.toString());
+}
+```
+
+See the [TypeScript library guide](https://codegena.dev/docs/guide/typescript-library/learn-the-api)
+for the full API.
+
+## Plugins
+
+Plugins add more output to the same generation, such as runtime validators.
+Install them in your project:
+
+```sh
+npm i -D @codegena/oas3-typescript @codegena/oas3-typescript-plugin-ajv
+```
+
+With the CLI, pass plugins to `--plugins`. To use several, separate them with
+commas:
+
+```sh
+npx oas3ts convert ./openapi.json \
+  --plugins=@codegena/oas3-typescript-plugin-ajv
+```
+
+In code, pass plugin instances as the second argument:
+
+```ts
+import { resolve } from 'node:path';
+import { jsonSchemaToTypescript } from '@codegena/oas3-typescript';
+import AjvValidators from '@codegena/oas3-typescript-plugin-ajv';
+
+const srcFilePath = resolve('openapi.json');
+
+const files = await jsonSchemaToTypescript(
+  { srcFilePath, mode: 'separateFiles' },
+  [new AjvValidators({ sourceLocation: srcFilePath })],
 );
 ```
 
-See the [graph conversion examples](__examples__/README.md) for complete specifications.
+The built-in TypeScript generator runs first, then each plugin in order. Browse
+the available plugins in the
+[plugins overview](https://codegena.dev/docs/guide/plugins/overview).
 
-## Change generated files
+## What's next
 
-`jsonSchemaToTypescript` returns one group per generated file. A group's
-`toString()` prints the `sourceFile` it holds when called, so you can assign a
-transformed TypeScript `SourceFile` to `group.sourceFile` and print it with
-Codegena's formatting. Use `printTypescriptSourceFile(sourceFile)` to print a
-source file you build yourself in the same style.
+You've seen the basics. Go deeper with these guides:
+
+- [CLI](https://codegena.dev/docs/guide/cli) covers every command, option and
+  output format.
+- [UI Playground](https://codegena.dev/docs/guide/ui-playground/work-locally)
+  shows how to explore generated files and their relations.
+- [TypeScript library](https://codegena.dev/docs/guide/typescript-library/learn-the-api)
+  explains the programmatic API.
+- [Plugins](https://codegena.dev/docs/guide/plugins/overview) lists the
+  extensions you can add to generation.
+- [Why Codegena?](https://codegena.dev/docs/overview/why) explains the ideas
+  behind the project.

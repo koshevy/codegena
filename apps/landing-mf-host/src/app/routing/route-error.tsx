@@ -22,7 +22,10 @@ export function RouteError(): ReactElement {
   useLayoutEffect(setPreloadingStateOff, []);
 
   return (
-    <RouteErrorStyles aria-labelledby={headingId}>
+    <RouteErrorStyles
+      aria-labelledby={headingId}
+      data-playground-error={isPlayground || undefined}
+    >
       <div>
         <Typography
           component="h1"

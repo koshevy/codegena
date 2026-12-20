@@ -1,3 +1,4 @@
+import { fontFamilies } from '@codegena/ui-theme';
 import Box from '@mui/material/Box';
 import { styled } from '@mui/material/styles';
 
@@ -10,6 +11,7 @@ export const heroHeadingClasses = {
 export const HeroHeadingStyles = styled(Box)(({ theme }) => `
   & {
     color: ${theme.palette.text.primary};
+    font-family: ${fontFamilies.display};
     font-size: clamp(1rem, 5.4vw, 4.5rem);
     font-weight: 600;
     letter-spacing: -0.075em;

@@ -162,19 +162,19 @@ This group covers column lifecycle, layout persistence, and menus that control t
 
 | ID | Test case | Status | Priority |
 | --- | --- | --- | --- |
-| OAS3-CONVERT-01 | The GitHub REST API story shows the conversion status, then replaces it with the complete generated-file count. Download all files and compile them. Generated interfaces and type aliases have distinct names, every read-only alias imports its original type, and both code-scanning alert responses reuse the same alias. | ✅ Implemented | 🔴 P0 |
+| OAS3-CONVERT-01 | The GitHub REST API story shows the conversion status, then replaces it with the complete generated-file count. Download all files and compile them. Generated interfaces and type aliases have distinct names, no request reuses a model with read-only fields, so there are no `Omit` projections, and both code-scanning alert responses reference `CodeScanningAlert` directly. | ✅ Implemented | 🔴 P0 |
 
 ### Property access — [`property-access.spec.ts`](e2e/oas3/property-access.spec.ts)
 
 | ID | Test case | Status | Priority |
 | --- | --- | --- | --- |
-| OAS3-ACCESS-01 | Download the Pets API output from Playground and compile valid and invalid consumers that import its generated operation types. Request and response types have the expected keys for read-only, write-only, both, and no marks. Named types honor inherited marks. Inline requests and responses omit incompatible fields directly. One query declaration retains both input parameters. | ✅ Implemented | 🔴 P0 |
+| OAS3-ACCESS-01 | Download the Pets API output from Playground and compile valid and invalid consumers that import its generated operation types. Requests omit read-only fields and responses omit write-only fields, through `Writable` and `Readable` projections, for read-only, write-only, both, and no marks. Named types honor inherited marks. Inline requests and responses omit incompatible fields directly. One query declaration retains both input parameters. | ✅ Implemented | 🔴 P0 |
 
 ### Reused 1Password types — [`one-password-property-access.spec.ts`](e2e/oas3/one-password-property-access.spec.ts)
 
 | ID | Test case | Status | Priority |
 | --- | --- | --- | --- |
-| OAS3-ACCESS-02 | Download and compile the enriched 1Password Connect spec. Two requests share one write-only alias and four responses share one read-only alias for `FullItem`. Both aliases target the original model. A separate operation uses independent base Item aliases with no connection to the derived model. The derived model references the original `Item`, `File`, `Field`, and `GeneratorRecipe` through the expected paths. A consumer follows both nested model paths and passes both inputs to the regular query parameter type. With directories expanded, the graph renders exactly the imports and re-exports in the output. | ✅ Implemented | 🔴 P0 |
+| OAS3-ACCESS-02 | Download and compile the enriched 1Password Connect spec. Two requests share one `FullItemWritable` alias without the read-only fields, and four responses share one `FullItemReadable` alias without the write-only field. Both aliases target the original model. A separate operation uses independent base Item aliases with no connection to the derived model. The derived model references the original `Item`, `File`, `Field`, and `GeneratorRecipe` through the expected paths. A consumer follows both nested model paths and passes both inputs to the regular query parameter type. With directories expanded, the graph renders exactly the imports and re-exports in the output. | ✅ Implemented | 🔴 P0 |
 | OAS3-ACCESS-03 | Use the source marker on the JSON `parameters` line to open the generated query type. | ✅ Implemented | 🟡 P1 |
 
 ### Large specification loading and lists — [`large-lists.spec.ts`](e2e/oas3/large-lists.spec.ts)
@@ -182,7 +182,7 @@ This group covers column lifecycle, layout persistence, and menus that control t
 | ID | Test case | Status | Priority |
 | --- | --- | --- | --- |
 | OAS3-LARGE-01 | While the GitHub story initializes, the open source editor and graph show loading skeletons; both disappear when their real views are ready. | ✅ Implemented | 🟡 P1 |
-| OAS3-LARGE-02 | The GitHub file list remains scrollable across its 5267 files, while bulk Expand/Collapse actions for files and directories are disabled above 1000 total entries. Shift-deselecting the visible file keeps the viewport in place and retains the offscreen selection. | ✅ Implemented | 🔴 P0 |
+| OAS3-LARGE-02 | The GitHub file list remains scrollable across its 5257 files, while bulk Expand/Collapse actions for files and directories are disabled above 1000 total entries. Shift-deselecting the visible file keeps the viewport in place and retains the offscreen selection. | ✅ Implemented | 🔴 P0 |
 | OAS3-LARGE-03 | Pressing Enter on a large-tree row's Expand button opens its children without selecting the row. | ✅ Implemented | 🟡 P1 |
 | OAS3-LARGE-04 | After selecting `apps` and scrolling the GitHub file tree, selecting `code-scanning` keeps that directory selected and within the visible list area. | ✅ Implemented | 🔴 P0 |
 | OAS3-LARGE-05 | The GitHub token check barrel remains selectable in the virtual list without an expand control. Following its re-export again after scrolling away brings the selected file back into view. | ✅ Implemented | 🟡 P1 |
@@ -221,7 +221,7 @@ navigation paths.
 | OAS3-SEARCH-17 | Opening search on the 1Password story shows all ten default suggestions, including its warning, without scrolling at a 720px viewport height. | ✅ Implemented | 🟡 P1 |
 | OAS3-SEARCH-18 | Open search, close it, reload the story, and search for `ApiRequest`. Default and matching suggestions remain available without page errors or console warnings/errors. | ✅ Implemented | 🔴 P0 |
 | OAS3-SEARCH-19 | The Suggested heading shares the suggestion icon inset on desktop and mobile. | ✅ Implemented | 🟡 P1 |
-| OAS3-SEARCH-20 | Refining `FullItem` to `FullItemRead` and then `FullItemReadOnly` keeps the declaration visible and finds the generated file by its code. The declaration excerpt highlights each prefix, and selecting it opens the file. | ✅ Implemented | 🟡 P1 |
+| OAS3-SEARCH-20 | Refining `FullItem` to `FullItemWrit` and then `FullItemWritable` keeps the declaration visible and finds the generated file by its code. The declaration excerpt highlights each prefix, and selecting it opens the file. | ✅ Implemented | 🟡 P1 |
 
 The 1Password stories generate their graphs from the 1Password Connect OpenAPI
 fixture. The GitHub search cases use the GitHub REST API fixture. The directory

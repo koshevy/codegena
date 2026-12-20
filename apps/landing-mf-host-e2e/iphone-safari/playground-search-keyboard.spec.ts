@@ -4,6 +4,7 @@ import type { Page, Screen } from 'mobilewright';
 import { openReturningSafariLanding, tapSafariPoint } from './landing-safari';
 import {
   captureSafariFrame,
+  focusSafariSearchInput,
   encodeSafariFrame,
   tapHeroPlayground,
 } from './safari-native-surface';
@@ -231,7 +232,7 @@ for (const view of ['List', 'Graph']) {
   test(`Safari keeps Playground search steady with the keyboard open in ${view}`, async ({
     device, request, screen,
   }, info) => {
-    const page = await openReturningSafariLanding(device, request);
+    const page = await openReturningSafariLanding(device, request, 'light');
 
     await tapHeroPlayground(page, screen);
     await page.getByRole('group', { name: 'Playground panel', exact: true })
@@ -254,9 +255,7 @@ for (const view of ['List', 'Graph']) {
 
     await tapButton(page, screen, searchName);
     await dialog.getByRole('combobox').waitFor({ state: 'visible' });
-    if (!await screen.keyboard.isVisible()) {
-      await screen.getByPlaceholder('Search files, directories…').tap();
-    }
+    await focusSafariSearchInput(screen, 'Search files, directories…');
     await expect.poll(() => screen.keyboard.isVisible()).toBe(true);
     await expect.poll(() => readSearchLayout(page)).toMatchObject({
       inputHasFocus: true,
@@ -265,6 +264,7 @@ for (const view of ['List', 'Graph']) {
 
     const focused = await readSearchLayout(page);
 
+    await dialog.getByRole('option').first().waitFor({ state: 'visible' });
     await info.attach('Playground search with the native keyboard', {
       body: await screen.screenshot(), contentType: 'image/png',
     });

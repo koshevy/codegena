@@ -16,11 +16,11 @@ test('mobile file details keeps the count and scope controls reachable', async (
 
   const fileCount = header.getByRole('status', {
     exact: true,
-    name: '75 generated files total',
+    name: '73 generated files total',
   });
 
   await showAll.tap();
-  await expect(fileCount).toHaveText('75');
+  await expect(fileCount).toHaveText('73');
   await expect(fileCount).not.toBeInViewport({ ratio: 1 });
 
   const title = header.getByText('Generated file details', { exact: true });

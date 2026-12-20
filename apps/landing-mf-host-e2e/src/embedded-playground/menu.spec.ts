@@ -38,21 +38,20 @@ test('02.06 — embedded navigation selects examples and returns to the shared t
       .getByRole('img', { name: 'Codegena wordmark' })).toBeVisible();
     await expect(page.locator(`[id="${navigationId}"]`)).toHaveCount(1);
 
-    const navigationLabels = isMobile
-      ? ['Return to landing']
-      : [
-          'Return to landing',
-          'Docs',
-          'Roadmap and status',
-          'Comparisons',
-          'Blog',
-          'About',
-          'Contacts',
-          'GitHub',
-          'Get started',
-        ];
+    const navigationLabels = [
+      'Return to landing',
+      'Docs',
+      'Roadmap and status',
+      'Comparisons',
+      'Blog',
+      'About',
+      'Contacts',
+      'GitHub',
+      'Get started',
+    ];
 
-    await expect(navigation.getByRole('link')).toHaveText(navigationLabels);
+    await expect(navigation.getByRole('link'))
+      .toHaveText(isMobile ? ['Return to landing'] : navigationLabels);
     await expect(navigation.getByRole('link', { name: 'Comparisons', exact: true })
       .and(navigation.locator('[href="/docs/overview/comparisons"]')))
       .toHaveCount(isMobile ? 0 : 1);

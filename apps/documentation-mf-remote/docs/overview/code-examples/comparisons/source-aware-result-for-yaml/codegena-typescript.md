@@ -1,15 +1,16 @@
 ```typescript
 import { jsonSchemaToTypescript } from '@codegena/oas3-typescript';
 
-await jsonSchemaToTypescript({
+const [file] = await jsonSchemaToTypescript({
   srcFilePath: 'user.yaml',
   mode: 'singleFile',
 });
-// JsonParseError: Error occurred at JSON parsing time with a message:
-// Met syntax error when tried to parse JSON tree
-// Encountered at:
-// user.yaml:1:1
-// > 1 | title: User
-//     | ^
-//   2 | type: object
+
+file.groupedItems.forEach(({ identifierName, transitiveNode }) => {
+  const { jsonPath, node, sourceFileId } = transitiveNode.source;
+
+  console.log(identifierName, sourceFileId, jsonPath, node.offset, node.length);
+});
+// User user.yaml [] 0 230
+// UserRole user.yaml ['definitions', 'UserRole'] 187 43
 ```

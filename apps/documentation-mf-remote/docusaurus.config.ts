@@ -2,7 +2,6 @@ import type { ThemeConfig } from '@docusaurus/preset-classic';
 import type { Config } from '@docusaurus/types';
 import { GlobExcludeDefault } from '@docusaurus/utils';
 
-import { golosFontStyles } from './documentation-font.mjs';
 import { documentationThemePlugin } from './documentation-theme-plugin';
 import { legacyArticlePaths } from './legacy-article-paths';
 import { configureDocumentationRspack } from './rspack.config.mjs';
@@ -31,9 +30,6 @@ const config: Config = {
   storage: { type: 'localStorage', namespace: 'codegena-documentation' },
   presets: [
     ['classic', {
-      theme: {
-        customCss: golosFontStyles,
-      },
       docs: {
         routeBasePath: '/',
         sidebarPath: './sidebars.ts',

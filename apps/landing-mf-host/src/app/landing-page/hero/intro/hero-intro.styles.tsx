@@ -26,6 +26,7 @@ export const HeroIntroStyles = styled(Box)(({ theme }) => `
 
   .${heroIntroClasses.copy},
   .${heroIntroClasses.measure} {
+    font-family: ${fontFamilies.roboto};
     font-size: clamp(1.05rem, 1.35vw, 1.125rem);
     font-weight: 400;
     line-height: 1.7;

@@ -8,11 +8,11 @@ import type {
 const propertyAccessNotes = {
   readOnly: [
     'The schema marks this field `readOnly`.',
-    'OpenAPI response variants omit it.',
+    'OpenAPI request variants omit it.',
   ].join(' '),
   writeOnly: [
     'The schema marks this field `writeOnly`.',
-    'OpenAPI request variants omit it.',
+    'OpenAPI response variants omit it.',
   ].join(' '),
 };
 

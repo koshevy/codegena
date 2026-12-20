@@ -17,7 +17,6 @@ test('iPhone Safari keeps the foldering slides joined during both transitions', 
 
   await startPage.evaluate(() => {
     localStorage.setItem('codegena:cookie-consent', 'disableAnalytics');
-    sessionStorage.setItem('codegena:under-construction', 'acknowledged');
   });
   await startPage.reload();
 

@@ -1,5 +1,9 @@
 # Graph Search Core
 
+A core solution for Codegena: it powers search across the generated graph and
+its source specification in Codegena's Playground. To start using Codegena, see
+the [Get started guide](https://codegena.dev/docs/guide/get-started).
+
 `@codegena/graph-search-core` indexes a generated `GraphPayload` and its source
 specification. It returns ordered suggestions for files, directories,
 declarations, warnings, and source text. It does not render UI or navigate
@@ -80,13 +84,3 @@ Queries initialize the session automatically. `initialize()` can prepare it
 before the first query. Dispose the client when its graph is replaced or its
 owner unmounts. A host can fall back to `GraphPayloadMiniSearch` if the API is
 unavailable, as Playground does.
-
-## Explore and verify
-
-The [feature specification](FEATURE_SPEC.md) explains ranking, history, and
-execution through PWA. The [local ADR](adr/README.md) records the ownership decision.
-
-- `npm exec -- nx run @codegena/graph-search-core:test`
-- `npm exec -- nx run @codegena/graph-search-core:lint`
-- `npm exec -- nx run @codegena/graph-search-core:build`
-- `npm exec -- nx run playground-ui-e2e:e2e` for composed browser search

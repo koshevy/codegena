@@ -25,7 +25,7 @@
 | ✅ Implemented | 🔴 P0 | 01.16 — Hold the initial scripts to see the HTML loading line. Release them and hold the feature bundle for two seconds to see the warning. Both the warning and the landing loading line disappear when content arrives. |
 | ✅ Implemented | 🟡 P1 | 01.17 — Open a bookmarked Ideology link and scroll to the section when the deferred content arrives. |
 | ✅ Implemented | 🟡 P1 | 01.18 — Reopen landing in the same tab and restore its saved position when the deferred features arrive. |
-| ✅ Implemented | 🔴 P0 | 01.19 — Open the production landing page in a fresh tab and see the welcome view and navigation within a 1 MB uncompressed startup budget. |
+| ✅ Implemented | 🔴 P0 | 01.19 — Open the production landing page in a fresh tab and see the welcome view and navigation within a 1.05 MB uncompressed startup budget. |
 | ✅ Implemented | 🟡 P1 | 01.20 — Load the page with JavaScript disabled. Check that the preload and stylesheet share the hashed reset URL, Golos preloads, and the themed message appears after 1.5 seconds. |
 | ✅ Implemented | 🟡 P1 | 01.21 — Block the Nebula download, scroll to Unified UI, and open the Petstore example. |
 | ✅ Implemented | 🟡 P1 | 01.22 — Click How to install, then open the menu as the hero scrolls. The hero stops moving and remains visible as the overlay slides in. |
@@ -192,15 +192,6 @@
 
 The desktop dolly case captures the full-screen handoff while conversion waits.
 
-## Under construction
-
-- **Implemented · P1 — CONSTRUCTION-01:** Open a fresh landing session, read the
-  construction notice before the cookie notice, and acknowledge it. Reload
-  and open Docs in the same tab with the notice dismissed. Check that a separate
-  tab still receives the notice.
-- **Implemented · P1 — CONSTRUCTION-02:** Open Docs or Playground directly in a
-  fresh session and see the same construction notice.
-
 ## Documentation routes
 
 - **Implemented · P0 — DOCS-00:** Hold the Nx-configured remote download, check the HTML
@@ -262,9 +253,16 @@ The desktop dolly case captures the full-screen handoff while conversion waits.
   the landing origin at `/llms.txt` and verify its plain-text response.
 - **Implemented · P1 — DOCS-22:** Open the embedded roadmap at the YAML row,
   follow the comparison link, and check that Back returns to the original anchor.
+- **Implemented · P1 — DOCS-23:** Open Docs from the desktop overlay and visit
+  the Why? article. Follow the Codegena logo back in the same document and compare
+  the menu typography, colors, and spacing. Check that both routes use the single
+  Golos Text stylesheet and font loaded by the landing page.
+- **Implemented · P1 — Landing typography:** Check representative descriptions,
+  buttons, and documentation links for Roboto. Check that the main headings and
+  navigation overlay use Golos Text.
 
-Every documentation journey checks browser diagnostics. The desktop-only header
-case follows the existing `@desktop-menu` convention; other cases run on both devices.
+Every documentation journey checks browser diagnostics. Desktop-only cases
+follow the existing `@desktop-menu` convention.
 
 ## Server rendering
 
@@ -374,8 +372,9 @@ Run `npm exec -- nx sync:check` to verify project-reference synchronization.
 ## iPhone Safari
 
 **JSON Schema progress after rotation** scrolls to the first feature section,
-rotates to landscape and back, and swipes again. The progress ball returns to
-its prior position and continues down the section with the next swipe.
+rotates to landscape, and captures the notice once it is visible in native
+Safari. It then rotates back and swipes again. The progress ball returns to its
+prior position and continues down the section with the next swipe.
 
 **Mobile Safari regression journeys** start with the actual hero and Unified
 UI controls. One tap on **Has warnings** reveals the first warning in the
@@ -395,7 +394,8 @@ and the total scroll range stays constant as new files enter the viewport.
 the three alert type aliases. Each icon is vertically centered on its own
 `export type` row, including the alias whose definition continues on the next line.
 Swiping across that alias scrolls the code while its icon stays visible and tappable
-in the same gutter position.
+in the same gutter position. Both captures keep the wordmark in Safari's
+status area.
 
 A fresh iPhone Safari visit defaults to System appearance. The JSON editor
 still scrolls horizontally by touch without drawing a scrollbar across the code.
@@ -412,17 +412,11 @@ waiting for a cancelable page listener.
 that the command moves more gently at the start and end of its entrance and
 returns to the same position when the scroll reverses.
 
-**First-visit disclaimer scroll lock** opens a fresh landing, swipes twice to
-scroll down, then swipes back. Every frame keeps the hero and banner anchored
-and the backdrop covers the visible bottom edge. A native screenshot checks
-that the backdrop continues behind the address bar. After **Got it**, swiping above the cookie
-notice scrolls the landing immediately.
-
 **iOS Safari first view** opens the landing page in a fresh Safari session. It
-checks that the construction backdrop extends behind the browser toolbar,
-that the landing fills the viewport, and that the cookies card clears the
-toolbar and lays out its controls in two rows. Accept all spans
+checks that the landing fills the viewport and that the cookies card clears
+the toolbar and lays out its controls in two rows. Accept all spans
 the first row. Disable analytics and the exit link share the second row equally.
+The cookie capture waits for the landing loading bar and hero entrance to finish.
 After dismissing the card, the test checks equal horizontal spacing around
 the hero buttons, then verifies that the hero copy keeps a stable height during its transition and the JSON Schema boundary follows page
 scrolling in both directions. It then swipes to collapse Safari’s native
@@ -430,7 +424,8 @@ toolbar and captures the first code chapter covering the viewport. It scrolls to
 `array-min-scalar.ts` and checks that the shorter caption keeps the preview
 in the same position behind Safari’s toolbar. The CLI and foldering peels
 also extend behind the collapsed toolbar. The test opens a code peel, then
-checks the Playground chapter on a reverse swipe with the toolbar expanded.
+checks the settled Playground chapter with the toolbar compact and after
+a reverse swipe with the toolbar expanded.
 In the open code drawer, the final line can scroll into view above the toolbar.
 
 **iPhone Safari keeps the full landing scroll clear of its toolbar** checks the
@@ -439,9 +434,11 @@ that the CSS gradient animates briefly with no canvas and moves on a touch
 swipe. It checks the feature edges on the return trip with the toolbar expanded. A swipe over
 the menu links scrolls the whole panel and reveals its footer with space above
 the toolbar. The test checks that the last line or row is reachable in the
-expanded JSON Schema, CLI, and foldering peels and that the GitHub search
+expanded JSON Schema, CLI, and foldering peels and that their backdrops
+continue behind the status bar. It also checks that the GitHub search
 pointer stays still when scrolling stops. It checks that the Data Engine and
-IDE Plugins illustrations continue behind the toolbar on both passes.
+IDE Plugins illustrations continue behind the toolbar on both passes, and
+samples the native screenshot for a visible seam at the address bar.
 
 The native menu regression dismisses both first-visit notices, opens and closes
 the menu, then swipes both ways and checks that the page stays horizontally
@@ -449,7 +446,8 @@ aligned. The swipe journey verifies the drawer follows the finger from the
 right edge, cancels a short slow drag, and completes a long drag or a short
 flick in either direction. The phone overlay check verifies the close button's
 coordinates, the adjacent Docs link, and the selected state of the icon-only
-theme controls. It attaches a native iPhone Safari screenshot. The first-view
+theme controls. It checks for seams at both Safari bars in every theme
+and attaches the native iPhone Safari screenshots. The first-view
 journey checks that both complete intro paragraphs cross-fade at the midpoint.
 
 A separate first-visit journey scrolls to JSON Schema and CLI and
@@ -490,6 +488,10 @@ back from the chapter. A second case
 types `Event` with the native keyboard and scrolls a generated-code excerpt
 horizontally. It checks that the line numbers and dividers stay inside the
 translucent gutter while the code stays in its own scrollable column.
+The 1Password graph case compares Safari’s status bar before and after
+selecting ErrorResponse and captures the graph once the wordmark returns.
+The unavailable Playground case checks that its recovery screen meets both
+Safari bars and that Return to landing still works.
 
 The footer regression swipes through the Unified UI reveal and ideology to
 the footer. It checks for stalls during the swipes and confirms that the

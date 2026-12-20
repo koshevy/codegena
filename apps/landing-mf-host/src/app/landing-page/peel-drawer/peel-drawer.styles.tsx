@@ -1,6 +1,7 @@
 import Drawer from '@mui/material/Drawer';
 import { alpha, styled } from '@mui/material/styles';
 
+import { safariStatusBarBleed } from '../../safari-insets';
 import { safariToolbarBleed } from '../feature-story';
 
 export const peelDrawerClasses = {
@@ -42,6 +43,10 @@ export const PeelDrawerStyles = styled(Drawer)(({ theme }) => `
       & .MuiBackdrop-root,
       & .MuiDrawer-paper {
         position: absolute;
+      }
+
+      & .MuiBackdrop-root {
+        top: calc(0px - ${safariStatusBarBleed});
       }
 
       & .MuiDrawer-paper {

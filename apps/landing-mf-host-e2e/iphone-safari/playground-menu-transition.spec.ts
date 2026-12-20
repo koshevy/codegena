@@ -14,7 +14,7 @@ interface MenuFrames {
 test('Safari opens the Playground navigation without a detached close button', async ({
   device, request, screen,
 }, info) => {
-  const page = await openReturningSafariLanding(device, request);
+  const page = await openReturningSafariLanding(device, request, 'light');
 
   await tapHeroPlayground(page, screen);
   await page.getByRole('group', { name: 'Playground panel' })

@@ -42,10 +42,8 @@ test('DOCS-12 — contents links stay on the article and reveal its section', as
     name: 'Use as a library',
     exact: true,
   });
-  const bodyFontSize = await page.getByRole('article').getByRole('paragraph')
-    .first().evaluate((element) => getComputedStyle(element).fontSize);
 
-  await expect(contentsLink).toHaveCSS('font-size', bodyFontSize);
+  await expect(contentsLink).toHaveCSS('font-size', isMobile ? '15px' : '13.125px');
   await contentsLink.click();
   await expect(page).toHaveURL('/docs/guide/get-started#use-as-a-library');
   await expect(page.getByRole('heading', { name: 'Use as a library', level: 2 }))
@@ -162,8 +160,8 @@ test('DOCS-15 — docs navigation preserves order and reading styles @desktop-me
       getComputedStyle(element).color
     ));
 
-    await expect(articleText).toHaveCSS('font-size', '15px');
-    await expect(articleText).toHaveCSS('line-height', '24px');
+    await expect(articleText).toHaveCSS('font-size', '16px');
+    await expect(articleText).toHaveCSS('line-height', '25.6px');
     await expect(articleText).toHaveCSS('font-weight', '400');
     await expect(title).toHaveCSS('font-weight', '400');
     await expect(title).toHaveCSS('color', bodyColor);

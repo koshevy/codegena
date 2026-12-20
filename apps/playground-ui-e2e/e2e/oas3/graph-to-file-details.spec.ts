@@ -214,7 +214,7 @@ test('directory selection reveals direct details and active relations', async ({
   });
 
   const firstFile = getFileCard(page, 'items/_common/field.ts');
-  const secondFile = getFileCard(page, 'items/_common/full-item-read-only.ts');
+  const secondFile = getFileCard(page, 'items/_common/full-item-writable.ts');
   const barrel = getFileCard(page, 'items/_common/index.ts');
 
   await expect(firstFile).toBeInViewport();

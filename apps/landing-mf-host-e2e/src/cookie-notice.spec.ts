@@ -15,7 +15,7 @@ const documentationPages = [
   { path: '/docs/blog', title: 'Blog' },
   { path: '/docs/blog/archive', title: 'Archive' },
   { path: '/docs/blog/authors', title: 'Authors' },
-  { path: '/docs/blog/documentation-foundation', title: 'Documentation foundation' },
+  { path: '/docs/blog/first-4x-alpha', title: 'The first 4.x alpha is ready' },
 ];
 
 test.use({ storageState: { cookies: [], origins: [] } });

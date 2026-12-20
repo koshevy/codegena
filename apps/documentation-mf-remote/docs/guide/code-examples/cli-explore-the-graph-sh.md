@@ -6,5 +6,5 @@ npx oas3ts graph api.json --silent=true > api.graph.json
 npx oas3ts graph "https://petstore3.swagger.io/api/v3/openapi.json" --format=web
 
 # Render the graph as SVG with Graphviz
-npx oas3ts graph api.json --format=graphviz | dot -Tsvg -o api.svg
+npx oas3ts graph api.yaml --format=graphviz | dot -Tsvg -o api.svg
 ```

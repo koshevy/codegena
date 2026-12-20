@@ -14,7 +14,7 @@ test('iPhone Safari switches between the three Playground panels', async ({
   request,
   screen,
 }, testInfo) => {
-  const page = await openReturningSafariLanding(device, request);
+  const page = await openReturningSafariLanding(device, request, 'light');
 
   await scrollToFeatureProgress(page, 16 / 17);
   await screen.getByRole('button', { name: onePassword }).tap();
@@ -152,6 +152,8 @@ test('iPhone Safari switches between the three Playground panels', async ({
     .waitFor({ state: 'visible' });
   await source.waitFor({ state: 'hidden' });
   await list.waitFor({ state: 'hidden' });
+  await details.getByText(/\binterface\s+ErrorResponse\b/).first()
+    .waitFor({ state: 'visible' });
 
   await testInfo.attach('iPhone Safari Playground panel switcher', {
     body: await screen.screenshot(),
@@ -278,7 +280,7 @@ test('iPhone Safari fills Generated file details with one warning-free file', as
   request,
   screen,
 }, info) => {
-  const page = await openReturningSafariLanding(device, request);
+  const page = await openReturningSafariLanding(device, request, 'light');
 
   await scrollToFeatureProgress(page, 16 / 17);
   await screen.getByRole('button', { name: onePassword }).tap();

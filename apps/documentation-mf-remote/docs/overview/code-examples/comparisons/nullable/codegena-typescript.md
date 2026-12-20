@@ -1,7 +1,7 @@
 ```typescript
 export interface Profile {
-  nickname: string;
+  nickname: null | string;
   role: 'admin' | 'editor' | null;
-  tags: string[];
+  tags: null | (null | string)[];
 }
 ```

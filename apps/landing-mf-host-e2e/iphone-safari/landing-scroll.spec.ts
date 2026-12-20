@@ -1,5 +1,5 @@
 import { expect, test } from '@mobilewright/test';
-import type { Page } from 'mobilewright';
+import type { Page, Screen } from 'mobilewright';
 
 import { attachSafariScreenshot } from './attach-safari-screenshot';
 import {
@@ -7,17 +7,19 @@ import {
   openSafariLanding,
   scrollToFeatureProgress,
 } from './landing-safari';
+import { captureSafariFrame, sampleSafariChrome } from './safari-native-surface';
 
 interface FeatureStop {
+  checkPreviewText?: boolean;
   illustration?: string;
   kicker: string;
   progress: number;
 }
 
 const featureStops: readonly FeatureStop[] = [
-  { kicker: '01 / JSON SCHEMA', progress: 0.09 },
-  { kicker: '02 / CLI', progress: 0.46 },
-  { kicker: '03 / FOLDERING', progress: 0.55 },
+  { checkPreviewText: true, kicker: '01 / JSON SCHEMA', progress: 0.09 },
+  { checkPreviewText: true, kicker: '02 / CLI', progress: 0.46 },
+  { checkPreviewText: true, kicker: '03 / FOLDERING', progress: 0.55 },
   {
     illustration: '[data-illustration="search"]',
     kicker: '04 / COMPREHENSIVE DATA ENGINE',
@@ -110,6 +112,30 @@ async function expectPeelContentClearsToolbar(
   }).toBe(true);
 }
 
+async function captureFeatureSurface(
+  page: Page,
+  screen: Screen,
+  { checkPreviewText, illustration, kicker }: FeatureStop,
+): Promise<Buffer> {
+  if (!illustration && !checkPreviewText) {
+    return screen.screenshot();
+  }
+
+  const frame = await captureSafariFrame(page, screen);
+  const chrome = await sampleSafariChrome(page, frame);
+
+  if (checkPreviewText) {
+    expect(chrome.bottomPreviewPixels, `${kicker} paints text under the address bar`)
+      .toBeGreaterThan(200);
+  }
+  else {
+    expect(chrome.bottomSeam, `${kicker} paints below the address bar`)
+      .toBeLessThan(14);
+  }
+
+  return frame.body;
+}
+
 function readBlobY(page: Page): Promise<number> {
   return page.evaluate(() => (
     document.querySelector('[aria-label="Current feature scroll progress"]')
@@ -129,7 +155,6 @@ test('iPhone Safari keeps the full landing scroll clear of its toolbar', async (
   // Start as a returning visitor so the overlays being measured are deliberate.
   await startPage.evaluate(() => {
     localStorage.setItem('codegena:cookie-consent', 'disableAnalytics');
-    sessionStorage.setItem('codegena:under-construction', 'acknowledged');
   });
   await startPage.reload();
 
@@ -181,7 +206,9 @@ test('iPhone Safari keeps the full landing scroll clear of its toolbar', async (
   await screen.swipe('up', { distance: 85, duration: 600, startX: 30, startY: 415 });
   await expect.poll(() => readBlobY(page)).toBeGreaterThan(initialBlobY);
 
-  for (const { illustration, kicker, progress } of featureStops) {
+  for (const stop of featureStops) {
+    const { illustration, kicker, progress } = stop;
+
     await scrollToFeatureProgress(page, progress);
     await page.getByText(kicker, { exact: true }).waitFor({ state: 'visible' });
     await expectSurfaceAtBottom(
@@ -190,7 +217,7 @@ test('iPhone Safari keeps the full landing scroll clear of its toolbar', async (
       illustration ? 32 : 0,
     );
     await testInfo.attach(kicker, {
-      body: await screen.screenshot(),
+      body: await captureFeatureSurface(page, screen, stop),
       contentType: 'image/png',
     });
   }
@@ -312,14 +339,21 @@ test('iPhone Safari keeps the full landing scroll clear of its toolbar', async (
     await dialog.waitFor({ state: 'visible' });
     await expectSurfaceAtBottom(page, '[role="dialog"]');
     await expectPeelContentClearsToolbar(page, peel);
+
+    const collapse = { name: `Collapse ${peel.name}`, exact: true };
+    const frame = await captureSafariFrame(page, screen, {
+      native: screen.getByRole('button', collapse),
+      web: dialog.getByRole('button', collapse),
+    });
+    const chrome = await sampleSafariChrome(page, frame);
+
+    expect(chrome.topSeam, `${peel.name} paints behind Safari’s status bar`)
+      .toBeLessThan(14);
     await testInfo.attach(`Expanded ${peel.name}`, {
-      body: await screen.screenshot(),
+      body: frame.body,
       contentType: 'image/png',
     });
-    await dialog.getByRole('button', {
-      name: `Collapse ${peel.name}`,
-      exact: true,
-    }).click();
+    await dialog.getByRole('button', collapse).click();
     await dialog.waitFor({ state: 'hidden' });
   }
 

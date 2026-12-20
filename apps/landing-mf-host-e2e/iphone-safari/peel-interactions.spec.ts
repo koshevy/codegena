@@ -1,5 +1,6 @@
 import { expect, test } from '@mobilewright/test';
 import type { Page, Screen } from 'mobilewright';
+import assert from 'node:assert/strict';
 
 import { attachSafariScreenshot } from './attach-safari-screenshot';
 import {
@@ -257,11 +258,8 @@ async function checkPeelFrames(
     JSON.parse(document.body.dataset['peelAnimation'] ?? 'null') as PeelAnimation | null
   ));
 
-  await expect.poll(async () => {
-    const currentAnimation = await readAnimation();
-
-    return currentAnimation?.frames.length ?? 0;
-  }).toBeGreaterThan(3);
+  await expect.poll(readAnimation, { message: `The ${direction} animation is recorded` })
+    .not.toBeNull();
 
   const animation = await readAnimation();
 
@@ -271,7 +269,12 @@ async function checkPeelFrames(
 
   const { didFadeBackdrop, frames } = animation;
   const first = frames[0];
-  const last = frames.at(-1) ?? first;
+  const last = frames.at(-1);
+
+  if (!first || !last) {
+    throw new Error(`The ${direction} drawer was never visible during the recording.`);
+  }
+
   const travel = direction === 'opening' ? first.top - last.top : last.top - first.top;
 
   expect(travel, 'The drawer travels from its starting position').toBeGreaterThan(12);
@@ -350,9 +353,7 @@ test('iPhone Safari keeps edge swipes in expanded code and restores menu swipes'
 
   const header = await collapse.boundingBox();
 
-  if (!header) {
-    throw new Error('The expanded peel header is missing.');
-  }
+  assert(header, 'The expanded peel header is missing.');
 
   const swipe = { distance: 270, duration: 650, startX: width - 12 };
 

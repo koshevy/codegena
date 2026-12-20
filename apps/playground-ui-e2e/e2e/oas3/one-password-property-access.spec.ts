@@ -36,21 +36,21 @@ const inheritedReadOnlyKeys = ['createdAt', 'id', 'lastEditedBy', 'state', 'upda
 const modelReferences = {
   'files/get-all-inside-item/files-get-all-files-inside-item-response.ts': ['File'],
   'items/_common/field.ts': ['GeneratorRecipe'],
-  'items/_common/full-item-read-only.ts': ['FullItem'],
-  'items/_common/full-item-write-only.ts': ['FullItem'],
+  'items/_common/full-item-readable.ts': ['FullItem'],
+  'items/_common/full-item-writable.ts': ['FullItem'],
   'items/_common/full-item.ts': ['Field', 'File', 'Item'],
   'items/_common/generator-recipe.ts': [],
   'items/_common/item.ts': [],
   'items/get-all/items-get-all-response.ts': ['Item'],
-  'items/update-item-summary/item-read-only.ts': ['Item'],
-  'items/update-item-summary/item-write-only.ts': ['Item'],
-  'items/update-item-summary/request-items-update-item-summary.ts': ['ItemWriteOnly'],
+  'items/update-item-summary/item-readable.ts': ['Item'],
+  'items/update-item-summary/item-writable.ts': ['Item'],
+  'items/update-item-summary/request-items-update-item-summary.ts': ['ItemWritable'],
   'items/update-item-summary/response-items-update-item-summary.ts': [
     'ErrorResponse',
     'ErrorResponse',
     'ErrorResponse',
     'ErrorResponse',
-    'ItemReadOnly',
+    'ItemReadable',
   ],
 };
 
@@ -62,30 +62,28 @@ test('reuses one projection per mode throughout 1Password Connect', async ({
   const output = testInfo.outputPath('generated');
   const program = await compileGeneratedDownload(page, output);
 
-  expect(program.getRootFileNames()).toHaveLength(82);
-  expect(getOmitProjections(program, 62)).toEqual([
-    { base: 'File', keys: ['content_path'], name: 'FileReadOnly' },
+  expect(program.getRootFileNames()).toHaveLength(80);
+  expect(getOmitProjections(program, 60)).toEqual([
+    { base: 'FullItem', keys: ['favorite'], name: 'FullItemReadable' },
     {
       base: 'FullItem',
       keys: inheritedReadOnlyKeys,
-      name: 'FullItemReadOnly',
+      name: 'FullItemWritable',
     },
-    { base: 'FullItem', keys: ['favorite'], name: 'FullItemWriteOnly' },
-    { base: 'Item', keys: inheritedReadOnlyKeys, name: 'ItemReadOnly' },
-    { base: 'Item', keys: ['favorite'], name: 'ItemWriteOnly' },
-    { base: 'Vault', keys: ['createdAt', 'updatedAt'], name: 'VaultReadOnly' },
+    { base: 'Item', keys: ['favorite'], name: 'ItemReadable' },
+    { base: 'Item', keys: inheritedReadOnlyKeys, name: 'ItemWritable' },
   ]);
 
   requestFiles.forEach((file) => {
     expect(getImportedTypeReferences(program, join(output, file)), file)
-      .toEqual(['FullItemWriteOnly']);
+      .toEqual(['FullItemWritable']);
   });
 
   responseFiles.forEach((file) => {
     const references = getImportedTypeReferences(program, join(output, file));
 
     expect(references.filter((name) => name !== 'ErrorResponse'), file)
-      .toEqual(['FullItemReadOnly']);
+      .toEqual(['FullItemReadable']);
   });
 
   Object.entries(modelReferences).forEach(([file, references]) => {

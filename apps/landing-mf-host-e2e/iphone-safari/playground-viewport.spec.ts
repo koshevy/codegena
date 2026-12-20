@@ -216,7 +216,7 @@ async function expandFileTreeLevel(
 test('Safari keeps the Playground frame anchored as the document scrolls', async ({
   device, request, screen,
 }, info) => {
-  const page = await openReturningSafariLanding(device, request);
+  const page = await openReturningSafariLanding(device, request, 'light');
 
   await openPlayground(page, screen);
 
@@ -274,7 +274,7 @@ test('Safari keeps the Playground frame anchored as the document scrolls', async
 test('Safari opens Playground navigation from the right edge without shifting', async ({
   device, request, screen,
 }, info) => {
-  const page = await openReturningSafariLanding(device, request);
+  const page = await openReturningSafariLanding(device, request, 'light');
 
   await openFileTree(page, screen);
 
@@ -315,7 +315,7 @@ test('Safari opens Playground navigation from the right edge without shifting', 
 test('Safari keeps the Playground header visible when the JSON keyboard opens', async ({
   device, request, screen,
 }, info) => {
-  const page = await openReturningSafariLanding(device, request);
+  const page = await openReturningSafariLanding(device, request, 'light');
 
   await openPlayground(page, screen);
   await tapButton(page, screen, 'JSON Schema');
@@ -385,7 +385,7 @@ test('Safari keeps the Playground header visible when the JSON keyboard opens', 
 test('Safari keeps Playground fixed while expanding two levels of the file tree', async ({
   device, request, screen,
 }, info) => {
-  const page = await openReturningSafariLanding(device, request);
+  const page = await openReturningSafariLanding(device, request, 'light');
 
   await openFileTree(page, screen);
 

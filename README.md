@@ -1,10 +1,17 @@
+![Codegena v4: most powerful OpenAPI to TypeScript generator](https://raw.githubusercontent.com/koshevy/codegena/codegena-4.x/assets/readme/codegena-hero.png)
+
 # Codegena
 
-This is the monorepo for the `@codegena/` npm scope. It contains publishable
-libraries that run in Node.js and browsers, shared UI components, and the
-Codegena website and documentation.
+Codegena turns your OpenAPI 3 and JSON Schema specs into TypeScript code you'd
+actually want to read. Hand it a spec, get back clean, typed code.
 
-Codegena generates programming code from OpenAPI 3 and JSON Schema.
+Welcome to the engine room. This monorepo is home to everything published
+under the `@codegena/` npm scope: libraries that run in Node.js and the
+browser, shared UI components, and the Codegena website with its docs.
+
+> 📘 **Looking for the user docs?** This README is internal documentation for
+> working on the monorepo. To learn how to use Codegena, head to
+> [codegena.dev/docs](https://codegena.dev/docs).
 
 ## Contents
 

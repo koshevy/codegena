@@ -3,10 +3,11 @@ import type { Page, Screen } from 'mobilewright';
 
 import { attachSafariScreenshot } from './attach-safari-screenshot';
 import {
-  dismissLandingNotices,
+  dismissCookieNotice,
   openFreshSafariLanding,
   tapSafariPoint,
 } from './landing-safari';
+import { captureSafariFrame, sampleSafariChrome } from './safari-native-surface';
 
 async function recordDrawerTracking(page: Page): Promise<void> {
   await page.evaluate(() => {
@@ -69,7 +70,7 @@ test('iPhone Safari tracks menu swipes and settles each direction', async ({
   const edgeX = width - 12;
   const startY = 355;
 
-  await dismissLandingNotices(page, screen);
+  await dismissCookieNotice(page, screen);
   await page.locator('.SwipeOverlay__paper').waitFor({ state: 'attached' });
   await recordDrawerTracking(page);
 
@@ -127,7 +128,7 @@ test('iPhone Safari leaves the close button in place beside the menu', async ({
   const drawer = page.getByRole('navigation', { name: 'Navigation drawer' });
   const docs = drawer.getByRole('link', { name: 'Docs', exact: true });
 
-  await dismissLandingNotices(page, screen);
+  await dismissCookieNotice(page, screen);
 
   const toggleBounds = await open.boundingBox();
 
@@ -171,6 +172,16 @@ test('iPhone Safari leaves the close button in place beside the menu', async ({
     await tapThemeChoice(page, screen, button);
     await expect.poll(() => button.getAttribute('aria-pressed')).toBe('true');
 
-    await attachSafariScreenshot(testInfo, screen, `Navigation overlay in ${name} mode`);
+    const frame = await captureSafariFrame(page, screen, 'Close navigation menu');
+    const chrome = await sampleSafariChrome(page, frame);
+
+    expect(chrome.topSeam, `The ${name} menu paints behind the status bar`)
+      .toBeLessThan(5);
+    expect(chrome.bottomSeam, `The ${name} menu paints behind the address bar`)
+      .toBeLessThan(5);
+    await testInfo.attach(`Navigation overlay in ${name} mode`, {
+      body: frame.body,
+      contentType: 'image/png',
+    });
   }
 });

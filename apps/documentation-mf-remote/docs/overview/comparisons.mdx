@@ -174,20 +174,13 @@ import CodeExampleNullableOrvalTypescript from './code-examples/comparisons/null
 import CodeExampleNullableHeyApiTypescript from './code-examples/comparisons/nullable/hey-api-typescript.md';
 import CodeExampleNullableKubbTypescript from './code-examples/comparisons/nullable/kubb-typescript.md';
 import CodeExampleNullableOpenapiGeneratorTypescript from './code-examples/comparisons/nullable/openapi-generator-typescript.md';
-import CodeExampleReadonlySourceOpenapiJson from './code-examples/comparisons/readonly/source-openapi-json.md';
-import CodeExampleReadonlyCodegenaTypescript from './code-examples/comparisons/readonly/codegena-typescript.md';
-import CodeExampleReadonlyOpenapiTypescript from './code-examples/comparisons/readonly/openapi-typescript.md';
-import CodeExampleReadonlyOrvalTypescript from './code-examples/comparisons/readonly/orval-typescript.md';
-import CodeExampleReadonlyHeyApiTypescript from './code-examples/comparisons/readonly/hey-api-typescript.md';
-import CodeExampleReadonlyKubbTypescript from './code-examples/comparisons/readonly/kubb-typescript.md';
-import CodeExampleReadonlyOpenapiGeneratorTypescript from './code-examples/comparisons/readonly/openapi-generator-typescript.md';
-import CodeExampleWriteonlySourceOpenapiJson from './code-examples/comparisons/writeonly/source-openapi-json.md';
-import CodeExampleWriteonlyCodegenaTypescript from './code-examples/comparisons/writeonly/codegena-typescript.md';
-import CodeExampleWriteonlyOpenapiTypescript from './code-examples/comparisons/writeonly/openapi-typescript.md';
-import CodeExampleWriteonlyOrvalTypescript from './code-examples/comparisons/writeonly/orval-typescript.md';
-import CodeExampleWriteonlyHeyApiTypescript from './code-examples/comparisons/writeonly/hey-api-typescript.md';
-import CodeExampleWriteonlyKubbTypescript from './code-examples/comparisons/writeonly/kubb-typescript.md';
-import CodeExampleWriteonlyOpenapiGeneratorTypescript from './code-examples/comparisons/writeonly/openapi-generator-typescript.md';
+import CodeExampleReadOnlyAndWriteOnlySourceOpenapiJson from './code-examples/comparisons/read-only-and-write-only/source-openapi-json.md';
+import CodeExampleReadOnlyAndWriteOnlyCodegenaTypescript from './code-examples/comparisons/read-only-and-write-only/codegena-typescript.md';
+import CodeExampleReadOnlyAndWriteOnlyOpenapiTypescript from './code-examples/comparisons/read-only-and-write-only/openapi-typescript.md';
+import CodeExampleReadOnlyAndWriteOnlyOrvalTypescript from './code-examples/comparisons/read-only-and-write-only/orval-typescript.md';
+import CodeExampleReadOnlyAndWriteOnlyHeyApiTypescript from './code-examples/comparisons/read-only-and-write-only/hey-api-typescript.md';
+import CodeExampleReadOnlyAndWriteOnlyKubbTypescript from './code-examples/comparisons/read-only-and-write-only/kubb-typescript.md';
+import CodeExampleReadOnlyAndWriteOnlyOpenapiGeneratorTypescript from './code-examples/comparisons/read-only-and-write-only/openapi-generator-typescript.md';
 import CodeExampleDiscriminatorSourceOpenapiJson from './code-examples/comparisons/discriminator/source-openapi-json.md';
 import CodeExampleDiscriminatorCodegenaTypescript from './code-examples/comparisons/discriminator/codegena-typescript.md';
 import CodeExampleDiscriminatorOpenapiTypescript from './code-examples/comparisons/discriminator/openapi-typescript.md';
@@ -318,10 +311,9 @@ because they don't read OpenAPI documents.
 | [Requests for every content type](#requests-for-every-content-type) | <ComparisonStatus status="supported" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="incompletely" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="incompletely" /> | <ComparisonStatus status="notSupported" /> |
 | [Responses for every status and content type](#responses-for-every-status-and-content-type) | <ComparisonStatus status="supported" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="incompletely" /> | <ComparisonStatus status="incompletely" /> | <ComparisonStatus status="incompletely" /> | <ComparisonStatus status="notSupported" /> |
 | [Parameters and headers](#parameters-and-headers) | <ComparisonStatus status="incompletely" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="incompletely" /> | <ComparisonStatus status="incompletely" /> | <ComparisonStatus status="incompletely" /> | <ComparisonStatus status="incompletely" /> |
-| [`nullable`](#nullable) | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="supported" /> |
-| [`readOnly`](#readonly) | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="incompletely" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="incompletely" /> | <ComparisonStatus status="supported" /> |
-| [`writeOnly`](#writeonly) | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="incompletely" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="incompletely" /> | <ComparisonStatus status="notSupported" /> |
-| [`discriminator`](#discriminator) | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="supported" /> |
+| [`nullable`](#nullable) | <ComparisonStatus status="supported" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="supported" /> |
+| [True `readOnly` and `writeOnly` support](#true-readonly-and-writeonly-support) | <ComparisonStatus status="supported" /> | <ComparisonStatus status="incompletely" /> | <ComparisonStatus status="incompletely" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="incompletely" /> |
+| [`discriminator`](#discriminator) | <ComparisonStatus status="supported" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="supported" /> |
 | [Webhooks](#webhooks) | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="incompletely" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="incompletely" /> |
 | [Callbacks](#callbacks) | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="notSupported" /> |
 | [File structure](#file-structure) | <ComparisonStatus status="supported" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="incompletely" /> | <ComparisonStatus status="incompletely" /> | <ComparisonStatus status="incompletely" /> |
@@ -347,8 +339,8 @@ and [Learn the API](/guide/typescript-library/learn-the-api).
 | Feature | Codegena | openapi-typescript | Orval | Hey API | Kubb | OpenAPI Generator | json-schema-to-typescript | quicktype |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | [JSON and JSONC syntax error details](#json-and-jsonc-syntax-error-details) | <ComparisonStatus status="supported" /> | <ComparisonStatus status="incompletely" /> | <ComparisonStatus status="incompletely" /> | <ComparisonStatus status="incompletely" /> | <ComparisonStatus status="incompletely" /> | <ComparisonStatus status="incompletely" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="notSupported" /> |
-| [Source-aware result for YAML](#source-aware-result-for-yaml) | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="incompletely" /> | <ComparisonStatus status="incompletely" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="notSupported" /> |
 | [Source-aware result for JSON](#source-aware-result-for-json) | <ComparisonStatus status="supported" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="incompletely" /> | <ComparisonStatus status="incompletely" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="notSupported" /> |
+| [Source-aware result for YAML](#source-aware-result-for-yaml) | <ComparisonStatus status="supported" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="incompletely" /> | <ComparisonStatus status="incompletely" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="notSupported" /> |
 | [External schemas and specifications](#external-schemas-and-specifications) | <ComparisonStatus status="incompletely" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="supported" /> |
 | [External `$ref` in the CLI by default](#external-ref-in-the-cli-by-default) | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="supported" /> |
 | [Result as an AST, not just text](#result-as-an-ast-not-just-text) | <ComparisonStatus status="supported" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="supported" /> | <ComparisonStatus status="incompletely" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="notSupported" /> | <ComparisonStatus status="notSupported" /> |
@@ -1816,12 +1808,10 @@ In OpenAPI 3.0, a value that can be `null` is marked with
 [nullable: true](https://spec.openapis.org/oas/v3.0.4.html#schema-nullable). OpenAPI 3.1 dropped it, but plenty of
 real specs still use it.
 
-Codegena [doesn't support this yet](/core-features/overview#not-implemented-yet): `nickname` and `tags` lose their
-`null`. Only `role` keeps it, because `null` is in the enum itself. The OpenAPI 3.1 form,
-`"type": ["string", "null"]`, works.
+Codegena adds `null` to every field marked `nullable` in an OpenAPI 3.0 document, including the items of `tags`. In
+OpenAPI 3.1, `nullable` is ignored, and `"type": ["string", "null"]` is the way to go.
 
-- <ComparisonStatus status="notSupported" /> Codegena ignores `nullable`.
-- <ComparisonStatus status="supported" /> All the other tools add `null` everywhere it belongs.
+- <ComparisonStatus status="supported" /> Codegena and all the other tools add `null` everywhere it belongs.
 
 <ComparisonTabs ariaLabel="nullable">
 
@@ -1869,123 +1859,74 @@ Codegena [doesn't support this yet](/core-features/overview#not-implemented-yet)
 
 </ComparisonTabs>
 
-### `readOnly`
+### True `readOnly` and `writeOnly` support
 
-The server makes the `id`, so you get it back but never send it. That is what
-[readOnly](https://spec.openapis.org/oas/v3.0.4.html#schema-read-only) says, and a good request type leaves such a
-property out.
+The name [readOnly](https://spec.openapis.org/oas/v3.0.4.html#schema-read-only) is easy to misread. It looks like the
+`readonly` modifier of a TypeScript property: a value you can read, but not change. In OpenAPI it means something else.
+Together with [writeOnly](https://spec.openapis.org/oas/v3.0.4.html#schema-write-only), it is a way to decompose one
+model by the direction its data travels:
 
-Codegena [doesn't support this yet](/core-features/overview#not-implemented-yet): the request and the response share
-one type, so `id` is required in both.
+- The server makes fields like `id` and `dateCreated`. They are `readOnly`: you get them back in responses, but you
+  never send them.
+- You send fields like `password`, but the server never sends them back. They are `writeOnly`.
 
-- <ComparisonStatus status="notSupported" /> Codegena ignores `readOnly`.
-- <ComparisonStatus status="supported" /> Orval, Hey API and OpenAPI Generator leave `id` out of the request. Orval does it with its own helper, `NonReadonly`.
-- <ComparisonStatus status="incompletely" /> Kubb does it too, but only with the option `operations: 'export'`, as shown here.
-- <ComparisonStatus status="incompletely" /> The openapi-typescript tool marks `id` as `readonly`, but the request still asks for it. The option
-  `--read-write-markers` adds a `Writable` helper, so you can remove it yourself.
+So one `User` schema can describe both the request and the response, without a chain of models like `UserBase`,
+`NewUser` and `User` that inherit from each other. A good generator does this split for you: the request type
+has no `readOnly` fields, and the response type has no `writeOnly` fields.
 
-<ComparisonTabs ariaLabel="readOnly">
+Codegena keeps one `User` interface and adds a projection with `Omit` for each direction: the request uses
+`UserWritable`, which has no `id` and `dateCreated`, and the response uses `UserReadable`, which has no `password`.
+Each marked field also gets a note in its TSDoc.
+
+- <ComparisonStatus status="supported" /> Codegena, Hey API and Kubb leave `id` and `dateCreated` out of the request, and `password` out of
+  the response.
+- <ComparisonStatus status="incompletely" /> Orval and OpenAPI Generator leave `id` and `dateCreated` out of the request, but keep `password` in
+  the response. Orval does it with its own helper, `NonReadonly`.
+- <ComparisonStatus status="incompletely" /> The openapi-typescript tool, with the option `--read-write-markers` used here, marks the fields and adds
+  `Writable` and `Readable` helpers. But the request and the response both use the same `User`, so you apply the
+  helpers yourself.
+
+<ComparisonTabs ariaLabel="True readOnly and writeOnly support">
 
 <ComparisonTab label="Source OpenAPI">
 
-<CodeExampleReadonlySourceOpenapiJson />
+<CodeExampleReadOnlyAndWriteOnlySourceOpenapiJson />
 
 </ComparisonTab>
 
 <ComparisonTab label="Codegena">
 
-<CodeExampleReadonlyCodegenaTypescript />
+<CodeExampleReadOnlyAndWriteOnlyCodegenaTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="openapi-typescript">
 
-<CodeExampleReadonlyOpenapiTypescript />
+<CodeExampleReadOnlyAndWriteOnlyOpenapiTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Orval">
 
-<CodeExampleReadonlyOrvalTypescript />
+<CodeExampleReadOnlyAndWriteOnlyOrvalTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Hey API">
 
-<CodeExampleReadonlyHeyApiTypescript />
+<CodeExampleReadOnlyAndWriteOnlyHeyApiTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="Kubb">
 
-<CodeExampleReadonlyKubbTypescript />
+<CodeExampleReadOnlyAndWriteOnlyKubbTypescript />
 
 </ComparisonTab>
 
 <ComparisonTab label="OpenAPI Generator">
 
-<CodeExampleReadonlyOpenapiGeneratorTypescript />
-
-</ComparisonTab>
-
-</ComparisonTabs>
-
-### `writeOnly`
-
-The opposite case: you send a password, but the server never sends it back. With
-[writeOnly](https://spec.openapis.org/oas/v3.0.4.html#schema-write-only), a good response type has no `password` at
-all.
-
-Codegena [doesn't support this yet](/core-features/overview#not-implemented-yet), so the response promises a
-`password` that never comes.
-
-- <ComparisonStatus status="notSupported" /> Codegena, Orval and OpenAPI Generator keep `password` in the response.
-- <ComparisonStatus status="supported" /> Hey API leaves it out.
-- <ComparisonStatus status="incompletely" /> Kubb leaves it out too, but only with the option `operations: 'export'`, as shown here.
-- <ComparisonStatus status="incompletely" /> The openapi-typescript tool keeps it in the response. The option `--read-write-markers`, used here, marks it and adds
-  a `Readable` helper, so you can remove it yourself.
-
-<ComparisonTabs ariaLabel="writeOnly">
-
-<ComparisonTab label="Source OpenAPI">
-
-<CodeExampleWriteonlySourceOpenapiJson />
-
-</ComparisonTab>
-
-<ComparisonTab label="Codegena">
-
-<CodeExampleWriteonlyCodegenaTypescript />
-
-</ComparisonTab>
-
-<ComparisonTab label="openapi-typescript">
-
-<CodeExampleWriteonlyOpenapiTypescript />
-
-</ComparisonTab>
-
-<ComparisonTab label="Orval">
-
-<CodeExampleWriteonlyOrvalTypescript />
-
-</ComparisonTab>
-
-<ComparisonTab label="Hey API">
-
-<CodeExampleWriteonlyHeyApiTypescript />
-
-</ComparisonTab>
-
-<ComparisonTab label="Kubb">
-
-<CodeExampleWriteonlyKubbTypescript />
-
-</ComparisonTab>
-
-<ComparisonTab label="OpenAPI Generator">
-
-<CodeExampleWriteonlyOpenapiGeneratorTypescript />
+<CodeExampleReadOnlyAndWriteOnlyOpenapiGeneratorTypescript />
 
 </ComparisonTab>
 
@@ -1996,13 +1937,12 @@ Codegena [doesn't support this yet](/core-features/overview#not-implemented-yet)
 A [discriminator](https://spec.openapis.org/oas/v3.1.2.html#discriminator-object) names the property that tells the
 variants apart. Here it is `petType`: check it for `cat`, and TypeScript should know that `indoor` is there.
 
-Codegena [doesn't support this yet](/core-features/overview#not-implemented-yet): `petType` stays a plain `string`, so
-checking it tells TypeScript nothing. If you can change the spec, write `"petType": { "const": "cat" }` in `Cat` and
-the same for `Dog`, and it works.
+Codegena adds the value from the mapping to each branch of the `Pet` union, so `Cat` and `Dog` stay reusable as they
+are. If a branch already declares its own value, such as `"petType": { "const": "cat" }`, Codegena keeps it and adds
+nothing.
 
-- <ComparisonStatus status="notSupported" /> Codegena ignores `discriminator`.
+- <ComparisonStatus status="supported" /> Codegena, Hey API, Kubb and OpenAPI Generator add it in the `Pet` union.
 - <ComparisonStatus status="supported" /> Tools openapi-typescript and Orval put the exact value into `Cat` and `Dog`.
-- <ComparisonStatus status="supported" /> Hey API, Kubb and OpenAPI Generator add it in the `Pet` union.
 
 <ComparisonTabs ariaLabel="discriminator">
 
@@ -2361,53 +2301,6 @@ JSONC, with the comment:
 
 </ComparisonTabs>
 
-### Source-aware result for YAML
-
-Many OpenAPI specifications are written in YAML. A source-aware result says which place in the YAML file each type
-was made from, so an editor can open it.
-
-Codegena can't do this yet, because it reads only JSON and JSONC, and YAML input is still
-[on the way](/core-features/overview#not-implemented-yet). Until then, the file can be converted to JSON first, but the
-places will point into that JSON, not into the YAML.
-
-- <ComparisonStatus status="incompletely" /> Kubb returns a JSON pointer for each type, but no position in the text. You can look it up separately with
-  `locate` from its adapter, which works for YAML too.
-- <ComparisonStatus status="incompletely" /> Hey API returns a JSON pointer too, with no position in the text.
-- <ComparisonStatus status="notSupported" /> Tools openapi-typescript, Orval, OpenAPI Generator, json-schema-to-typescript and quicktype read YAML, but their results
-  say nothing about the source.
-
-Kubb and Hey API get the same schema inside an OpenAPI document, so their positions and pointers are different.
-
-<ComparisonTabs
-  ariaLabel="Source-aware result for YAML"
->
-
-<ComparisonTab label="Source schema">
-
-<CodeExampleSourceAwareResultForYamlSourceSchemaYaml />
-
-</ComparisonTab>
-
-<ComparisonTab label="Codegena">
-
-<CodeExampleSourceAwareResultForYamlCodegenaTypescript />
-
-</ComparisonTab>
-
-<ComparisonTab label="Hey API">
-
-<CodeExampleSourceAwareResultForYamlHeyApiTypescript />
-
-</ComparisonTab>
-
-<ComparisonTab label="Kubb">
-
-<CodeExampleSourceAwareResultForYamlKubbTypescript />
-
-</ComparisonTab>
-
-</ComparisonTabs>
-
 ### Source-aware result for JSON
 
 A source-aware result remembers where it came from. The API returns an object with metadata, not just text, and the
@@ -2418,7 +2311,7 @@ Codegena [keeps this place](/core-features/architecture/source-aware-parsing) fo
 inside the JSON, and the exact offset and length of the text.
 
 - <ComparisonStatus status="incompletely" /> Kubb returns a JSON pointer for each type, such as `#/components/schemas/UserRole`, but no position
-  in the text. You can look it up separately with `locate` from its adapter.
+  in the text.
 - <ComparisonStatus status="incompletely" /> Hey API returns a JSON pointer too, with no position in the text.
 - <ComparisonStatus status="notSupported" /> The openapi-typescript tool returns TypeScript nodes that know nothing about the source.
 - <ComparisonStatus status="notSupported" /> Orval only writes files, and OpenAPI Generator returns only a list of them.
@@ -2481,6 +2374,52 @@ inside the JSON, and the exact offset and length of the text.
 <ComparisonTab label="quicktype">
 
 <CodeExampleSourceAwareResultForJsonQuicktypeTypescript />
+
+</ComparisonTab>
+
+</ComparisonTabs>
+
+### Source-aware result for YAML
+
+Many OpenAPI specifications are written in YAML. A source-aware result says which place in the YAML file each type
+was made from, so an editor can open it.
+
+Codegena reads YAML directly and [keeps the place](/core-features/architecture/source-aware-parsing) in the YAML file
+for every declaration, just like for JSON: the path inside the document, and the exact offset and length of the text.
+
+- <ComparisonStatus status="supported" /> Codegena points each type at its exact place in the YAML text.
+- <ComparisonStatus status="incompletely" /> Kubb returns a JSON pointer for each type, but no position in the text.
+- <ComparisonStatus status="incompletely" /> Hey API returns a JSON pointer too, with no position in the text.
+- <ComparisonStatus status="notSupported" /> Tools openapi-typescript, Orval, OpenAPI Generator, json-schema-to-typescript and quicktype read YAML, but their results
+  say nothing about the source.
+
+Kubb and Hey API get the same schema inside an OpenAPI document, so their positions and pointers are different.
+
+<ComparisonTabs
+  ariaLabel="Source-aware result for YAML"
+>
+
+<ComparisonTab label="Source schema">
+
+<CodeExampleSourceAwareResultForYamlSourceSchemaYaml />
+
+</ComparisonTab>
+
+<ComparisonTab label="Codegena">
+
+<CodeExampleSourceAwareResultForYamlCodegenaTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Hey API">
+
+<CodeExampleSourceAwareResultForYamlHeyApiTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Kubb">
+
+<CodeExampleSourceAwareResultForYamlKubbTypescript />
 
 </ComparisonTab>
 

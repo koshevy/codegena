@@ -27,7 +27,7 @@ const resolveSpec = createRequire(__filename).resolve;
 interface Projection {
   base: string;
   fileName: string;
-  mode: 'ReadOnly' | 'WriteOnly';
+  mode: 'Writable' | 'Readable';
   name: string;
 }
 
@@ -35,17 +35,17 @@ describe('TypeScript generated graph relations', () => {
   it.each([
     {
       fixture: 'oas3-onepassword-connect-property-access.json',
-      fileCount: 82,
-      importCount: 128,
-      modelCount: 63,
-      projectionCount: 6,
+      fileCount: 80,
+      importCount: 124,
+      modelCount: 61,
+      projectionCount: 4,
     },
     {
       fixture: 'oas3-api-github-com.json',
-      fileCount: 5267,
-      importCount: 8314,
-      modelCount: 3991,
-      projectionCount: 10,
+      fileCount: 5257,
+      importCount: 8294,
+      modelCount: 3981,
+      projectionCount: 0,
     },
   ])('matches every model location and file connection in $fixture', async ({
     fixture,
@@ -205,7 +205,7 @@ function expectProjectionPaths(
 
     expect(consumers.length).toBeGreaterThan(0);
 
-    const prefix = mode === 'ReadOnly' ? 'response-' : 'request-';
+    const prefix = mode === 'Writable' ? 'request-' : 'response-';
 
     consumers.forEach(({ source }) => {
       const consumerFile = posix.basename(source);
@@ -246,7 +246,7 @@ function readProjections(file: SourceFile): Projection[] {
       throw new Error(`Missing original model for ${name.text}.`);
     }
 
-    const mode = name.text.endsWith('ReadOnly') ? 'ReadOnly' : 'WriteOnly';
+    const mode = name.text.endsWith('Writable') ? 'Writable' : 'Readable';
 
     expect(name.text).toBe(`${base.typeName.text}${mode}`);
 

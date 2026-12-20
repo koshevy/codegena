@@ -1,40 +1,23 @@
-import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { dirname, join } from 'node:path';
 
 const require = createRequire(import.meta.url);
 
-export const golosFontStyles = require.resolve(
-  '@codegena/ui-theme/assets/golos-text.css',
-);
+export const documentationFonts = [
+  {
+    stylesheet: 'golos-text.css',
+    asset: 'golos-text-variable.woff2',
+    license: 'golos-text-LICENSE.txt',
+  },
+  {
+    stylesheet: 'roboto.css',
+    asset: 'roboto-latin-variable.woff2',
+    license: 'roboto-LICENSE.txt',
+  },
+];
 
-const golosFontName = 'golos-text-latin-400-normal';
-const golosFontSource = join(dirname(golosFontStyles), `${golosFontName}.woff2`);
-
-const golosFontHash = createHash('sha256')
-  .update(readFileSync(golosFontSource))
-  .digest('hex')
-  .slice(0, 16);
-
-export const golosFontAsset = `assets/fonts/${golosFontName}-${golosFontHash}.woff2`;
-
-/**
- * Give the font preload and the bundled font declaration the same asset URL.
- */
-export function configureGolosFont(config) {
-  const fontRule = config.module?.rules?.find((rule) => (
-    rule?.test instanceof RegExp && rule.test.test(golosFontSource)
-  ));
-
-  const fontLoaderOptions = fontRule?.use?.[0]?.options;
-  const originalName = fontLoaderOptions?.name;
-
-  if (typeof originalName !== 'string') {
-    throw new TypeError('The documentation build is missing the font asset rule.');
-  }
-
-  fontLoaderOptions.name = (resourcePath) => (
-    resourcePath === golosFontSource ? golosFontAsset : originalName
-  );
-}
+export const documentationFontFiles = documentationFonts
+  .flatMap(({ asset, license, stylesheet }) => [asset, license, stylesheet])
+  .map((file) => ({
+    from: require.resolve(`@codegena/ui-theme/assets/${file}`),
+    to: `assets/ui-theme/${file}`,
+  }));

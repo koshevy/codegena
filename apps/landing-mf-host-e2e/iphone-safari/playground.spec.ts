@@ -7,6 +7,11 @@ import {
   openReturningSafariLanding,
   scrollToFeatureProgress,
 } from './landing-safari';
+import {
+  captureSafariFrame,
+  paintedPixelFraction,
+  sampleSafariChrome,
+} from './safari-native-surface';
 
 const onePassword = '1Password small API set (67 declarations)';
 
@@ -298,7 +303,7 @@ test('iPhone Safari fills behind the toolbar and keeps Playground controls reach
 
 test('iPhone Safari keeps 1Password graph declarations and edges visible',
   async ({ device, request, screen }, testInfo) => {
-    const page = await openReturningSafariLanding(device, request);
+    const page = await openReturningSafariLanding(device, request, 'light');
 
     await scrollToFeatureProgress(page, 16 / 17);
     await screen.getByRole('button', { name: onePassword }).tap();
@@ -313,6 +318,9 @@ test('iPhone Safari keeps 1Password graph declarations and edges visible',
     await playground.getByRole('button', { name: 'Graph', exact: true }).click();
     await declaration.waitFor({ state: 'visible' });
     await placement.waitFor({ state: 'visible' });
+
+    const beforeSearch = await captureSafariFrame(page, screen);
+    const original = await sampleSafariChrome(page, beforeSearch, true);
 
     await page.evaluate(() => {
       const canvas = document.querySelector<HTMLElement>('.react-flow');
@@ -355,7 +363,21 @@ test('iPhone Safari keeps 1Password graph declarations and edges visible',
     await graph.locator('.react-flow__edge[data-id="_common->_common/error-response.ts"]')
       .waitFor({ state: 'visible' });
     expect(await graph.getAttribute('data-interrupted')).toBeNull();
-    await attachSafariScreenshot(testInfo, screen, 'Graph after ErrorResponse search');
+
+    let frame = beforeSearch;
+
+    await expect.poll(async () => {
+      frame = await captureSafariFrame(page, screen);
+
+      const restored = await sampleSafariChrome(page, frame, true);
+
+      return paintedPixelFraction(restored.wordmark, original.wordmark);
+    }, { message: 'Safari restores the Playground wordmark after graph search' })
+      .toBeLessThan(0.15);
+    await testInfo.attach('Graph after ErrorResponse search', {
+      body: frame.body,
+      contentType: 'image/png',
+    });
   });
 
 test('iPhone Safari bypasses a stale cached Playground entry', async ({
@@ -363,7 +385,7 @@ test('iPhone Safari bypasses a stale cached Playground entry', async ({
   request,
   screen,
 }, testInfo) => {
-  const page = await openReturningSafariLanding(device, request);
+  const page = await openReturningSafariLanding(device, request, 'light');
 
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller))
     .toBe(true);
@@ -433,18 +455,22 @@ test('iPhone Safari offers a way back from an unavailable Playground', async ({
   await page.getByRole('heading', { name: 'Couldn’t open Playground' })
     .waitFor({ state: 'visible' });
   expect(await page.getByRole('button', { name: 'Reload page' }).count()).toBe(1);
+
+  const frame = await captureSafariFrame(page, screen, 'Reload page');
+  const chrome = await sampleSafariChrome(page, frame);
+
+  expect(chrome.topSeam, 'The recovery surface joins the Safari status bar')
+    .toBeLessThan(5);
+  expect(chrome.bottomSeam, 'The recovery surface joins the Safari address bar')
+    .toBeLessThan(5);
   await testInfo.attach('iPhone Safari Playground error recovery', {
-    body: await screen.screenshot(),
+    body: frame.body,
     contentType: 'image/png',
-  });
-  await page.evaluate(() => {
-    sessionStorage.removeItem('codegena:under-construction');
   });
   await screen.getByRole('link', { name: 'Return to landing' }).tap();
 
   const returned = await attachSafariTab(device, landingUrl);
 
-  await screen.getByRole('button', { name: /^got it$/i }).tap();
   await returned.getByRole('region', { name: 'Welcome' })
     .waitFor({ state: 'visible' });
 });

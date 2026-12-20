@@ -63,7 +63,7 @@ async function pinchAndMeasurePageScale(page: Page, device: Device): Promise<num
 test('Safari keeps the landing at its initial scale during a two-finger pinch', async ({
   device, request, screen,
 }, testInfo) => {
-  const page = await openReturningSafariLanding(device, request);
+  const page = await openReturningSafariLanding(device, request, 'light');
 
   await page.getByRole('region', { name: 'Welcome', exact: true })
     .waitFor({ state: 'visible' });
@@ -93,7 +93,7 @@ async function openGraph(page: Page, screen: Screen): Promise<void> {
 test('Safari pinches the Playground graph without zooming the page', async ({
   device, request, screen,
 }, testInfo) => {
-  const page = await openReturningSafariLanding(device, request);
+  const page = await openReturningSafariLanding(device, request, 'light');
 
   await tapHeroPlayground(page, screen);
   await openGraph(page, screen);

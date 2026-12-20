@@ -29,6 +29,7 @@ export const DocumentationThemeStyles = styled(Box)(({ theme }) => {
     --ifm-font-color-secondary: ${theme.palette.text.secondary};
     --ifm-font-family-base: ${theme.typography.fontFamily};
     --ifm-font-family-monospace: ${fontFamilies.mono};
+    --ifm-heading-font-family: ${fontFamilies.display};
     --ifm-navbar-background-color: ${theme.palette.background.paper};
     --ifm-navbar-height: 76px;
     --ifm-menu-color: ${theme.palette.text.primary};
@@ -52,15 +53,25 @@ export const DocumentationThemeStyles = styled(Box)(({ theme }) => {
     min-height: 100vh;
   }
 
-  & h1 {
-    font-size: ${theme.typography.h1.fontSize};
-    font-weight: ${theme.typography.h1.fontWeight};
-    line-height: ${theme.typography.h1.lineHeight};
+  & :is(
+    .theme-doc-markdown > header > h1,
+    .theme-doc-markdown > h1,
+    main > h1,
+    main > article > header > h1
+  ) {
+    font-size: 2.5rem;
+    font-weight: ${theme.typography.fontWeightRegular};
+    line-height: 1.25;
   }
 
-  & h2 {
-    font-size: ${theme.typography.h2.fontSize};
-    font-weight: ${theme.typography.h2.fontWeight};
+  & :is(
+    .theme-doc-markdown > h2,
+    main > article > header > h2,
+    main > article > .markdown > h2
+  ) {
+    font-size: 2rem;
+    font-weight: ${theme.typography.fontWeightRegular};
+    line-height: 1.25;
   }
 
   & main a {
@@ -68,9 +79,47 @@ export const DocumentationThemeStyles = styled(Box)(({ theme }) => {
   }
 
   & .theme-doc-markdown {
-    font-size: var(--documentation-article-font-size);
+    --documentation-heading-spacing-scale: 1.3225;
+    --ifm-h1-vertical-rhythm-bottom:
+      calc(1.25 * var(--documentation-heading-spacing-scale));
+
     font-weight: 400;
     line-height: 1.6;
+
+    & > p,
+    & .MuiAlert-root {
+      font-family: ${fontFamilies.roboto};
+    }
+
+    & > :is(p, ul, ol, blockquote),
+    & .MuiAlert-root {
+      font-size: 1rem;
+    }
+
+    & > h2.anchor {
+      margin-block:
+        calc(2rem * var(--documentation-heading-spacing-scale))
+        calc(0.75rem * var(--documentation-heading-spacing-scale));
+    }
+
+    & > :is(h3, h4).anchor {
+      font-weight: 500;
+      margin-block-end: calc(0.5rem * var(--documentation-heading-spacing-scale));
+    }
+
+    & > h3.anchor {
+      font-size: 1.5rem;
+      margin-block-start: calc(1.5rem * var(--documentation-heading-spacing-scale));
+    }
+
+    & > h4.anchor {
+      font-size: 1.25rem;
+      margin-block-start: calc(1.25rem * var(--documentation-heading-spacing-scale));
+    }
+
+    & > :is(header, h1, h2, h3, h4) + :is(h2, h3, h4).anchor {
+      margin-block-start: 0;
+    }
   }
 
   ${getDocumentationTableCss(theme)}
@@ -123,6 +172,7 @@ export const DocumentationThemeStyles = styled(Box)(({ theme }) => {
     > .menu__list-item-collapsible > .menu__link:not(.menu__link--sublist)
   ) > .menu__list {
     min-block-size: max-content;
+    padding-inline-start: 0;
   }
 
   & .menu__list-item-collapsible:has(> .menu__link:not([href], [role='button'])):hover {
@@ -217,7 +267,8 @@ export const DocumentationThemeStyles = styled(Box)(({ theme }) => {
   }
 
   & .theme-doc-sidebar-item-link > .menu__link,
-  & .theme-doc-sidebar-item-category .menu__link--sublist {
+  & .theme-doc-sidebar-item-category .menu__link--sublist,
+  & .theme-doc-toc-desktop .table-of-contents__link {
     font-size: calc(var(--documentation-article-font-size) * 0.875);
     font-weight: 400;
     line-height: 1.25;

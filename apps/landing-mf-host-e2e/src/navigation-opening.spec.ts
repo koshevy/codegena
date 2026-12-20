@@ -180,12 +180,12 @@ test('02.06 — opening the embedded Playground menu keeps its content in place'
     has: page.getByRole('textbox', { name: 'Source schema code editor', exact: true }),
   });
 
-  const background = isMobile
-    ? playground.getByRole('group', { name: 'Generated output view', exact: true })
-    : sourceEditor;
+  const generatedOutput = playground.getByRole('group', {
+    name: 'Generated output view', exact: true,
+  });
 
   await expectMenuOpening(
-    background,
+    isMobile ? generatedOutput : sourceEditor,
     playground.getByRole('button', { name: 'Open navigation menu' }),
   );
 

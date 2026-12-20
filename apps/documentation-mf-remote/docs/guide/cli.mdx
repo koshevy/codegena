@@ -41,11 +41,14 @@ The `oas3ts` program has two subcommands:
 - The [`convert`](#generate-types) command writes TypeScript files.
 - The [`graph`](#explore-the-graph) command builds the graph of the result, to print it or open it in the Playground.
 
-Both read a JSON Schema or OpenAPI specification from:
+Both read a JSON Schema or OpenAPI specification, written in JSON, JSONC or YAML, from:
 
 - A local path.
 - An HTTP(S) URL.
 - The stdin stream. See [Direct stdio usage](#direct-stdio-usage).
+
+Files and URLs ending in `.yaml` or `.yml` are read as YAML, the rest as JSON or JSONC. Warnings and
+declaration links point at lines and columns of the original file in both formats.
 
 ## Requirements
 
@@ -117,8 +120,8 @@ your specification already loaded:
   one.
 - The CLI prints the URL and opens it in your default browser. If no browser can be opened, it says so, and you
   open the URL yourself.
-- The specification editor shows indented JSON or JSONC, and declaration links and warnings point at the
-  displayed lines.
+- The specification editor shows JSON or JSONC indented and YAML as written. Declaration links and warnings
+  point at the displayed lines.
 - Plugin output appears in the Playground next to the generated types.
 - The server runs until you press Ctrl+C.
 
@@ -142,8 +145,9 @@ The command `graph --mode=stdout` prints the graph payload of that single file:
 
 <CodeExampleDirectStdioUsageSh2 />
 
-A specification read from stdin is named `schema.json` in warnings, and plugin paths are resolved
-from the current working directory.
+Stdin has no file name, so the content decides the format: JSON or JSONC when it starts with `{`, `[` or a
+comment, YAML otherwise. The specification is named `schema.json` or `schema.yaml` in warnings, and plugin
+paths are resolved from the current working directory.
 
 This is the quickest way to convert a fragment of a specification, and it suits AI assistants: they can generate
 types for a single schema, or check TypeScript they wrote against the specification, for example during a review.

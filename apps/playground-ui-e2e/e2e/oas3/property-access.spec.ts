@@ -22,8 +22,8 @@ interface ConsumerDiagnostic {
 }
 
 const rejectedProperties = [
-  { line: 19, property: 'secret', type: 'PetWriteOnly' },
-  { line: 20, property: 'id', type: 'PetReadOnly' },
+  { line: 19, property: 'id', type: 'PetWritable' },
+  { line: 20, property: 'secret', type: 'PetReadable' },
   {
     line: 21,
     property: 'id',
@@ -34,8 +34,8 @@ const rejectedProperties = [
     property: 'secret',
     type: '{ id: string; name: string; preview: boolean; }',
   },
-  { line: 23, property: 'id', type: 'RegisteredPetReadOnly' },
-  { line: 24, property: 'secret', type: 'IntakePetWriteOnly' },
+  { line: 23, property: 'id', type: 'RegisteredPetWritable' },
+  { line: 24, property: 'secret', type: 'IntakePetReadable' },
 ];
 
 const excessPropertyMessage = 'Object literal may only specify known properties, and';

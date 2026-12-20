@@ -24,6 +24,21 @@ export const stdinSchemaLocation: StdinSchemaLocation = { kind: 'stdin' };
 export const stdinSchemaFileName = 'schema.json';
 
 /**
+ * The name a YAML schema from stdin gets in warnings and type names.
+ */
+export const stdinYamlSchemaFileName = 'schema.yaml';
+
+/**
+ * The content of stdin decides the format because it has no file name:
+ * JSON and JSONC start with `{`, `[` or a comment, anything else is read as YAML.
+ */
+export function getStdinSchemaFileName(bytes: Buffer): string {
+  const text = bytes.toString('utf8').replace(/^\u{FEFF}/u, '').trimStart();
+
+  return /^[[{/]/.test(text) ? stdinSchemaFileName : stdinYamlSchemaFileName;
+}
+
+/**
  * A missing schema argument or `-` means stdin.
  * Yargs reads a bare `-` as an empty string or `true`, so those count too.
  */
@@ -97,11 +112,10 @@ async function readStdin(): Promise<Buffer> {
 
 export async function readSchemaSource(location: SchemaLocation): Promise<SchemaSource> {
   if (isStdinSchemaLocation(location)) {
-    return {
-      bytes: await readStdin(),
-      location: resolve(stdinSchemaFileName),
-      sourceFileId: stdinSchemaFileName,
-    };
+    const bytes = await readStdin();
+    const fileName = getStdinSchemaFileName(bytes);
+
+    return { bytes, location: resolve(fileName), sourceFileId: fileName };
   }
 
   if (typeof location === 'string') {

@@ -12,7 +12,9 @@ function loadLandingPage(): Promise<typeof import('../landing-page')> {
 export async function loadHydratableLanding(root: HTMLElement): Promise<ReactElement> {
   const { LandingPageRoute, readLandingPreview } = await loadLandingPage();
 
-  return createElement(LandingPageRoute, { preview: readLandingPreview(root) });
+  const preview = await readLandingPreview(root);
+
+  return createElement(LandingPageRoute, { preview });
 }
 
 export function createHomeRoute(appBuildId: string, element?: ReactElement): RouteObject {

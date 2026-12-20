@@ -14,7 +14,7 @@ test('Safari keeps the Playground wordmark painted through JSON keyboard use', a
   request,
   screen,
 }, info) => {
-  const page = await openReturningSafariLanding(device, request);
+  const page = await openReturningSafariLanding(device, request, 'light');
   const viewportHeight = (): Promise<number> => page.evaluate(() => (
     window.visualViewport?.height ?? 0
   ));

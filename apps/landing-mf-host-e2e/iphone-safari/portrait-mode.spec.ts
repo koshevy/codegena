@@ -2,7 +2,7 @@ import { expect, test } from '@mobilewright/test';
 
 import { attachSafariScreenshot } from './attach-safari-screenshot';
 import {
-  dismissLandingNotices,
+  dismissCookieNotice,
   openFreshSafariLanding,
   scrollToFeatureProgress,
 } from './landing-safari';
@@ -16,11 +16,9 @@ test('iPhone Safari fills the landscape screen with the portrait notice', async 
 }, testInfo) => {
   const { page } = await openFreshSafariLanding(device, request);
   const notice = page.getByRole('heading', { name: portraitNoticeTitle, exact: true });
-  const constructionNotice = page.getByRole('alertdialog', {
-    name: 'Site under construction',
-  });
+  const cookies = page.getByRole('region', { name: 'Cookies and privacy' });
 
-  await constructionNotice.waitFor({ state: 'visible' });
+  await cookies.waitFor({ state: 'visible' });
 
   try {
     await device.setOrientation('landscape');
@@ -36,7 +34,7 @@ test('iPhone Safari fills the landscape screen with the portrait notice', async 
       x: 0,
       width: screenWidth,
     });
-    await expect.poll(() => constructionNotice.isVisible()).toBe(false);
+    await expect.poll(() => cookies.isVisible()).toBe(false);
     await attachSafariScreenshot(testInfo, screen, 'Landscape prompt on a first visit');
   }
   finally {
@@ -44,8 +42,8 @@ test('iPhone Safari fills the landscape screen with the portrait notice', async 
   }
 
   await notice.waitFor({ state: 'hidden' });
-  await constructionNotice.waitFor({ state: 'visible' });
-  await dismissLandingNotices(page, screen);
+  await cookies.waitFor({ state: 'visible' });
+  await dismissCookieNotice(page, screen);
   await page.getByRole('heading', { name: /^Code generation on steroids/ })
     .waitFor({ state: 'visible' });
 });
@@ -59,7 +57,7 @@ test('iPhone Safari returns to the current section after rotating', async ({
   const notice = page.getByRole('heading', { name: portraitNoticeTitle, exact: true });
   const section = page.getByText('04 / COMPREHENSIVE DATA ENGINE', { exact: true });
 
-  await dismissLandingNotices(page, screen);
+  await dismissCookieNotice(page, screen);
   await screen.swipe('up', { distance: 160, startX: 29, startY: 490 });
   await page.getByRole('progressbar', { name: 'Current feature scroll progress' })
     .waitFor({ state: 'attached' });

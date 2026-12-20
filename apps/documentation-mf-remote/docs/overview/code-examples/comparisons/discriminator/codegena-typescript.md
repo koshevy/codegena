@@ -1,5 +1,11 @@
 ```typescript
-export type Pet = Cat | Dog;
+export type Pet =
+  | (Cat & {
+      petType: 'cat';
+    })
+  | (Dog & {
+      petType: 'dog';
+    });
 
 export interface Cat {
   petType: string;

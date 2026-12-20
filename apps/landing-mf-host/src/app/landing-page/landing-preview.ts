@@ -1,4 +1,4 @@
-import DOMPurify from 'dompurify';
+import type { DOMPurify } from 'dompurify';
 import { createElement, type ReactElement } from 'react';
 
 export interface LandingPreview {
@@ -15,7 +15,11 @@ export function renderPreviewBlock(
   return createElement('div', { 'data-landing-preview': block }, content);
 }
 
-function readPreviewBlock(root: HTMLElement, block: PreviewBlock): ReactElement {
+function readPreviewBlock(
+  root: HTMLElement,
+  block: PreviewBlock,
+  sanitizer: DOMPurify,
+): ReactElement {
   const element = root.querySelector(`[data-landing-preview="${block}"]`);
 
   if (!element) {
@@ -26,7 +30,7 @@ function readPreviewBlock(root: HTMLElement, block: PreviewBlock): ReactElement 
   return createElement('div', {
     'data-landing-preview': block,
     'dangerouslySetInnerHTML': {
-      __html: DOMPurify.sanitize(element.innerHTML, {
+      __html: sanitizer.sanitize(element.innerHTML, {
         // Preserve icon focus settings and the footer wordmark's transform range.
         ADD_ATTR: (attributeName, tagName) => (
           (tagName === 'svg' && attributeName === 'focusable')
@@ -39,9 +43,11 @@ function readPreviewBlock(root: HTMLElement, block: PreviewBlock): ReactElement 
   });
 }
 
-export function readLandingPreview(root: HTMLElement): LandingPreview {
+export async function readLandingPreview(root: HTMLElement): Promise<LandingPreview> {
+  const { default: sanitizer } = await import('dompurify');
+
   return {
-    renderedSections: readPreviewBlock(root, 'sections'),
-    renderedFooter: readPreviewBlock(root, 'footer'),
+    renderedSections: readPreviewBlock(root, 'sections', sanitizer),
+    renderedFooter: readPreviewBlock(root, 'footer', sanitizer),
   };
 }

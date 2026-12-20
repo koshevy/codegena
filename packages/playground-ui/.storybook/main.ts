@@ -59,6 +59,8 @@ const config: StorybookConfig = {
     return mergeConfig(monacoConfig, {
       plugins: [browserServicesPlugin()],
       optimizeDeps: {
+        // The worker uses local compiler sources that can change between E2E runs.
+        force: process.env['PLAYGROUND_STORYBOOK_E2E'] === 'true',
         // Fixed worker URLs are outside Storybook's initial dependency scan.
         include: [
           '@codegena/oas3-typescript',

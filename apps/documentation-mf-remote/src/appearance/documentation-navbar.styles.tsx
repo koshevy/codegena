@@ -57,6 +57,7 @@ export function getDocumentationNavbarCss(theme: Theme): string {
 
   & .navbar__link {
     ${getSiteNavigationLinkCss(theme)}
+    letter-spacing: normal;
   }
 
   & .navbar__link:hover,

@@ -61,6 +61,12 @@ export const SwipeOverlayStyles = styled('div')(({ theme }) => `
       }
 
       .${swipeOverlayClasses.paper} {
+        /* Match Safari's canvas paint at the top of the document. */
+        background-image: linear-gradient(
+          ${theme.palette.background.default} var(--menu-status-bar-bleed),
+          ${theme.palette.background.paper} calc(var(--menu-status-bar-bleed) + 0.75rem)
+        );
+        background-origin: border-box;
         border-top: var(--menu-status-bar-bleed) solid transparent;
         height: calc(
           100dvh + var(--overlay-toolbar-overhang) + var(--menu-status-bar-bleed)

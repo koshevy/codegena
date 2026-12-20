@@ -3,10 +3,11 @@ import type { Page } from 'mobilewright';
 
 import { attachSafariScreenshot } from './attach-safari-screenshot';
 import {
-  dismissLandingNotices,
+  dismissCookieNotice,
   openFreshSafariLanding,
   scrollToFeatureProgress,
 } from './landing-safari';
+import { captureSafariFrame, sampleSafariChrome } from './safari-native-surface';
 
 test('iPhone Safari stays aligned after closing the navigation menu', async ({
   device,
@@ -15,7 +16,7 @@ test('iPhone Safari stays aligned after closing the navigation menu', async ({
 }, testInfo) => {
   const { page } = await openFreshSafariLanding(device, request);
 
-  await dismissLandingNotices(page, screen);
+  await dismissCookieNotice(page, screen);
   await screen.getByRole('button', { name: 'Open navigation menu' }).tap();
   await page.getByRole('region', { name: 'Navigation overlay' })
     .waitFor({ state: 'visible' });
@@ -88,7 +89,7 @@ test('iPhone Safari opens JSON Schema and CLI peels with one header tap each', a
 }, testInfo) => {
   const { page } = await openFreshSafariLanding(device, request);
 
-  await dismissLandingNotices(page, screen);
+  await dismissCookieNotice(page, screen);
 
   const peels = [
     {
@@ -127,8 +128,26 @@ test('iPhone Safari opens JSON Schema and CLI peels with one header tap each', a
     const drawer = page.getByRole('dialog', { name: dialog });
 
     await expect.poll(() => drawer.isVisible(), { timeout: 4000 }).toBe(true);
-    await attachSafariScreenshot(testInfo, screen, kicker);
-    await screen.getByRole('button', { name: collapse }).tap();
+
+    const close = { name: collapse };
+    const anchor = {
+      native: screen.getByRole('button', close),
+      web: drawer.getByRole('button', close),
+    };
+
+    await expect.poll(() => page.evaluate(() => {
+      const backdrop = document.querySelector('[data-peel-drawer] .MuiBackdrop-root');
+
+      return backdrop ? Number(getComputedStyle(backdrop).opacity) : 0;
+    }), { message: 'The expanded example backdrop finishes entering' }).toBe(1);
+
+    const frame = await captureSafariFrame(page, screen, anchor);
+    const chrome = await sampleSafariChrome(page, frame);
+
+    expect(chrome.topSeam, `${kicker} paints behind the status bar`)
+      .toBeLessThan(14);
+    await testInfo.attach(kicker, { body: frame.body, contentType: 'image/png' });
+    await anchor.native.tap();
     await drawer.waitFor({ state: 'hidden' });
     await toggle.waitFor({ state: 'visible' });
   }

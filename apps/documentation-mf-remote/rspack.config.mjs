@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { merge } from 'webpack-merge';
 
-import { configureGolosFont } from './documentation-font.mjs';
+import { documentationFontFiles } from './documentation-font.mjs';
 import federationConfig from './module-federation.config.js';
 
 const require = createRequire(import.meta.url);
@@ -27,7 +27,6 @@ export function configureDocumentationRspack(config, isServer, siteDir, currentB
   const extension = createDocumentationRspackConfig(siteDir, isServer, currentBundler);
 
   Object.assign(config, merge(config, extension));
-  configureGolosFont(config);
 
   const cache = config.experiments?.cache;
 
@@ -74,6 +73,7 @@ export function createDocumentationRspackConfig(siteDir, isServer, currentBundle
       splitChunks: { cacheGroups: { common: false } },
     },
     plugins: [
+      new currentBundler.instance.CopyRspackPlugin({ patterns: documentationFontFiles }),
       new currentBundler.instance.ProvidePlugin({
         'window.docusaurus': [
           require.resolve('@docusaurus/core/lib/client/docusaurus'),

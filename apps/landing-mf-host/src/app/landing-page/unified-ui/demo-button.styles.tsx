@@ -1,3 +1,4 @@
+import { fontFamilies } from '@codegena/ui-theme';
 import Box from '@mui/material/Box';
 import { alpha, darken, emphasize, styled } from '@mui/material/styles';
 
@@ -28,6 +29,7 @@ export const DemoButtonStyles = styled(Box)(({ theme }) => {
     border: 0;
     border-radius: 0.25rem;
     color: ${unifiedUiTextColor};
+    font-family: ${fontFamilies.roboto};
     font-size: 1.2rem;
     font-weight: 400;
     justify-content: flex-start;

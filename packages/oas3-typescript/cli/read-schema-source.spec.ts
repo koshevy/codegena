@@ -1,5 +1,6 @@
 import {
   getSchemaFileName,
+  getStdinSchemaFileName,
   resolveSchemaLocation,
   stdinSchemaLocation,
 } from './read-schema-source';
@@ -29,5 +30,19 @@ describe('schema locations', () => {
   it('keeps file paths and URLs', () => {
     expect(resolveSchemaLocation('https://example.test/api.json')).toBeInstanceOf(URL);
     expect(resolveSchemaLocation('api.json')).toMatch(/api\.json$/);
+  });
+});
+
+describe('stdin schema format', () => {
+  it.each([
+    ['{"type": "object"}', 'schema.json'],
+    ['\u{FEFF}  [1]', 'schema.json'],
+    ['// comment\n{}', 'schema.json'],
+    ['\n  /* comment */ {}', 'schema.json'],
+    ['title: Account\ntype: object\n', 'schema.yaml'],
+    ['---\nopenapi: 3.1.0\n', 'schema.yaml'],
+    ['# comment\ntype: string\n', 'schema.yaml'],
+  ])('names %p as %s', (text, expected) => {
+    expect(getStdinSchemaFileName(Buffer.from(text))).toBe(expected);
   });
 });

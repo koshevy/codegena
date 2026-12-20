@@ -28,28 +28,29 @@ test('iPhone Safari eases the install command into place as the hero scrolls',
 
       await document.fonts.ready;
 
-      const samples: number[] = [];
-
-      for (const top of [500, 505, 535, 540, 585, 590, 585]) {
+      const sample = async (top: number): Promise<number> => {
         window.scrollTo({ top, behavior: 'instant' });
         await new Promise<void>((resolve) => {
           requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
         });
-        samples.push(
-          command.getBoundingClientRect().top - replacement.getBoundingClientRect().top,
-        );
-      }
 
-      return samples;
+        const replacementTop = replacement.getBoundingClientRect().top;
+
+        return command.getBoundingClientRect().top - replacementTop;
+      };
+
+      return [
+        await sample(500),
+        await sample(505),
+        await sample(535),
+        await sample(540),
+        await sample(585),
+        await sample(590),
+        await sample(585),
+      ] as const;
     });
 
     const [start, entering, middleStart, middleEnd, settling, end, reversing] = positions;
-
-    if (start === undefined || entering === undefined || middleStart === undefined
-      || middleEnd === undefined || settling === undefined || end === undefined
-      || reversing === undefined) {
-      throw new Error('The install motion frames are missing.');
-    }
 
     const middleStep = middleStart - middleEnd;
 
@@ -71,7 +72,6 @@ test('iPhone Safari shows the closing hero headline as the next section enters',
 
   await startPage.evaluate(() => {
     localStorage.setItem('codegena:cookie-consent', 'disableAnalytics');
-    sessionStorage.setItem('codegena:under-construction', 'acknowledged');
   });
   await startPage.reload();
 

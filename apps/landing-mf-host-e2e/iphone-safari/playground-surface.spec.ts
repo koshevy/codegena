@@ -36,7 +36,7 @@ test('Safari paints Playground and its menu behind the browser bars', async ({
   request,
   screen,
 }, info) => {
-  const page = await openReturningSafariLanding(device, request);
+  const page = await openReturningSafariLanding(device, request, 'light');
   const layout = page.getByRole('main', { name: 'Specification playground' });
 
   await scrollToFeatureProgress(page, 16 / 17);

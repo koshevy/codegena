@@ -1,5 +1,8 @@
-# `@codegena/notification-ui-notistack`
+# @codegena/notification-ui-notistack
 
-Local UI notification transport for `@codegena/notification-ui-core`, implemented with Notistack. `NotistackNotificationProvider` renders Codegena-themed messages, stacks visible notifications, and groups overflow into an expandable summary.
+The on-screen notifications of Codegena UI. This package displays messages from
+[`@codegena/notification-ui-core`](../notification-ui-core/README.md) as
+Codegena-themed notifications built with Notistack.
 
-Mount it inside an MUI `ThemeProvider`, then call the shared `useNotification()` facade from descendants. The provider accepts `maxVisible` to set the stack capacity (default 4).
+To learn more about Codegena, see the
+[documentation](https://codegena.dev/docs).

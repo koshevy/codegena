@@ -1,7 +1,7 @@
 import { getStoryUrl } from '@codegena/util-e2e';
 import { expect, type Page } from '@playwright/test';
 
-export const gitHubFileCount = 5267;
+export const gitHubFileCount = 5257;
 
 export const gitHubStoryUrl = getStoryUrl(
   'codegena-playground--git-hub-rest-api-with-persistence',

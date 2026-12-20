@@ -8,30 +8,17 @@ import {
 } from './generated-type-download';
 import { gitHubFileCount, gitHubStoryUrl } from './github-story';
 
-const readOnlyModels = [
-  'CodeScanningAlert',
-  'CodeScanningAnalysisDeletion',
-  'CodeScanningAnalysis',
-  'CodeScanningAutofix',
-  'CodeScanningSarifsReceipt',
-  'CodeScanningSarifsStatus',
-  'DependabotAlert',
-  'GlobalAdvisory',
-  'RepositoryAdvisory',
-  'SecretScanningAlertWithMetadata',
-];
-
 const alertResponseReferences = {
   'code-scanning/get-alert/response-code-scanning-get-alert.ts': [
     'BasicError',
     'BasicError',
-    'CodeScanningAlertReadOnly',
+    'CodeScanningAlert',
   ],
   'code-scanning/update-alert/response-code-scanning-update-alert.ts': [
     'BasicError',
     'BasicError',
     'BasicError',
-    'CodeScanningAlertReadOnly',
+    'CodeScanningAlert',
     'ScimError',
   ],
 };
@@ -53,12 +40,12 @@ test('opens the GitHub REST API after conversion', async ({ page }, testInfo) =>
   await test.step('compiles the download and checks for duplicate types', async () => {
     const output = testInfo.outputPath('generated');
     const program = await compileGeneratedDownload(page, output);
-    const projections = getOmitProjections(program, 3990);
+    const projections = getOmitProjections(program, 3980);
 
     expect(program.getRootFileNames()).toHaveLength(gitHubFileCount);
 
-    expect(projections.map(({ base, name }) => ({ base, name })))
-      .toEqual(readOnlyModels.map((base) => ({ base, name: `${base}ReadOnly` })));
+    // GitHub request bodies only reuse models without readOnly fields.
+    expect(projections).toEqual([]);
 
     Object.entries(alertResponseReferences).forEach(([file, references]) => {
       expect(getImportedTypeReferences(program, join(output, file)), file)
