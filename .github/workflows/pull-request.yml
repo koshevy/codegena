@@ -138,9 +138,11 @@ jobs:
           profile=apps/landing-mf-host-ssr/.env.local
           caddy_version="$(sed -n 's/^CADDY_VERSION=//p' "$profile")"
           : "${caddy_version:?Set CADDY_VERSION in the local SSR profile}"
-          docker run --rm -i --env-file "$profile" --entrypoint caddy "caddy:$caddy_version-alpine" \
-            validate --config - --adapter caddyfile \
-            < apps/landing-mf-host-ssr/Caddyfile
+          # The stock Caddy binary lacks the cache module used by Landing.
+          image="$(docker build --quiet --target caddy --build-arg "CADDY_VERSION=$caddy_version" \
+            --file apps/landing-mf-host-ssr/Dockerfile .)"
+          docker run --rm --network none --env-file "$profile" --entrypoint caddy "$image" \
+            validate --config /etc/caddy/Caddyfile --adapter caddyfile
       - name: Scan landing SSR IaC with Trivy
         if: ${{ !cancelled() && steps.source.outcome == 'success' }}
         run: |

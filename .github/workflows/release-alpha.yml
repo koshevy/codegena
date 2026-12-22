@@ -111,8 +111,7 @@ jobs:
           RELEASE_VERSION: ${{ steps.prepare.outputs.version }}
         run: git push --atomic origin "HEAD:$GITHUB_REF" "refs/tags/v$RELEASE_VERSION"
       - name: Resolve UAT registry
-        if: &deploy-uat >-
-          ${{ github.ref == 'refs/heads/master' && (!env.ACT || env.UAT_DEPLOY == 'true') }}
+        if: &deploy-uat ${{ !env.ACT || env.UAT_DEPLOY == 'true' }}
         id: registry
         env: &uat-compose-environment
           CADDY_IP_ADDRESS: ${{ secrets.UAT_IP_ADDRESS }}

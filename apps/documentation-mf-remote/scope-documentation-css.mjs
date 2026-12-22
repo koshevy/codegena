@@ -26,6 +26,8 @@ function scopeDocumentRule(rule) {
 // The roadmap uses local fonts. SVAR's CDN faces would trigger requests
 // outside the site's font policy even though the theme supplies its own fonts.
 function removeSvarCdnFonts(root) {
+  const svarFontSource = /(?:^|,)\s*url\(\s*["']?https:\/\/cdn\.svar\.dev\/fonts\//i;
+
   root.walkAtRules('font-face', (rule) => {
     const file = rule.source?.input.file ?? '';
     const isSvarStylesheet = /[/\\]node_modules[/\\]@svar-ui[/\\]/.test(file);
@@ -37,7 +39,7 @@ function removeSvarCdnFonts(root) {
     const usesCdn = rule.nodes?.some((node) => (
       node.type === 'decl'
       && node.prop === 'src'
-      && node.value.includes('https://cdn.svar.dev/fonts/')
+      && svarFontSource.test(node.value)
     ));
 
     if (usesCdn) {

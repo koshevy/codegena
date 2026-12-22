@@ -65,7 +65,7 @@
   },
   "dependencies": {
     "@hono/service-worker": "^1.0.1",
-    "hono": "^4.13.18"
+    "hono": "^4.13.26"
   },
   "devDependencies": {
     "@codegena/infr-nx": "4.0.0-alpha.4.0",
