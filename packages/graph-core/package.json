@@ -1,6 +1,6 @@
 {
   "name": "@codegena/graph-core",
-  "version": "3.0.0",
+  "version": "4.0.0-alpha.4.0",
   "engines": {
     "node": ">=22",
     "npm": ">=11"
@@ -27,10 +27,10 @@
     }
   },
   "dependencies": {
-    "@codegena/oas3-core": "*"
+    "@codegena/oas3-core": "4.0.0-alpha.4.0"
   },
   "devDependencies": {
-    "@codegena/infr-nx": "*",
+    "@codegena/infr-nx": "4.0.0-alpha.4.0",
     "@nx/jest": "23.3.2",
     "@swc/core": "1.15.8",
     "@swc/jest": "~0.2.38",

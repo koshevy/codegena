@@ -1,6 +1,6 @@
 {
   "name": "@codegena/audit-ci",
-  "version": "3.0.0",
+  "version": "4.0.0-alpha.4.0",
   "description": "Zero-dependency npm audit CLI with expiring CWE and GHSA exceptions.",
   "type": "module",
   "main": "./src/index.mjs",
@@ -43,7 +43,7 @@
     }
   },
   "devDependencies": {
-    "@codegena/infr-nx": "*",
+    "@codegena/infr-nx": "4.0.0-alpha.4.0",
     "eslint": "^10.13.0",
     "nx": "23.3.2"
   },

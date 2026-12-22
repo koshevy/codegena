@@ -1,6 +1,6 @@
 {
   "name": "@codegena/notification-ui-notistack",
-  "version": "3.0.0",
+  "version": "4.0.0-alpha.4.0",
   "engines": {
     "node": ">=22",
     "npm": ">=11"
@@ -34,12 +34,12 @@
     }
   },
   "dependencies": {
-    "@codegena/notification-ui-core": "*",
-    "@codegena/ui-unified": "^3.0.0"
+    "@codegena/notification-ui-core": "4.0.0-alpha.4.0",
+    "@codegena/ui-unified": "^4.0.0-alpha.4.0"
   },
   "devDependencies": {
-    "@codegena/infr-nx": "*",
-    "@codegena/ui-theme": "*",
+    "@codegena/infr-nx": "4.0.0-alpha.4.0",
+    "@codegena/ui-theme": "4.0.0-alpha.4.0",
     "@faker-js/faker": "^10.6.0",
     "@nx/jest": "23.3.2",
     "@nx/react": "23.3.2",

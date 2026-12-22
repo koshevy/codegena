@@ -1,6 +1,6 @@
 {
   "name": "@codegena/infr-nx",
-  "version": "3.0.0",
+  "version": "4.0.0-alpha.4.0",
   "engines": {
     "node": ">=22",
     "npm": ">=11"
