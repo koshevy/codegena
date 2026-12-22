@@ -44,6 +44,7 @@ export function createAppRouter({
   const route = createApplicationRoute({
     appBuildId,
     extrasGroups,
+    hasStaticDocs: !!initialLanding,
     underConstructionDisclamerText,
     warmAfterPaintedGroups,
   }, [

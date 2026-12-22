@@ -347,6 +347,10 @@ Docker Compose.
   and explicit IDs. Skip links outside the Markdown directory. Follow links
   starting at `llms.txt` and report the paths of any unreachable Markdown pages,
   including groups that link only to one another.
+- **SSR-21.** Open Landing and follow the Docs link in the header or mobile menu.
+  Verify Docs opens as a separate document. Use browser Back once and check that
+  the original Landing page returns at `/` with the heading in view and no Docs
+  loading screen. Open the theme menu to confirm the page responds to clicks.
 
 ## Quality metrics
 

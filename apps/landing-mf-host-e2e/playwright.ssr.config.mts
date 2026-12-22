@@ -15,6 +15,7 @@ export default defineConfig({
     launchOptions: {
       ...landingConfig.use?.launchOptions,
       args: ['--ignore-certificate-errors'],
+      ignoreDefaultArgs: ['--disable-back-forward-cache'],
     },
   },
 });

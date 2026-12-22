@@ -753,6 +753,33 @@ test('hydrates the landing heading and opens static Docs', async ({
   }
 });
 
+test('returns to Landing from Docs with browser Back', async ({ isMobile, page }) => {
+  const heading = page.getByRole('heading', { level: 1, name: welcomeHeading });
+
+  await page.goto('/');
+  await expect(heading).toBeVisible();
+  await expect(page.getByRole('group', { name: 'Feature illustration' })).toBeAttached();
+
+  const landingStart = await page.evaluate(() => performance.timeOrigin);
+  const navigation = await revealLandingNavigation(page, isMobile);
+
+  await navigation.getByRole('link', { name: 'Docs', exact: true }).click();
+  await expect(page).toHaveURL('/docs/');
+  await expect(page.getByRole('heading', { level: 1, name: 'Codegena Documentation' }))
+    .toBeVisible();
+  expect(await page.evaluate(() => performance.timeOrigin)).not.toBe(landingStart);
+
+  await page.goBack({ waitUntil: 'commit' });
+  await expect(page).toHaveURL('/');
+
+  // A fresh document would discard the pending navigation and hide the regression.
+  expect(await page.evaluate(() => performance.timeOrigin)).toBe(landingStart);
+  await expect(page.getByRole('status', { name: 'Loading documentation' })).toBeHidden();
+  await expect(heading).toBeInViewport();
+  await page.getByRole('button', { name: /^Theme:/ }).click();
+  await expect(page.getByRole('menuitemradio', { name: 'Light' })).toBeVisible();
+});
+
 test('keeps the server-rendered page when the feature bundle fails', async ({
   isMobile,
   page,

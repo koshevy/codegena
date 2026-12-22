@@ -25,7 +25,6 @@ import {
   scrollRestorationStorageKey,
 } from './landing-scroll-position';
 import { NavigationCancelStyles, NavigationPending } from './navigation-pending.styles';
-import { RouteLoading } from './route-loading';
 import { useCancelNavigation } from './use-cancel-navigation';
 import type { LandingPageOutletContext } from '../landing-page';
 import { getPlaygroundLabel } from '../playground-examples';
@@ -35,6 +34,7 @@ export interface ApplicationLayoutProps extends BundleWarmupGroups<
   'landingCompletelyLoaded'
 > {
   appBuildId: string;
+  hasStaticDocs?: boolean;
   underConstructionDisclamerText?: string;
 }
 
@@ -77,6 +77,7 @@ function getNavigationWarmupGroups(
 
 export function ApplicationLayout({
   appBuildId,
+  hasStaticDocs = false,
   warmAfterPaintedGroups,
   extrasGroups,
   underConstructionDisclamerText,
@@ -119,38 +120,31 @@ export function ApplicationLayout({
     appBuildId,
     cookieNoticeRef,
     hasPainted,
+    hasStaticDocs,
     haveLandingFeaturesLoaded,
     onLandingFeaturesReady: handleLandingFeaturesReady,
   };
 
-  const isLoading = navigation.state === 'loading';
   const pathname = navigation.location?.pathname ?? '';
-  const isPlayground = pathname.startsWith('/playground');
-  const match = matchPath('/playground/:specUrl', pathname);
-  const label = isPlayground ? getPlaygroundLabel(match?.params['specUrl']) : undefined;
+  const playground = matchPath('/playground/:specUrl?', pathname);
+  const isLoadingPlayground = navigation.state === 'loading' && playground !== null;
 
   useLayoutEffect(setPreloadingStateOff, []);
 
-  const renderedCancel = isPlayground && (
-    <NavigationCancelStyles onClick={handleCancel}>
-      Cancel conversion
-    </NavigationCancelStyles>
-  );
-
-  const renderedPendingPage = isPlayground
-    ? <PlaygroundConvertingPlaceholder />
-    : <RouteLoading label="Loading documentation" />;
-
-  const renderedLoading = isLoading && (
+  const renderedLoading = isLoadingPlayground && (
     <NavigationPending
-      aria-label={label}
-      data-playground-pending={isPlayground || undefined}
-      data-playground-surface={isPlayground || undefined}
-      ref={isPlayground ? placePendingSurface : undefined}
-      role={isPlayground ? 'dialog' : undefined}
+      aria-label={getPlaygroundLabel(playground.params['specUrl'])}
+      data-playground-pending
+      data-playground-surface
+      ref={placePendingSurface}
+      role="dialog"
     >
-      <Suspense fallback={null}>{renderedPendingPage}</Suspense>
-      {renderedCancel}
+      <Suspense fallback={null}>
+        <PlaygroundConvertingPlaceholder />
+      </Suspense>
+      <NavigationCancelStyles onClick={handleCancel}>
+        Cancel conversion
+      </NavigationCancelStyles>
     </NavigationPending>
   );
 

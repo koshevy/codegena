@@ -8,6 +8,7 @@ export interface LandingPageOutletContext {
   appBuildId: string;
   cookieNoticeRef: RefObject<HTMLDivElement | null>;
   hasPainted: boolean;
+  hasStaticDocs: boolean;
   haveLandingFeaturesLoaded: boolean;
   onLandingFeaturesReady: () => void;
 }

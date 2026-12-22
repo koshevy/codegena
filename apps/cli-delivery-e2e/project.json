@@ -33,10 +33,6 @@
         "runInBand": true
       }
     },
-    "test": {
-      "cache": false,
-      "dependsOn": ["docker-compose-build"]
-    },
     "typecheck": {
       "executor": "nx:run-commands",
       "options": {

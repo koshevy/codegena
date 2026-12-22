@@ -53,7 +53,7 @@ services:
         condition: service_healthy
     environment:
       CI: ${CI:-}
-      LANDING_E2E_CHROMIUM: /usr/bin/chromium-headless-shell
+      LANDING_E2E_CHROMIUM: /usr/bin/chromium
     volumes:
       - type: bind
         source: ../../dist/apps/documentation-mf-remote/hosted/assets/md
