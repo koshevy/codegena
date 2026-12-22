@@ -184,7 +184,10 @@
       "tag:pure:publishable",
       "tag:server:publishable",
       "tag:ui:publishable",
-      "@codegena/infr-nx"
+      "@codegena/infr-nx",
+      "documentation-mf-remote",
+      "landing-mf-host",
+      "playground-mf-remote"
     ],
     "projectsRelationship": "fixed",
     "releaseTag": {
@@ -194,6 +197,7 @@
       "automaticFromRef": true
     },
     "git": {
+      "commitMessage": "chore(release): publish {version} [skip ci]",
       "push": false
     },
     "version": {
@@ -202,7 +206,7 @@
       "preserveMatchingDependencyRanges": false,
       "updateDependents": "never",
       "versionActionsOptions": {
-        "skipLockFileUpdate": true
+        "installIgnoreScripts": true
       }
     }
   }

@@ -6,6 +6,7 @@ Turn your OpenAPI 3 and JSON Schema specs into TypeScript code you'd actually
 want to read.
 
 <p align="center">
+  <a href="https://codegena.dev"><b>🌐 Site</b></a> •
   <a href="https://codegena.dev/docs"><b>📘 Documentation</b></a> •
   <a href="https://codegena.dev/docs/overview/comparisons"><b>⚖️ Comparisons</b></a> •
   <a href="https://codegena.dev/docs/roadmap-and-status"><b>🗺️ Roadmap and status</b></a> •

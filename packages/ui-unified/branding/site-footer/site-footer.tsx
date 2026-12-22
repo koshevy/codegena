@@ -1,3 +1,4 @@
+import corePackage from '@codegena/oas3-core/package.json';
 import type { ReactElement } from 'react';
 
 import { SiteFooterColumn } from './site-footer-column';
@@ -47,7 +48,7 @@ export function SiteFooter({
       >
         <div className={footerClasses.brand}>
           {renderedBrand}
-          <p>Alexander Koshevoy, 2026</p>
+          <p>Core version: {corePackage.version}</p>
         </div>
         {renderedColumns}
         {trailing}

@@ -314,17 +314,6 @@ jobs:
         id: source
         with:
           persist-credentials: false
-      - name: Check the Mac's iPhone 17 simulator
-        env:
-          MOBILECLI_RPC_URL: http://host.docker.internal:12000/rpc
-        run: |
-          bridge=apps/landing-mf-host-e2e/iphone-safari/remote-mobilecli.mts
-          device="$(node "$bridge" devices | jq -er '
-            first(.data.devices[] | select(.name == "iPhone 17" and .type == "simulator" and .state == "online") | .id)
-            // error("Boot the iPhone 17 simulator on the runner Mac")
-          ')"
-          node "$bridge" agent status --device "$device"
-          xcrun simctl ui "$device" appearance light
       - *install-dependencies
       - name: Run iPhone Safari E2E
         id: safari

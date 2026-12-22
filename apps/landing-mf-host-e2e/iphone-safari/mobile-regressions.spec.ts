@@ -431,7 +431,19 @@ test('Pet store conversion from Unified UI fills behind both Safari bars', async
 }, info) => {
   const page = await openReturningSafariLanding(device, request);
 
+  // Safari can defer Web Inspector calls while the native swipe is coasting.
+  // This heading moves with the document, unlike the sticky hero controls.
+  const heading = screen.getByRole('text', { name: /^Complexity management$/ });
+  const { y: initialTop } = await heading.boundingBox();
+
   await screen.swipe('up', { distance: 190, startX: 28, startY: 490 });
+  await expect.poll(async () => {
+    const { y: top } = await heading.boundingBox();
+    const { y: nextTop } = await heading.boundingBox();
+
+    return top < initialTop && nextTop === top;
+  }).toBe(true);
+
   await scrollToFeatureProgress(page, 16.9 / 17);
   await page.evaluate(() => {
     const fetchResource = window.fetch.bind(window);

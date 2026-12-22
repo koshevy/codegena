@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - master
+      - codegena-4.x
   workflow_dispatch:
 permissions:
   contents: read
@@ -12,7 +13,11 @@ defaults:
 jobs:
   alpha-release:
     name: Alpha release
-    if: github.ref == 'refs/heads/master'
+    if: >-
+      github.event.deleted != true &&
+      (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/codegena-4.x')
+    permissions:
+      contents: write
     concurrency:
       group: release-alpha-uat
       cancel-in-progress: false
@@ -22,7 +27,6 @@ jobs:
         name: Checkout
         with:
           fetch-depth: 0
-          persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         name: Setup node
         if: ${{ !env.ACT }}
@@ -41,8 +45,10 @@ jobs:
         run: |
           base=$(git rev-parse HEAD)
           npm exec -- nx run @codegena/source:apply-dependency-patches
-          npm exec -- nx release --preid "alpha.${GITHUB_RUN_NUMBER}" --skip-publish
-          if [[ "$(git rev-parse HEAD)" != "$base" ]]; then
+          npm exec --yes --package="$(node -p 'require("./package.json").packageManager')" -- \
+            nx release --preid "alpha.${GITHUB_RUN_NUMBER}" --skip-publish
+          # Nx can refresh the lockfile without creating a release tag.
+          if ! git diff --quiet "$base" HEAD -- ':(glob)packages/*/package.json'; then
             tag=$(git describe --exact-match --tags --match 'v*-alpha.*' HEAD)
             echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
           fi
@@ -99,8 +105,14 @@ jobs:
             fi
             npm stage publish "./$directory" --registry "$NPM_REGISTRY" --tag "$dist_tag" --access public --ignore-scripts
           done
+      - name: Push release commit and tag
+        if: ${{ !env.ACT && steps.prepare.outputs.version != '' }}
+        env:
+          RELEASE_VERSION: ${{ steps.prepare.outputs.version }}
+        run: git push --atomic origin "HEAD:$GITHUB_REF" "refs/tags/v$RELEASE_VERSION"
       - name: Resolve UAT registry
-        if: &deploy-uat ${{ !env.ACT || env.UAT_DEPLOY == 'true' }}
+        if: &deploy-uat >-
+          ${{ github.ref == 'refs/heads/master' && (!env.ACT || env.UAT_DEPLOY == 'true') }}
         id: registry
         env: &uat-compose-environment
           CADDY_IP_ADDRESS: ${{ secrets.UAT_IP_ADDRESS }}

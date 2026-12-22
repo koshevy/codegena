@@ -150,6 +150,7 @@
   },
   "devDependencies": {
     "@codegena/infr-nx": "*",
+    "@codegena/oas3-core": "*",
     "@codegena/ui-theme": "*",
     "@faker-js/faker": "^10.6.0",
     "@nx/react": "23.3.2",

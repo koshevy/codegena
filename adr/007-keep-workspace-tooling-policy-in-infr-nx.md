@@ -38,11 +38,15 @@ It owns shared development and packaging policy.
   `BREAKING CHANGE` in `ff91939`, produce the first 4.x alpha. When a shared
   release tag is available, Nx uses it as the baseline.
   - The [alpha workflow](../.github/workflows/release-alpha.yml) runs
-    Nx with the workflow run number in the alpha identifier. Fresh checkouts
-    can stage distinct versions while keeping the release commit and tag
-    local to each run. To preview locally, use
+    Nx with the workflow run number in the alpha identifier. After npm staging
+    succeeds, it pushes the release commit and its tag together to the triggering
+    branch (`master` or `codegena-4.x`). The commit message ends in `[skip ci]`.
+    Local runs keep the commit and tag local. To preview a release, use
     `npm exec -- nx release --preid alpha --skip-publish --dry-run`.
-  - The release configuration skips lockfile updates in the generated alpha commit.
+  - The private Landing, Docs and Playground apps share the release version
+    so their peer dependencies resolve to the local prerelease. Nx updates
+    the lockfile with the workspace’s pinned npm. Only public packages under
+    `packages/` are staged.
 - **🐳 Docker Compose** runs from the owning project directory via
   [`@codegena/infr-docker-compose`](../packages/infr-docker-compose/README.md).
   Projects own their Compose files, environment profiles, and Nx build dependencies.

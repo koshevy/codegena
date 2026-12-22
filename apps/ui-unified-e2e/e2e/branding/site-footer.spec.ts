@@ -1,3 +1,4 @@
+import corePackage from '@codegena/oas3-core/package.json';
 import { getStoryUrl } from '@codegena/util-e2e';
 import { expect, test } from '@playwright/test';
 
@@ -14,7 +15,8 @@ import { expect, test } from '@playwright/test';
       name: 'Security',
       exact: true,
     })).toBeVisible();
-    await expect(footer.getByText('Alexander Koshevoy, 2026')).toBeVisible();
+    await expect(footer.getByRole('paragraph'))
+      .toHaveText(`Core version: ${corePackage.version}`);
   });
 });
 

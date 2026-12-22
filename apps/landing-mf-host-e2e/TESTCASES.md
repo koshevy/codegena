@@ -80,7 +80,7 @@
 | ✅ Implemented | 🟡 P1 | 02.07 — Open the sandwich menu in each of the six feature chapters. Each chapter stays in view and in place as the overlay slides in. |
 | ✅ Implemented | 🟡 P1 | 03.00 — Scroll from the playground to ideology and back; the playground recedes like a bottom peel, ideology contours zoom in on return, and the full-size Unified UI section remains visible before IDE Plugins returns. |
 | ✅ Implemented | 🟡 P1 | 03.01 — Scroll through the final ideology section and read the complexity-management introduction and five numbered principles. |
-| ✅ Implemented | 🟡 P1 | 03.02 — Reach the page footer. Check the wordmark, attribution, five link groups and the X, GitHub and LinkedIn destinations. Check its image. |
+| ✅ Implemented | 🟡 P1 | 03.02 — Reach the page footer. Check the wordmark, core package version, five link groups and the X, GitHub and LinkedIn destinations. Check its image. |
 | ✅ Implemented | 🟡 P1 | 03.04 — Open the menu over Ideology and the footer. Their content stays visible and still until the overlay covers it. |
 | ✅ Implemented | 🟡 P1 | 01.11 — Open the header theme menu without moving the header or changing the page width; the document scrollbar overlays content. |
 | ✅ Implemented | 🔴 P0 | 02.06 — Open Playground's sandwich menu, confirm the shared wordmark and selected, disabled current example, switch examples, dismiss with Escape, and return to landing. Host and Playground share the saved theme. On desktop, check the Comparisons link to the docs. |
@@ -444,8 +444,10 @@ TypeScript panel. **Show source** and **Hide source** each resize the warning
 card in one step. In light mode, typing **Eve** keeps the search input and
 results above the native keyboard. The light Playground menu keeps its footer
 above the address bar and returns the wordmark to the status bar when closed.
-The **Simplest pet store** conversion from Unified UI has continuous
-background behind both browser bars.
+
+Swipe up on the landing page and wait for it to stop scrolling. Scroll to
+**Unified UI**, tap **Simplest pet store** and check that the conversion
+background extends behind both Safari bars.
 
 **TypeScript file card scrolling** opens 1Password from the hero, then switches
 to GitHub from the menu for the GitHub case. Wait for the requested example’s
@@ -573,9 +575,9 @@ search cases check the translucent panel and its join with the search field
 on opening and while typing with the full iOS keyboard. The landing search
 case also checks the magnifier's position during a native press.
 
-Prepare the Mac's simulator and start the bridge as described in the
-[runner guide](../../runners/README.md#iphone-safari-on-the-mac-runner).
-Run the suite locally from another terminal:
+Follow the [runner guide](../../runners/README.md#iphone-safari-on-the-mac-runner)
+to set up the simulator and MobileCLI LaunchAgent once. When the runner is idle,
+use the same bridge for a local run.
 
 ```sh
 npm exec -- nx run landing-mf-host-e2e:e2e-iphone-safari

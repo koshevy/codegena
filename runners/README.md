@@ -52,8 +52,17 @@ docker compose -f runners/docker-compose.yml stop pull-request-runner
 
 ### iPhone Safari on the Mac runner
 
-Start Docker Desktop on the Mac that runs `pull-request-runner`. From the repository
-root, start the bridge and leave it running while the runner accepts jobs:
+Mobilewright selects the iPhone 17 simulator and verifies the installed agent.
+A per-user LaunchAgent on the Mac boots the simulator, selects light mode and
+runs the HTTP bridge on `127.0.0.1:12000`. Keep that user logged in and Docker
+Desktop running. Local and CI runs share the bridge, so run one Safari suite at a time
+and leave the bridge running after tests. Keep only the configured iPhone 17
+simulator online and disconnect personal devices first.
+
+#### Prepare the simulator once
+
+Install Xcode and an iPhone 17 simulator. From the repository root on the Mac,
+run these commands in the same terminal after installing project dependencies.
 
 ```bash
 device_id="$(xcrun simctl list devices available --json | jq -er '
@@ -63,16 +72,55 @@ device_id="$(xcrun simctl list devices available --json | jq -er '
   xcrun simctl bootstatus "$device_id" -b &&
   defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool NO &&
   xcrun simctl spawn "$device_id" defaults write com.apple.keyboard.preferences AutomaticMinimizationEnabled -bool NO &&
-  npm exec -- mobilecli agent install --device "$device_id" &&
-  npm exec -- mobilecli server start --listen 127.0.0.1:12000
+  npm exec -- mobilecli agent install --device "$device_id"
 ```
 
-GitHub schedules the Safari job on the registered Linux Docker runner. Its
-test container connects to the bridge at `host.docker.internal:12000`, and
-Safari on the simulator opens the landing server on the Mac's loopback port.
-The job copies screenshots, native recordings, and the HTML report from the
-test container before removing its stack. Use the simulator with personal
-devices disconnected from the bridge, and run one Safari suite at a time.
+#### Install the LaunchAgent
+
+Stop any manually started MobileCLI server before installing the agent so
+port 12000 is free. Copy the workspace's MobileCLI binary outside the checkout
+so `npm ci` cannot remove it. On Intel Macs, replace `arm64` with `amd64`.
+
+```bash
+(
+  set -eo pipefail
+  umask 077
+  label=dev.codegena.mobilecli
+  plist="$HOME/Library/LaunchAgents/$label.plist"
+  support="$HOME/Library/Application Support/Codegena"
+  binary=mobilecli-darwin-arm64
+  test -n "$device_id"
+  mkdir -p "$support" "$HOME/Library/LaunchAgents"
+  install -m 700 "node_modules/@mobilenext/$binary/$binary" "$support/mobilecli"
+
+  start='/usr/bin/xcrun simctl bootstatus "$1" -b
+/usr/bin/xcrun simctl ui "$1" appearance light
+exec "$2" server start --listen 127.0.0.1:12000'
+
+  jq -n --arg label "$label" --arg start "$start" \
+    --arg device "$device_id" --arg binary "$support/mobilecli" '{
+      Label: $label,
+      ProgramArguments: ["/bin/sh", "-ec", $start, $label, $device, $binary],
+      KeepAlive: true,
+      ThrottleInterval: 15,
+      LimitLoadToSessionType: "Aqua"
+    }' | plutil -convert xml1 -o "$plist" -
+  launchctl bootstrap "gui/$(id -u)" "$plist"
+)
+```
+
+Check the service with `launchctl print "gui/$(id -u)/dev.codegena.mobilecli"`.
+Verify the connection with the
+[Safari tests](../apps/landing-mf-host-e2e/TESTCASES.md#iphone-safari).
+
+If the simulator shuts down or its appearance changes, wait for the runner to
+be idle and run `launchctl kickstart -k "gui/$(id -u)/dev.codegena.mobilecli"`.
+If you replace the simulator or upgrade MobileCLI, unload the agent with
+`launchctl bootout "gui/$(id -u)/dev.codegena.mobilecli"` and repeat the setup.
+
+The test container connects to `host.docker.internal:12000`. Safari opens the
+landing server on the Mac's loopback port. The workflow collects screenshots,
+native recordings and the HTML report before removing the test stack.
 
 ### Upgrade an existing runner from the root-based image
 

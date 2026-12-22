@@ -199,7 +199,8 @@ test('03.02 — the footer groups documentation and project links', async ({ pag
   await expect(links.getByRole('link', { name: 'LinkedIn', exact: true }))
     .toHaveAttribute('href', 'https://www.linkedin.com/in/koshevy/');
   await expect(links.getByRole('link')).toHaveCount(3);
-  await expect(footer.getByText('Alexander Koshevoy, 2026')).toBeVisible();
+  await expect(footer.getByRole('paragraph'))
+    .toHaveText(/^Core version: \d+\.\d+\.\d+/);
   await expect(footer.getByRole('link', { name: 'koshevy@gmail.com' })).toHaveCount(0);
 
   await page.evaluate(() => document.fonts.ready);
