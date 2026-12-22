@@ -31,8 +31,8 @@ export function isPropertyOmitted(
 export function getOmittedPropertyNames(
   node: ObjectDeclaration,
   mode: PropertyWrappingLogic,
+  properties = collectStructureProperties([node]),
 ): string[] {
-  const properties = collectStructureProperties([node]);
   const names: string[] = [];
 
   for (const [name, property] of properties) {

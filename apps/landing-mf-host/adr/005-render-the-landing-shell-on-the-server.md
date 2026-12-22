@@ -35,13 +35,17 @@ JavaScript.
   A failed download leaves the server-rendered chapters and links usable.
 - **Serve from one origin.** Hono serves the Rspack assets, the Service Worker,
   and the federated bundles. It redirects `/docs` to `/docs/` and serves
-  generated documentation pages and assets there. Missing articles return 404.
-  Playground requests receive the browser entry document and use the client router.
+  generated documentation pages and assets there. The hosted Docs build supplies
+  Hono with the old article paths and index filenames to redirect permanently.
+  Standalone Docs retains browser redirects. Missing articles return 404.
+  The `/playground` entry includes a readable guide before JavaScript runs.
+  The client router still opens the default example. Direct session requests
+  receive the app shell with `X-Robots-Tag: noindex`.
   The [local Caddy stack](../../landing-mf-host-ssr/README.md) terminates HTTPS
   and HTTP/3 on port 443. Browsers revalidate HTML with Caddy and can reuse
   content-hashed files for one year.
 - **Separate the artifacts.** Deploy `landing-mf-host`, `landing-mf-host-renderer`,
-  `landing-mf-host-ssr`, and `documentation-mf-remote-hosted` under the same
+  `landing-mf-host-ssr`, and `documentation-mf-remote/hosted` under the same
   output directory. Nx builds the browser, renderer, and Docs artifacts as
   dependencies of the Node app.
 

@@ -8,7 +8,8 @@ import {
 
 import type { ApplicationLayoutProps } from './application-layout';
 import { createApplicationRoute } from './application-route';
-import { createHomeRoute, homeRouteId } from './home-route';
+import { createHomeRoute } from './home-route';
+import { hasSavedScrollPositions } from './landing-scroll-position';
 import { RouteError } from './route-error';
 import type { LoadDocumentationRemote } from '../documentation';
 import { defaultPlaygroundPath } from '../playground-examples';
@@ -21,7 +22,6 @@ function redirectToPlayground({ request }: LoaderFunctionArgs): Response {
 }
 
 interface CreateAppRouterOptions extends ApplicationLayoutProps {
-  appBuildId: string;
   shouldCheckStaticDocs: boolean;
   initialLanding?: ReactElement;
   loadDocumentation: LoadDocumentationRemote;
@@ -42,11 +42,12 @@ export function createAppRouter({
   warmAfterPaintedGroups,
 }: CreateAppRouterOptions): ReturnType<typeof createBrowserRouter> {
   const route = createApplicationRoute({
+    appBuildId,
     extrasGroups,
     underConstructionDisclamerText,
     warmAfterPaintedGroups,
   }, [
-    createHomeRoute(appBuildId, initialLanding),
+    createHomeRoute(initialLanding),
     {
       path: '/docs/*',
       lazy: async () => {
@@ -88,16 +89,17 @@ export function createAppRouter({
     },
   ]);
 
-  const hydrationData = initialLanding
-    ? { loaderData: { [homeRouteId]: appBuildId } }
-    : undefined;
+  // React Router skips its initial scroll when given hydration data. Preserve
+  // native fragment navigation and any reading started before hydration.
+  const shouldHydrateInPlace = !!initialLanding
+    && (window.location.hash !== '' || !hasSavedScrollPositions());
+
+  const options = shouldHydrateInPlace ? { hydrationData: {} } : undefined;
 
   return createBrowserRouter([{
     ...route,
     errorElement: createElement(RouteError),
     // The HTML stylesheet owns loading feedback until this layout can mount.
     HydrateFallback: (): null => null,
-  }], {
-    hydrationData,
-  });
+  }], options);
 }

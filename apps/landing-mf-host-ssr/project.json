@@ -79,7 +79,7 @@
       "dependsOn": [
         "landing-mf-host:rspack:build",
         "landing-mf-host:build-renderer",
-        "documentation-mf-remote:build-hosted"
+        "documentation-mf-remote:build-md"
       ]
     },
     "serve": {

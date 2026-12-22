@@ -26,6 +26,10 @@ apps/landing-mf-host-e2e/iphone-safari/screenshots/
 !packages/infr-nx/package.json
 !packages/infr-docker-compose/
 !packages/infr-docker-compose/package.json
+!packages/ui-theme/
+!packages/ui-theme/package.json
+!packages/ui-theme/theme-mode/
+!packages/ui-theme/theme-mode/**
 !packages/util-e2e/
 !packages/util-e2e/package.json
 !packages/util-e2e/src/

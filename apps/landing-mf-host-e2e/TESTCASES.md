@@ -14,7 +14,7 @@
 | ✅ Implemented | 🟡 P1 | 01.03 — Copy the full AI assistant prompt from the hero icon button; its tooltip explains the action on keyboard focus. |
 | ✅ Implemented | 🟡 P1 | 01.04 — As the playground panel enters, the hero contour pattern and glow fill the gaps on both sides while the panel covers them. |
 | ✅ Implemented | 🔴 P0 | 01.05 — Use How to install to reach the complete AI prompt and the feature story. On a fresh visit, open the 1Password Connect specification directly from the hero Playground link. Check that the second screen peeks in without covering the hero controls. |
-| ✅ Implemented | 🟡 P1 | 01.06 — Find the shared navigation links in the header and overlay. On desktop, Get started and Playground appear above Theme with the same row spacing as the left; mobile starts beside the fixed close button and keeps GitHub in the social row. Check keyboard focus, the wordmark, and contact alignment. Follow Comparisons to the docs article. |
+| ✅ Implemented | 🟡 P1 | 01.06 — Verify navigation links in the header and overlay, including the X, GitHub and LinkedIn destinations. On desktop, Get started and Playground appear above Theme with the same row spacing as the left; mobile starts beside the fixed close button and keeps GitHub in the social row. Check keyboard focus, the wordmark, and contact alignment. Follow Comparisons to the docs article. |
 | ✅ Implemented | 🟡 P1 | 01.08 — Choose Light from the header theme menu, reload, and retain that choice. Check the light welcome and overlay images. The desktop overlay shows a labeled theme column, while the phone overlay offers three icon toggles. The Unified UI title uses primary text color until the blob covers the screen, then turns white. Scroll back to restore primary text color. “Select example:” stays near-white. |
 | ✅ Implemented | 🟡 P1 | 01.09 — Open the theme menu with the keyboard and restore focus on Escape. Choose System and follow device color changes; explicit Dark and Light choices remain stable. |
 | ✅ Implemented | 🟡 P1 | 01.10 — On desktop, select Light, System, and Dark from the full-page menu. Each selection closes the menu and returns focus to its button; reopening retains the selected choice. The Theme heading matches the left column's font size. |
@@ -24,7 +24,7 @@
 | ✅ Implemented | 🟡 P1 | 01.15 — At a 960px viewport, use the overlay menu instead of wrapping header links. Roadmap and status stays readable and Playground is last. |
 | ✅ Implemented | 🔴 P0 | 01.16 — Hold the initial scripts to see the HTML loading line. Release them and hold the feature bundle for two seconds to see the warning. Both the warning and the landing loading line disappear when content arrives. |
 | ✅ Implemented | 🟡 P1 | 01.17 — Open a bookmarked Ideology link and scroll to the section when the deferred content arrives. |
-| ✅ Implemented | 🟡 P1 | 01.18 — Reopen landing in the same tab and restore its saved position when the deferred features arrive. |
+| ✅ Implemented | 🟡 P1 | 01.18 — Scroll Landing to 3,500 px, open Docs, then reopen the server-rendered home page in the same tab. React Router restores the saved position when the deferred features arrive. |
 | ✅ Implemented | 🔴 P0 | 01.19 — Open the production landing page in a fresh tab and see the welcome view and navigation within a 1.05 MB uncompressed startup budget. |
 | ✅ Implemented | 🟡 P1 | 01.20 — Load the page with JavaScript disabled. Check that the preload and stylesheet share the hashed reset URL, Golos preloads, and the themed message appears after 1.5 seconds. |
 | ✅ Implemented | 🟡 P1 | 01.21 — Block the Nebula download, scroll to Unified UI, and open the Petstore example. |
@@ -33,9 +33,13 @@
 | ✅ Implemented | 🟡 P1 | 01.24 — Open the landing page and check that its Web App Manifest requests portrait orientation and that both installation icons are available. |
 | ✅ Implemented | 🟡 P1 | 01.25 — Read the cookie notice before feature bundles load, verify the privacy and repository links, and reload after declining analytics. |
 | ✅ Implemented | 🟡 P1 | 01.26 — Open navigation with the cookie notice visible, then close the menu and return to the notice. |
+| ✅ Implemented | 🟡 P1 | 01.27 — Scroll to Complexity management before the first script loads. Keep that section in view through hydration. |
+| ✅ Implemented | 🟡 P1 | 01.28 — Open `#ideology`, scroll away and visit Docs. Reopen the bookmark and verify the section takes priority over the saved position. |
 | ✅ Implemented | 🟡 P1 | CONSENT-01 — Open each documentation and blog page with a fresh browser context and find the cookie notice. |
 | ✅ Implemented | 🟡 P1 | CONSENT-02 — Open Playground directly and find the same notice. |
 | ✅ Implemented | 🟡 P1 | CONSENT-03 — Accept all or disable analytics in Docs, then navigate to landing, Playground, and another article without seeing the notice again. |
+| ✅ Implemented | 🟡 P1 | CONSENT-04 — Accept all or disable analytics on Landing. Verify an open Docs tab dismisses its notice and the decision survives navigation and reload. |
+| ✅ Implemented | 🟡 P1 | 02.00 — Rotate to mobile landscape. Verify the level-two portrait prompt, hidden welcome screen, and static progress gradient. |
 | ✅ Implemented | 🟡 P1 | 02.00 — Follow the centered progress blob down each feature's scroll path and see it restart at the next feature. |
 | ✅ Implemented | 🟡 P1 | 02.00 — Scroll through a feature with WebGPU enabled and verify Chrome reports no layout shifts for the moving blob on desktop or mobile. |
 | ✅ Implemented | 🟡 P1 | 02.00 — Watch the blob start growing about 100px before section 05 ends, remain smaller than the screen there, then fill section 06 and stop. |
@@ -76,7 +80,7 @@
 | ✅ Implemented | 🟡 P1 | 02.07 — Open the sandwich menu in each of the six feature chapters. Each chapter stays in view and in place as the overlay slides in. |
 | ✅ Implemented | 🟡 P1 | 03.00 — Scroll from the playground to ideology and back; the playground recedes like a bottom peel, ideology contours zoom in on return, and the full-size Unified UI section remains visible before IDE Plugins returns. |
 | ✅ Implemented | 🟡 P1 | 03.01 — Scroll through the final ideology section and read the complexity-management introduction and five numbered principles. |
-| ✅ Implemented | 🟡 P1 | 03.02 — Reach the page footer. Check the wordmark, attribution, five link groups, and unlinked social labels. Check its image. |
+| ✅ Implemented | 🟡 P1 | 03.02 — Reach the page footer. Check the wordmark, attribution, five link groups and the X, GitHub and LinkedIn destinations. Check its image. |
 | ✅ Implemented | 🟡 P1 | 03.04 — Open the menu over Ideology and the footer. Their content stays visible and still until the overlay covers it. |
 | ✅ Implemented | 🟡 P1 | 01.11 — Open the header theme menu without moving the header or changing the page width; the document scrollbar overlays content. |
 | ✅ Implemented | 🔴 P0 | 02.06 — Open Playground's sandwich menu, confirm the shared wordmark and selected, disabled current example, switch examples, dismiss with Escape, and return to landing. Host and Playground share the saved theme. On desktop, check the Comparisons link to the docs. |
@@ -235,7 +239,8 @@ The desktop dolly case captures the full-screen handoff while conversion waits.
   destination titles forward and back.
 - **Implemented · P0 — DOCS-16:** Open the original documentation menu in dark
   and light themes at narrow desktop and mobile widths. Its drawer and backdrop
-  fill the viewport. Dismiss it through the backdrop or close button, navigate
+  fill the viewport and hide the consent notice until the menu closes.
+  Dismiss it through the backdrop or close button, navigate
   to an article, and switch to the main menu without clipping its links.
 
 - **Implemented · P1 — DOCS-17:** Scroll the desktop sidebar without moving
@@ -251,7 +256,9 @@ The desktop dolly case captures the full-screen handoff while conversion waits.
   generated article, and reload the same URL with hydration enabled.
 
 - **Implemented · P1 — DOCS-21:** Fetch the LLM documentation index from
-  the landing origin at `/llms.txt` and verify its plain-text response.
+  the landing origin at `/llms.txt`. Verify that the plain-text guide links
+  directly to Markdown for Get started, the AJV plugin and the roadmap.
+  Check that both TypeScript package links retain their API section anchors.
 - **Implemented · P1 — DOCS-22:** Open the embedded roadmap at the YAML row,
   follow the comparison link, and check that Back returns to the original anchor.
 - **Implemented · P1 — DOCS-23:** Open Docs from the desktop overlay and visit
@@ -272,15 +279,17 @@ Run the [server rendering cases](ssr/server-rendering.spec.ts) with
 images and runs desktop and mobile Chromium alongside Bun and Caddy in
 Docker Compose.
 
-- **SSR-01.** Read the welcome heading, the six feature sections, and Ideology
-  with JavaScript disabled. Verify the example and footer links are present.
+- **SSR-01.** With JavaScript disabled, verify Landing has one H1 naming the
+  Codegena generator and both slogan lines remain visible. Check all six feature
+  sections, Ideology, example links and footer links.
 - **SSR-02.** Hold the startup script, then let the welcome view hydrate while
   the feature bundle is pending. Verify the saved theme, retained server
   content, and handoff to the live story at the same height. Open and reload
   static Docs. Verify the Landing theme appears in Docs, then change it there
   and follow the home link to see the same choice on Landing.
-- **SSR-03.** Open `/playground` directly and see the default 1Password
-  specification converted in the federated Playground.
+- **SSR-03.** Delay the Playground entry script and check that the loading line
+  appears without flashing the guide. Resume the download and verify the default
+  1Password session opens with its query intact.
 - **SSR-04.** Fail the interactive bundle request and verify the complete
   server-rendered page stays available. Open Docs and return to the landing
   within the same browser session. Verify the live story loads on return.
@@ -291,7 +300,9 @@ Docker Compose.
   visible and disabled. Release the bundle, open the menu with one click,
   and follow Personal data privacy.
 - **SSR-07.** Open `/docs` with JavaScript disabled, follow the directory redirect,
-  and check the article heading, canonical URL, and status for a missing article.
+  and check the article heading, canonical URL and Markdown alternate. Missing
+  articles return HTTP 404 with a readable error page, a link back to `/docs/`
+  and no Markdown alternate.
 - **SSR-08.** Fail the regular Docs stylesheet and deferred scripts. Verify the
   saved theme, sidebar and article colors, and blocking fonts on the visible article.
 - **SSR-09.** Delay the Docs scripts. Verify the loading bar stays over the page
@@ -300,6 +311,42 @@ Docker Compose.
   generated article is readable and the loading bar disappears.
 - **SSR-11.** Request Landing and an article twice. Check Caddy's cache hits,
   browser revalidation and the query-string bypass.
+- **SSR-12.** Follow the sitemap advertised by `/robots.txt`. Check that Landing,
+  the public Playground and canonical Docs URLs appear once. Individual sessions
+  stay out of the sitemap. The old Docs sitemap redirects to the root, and the
+  federation directory exposes no sitemap.
+- **SSR-13.** Check that `/robots.txt` allows Playground crawls and advertises
+  the agent guide. Follow the permanent redirect from `/llms.txt` to
+  `/docs/llms.txt` and verify the plain-text guide. The federation directory
+  must not expose another copy.
+- **SSR-14.** Open Landing with a tracking query and JavaScript disabled.
+  Verify its canonical address, Open Graph and Twitter card fields, structured
+  data, and the 1200 × 630 preview image.
+- **SSR-15.** Without JavaScript, read the Playground introduction, check the
+  canonical URL and example link, and follow the guide to Exploration tools.
+  Confirm the loading indicators are hidden.
+  Direct session responses carry a noindex header and omit the canonical and
+  homepage metadata. Both internal HTML filenames must return 404.
+- **SSR-16.** With JavaScript disabled, follow old Docs links, including a
+  CLI section and a bookmark with repeated and encoded query parameters. Check
+  the HTTP 308 destinations and the sections displayed by the browser.
+- **SSR-17.** Request Landing and Docs index files, including one for a moved
+  article. Verify permanent redirects to their canonical addresses in one hop.
+  Unknown index files and `/docs/404.html` return HTTP 404.
+- **SSR-18.** Open the old Generate TypeScript fragment at the Docs root. The
+  browser restores the section under `/docs/guide/get-started` with the query intact.
+- **SSR-19.** Fetch the Docs home and Get started Markdown assets without
+  JavaScript. Check the media type, headings, links and CLI example. A missing
+  Markdown file must return HTTP 404.
+- **SSR-20.** Read `/docs/llms.txt` locally and check its links starting with
+  `https://codegena.dev/docs/assets/md/`. Fetch every generated Markdown file
+  under `/docs/assets/md/` once from local SSR, including unlinked pages.
+  Require nonempty Markdown, reject redirects and reject
+  `Open this article at its new address`. Resolve internal links against the
+  source article and check each destination and fragment against heading slugs
+  and explicit IDs. Skip links outside the Markdown directory. Follow links
+  starting at `llms.txt` and report the paths of any unreachable Markdown pages,
+  including groups that link only to one another.
 
 ## Quality metrics
 
@@ -396,10 +443,13 @@ above the address bar and returns the wordmark to the status bar when closed.
 The **Simplest pet store** conversion from Unified UI has continuous
 background behind both browser bars.
 
-**TypeScript file card scrolling** opens the 1Password and GitHub examples,
-switches to **Show all**, and swipes up and down with varied distances, speeds,
-and pauses. The visible cards keep their size and position within the list,
-and the total scroll range stays constant as new files enter the viewport.
+**TypeScript file card scrolling** opens 1Password from the hero, then switches
+to GitHub from the menu for the GitHub case. Wait for the requested example’s
+dialog and its own panel before checking the GitHub URL. The previous panel
+remains mounted behind the conversion screen. Select **TypeScript** → **Show all**
+and swipe up and down with varied distances, speeds, and pauses. The visible
+cards keep their size and position within the list, and the total scroll range
+stays constant as new files enter the viewport.
 
 **GitHub declaration icons on iPhone Safari.** In TypeScript → Show all, scroll to
 the three alert type aliases. Each icon is vertically centered on its own
@@ -408,8 +458,10 @@ Swiping across that alias scrolls the code while its icon stays visible and tapp
 in the same gutter position. Both captures keep the wordmark in Safari's
 status area.
 
-A fresh iPhone Safari visit defaults to System appearance. The JSON editor
-still scrolls horizontally by touch without drawing a scrollbar across the code.
+After clearing shared and legacy theme preferences, reload Landing in iPhone
+Safari. Check that the theme button says System and the menu selects System.
+The JSON editor still scrolls horizontally by touch without drawing a scrollbar
+across the code.
 
 **Safari page zoom** uses a native two-finger pinch over the landing hero
 and checks that the page stays at its initial scale throughout the gesture.

@@ -14,15 +14,38 @@ Open `http://127.0.0.1:8103`.
 
 ## Build static files
 
+The `build` and `build-md` targets use the same Nx configurations. Both default
+to `hosted`, which Hono serves at `/docs/`. Choose `standalone` to publish at
+the site root or load Docs through Module Federation.
+
+| Configuration | Output directory | Includes |
+| --- | --- | --- |
+| `hosted` | `dist/apps/documentation-mf-remote/hosted` | Static articles, sitemap and Hono redirects |
+| `standalone` | `dist/apps/documentation-mf-remote/standalone` | Static articles, sitemap and federation entry |
+
+Each command builds one configuration. To build HTML and browser assets, run
+the command for your deployment.
+
 ```bash
 npm exec -- nx build documentation-mf-remote
+npm exec -- nx build documentation-mf-remote --configuration=standalone
 ```
 
-The static site is generated in `dist/apps/documentation-mf-remote`. The
-directory contains prerendered HTML for each route, browser assets, and
-`sitemap.xml`. Publish the directory as the site root on a static file host.
+## Build Markdown
 
-To build and preview the static files at `http://127.0.0.1:8113`, run:
+`build-md` first runs `build` for the selected configuration. It converts each
+`index.html` to `assets/md/<article>/index.md` inside that configuration's
+output. See [ADR 002](adr/002-publish-agentic-ready-docs-as-markdown.md) for
+the authoring guidelines.
+
+```bash
+npm exec -- nx run documentation-mf-remote:build-md
+npm exec -- nx run documentation-mf-remote:build-md --configuration=standalone
+```
+
+The hosted [Get started guide](https://codegena.dev/docs/assets/md/guide/get-started/index.md)
+uses the `/docs/assets/md/` prefix. To preview the [standalone guide](http://127.0.0.1:8113/assets/md/guide/get-started/index.md)
+and the static site at `http://127.0.0.1:8113/`, run the standalone preview.
 
 ```bash
 npm exec -- nx run documentation-mf-remote:serve-static
@@ -35,9 +58,6 @@ Webpack.
 
 The Nx serve target uses an in-memory compiler cache because Rspack
 can fail to render the development HTML template when it reuses its disk cache.
-
-The landing SSR build uses `documentation-mf-remote:build-hosted` to generate
-`dist/apps/documentation-mf-remote-hosted` for the `/docs/` mount in Docker.
 
 ## Embed the remote
 
@@ -83,7 +103,8 @@ Its build includes the documentation assets; a second server is not required.
 - `blog/*.mdx`: dated posts; `blog/authors.yml` holds author information.
 - `sidebars.ts`: documentation order and article status labels.
 - `sidebar-icons/`: local third-party artwork for the Guide.
-- `legacy-article-paths.ts`: compatibility routes for moved articles.
+- [Legacy article paths](legacy-article-paths.ts) define both the HTTP redirects
+  served by Hono and the browser redirects for standalone and federated Docs.
 - `documentation-theme-plugin.ts` generates the case-sensitive Docusaurus
   theme entry files. The implementations live in `src/navigation/`,
   `src/appearance/`, `src/blog/`, `src/code-block/`, and `src/dev-mode/`.

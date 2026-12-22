@@ -12,11 +12,12 @@ const openingFirstLine = 'Code generation on steroids';
 const openingSecondLine = 'you\'ve always dreamed of.';
 const finalFirstLine = 'You don\'t need expensive models.';
 const finalSecondLine = 'You need deterministic tools.';
-const openingHeading = [openingFirstLine, openingSecondLine].join(' ');
+const openingHeading = 'Codegena — OpenAPI and JSON Schema to TypeScript Generator';
 const finalHeading = [finalFirstLine, finalSecondLine].join(' ');
 
 /**
- * Owns the headline as it becomes two scroll-driven, repeating text lines.
+ * Keep one readable heading in the server HTML. The animated lines repeat
+ * phrases for scrolling, so assistive technology reads the label only.
  */
 export function HeroHeading({
   contentRef,
@@ -58,16 +59,21 @@ export function HeroHeading({
 
   return (
     <HeroHeadingStyles
-      aria-label={headingLabel}
       className={heroHeadingClasses.root}
       component="h1"
       ref={headingRef}
     >
       <span
+        className={heroHeadingClasses.accessible}
+      >
+        {headingLabel}
+      </span>{' '}
+      <span
+        aria-hidden
         className={heroHeadingClasses.original}
         style={{ visibility: isOpeningVisible ? 'visible' : 'hidden' }}
       >
-        <span>{firstLine}</span>
+        <span>{firstLine}</span>{' '}
         <span>{secondLine}</span>
       </span>
       {renderedPhraseLines}

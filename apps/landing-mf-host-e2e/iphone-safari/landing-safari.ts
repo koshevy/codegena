@@ -1,3 +1,5 @@
+import { themeModeStorageKey, writeStoredThemeMode } from '@codegena/ui-theme/theme-mode';
+import { returningVisitorConsent } from '@codegena/util-e2e/options';
 import { expect } from '@mobilewright/test';
 import { type Device, Page, type Screen } from 'mobilewright';
 import { randomUUID } from 'node:crypto';
@@ -49,7 +51,7 @@ export async function scrollToFeatureProgress(
   }, getMobileFeatureProgress(progress));
 }
 
-export async function openSafariLanding(
+async function openSafariLanding(
   device: Device,
   request: { get: (url: string) => Promise<Pick<Response, 'text'>> },
   theme: 'dark' | 'light' = 'dark',
@@ -74,20 +76,9 @@ export async function openSafariLanding(
   await device.openUrl(landingUrl);
 
   const page = await attachSafariTab(device, landingUrl);
-  const needsReload = await page.evaluate((mode) => {
-    const key = 'codegena:landing:theme';
-    const previousMode = localStorage.getItem(key);
 
-    localStorage.setItem(key, mode);
-
-    return previousMode !== mode;
-  }, theme);
-
-  if (needsReload) {
-    await page.reload();
-
-    return { landingUrl, page: await attachSafariTab(device, landingUrl) };
-  }
+  // The caller reloads once after setting up both theme and consent.
+  await page.evaluate(writeStoredThemeMode, { key: themeModeStorageKey, mode: theme });
 
   return { landingUrl, page };
 }
@@ -99,9 +90,9 @@ export async function openFreshSafariLanding(
   const { landingUrl, page } = await openSafariLanding(...args);
 
   // The simulator persists the origin's decisions and may reuse the active tab.
-  await page.evaluate(() => {
-    localStorage.removeItem('codegena:cookie-consent');
-  });
+  await page.evaluate((key) => {
+    localStorage.removeItem(key);
+  }, returningVisitorConsent.name);
   await page.reload();
 
   return { landingUrl, page: await attachSafariTab(device, landingUrl) };
@@ -156,9 +147,9 @@ export async function openReturningSafariLanding(
   const [device] = args;
   const { landingUrl, page } = await openSafariLanding(...args);
 
-  await page.evaluate(() => {
-    localStorage.setItem('codegena:cookie-consent', 'disableAnalytics');
-  });
+  await page.evaluate(({ name, value }) => {
+    localStorage.setItem(name, value);
+  }, returningVisitorConsent);
   await page.reload();
 
   const landingPage = await attachSafariTab(device, landingUrl);

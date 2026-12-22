@@ -3,8 +3,7 @@ import type { Page, Screen } from 'mobilewright';
 
 import { attachSafariScreenshot } from './attach-safari-screenshot';
 import {
-  attachSafariTab,
-  openSafariLanding,
+  openReturningSafariLanding,
   scrollToFeatureProgress,
 } from './landing-safari';
 import { captureSafariFrame, sampleSafariChrome } from './safari-native-surface';
@@ -150,18 +149,9 @@ test('iPhone Safari keeps the full landing scroll clear of its toolbar', async (
   request,
   screen,
 }, testInfo) => {
-  const { landingUrl, page: startPage } = await openSafariLanding(device, request);
-
-  // Start as a returning visitor so the overlays being measured are deliberate.
-  await startPage.evaluate(() => {
-    localStorage.setItem('codegena:cookie-consent', 'disableAnalytics');
-  });
-  await startPage.reload();
-
-  const page = await attachSafariTab(device, landingUrl);
+  const page = await openReturningSafariLanding(device, request);
   const blob = page.getByRole('progressbar', { name: 'Current feature scroll progress' });
 
-  await blob.waitFor({ state: 'attached' });
   await page.evaluate(() => {
     const progress = document.querySelector<HTMLElement>(
       '[aria-label="Current feature scroll progress"]',
@@ -172,7 +162,7 @@ test('iPhone Safari keeps the full landing scroll clear of its toolbar', async (
     }, { once: true });
   });
 
-  await page.getByRole('heading', { name: /^Code generation on steroids/ })
+  await page.getByRole('heading', { name: /^Codegena — OpenAPI and JSON Schema/ })
     .waitFor({ state: 'visible' });
   await expectSurfaceAtBottom(page, '[aria-label="Welcome"]');
   await testInfo.attach('Hero at the expanded toolbar', {
@@ -312,6 +302,7 @@ test('iPhone Safari keeps the full landing scroll clear of its toolbar', async (
       && socials.top < brand.bottom
       && Math.abs(brand.left - contentBounds.left) < 1
       && Math.abs(socials.right - contentBounds.right) < 1;
+
     const policiesOffset = policies.getBoundingClientRect().left
       - docs.getBoundingClientRect().left;
 
@@ -416,7 +407,7 @@ test('iPhone Safari keeps the full landing scroll clear of its toolbar', async (
   await attachSafariScreenshot(testInfo, screen, 'Unified UI leaving the viewport');
 
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-  await page.getByRole('heading', { name: /^Code generation on steroids/ })
+  await page.getByRole('heading', { name: /^Codegena — OpenAPI and JSON Schema/ })
     .waitFor({ state: 'visible' });
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
   await expectSurfaceAtBottom(page, '[aria-label="Welcome"] > .Hero__stage');

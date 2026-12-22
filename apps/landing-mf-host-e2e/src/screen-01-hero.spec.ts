@@ -11,11 +11,11 @@ import {
   waitForWelcomeEntrance,
 } from './landing-journey';
 
-const openingHeading = 'Code generation on steroids you\'ve always dreamed of.';
+const openingHeading = 'Codegena — OpenAPI and JSON Schema to TypeScript Generator';
 const finalHeading = 'You don\'t need expensive models. You need deterministic tools.';
 
 const expectedPrompt = `Read https://codegena.dev/llms.txt.
-Then use oas3ts to generate TypeScript types from the 'onepassword-connect' example.
+Use npx oas3ts to generate TypeScript for the 'onepassword-connect' example.
 Also show graph in web UI and tell me how can I use Codegena to improve my productivity.`;
 
 const navigationLabels = [
@@ -95,11 +95,13 @@ async function expectSecondScreenPeelClearance(
   }).evaluate((section) => (
     section.firstElementChild?.getBoundingClientRect().top ?? Infinity
   ));
+
   const welcome = page.getByRole('region', { name: 'Welcome' });
   const buttonBounds = await welcome.getByRole('link', {
     name: 'Playground',
     exact: true,
   }).boundingBox();
+
   const footerBounds = await welcome.getByText('SCROLL TO DISCOVER').boundingBox();
   const viewportHeight = await page.evaluate(() => window.innerHeight);
 
@@ -132,7 +134,8 @@ test('01.01 — welcome screen opens with the brand and primary actions', async 
   await waitForWelcomeEntrance(page);
   await freezeSvgAnimation(page.getByRole('img', { name: 'Codegena logo' }));
 
-  await expect(page).toHaveTitle('Codegena — OpenAPI to TypeScript');
+  await expect(page).toHaveTitle(openingHeading);
+  await expect(page.locator('h1')).toHaveCount(1);
   await expect(page.getByRole('banner')).toBeVisible();
   await expect(page.getByRole('heading', {
     level: 1,
@@ -199,7 +202,7 @@ test('01.02 — scrolling transforms the welcome into the next screen', async ({
   expectNoDiagnostics();
 
   await scrollLandingTo(page, 550);
-  await expect(page.getByText('npx oas3ts@4 --help')).toBeVisible();
+  await expect(page.getByText('npx oas3ts --help')).toBeVisible();
   await expect.soft(page).toHaveScreenshot('01-05-install-and-prompt-enter.png');
   expectNoDiagnostics();
 
@@ -467,8 +470,17 @@ test('01.06 — navigation presents the same links at wide and narrow widths', a
     await expect(policies.getByRole('link', { name })).toBeVisible();
   }
 
-  for (const name of ['X', 'GitHub', 'LinkedIn']) {
-    await expect(socialLinks.getByRole('link', { name })).toBeVisible();
+  const socialProfiles = [
+    { name: 'X', href: 'https://x.com/koshevy' },
+    { name: 'GitHub', href: 'https://github.com/koshevy/codegena' },
+    { name: 'LinkedIn', href: 'https://www.linkedin.com/in/koshevy/' },
+  ];
+
+  for (const { name, href } of socialProfiles) {
+    const link = socialLinks.getByRole('link', { name, exact: true });
+
+    await expect(link).toBeVisible();
+    await expect(link).toHaveAttribute('href', href);
   }
 
   await expect(overlayContact.getByText('Alexander Koshevoy · 2018–2026'))

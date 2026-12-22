@@ -1145,9 +1145,18 @@ describe('extractTransitiveNodesFromSchema with default convertors', () => {
     ]);
   });
 
-  it('adds a null variant to an explicitly typed nullable schema', () => {
+  it.each([
+    undefined,
+    'http://json-schema.org/draft-07/schema#',
+    'https://json-schema.org/draft/2020-12/schema',
+  ])('adds a null variant to a nullable string with dialect %s', ($schema) => {
     const [node] = extractTransitiveNodesFromSchema({
-      jsoncTextData: JSON.stringify({ type: 'string', nullable: true, format: 'email' }),
+      jsoncTextData: JSON.stringify({
+        $schema,
+        type: 'string',
+        nullable: true,
+        format: 'email',
+      }),
       srcFileId: 'nullable-email.json',
       logger,
     });
@@ -1167,11 +1176,6 @@ describe('extractTransitiveNodesFromSchema with default convertors', () => {
     { type: 'string', nullable: false },
     { type: 'string', nullable: 'true' },
     { format: 'email', nullable: true },
-    {
-      $schema: 'https://json-schema.org/draft/2020-12/schema',
-      type: 'string',
-      nullable: true,
-    },
   ])('keeps a string scalar for %j', (schema) => {
     const [node] = extractTransitiveNodesFromSchema({
       jsoncTextData: JSON.stringify(schema),

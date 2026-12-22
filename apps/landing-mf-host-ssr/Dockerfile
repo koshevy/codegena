@@ -26,7 +26,7 @@ FROM oven/bun:${BUN_VERSION:+${BUN_VERSION}-}alpine AS ssr
 RUN apk upgrade --no-cache
 WORKDIR /app
 COPY dist/apps/landing-mf-host/ ./landing-mf-host/
-COPY dist/apps/documentation-mf-remote-hosted/ ./documentation-mf-remote-hosted/
+COPY dist/apps/documentation-mf-remote/hosted/ ./documentation-mf-remote/hosted/
 COPY dist/apps/landing-mf-host-renderer/renderer.cjs ./landing-mf-host-renderer/renderer.cjs
 COPY dist/apps/landing-mf-host-ssr/main.js ./landing-mf-host-ssr/main.js
 USER bun

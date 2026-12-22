@@ -3,6 +3,7 @@ import Box from '@mui/material/Box';
 import { styled } from '@mui/material/styles';
 
 export const heroHeadingClasses = {
+  accessible: 'HeroHeading__accessible',
   original: 'HeroHeading__original',
   root: 'Hero__heading',
 } as const;
@@ -19,6 +20,15 @@ export const HeroHeadingStyles = styled(Box)(({ theme }) => `
     margin: 0 0 0 calc(50% - 50vw);
     position: relative;
     width: 100vw;
+  }
+
+  .${heroHeadingClasses.accessible} {
+    clip-path: inset(50%);
+    height: 1px;
+    overflow: hidden;
+    position: absolute;
+    white-space: nowrap;
+    width: 1px;
   }
 
   .${heroHeadingClasses.original} {

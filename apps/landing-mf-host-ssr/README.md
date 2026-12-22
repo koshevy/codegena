@@ -16,7 +16,27 @@ Caddy serves [https://localhost](https://localhost) via port 443 on loopback.
 TCP serves HTTPS and UDP serves HTTP/3. Nx builds the SSR server, renderer,
 browser assets, and the static Docs build before Compose packages them into
 the Bun image. Hono redirects `/docs` to `/docs/` and serves the generated
-articles and assets from the Docs directory.
+articles and assets from the Docs directory. The Markdown versions are served
+as `text/markdown` under `/docs/assets/md/`, starting at `/docs/assets/md/index.md`.
+
+The SSR build depends on `documentation-mf-remote:build-md`, which selects the
+default `hosted` configuration. Docker copies only
+`dist/apps/documentation-mf-remote/hosted/` into the image.
+The hosted Docs build writes `redirects.json` from its published routes and
+[legacy article paths](../documentation-mf-remote/legacy-article-paths.ts).
+Hono loads the lookup table once at startup. Moved articles and explicit index
+filenames return HTTP 308 with the original query. The browser keeps the
+original fragment unless the destination specifies a section.
+
+The hosted Docs sitemap includes the homepage and `/playground`. Hono
+serves it at `/sitemap.xml` and redirects `/docs/sitemap.xml` there. The
+[robots file](../landing-mf-host/src/robots.txt) advertises the sitemap and the
+agent guide at `/docs/llms.txt`. Hono redirects `/llms.txt` to the guide.
+
+`/playground` serves an introduction with links to example specifications and
+guides. With JavaScript enabled, the router opens the 1Password example.
+Individual sessions at `/playground/:specUrl` return `X-Robots-Tag: noindex`.
+Allow crawlers to fetch these URLs so they can read the header.
 
 - Run `npm exec -- nx run landing-mf-host-ssr:docker-compose-build` to build
   the image without starting containers.
@@ -44,7 +64,6 @@ Add these GitHub Actions secrets before running the workflow.
 | --- | --- |
 | `NPM_REGISTRY` | npm registry URL for staged alpha packages |
 | `NPM_TOKEN` | Token permitted to list staged packages and stage new versions |
-| `UAT_HOSTNAME` | Public UAT hostname |
 | `UAT_IP_ADDRESS` | Public UAT IP address |
 | `UAT_SSR_IMAGE` | Fully qualified SSR image reference with the UAT tag |
 | `UAT_CADDY_IMAGE` | Fully qualified Caddy image reference with the UAT tag |
@@ -76,7 +95,8 @@ For an intentional UAT deployment through act, keep the matching secrets in
 [act guide](../../.agents/skills/gh-act/SKILL.md).
 
 Caddy obtains a short-lived Let's Encrypt certificate for the UAT IP address.
-The hostname uses its own public certificate once its DNS points to the VM.
+The [UAT profile](.env.uat) serves `codegena.dev`. Point its DNS to the VM so
+Caddy can obtain a public certificate for the domain.
 After deployment, check `/manifest.webmanifest` over HTTPS on both addresses.
 Allow TCP and UDP 443 through the VM's firewall for HTTPS and HTTP/3.
 Rootless Docker needs permission to publish port 443.

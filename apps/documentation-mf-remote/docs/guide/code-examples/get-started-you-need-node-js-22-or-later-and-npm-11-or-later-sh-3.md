@@ -1,3 +1,3 @@
 ```sh
-npx oas3ts@4 graph ./openapi.yaml --format=web
+npx oas3ts graph ./openapi.yaml --format=web
 ```

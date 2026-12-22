@@ -77,8 +77,11 @@ export function createLandingRenderer(
     + '<div id="root" data-server-rendered="true">';
 
   const renderedLanding = <LandingPageRoute preview={preview} />;
-  const home = createHomeRoute(appBuildId, renderedLanding);
-  const layout = createApplicationRoute(bundleWarmupConfig.warmupGroups, [home]);
+  const home = createHomeRoute(renderedLanding);
+  const layout = createApplicationRoute({
+    ...bundleWarmupConfig.warmupGroups,
+    appBuildId,
+  }, [home]);
   const handler = createStaticHandler([layout]);
 
   return async (request) => {

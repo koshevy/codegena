@@ -2,8 +2,7 @@ import { expect, test } from '@mobilewright/test';
 
 import { attachSafariScreenshot } from './attach-safari-screenshot';
 import {
-  attachSafariTab,
-  openSafariLanding,
+  openReturningSafariLanding,
   scrollToFeatureProgress,
 } from './landing-safari';
 import { observeFolderingTransition } from '../foldering-transition';
@@ -13,17 +12,8 @@ test('iPhone Safari keeps the foldering slides joined during both transitions', 
   request,
   screen,
 }, testInfo) => {
-  const { landingUrl, page: startPage } = await openSafariLanding(device, request);
+  const page = await openReturningSafariLanding(device, request);
 
-  await startPage.evaluate(() => {
-    localStorage.setItem('codegena:cookie-consent', 'disableAnalytics');
-  });
-  await startPage.reload();
-
-  const page = await attachSafariTab(device, landingUrl);
-
-  await page.getByRole('progressbar', { name: 'Current feature scroll progress' })
-    .waitFor({ state: 'attached' });
   await scrollToFeatureProgress(page, 0.55);
   await page.getByRole('button', {
     name: 'Expand foldering example oas3-onepassword-connect.json',

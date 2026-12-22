@@ -3,12 +3,15 @@ export interface SiteFooterLink {
   label: string;
 }
 
-export type SiteFooterItemData = SiteFooterLink | { href?: never; label: string };
-
 export interface SiteFooterColumnData {
   label: string;
-  links: readonly SiteFooterItemData[];
+  links: readonly SiteFooterLink[];
 }
+
+export const privacyPolicyPath = '/quality/personal-data-privacy';
+export const xHref = 'https://x.com/koshevy';
+export const linkedInHref = 'https://www.linkedin.com/in/koshevy/';
+export const repositoryHref = 'https://github.com/koshevy/codegena';
 
 export const siteFooterColumns: readonly SiteFooterColumnData[] = [
   {
@@ -32,7 +35,7 @@ export const siteFooterColumns: readonly SiteFooterColumnData[] = [
     label: 'Quality',
     links: [
       { label: 'Security', href: '/quality/security' },
-      { label: 'Personal data privacy', href: '/quality/personal-data-privacy' },
+      { label: 'Personal data privacy', href: privacyPolicyPath },
       { label: 'Testing and QA', href: '/quality/testing-and-quality-assurance' },
       { label: 'Terms of use', href: '/quality/terms-of-use' },
     ],
@@ -49,9 +52,9 @@ export const siteFooterColumns: readonly SiteFooterColumnData[] = [
   {
     label: 'Links',
     links: [
-      { label: 'X (Twitter)' },
-      { label: 'LinkedIn' },
-      { label: 'GitHub', href: 'https://github.com/koshevy/codegena' },
+      { label: 'X (Twitter)', href: xHref },
+      { label: 'LinkedIn', href: linkedInHref },
+      { label: 'GitHub', href: repositoryHref },
     ],
   },
 ];

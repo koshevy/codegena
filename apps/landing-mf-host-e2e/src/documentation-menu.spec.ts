@@ -29,12 +29,13 @@ themes.forEach(({ colorScheme, label }) => {
     const navigation = page.getByRole('navigation', { name: 'Main', exact: true });
     const toggle = navigation.getByRole('button', { name: 'Toggle navigation bar' });
 
-    await expect(notice).toHaveCount(0);
+    await expect(notice).toBeVisible();
     await navigation.getByRole('button', { name: /^Theme:/ }).click();
     await page.getByRole('menuitemradio', { name: label, exact: true }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', colorScheme);
     await toggle.click();
     await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(notice).toBeHidden();
 
     const why = navigation.getByRole('link', { name: 'Why?', exact: true });
 
@@ -47,7 +48,7 @@ themes.forEach(({ colorScheme, label }) => {
       .toHaveCSS('height', `${narrowViewport.height}px`);
     await page.mouse.click(narrowViewport.width - 24, narrowViewport.height - 24);
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    await expect(notice).toHaveCount(0);
+    await expect(notice).toBeVisible();
 
     await toggle.click();
     await why.click();

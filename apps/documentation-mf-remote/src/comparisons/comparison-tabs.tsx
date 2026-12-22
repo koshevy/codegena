@@ -1,4 +1,5 @@
-import { type DocsTab, DocsTabs, type DocsTabsProps } from '@codegena/ui-unified/docs';
+import type { DocsTab, DocsTabsProps } from '@codegena/ui-unified/docs';
+import useIsBrowser from '@docusaurus/core/lib/client/exports/useIsBrowser';
 import {
   Children,
   isValidElement,
@@ -8,6 +9,7 @@ import {
 } from 'react';
 
 import { ComparisonTab, type ComparisonTabProps } from './comparison-tab';
+import { ComparisonTabsStyles } from './comparison-tabs.styles';
 
 export interface ComparisonTabsProps {
   ariaLabel: string;
@@ -38,12 +40,14 @@ function createComparisonTabs(children: ReactNode): DocsTabsProps['items'] | und
 }
 
 /**
- * Shows one schema and what each tool generates from it, one `ComparisonTab` per tab.
+ * Include every example in static HTML and the first hydration render.
+ * Once Docusaurus is interactive, keep only the selected editor mounted.
  */
 export function ComparisonTabs({
   ariaLabel,
   children,
 }: ComparisonTabsProps): ReactElement | null {
+  const isBrowser = useIsBrowser();
   const tabs = useMemo(() => createComparisonTabs(children), [children]);
 
   if (!tabs) {
@@ -51,10 +55,10 @@ export function ComparisonTabs({
   }
 
   return (
-    <DocsTabs
+    <ComparisonTabsStyles
       ariaLabel={ariaLabel}
       items={tabs}
-      keepMounted={false}
+      keepMounted={!isBrowser}
     />
   );
 }

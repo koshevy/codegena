@@ -1,11 +1,7 @@
 import { expect, test } from '@mobilewright/test';
 
 import { attachSafariScreenshot } from './attach-safari-screenshot';
-import {
-  attachSafariTab,
-  openReturningSafariLanding,
-  openSafariLanding,
-} from './landing-safari';
+import { openReturningSafariLanding } from './landing-safari';
 
 const finalHeading = 'You don\'t need expensive models. You need deterministic tools.';
 
@@ -68,14 +64,7 @@ test('iPhone Safari shows the closing hero headline as the next section enters',
   request,
   screen,
 }, testInfo) => {
-  const { landingUrl, page: startPage } = await openSafariLanding(device, request);
-
-  await startPage.evaluate(() => {
-    localStorage.setItem('codegena:cookie-consent', 'disableAnalytics');
-  });
-  await startPage.reload();
-
-  const page = await attachSafariTab(device, landingUrl);
+  const page = await openReturningSafariLanding(device, request);
 
   await page.getByRole('button', { name: 'How to install' }).click();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(900);
@@ -105,6 +94,7 @@ test('iPhone Safari shows the closing hero headline as the next section enters',
       const lines = [...heading.querySelectorAll('.PhraseLine__closing')];
       const viewport = window.visualViewport;
       const menuBottom = menu.getBoundingClientRect().bottom;
+
       const lineBounds = lines.map((line) => {
         const { left, right, top, bottom } = line.getBoundingClientRect();
         const { opacity, visibility } = getComputedStyle(line);

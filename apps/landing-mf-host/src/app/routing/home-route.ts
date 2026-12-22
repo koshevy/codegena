@@ -1,8 +1,6 @@
 import { createElement, type ReactElement } from 'react';
 import type { RouteObject } from 'react-router-dom';
 
-export const homeRouteId = 'landing-home';
-
 function loadLandingPage(): Promise<typeof import('../landing-page')> {
   return import(
     /* webpackChunkName: "landing-shell" */ '../landing-page'
@@ -17,7 +15,10 @@ export async function loadHydratableLanding(root: HTMLElement): Promise<ReactEle
   return createElement(LandingPageRoute, { preview });
 }
 
-export function createHomeRoute(appBuildId: string, element?: ReactElement): RouteObject {
+/**
+ * Reuse the server preview on the first render, or load the home page on demand.
+ */
+export function createHomeRoute(element?: ReactElement): RouteObject {
   const lazy = element
     ? undefined
     : async () => {
@@ -27,9 +28,8 @@ export function createHomeRoute(appBuildId: string, element?: ReactElement): Rou
     };
 
   return {
-    id: homeRouteId,
+    id: 'landing-home',
     path: '/',
-    loader: () => appBuildId,
     element,
     lazy,
   };

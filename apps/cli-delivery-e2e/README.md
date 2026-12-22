@@ -55,7 +55,7 @@ npm exec -- nx run cli-delivery-e2e:e2e --dontSkipTestsForWindows=true --testNam
 - **PUB-03** checks that all three npm executable names print only the version from the
   installed package’s `package.json`. [Version tests](src/version.spec.ts)
 - **PUB-04** checks the greeting, copyable Glide example, commands, and options
-  in `oas3ts --help`. The example uses color when enabled and appears only in
+  in `npx oas3ts --help`. The example uses color when enabled and appears only in
   root help. Running `oas3ts` without arguments shows the same help, suggests a
   command, and exits with code 1. An unknown command shows root help on stderr,
   and a missing schema shows help for the selected command.

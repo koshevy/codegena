@@ -28,7 +28,11 @@ export function DocsFaqQuestion({
   );
 
   return (
-    <h3 className={docsFaqItemClasses.heading}>
+    <h3
+      aria-label={question}
+      className={docsFaqItemClasses.heading}
+    >
+      <noscript>{question}</noscript>
       <AccordionSummary
         aria-controls={ariaControls}
         expandIcon={renderedExpandIcon}

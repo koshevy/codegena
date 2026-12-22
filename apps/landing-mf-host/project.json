@@ -41,6 +41,9 @@
       }
     },
     "rspack:build": {
+      "configurations": {
+        "standalone": {}
+      },
       "dependsOn": [
         "@codegena/source:apply-dependency-patches",
         "playground-mf-remote:build",
@@ -77,12 +80,19 @@
     "serve": {
       "continuous": true,
       "dependsOn": [
-        "^build",
+        "playground-mf-remote:build",
         "@codegena/source:apply-dependency-patches"
       ],
       "executor": "nx:run-commands",
       "options": {
-        "command": "rspack serve --node-env=development",
+        "parallel": false,
+        "commands": [
+          {
+            "command": "npm exec -- nx run documentation-mf-remote:build:standalone",
+            "forwardAllArgs": false
+          },
+          "rspack serve --node-env=development"
+        ],
         "cwd": "apps/landing-mf-host",
         "env": {
           "TS_NODE_COMPILER_OPTIONS": "{\"module\":\"CommonJS\",\"moduleResolution\":\"Node10\",\"customConditions\":null}"
@@ -90,13 +100,14 @@
       },
       "configurations": {
         "e2e": {
-          "command": "rspack serve --node-env=development --host localhost"
+          "args": "--host localhost"
         }
       }
     },
     "serve-static": {
+      "dependsOn": [],
       "options": {
-        "buildTarget": "",
+        "buildTarget": "landing-mf-host:rspack:build:standalone",
         "spa": true,
         "staticFilePath": "dist/apps/landing-mf-host",
         "watch": false

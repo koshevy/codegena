@@ -2,9 +2,10 @@ import {
   desktopChromiumProject,
   e2eCommonOptions,
   mobileChromiumProject,
+  returningVisitorStorage,
 } from '@codegena/util-e2e';
 import { nxE2EPreset } from '@nx/playwright/preset';
-import { type BrowserContextOptions, defineConfig } from '@playwright/test';
+import { defineConfig } from '@playwright/test';
 
 if (process.platform !== 'linux') {
   throw new Error('Run the landing Chromium tests through the project’s Docker targets.');
@@ -13,18 +14,6 @@ if (process.platform !== 'linux') {
 const baseURL = process.env['BASE_URL'] ?? 'http://127.0.0.1:8104';
 const chromiumExecutablePath = process.env['LANDING_E2E_CHROMIUM'];
 const previewUrl = new URL(baseURL);
-
-export function returningVisitorStorage(
-  origin: string,
-): BrowserContextOptions['storageState'] {
-  return {
-    cookies: [],
-    origins: [{
-      origin,
-      localStorage: [{ name: 'codegena:cookie-consent', value: 'disableAnalytics' }],
-    }],
-  };
-}
 
 export default defineConfig({
   ...nxE2EPreset(import.meta.dirname, { testDir: './src' }),

@@ -246,8 +246,8 @@ test('selecting a nested list directory reveals its direct files', async ({
   await expect(common).toHaveAttribute('aria-checked', 'true');
   await expect(common).toBeInViewport();
 
-  const firstFile = getFileCard(page, 'items/_common/field.ts');
-  const secondFile = getFileCard(page, 'items/_common/full-item-writable.ts');
+  const firstFile = getFileCard(page, 'items/_common/field-writable.ts');
+  const secondFile = getFileCard(page, 'items/_common/field.ts');
   const details = page.locator('.GeneratedFileDetails__root');
 
   await expect(firstFile).toBeInViewport();

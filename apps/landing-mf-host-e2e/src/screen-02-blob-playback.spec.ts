@@ -93,6 +93,7 @@ test('02.00 — the mobile landscape blob uses a static gradient', {
 
   await expect(page.getByRole('heading', {
     name: 'Turn your phone vertically',
+    level: 2,
     exact: true,
   })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Welcome' })).toBeHidden();

@@ -2,12 +2,20 @@ import type { Page } from '@playwright/test';
 
 import { expect, test } from '../fixtures';
 import { getExampleButton } from './embedded-playground';
-import { scrollLandingTo, scrollSecondScreenTo } from './landing-journey';
+import {
+  scrollLandingTo,
+  scrollSecondScreenTo,
+  waitForLandingFeatures,
+} from './landing-journey';
 
-/** Exercises the browser-only startup with the original shell served by Landing SSR. */
+/**
+ * Playground serves the unrendered app shell. Load it at the home URL to
+ * exercise client startup without following the index.html redirect to SSR.
+ */
 async function useClientShell(page: Page): Promise<void> {
   await page.route((url) => url.pathname === '/', async (route) => {
-    const shell = new URL('/index.html', route.request().url());
+    const defaultSession = '/playground/%2Fspecifications%2Fone-password.json';
+    const shell = new URL(defaultSession, route.request().url());
     const response = await route.fetch({ url: shell.href });
 
     await route.fulfill({ response });
@@ -36,12 +44,15 @@ test('01.16 — reveal the welcome view before the feature bundle finishes', asy
 
   const opening = page.goto('/?testingMode=true');
   const preloader = page.getByRole('status', { name: 'Loading Codegena' });
+
   const contentLoader = page.getByRole('progressbar', {
     name: 'Loading landing content',
   });
+
   const slowConnection = page.getByRole('status').filter({
     hasText: 'Your connection still seems slow.',
   });
+
   const welcome = page.getByRole('region', { name: 'Welcome' });
   const features = page.getByRole('region', { name: 'Landing feature sections' });
   const playground = welcome.getByRole('link', { name: 'Playground' });
@@ -122,6 +133,7 @@ test.describe('HTML startup', () => {
     const message = page.getByText('Your connection seems slow. Please be patient.');
     const resetPreload = page.locator('link[rel="preload"][as="style"]');
     const stylesheet = page.locator('link[rel="stylesheet"]');
+
     const fontPreload = page.locator(
       'link[rel="preload"][as="font"][href*="golos-text"]',
     );
@@ -246,6 +258,45 @@ test('01.18 — restore a saved position after the feature bundle loads', async 
     resume.resolve();
     await opening;
   }
+});
+
+test('01.27 — keep the reading position during hydration', async ({ page }) => {
+  const resume = Promise.withResolvers<void>();
+
+  await page.route('**/main*.js', async (route) => {
+    await resume.promise;
+    await route.continue();
+  }, { times: 1 });
+
+  const heading = page.getByRole('heading', { name: 'Complexity management' });
+
+  try {
+    await page.goto('/?testingMode=true', { waitUntil: 'commit' });
+    await heading.scrollIntoViewIfNeeded();
+    await expect(heading).toBeInViewport();
+  }
+  finally {
+    resume.resolve();
+  }
+
+  await waitForLandingFeatures(page);
+  await expect(heading).toBeInViewport();
+});
+
+test('01.28 — prefer a section link over a saved position', async ({ page }) => {
+  const bookmark = '/?testingMode=true#ideology';
+  const heading = page.getByRole('heading', { name: 'Complexity management' });
+
+  await page.goto(bookmark);
+  await expect(heading).toBeInViewport();
+  await scrollLandingTo(page, 3500);
+  await page.goto('/docs');
+  await expect(page.getByRole('heading', { name: 'Codegena Documentation', level: 1 }))
+    .toBeVisible();
+
+  await page.goto(bookmark);
+  await waitForLandingFeatures(page);
+  await expect(heading).toBeInViewport();
 });
 
 test('01.19 — render the welcome view within the 1.05 MB startup budget', {

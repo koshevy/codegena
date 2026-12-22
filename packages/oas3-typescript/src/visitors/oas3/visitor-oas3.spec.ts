@@ -859,6 +859,159 @@ type NameRequired = Reject<{} extends Composed ? true : false>;`);
     },
   );
 
+  it.each(['singleFile', 'separateFiles'] as const)(
+    'projects nested references, arrays and cycles by direction in %s mode',
+    async (mode) => {
+      const credentials = {
+        type: 'object',
+        required: ['id', 'password', 'name'],
+        properties: {
+          id: { type: 'string', readOnly: true },
+          password: { type: 'string', writeOnly: true },
+          name: { type: 'string' },
+        },
+      };
+
+      const team = { $ref: '#/components/schemas/Team' };
+      const member = { $ref: '#/components/schemas/Member' };
+
+      const content = {
+        'application/json': { schema: team },
+        'application/batch+json': { schema: { type: 'array', items: member } },
+      };
+
+      const groups = await jsonSchemaToTypescript({
+        jsoncTextData: JSON.stringify({
+          openapi: '3.1.0',
+          info: { title: 'Teams API', version: '1.0.0' },
+          paths: {
+            '/teams': {
+              post: {
+                operationId: 'saveTeam',
+                requestBody: { content },
+                responses: { 200: { description: 'Saved team', content } },
+              },
+            },
+            '/members': {
+              post: {
+                operationId: 'saveMember',
+                requestBody: { content: { 'application/json': { schema: member } } },
+                responses: { 204: { description: 'Saved member' } },
+              },
+            },
+          },
+          components: {
+            schemas: {
+              Team: {
+                type: 'object',
+                required: ['members', 'owner'],
+                properties: {
+                  members: { $ref: '#/components/schemas/Members' },
+                  owner: member,
+                },
+              },
+              Members: { type: 'array', items: { type: 'array', items: member } },
+              Member: {
+                type: 'object',
+                required: ['credentials', 'history'],
+                properties: {
+                  credentials: { $ref: '#/components/schemas/Credentials' },
+                  history: { type: 'array', items: credentials },
+                  team,
+                  createdAt: { type: 'string', readOnly: true },
+                  inviteCode: { type: 'string', writeOnly: true },
+                },
+              },
+              Credentials: credentials,
+            },
+          },
+        }),
+        mode,
+        srcFileId: 'teams.json',
+      });
+
+      const memberType = mode === 'singleFile'
+        ? 'TeamsApi.SaveMemberEndpoint.Lib.Member'
+        : 'TeamsApi.Lib.Member';
+
+      const rootPath = mode === 'singleFile' ? './types' : './index';
+      const requestPath = mode === 'singleFile' ? './types' : './save-team/request-save-team';
+      const responsePath = mode === 'singleFile' ? './types' : './save-team/response-save-team';
+
+      await expectCompiles(groups, `import type { RequestSaveTeam } from '${requestPath}';
+import type { ResponseSaveTeam } from '${responsePath}';
+import type { TeamsApi } from '${rootPath}';
+
+type Input = RequestSaveTeam<'application/json'>;
+type Output = ResponseSaveTeam<200, 'application/json'>;
+type BatchInput = RequestSaveTeam<'application/batch+json'>[number];
+type BatchOutput = ResponseSaveTeam<200, 'application/batch+json'>[number];
+type Check<T extends true> = T;
+type SameKeys<T, Keys extends string> = [keyof T, Keys] extends [Keys, keyof T] ? true : false;
+
+type Shared = 'credentials' | 'history' | 'team';
+type Source = Check<SameKeys<TeamsApi.Lib.Team['owner'], Shared | 'createdAt' | 'inviteCode'>>;
+type OriginalMember = Check<SameKeys<${memberType}, Shared | 'createdAt' | 'inviteCode'>>;
+type InputOwner = Check<SameKeys<Input['owner'], Shared | 'inviteCode'>>;
+type OutputOwner = Check<SameKeys<Output['owner'], Shared | 'createdAt'>>;
+
+type Writable = 'password' | 'name';
+type Readable = 'id' | 'name';
+type RequestKeys = Check<SameKeys<Input['members'][number][number]['credentials'], Writable>>;
+type ResponseKeys = Check<SameKeys<Output['members'][number][number]['credentials'], Readable>>;
+type InlineRequest = Check<SameKeys<BatchInput['history'][number], Writable>>;
+type InlineResponse = Check<SameKeys<BatchOutput['history'][number], Readable>>;
+type ParentInput = Check<SameKeys<NonNullable<Input['owner']['team']>['owner']['credentials'], Writable>>;
+type ParentOutput = Check<SameKeys<NonNullable<Output['owner']['team']>['owner']['credentials'], Readable>>;`);
+    },
+  );
+
+  it.each([
+    ['readOnly', 'Writable'],
+    ['writeOnly', 'Readable'],
+  ])('omits a %s object even if its nested fields have the same flag', async (flag, suffix) => {
+    const content = {
+      'application/json': { schema: { $ref: '#/components/schemas/Envelope' } },
+    };
+
+    const groups = await jsonSchemaToTypescript({
+      jsoncTextData: JSON.stringify({
+        openapi: '3.1.0',
+        info: { title: 'Messages API', version: '1.0.0' },
+        paths: {
+          '/messages': {
+            post: {
+              operationId: 'saveMessage',
+              requestBody: { content },
+              responses: { 200: { description: 'Saved message', content } },
+            },
+          },
+        },
+        components: {
+          schemas: {
+            Envelope: {
+              type: 'object',
+              properties: {
+                details: {
+                  type: 'object',
+                  [flag]: true,
+                  properties: { value: { type: 'string', [flag]: true } },
+                },
+              },
+            },
+          },
+        },
+      }),
+      mode: 'singleFile',
+      srcFileId: 'messages.json',
+    });
+
+    const name = `Envelope${suffix}`;
+
+    expect(await renderDeclaration(groups[0].groupedItems, name))
+      .toBe(`export type ${name} = Omit<Envelope, "details">;`);
+  });
+
   it('keeps OpenAPI access notes out of standalone JSON Schema', async () => {
     const groups = await jsonSchemaToTypescript({
       jsoncTextData: JSON.stringify({
@@ -979,9 +1132,10 @@ type NameRequired = Reject<{} extends Composed ? true : false>;`);
   });
 
   it.each([
-    ['3.0.3', 'null | string'],
-    ['3.1.0', 'string'],
-  ])('renders the nullable component in OpenAPI %s', async (openapi, expectedType) => {
+    '3.0.3',
+    '3.1.0',
+    '3.2.0',
+  ])('renders a nullable type in OpenAPI %s', async (openapi) => {
     const groups = await jsonSchemaToTypescript({
       jsoncTextData: JSON.stringify({
         openapi,
@@ -1014,7 +1168,7 @@ type NameRequired = Reject<{} extends Composed ? true : false>;`);
     });
 
     expect(await renderDeclaration(groups[0].groupedItems, 'Label'))
-      .toBe(`export type Label = ${expectedType};`);
+      .toBe('export type Label = null | string;');
   });
 
   it.each([

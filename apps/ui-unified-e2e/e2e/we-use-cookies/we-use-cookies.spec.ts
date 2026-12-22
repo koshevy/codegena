@@ -1,4 +1,4 @@
-import { getStoryUrl } from '@codegena/util-e2e';
+import { getStoryUrl, returningVisitorConsent } from '@codegena/util-e2e';
 import { expect, test } from '@playwright/test';
 
 const storyIdPrefix = 'codegena-unified-ui-we-use-cookies--';
@@ -40,8 +40,8 @@ test('follows the configured exit link without recording consent', async ({ page
 });
 
 test('honors the current choice if storage cannot be written', async ({ page }) => {
-  await page.addInitScript(() => {
-    localStorage.setItem('codegena:cookie-consent', 'invalid');
+  await page.addInitScript((key) => {
+    localStorage.setItem(key, 'invalid');
 
     Object.defineProperty(Storage.prototype, 'setItem', {
       configurable: true,
@@ -49,7 +49,7 @@ test('honors the current choice if storage cannot be written', async ({ page }) 
         throw new DOMException('Storage is full', 'QuotaExceededError');
       },
     });
-  });
+  }, returningVisitorConsent.name);
   await page.goto(getStoryUrl(`${storyIdPrefix}notice`));
 
   const notice = page.getByRole('region', { name: 'Cookies and privacy' });

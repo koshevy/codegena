@@ -34,6 +34,7 @@ export interface ApplicationLayoutProps extends BundleWarmupGroups<
   'landing' | 'playground' | 'other',
   'landingCompletelyLoaded'
 > {
+  appBuildId: string;
   underConstructionDisclamerText?: string;
 }
 
@@ -75,6 +76,7 @@ function getNavigationWarmupGroups(
 }
 
 export function ApplicationLayout({
+  appBuildId,
   warmAfterPaintedGroups,
   extrasGroups,
   underConstructionDisclamerText,
@@ -114,6 +116,7 @@ export function ApplicationLayout({
   }, []);
 
   const outletContext: LandingPageOutletContext = {
+    appBuildId,
     cookieNoticeRef,
     hasPainted,
     haveLandingFeaturesLoaded,

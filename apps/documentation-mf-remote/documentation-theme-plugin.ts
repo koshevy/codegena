@@ -136,6 +136,10 @@ const builtStartupCss = `
 `;
 
 const overrides = {
+  'Blog/Components/Author/Socials': [
+    'BlogAuthorSocials',
+    './src/blog',
+  ],
   'BlogListPage': ['BlogListPage', './src/blog'],
   'CodeBlock': ['DocumentationCodeBlock', './src/code-block'],
   'CodeInline': ['DocsInlineCode', '@codegena/ui-unified/docs'],
@@ -147,6 +151,7 @@ const overrides = {
   'Navbar/ColorModeToggle': ['NavbarActions', './src/navigation/navbar'],
   'Navbar/Logo': ['NavbarLogo', './src/navigation/navbar'],
   'NavbarItem/ComponentTypes': ['navbarItemTypes', './src/navigation/navbar'],
+  'NotFound/Content': ['NotFoundPage', './src/home'],
   'PaginatorNavLink': ['PaginatorNavLink', './src/navigation/pagination'],
   'Root': ['default', './src/dev-mode'],
 } as const;

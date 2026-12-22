@@ -26,6 +26,7 @@ test('iPhone Safari fills the landscape screen with the portrait notice', async 
     await notice.waitFor({ state: 'visible' });
 
     const backdrop = page.getByRole('region', { name: portraitNoticeTitle, exact: true });
+
     const screenWidth = await page.evaluate(() => (
       Math.max(window.screen.width, window.screen.height)
     ));
@@ -44,7 +45,7 @@ test('iPhone Safari fills the landscape screen with the portrait notice', async 
   await notice.waitFor({ state: 'hidden' });
   await cookies.waitFor({ state: 'visible' });
   await dismissCookieNotice(page, screen);
-  await page.getByRole('heading', { name: /^Code generation on steroids/ })
+  await page.getByRole('heading', { name: /^Codegena — OpenAPI and JSON Schema/ })
     .waitFor({ state: 'visible' });
 });
 

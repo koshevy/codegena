@@ -158,7 +158,9 @@ export function createDocumentationRspackConfig(
           consumeTypes: false,
           generateTypes: {
             tsConfigPath: resolve(siteDir, 'tsconfig.app.json'),
-            outputDir: resolve(siteDir, '../../dist/apps/documentation-mf-remote'),
+            outputDir: resolve(
+              siteDir, '../../dist/apps/documentation-mf-remote/standalone',
+            ),
             deleteTypesFolder: true,
             abortOnError: true,
           },

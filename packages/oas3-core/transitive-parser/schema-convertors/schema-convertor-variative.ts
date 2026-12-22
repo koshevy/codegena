@@ -2,7 +2,7 @@ import {
   isHasCombinedVariants,
   isVariativeSchema,
 } from '@codegena/oas3-core/json-schema';
-import { isNullableOas3Schema, isOas3Version } from '@codegena/oas3-core/oas3';
+import { isNullableOas3Schema } from '@codegena/oas3-core/oas3';
 import type {
   TransitiveNode,
   UnionTransitiveNode,
@@ -38,8 +38,7 @@ export class SchemaConvertorVariative extends SchemaConvertorAbstract<
 > {
   convert(): UnionTransitiveNode | null {
     const schema = this.getDataAs('object');
-    const hasNullableBranch = isNullableOas3Schema(schema)
-      && this.supportsNullable();
+    const hasNullableBranch = isNullableOas3Schema(schema);
 
     if (!hasNullableBranch && !isVariativeSchema(schema)) {
       return null;
@@ -80,17 +79,6 @@ export class SchemaConvertorVariative extends SchemaConvertorAbstract<
 
   registerHook(): SchemaConvertorAbstract {
     return this;
-  }
-
-  private supportsNullable(): boolean {
-    const version = this.jsoncTree.getData(['openapi']);
-
-    if (version !== undefined) {
-      return isOas3Version(version) && version.startsWith('3.0.');
-    }
-
-    // A standalone schema can be an OpenAPI fragment without a dialect field.
-    return this.jsoncTree.getData(['$schema']) === undefined;
   }
 
   private convertVariants(

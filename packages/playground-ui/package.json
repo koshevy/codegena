@@ -31,6 +31,20 @@
           "{workspaceRoot}/dist/playground-ui"
         ]
       },
+      "typecheck": {
+        "executor": "nx:run-commands",
+        "cache": true,
+        "inputs": ["default", "^production", "{workspaceRoot}/tsconfig.base.json"],
+        "syncGenerators": ["@nx/js:typescript-sync"],
+        "options": {
+          "cwd": "packages/playground-ui",
+          "commands": [
+            "tsc --noEmit -p tsconfig.lib.json",
+            "tsc --noEmit -p tsconfig.storybook.json"
+          ],
+          "parallel": false
+        }
+      },
       "storybook": {
         "dependsOn": ["@codegena/source:apply-dependency-patches"]
       },

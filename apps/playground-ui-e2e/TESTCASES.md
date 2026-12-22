@@ -174,7 +174,7 @@ This group covers column lifecycle, layout persistence, and menus that control t
 
 | ID | Test case | Status | Priority |
 | --- | --- | --- | --- |
-| OAS3-ACCESS-02 | Download and compile the enriched 1Password Connect spec. Two requests share one `FullItemWritable` alias without the read-only fields, and four responses share one `FullItemReadable` alias without the write-only field. Both aliases target the original model. A separate operation uses independent base Item aliases with no connection to the derived model. The derived model references the original `Item`, `File`, `Field`, and `GeneratorRecipe` through the expected paths. A consumer follows both nested model paths and passes both inputs to the regular query parameter type. With directories expanded, the graph renders exactly the imports and re-exports in the output. | ✅ Implemented | 🔴 P0 |
+| OAS3-ACCESS-02 | Download and compile the enriched 1Password Connect spec. Two requests reuse `FullItemWritable` and four responses reuse `FullItemReadable`. Both share their base `Item` variants with the summary operation. Verify that the generated types filter nested fields, files and recipes by access mode. Compile a consumer of both variants and the query parameters. Expand the graph and check every import and re-export against the downloaded files. | ✅ Implemented | 🔴 P0 |
 | OAS3-ACCESS-03 | Use the source marker on the JSON `parameters` line to open the generated query type. | ✅ Implemented | 🟡 P1 |
 
 ### Large specification loading and lists — [`large-lists.spec.ts`](e2e/oas3/large-lists.spec.ts)

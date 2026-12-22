@@ -20,6 +20,7 @@ export default async function createLandingConfig(
   const {
     CopyRspackPlugin,
     DefinePlugin,
+    HtmlRspackPlugin,
   } = await import('@rspack/core');
 
   const buildId = process.env['CODEGENA_BUILD_ID']
@@ -28,12 +29,36 @@ export default async function createLandingConfig(
 
   const isProduction = !env['RSPACK_SERVE'];
   const mode = isProduction ? 'production' : 'development';
+  const pageTemplate = './src/index.html';
+
+  const playgroundMetadata = {
+    title: 'Codegena Playground — Explore OpenAPI and TypeScript',
+    description: [
+      'Explore an OpenAPI specification and its generated TypeScript in your browser.',
+      'Search declarations, follow imports and inspect conversion warnings.',
+    ].join(' '),
+    siteUrl: 'https://codegena.dev/playground',
+  };
+
   const configRequire = createRequire(__filename);
   const faviconPath = configRequire.resolve(
     '@codegena/ui-unified/assets/codegena-favicon.svg',
   );
 
   const resetStylesPath = configRequire.resolve('@codegena/ui-theme/assets/reset.css');
+
+  // Hono serves hosted Docs directly. Only the standalone SPA loads the remote.
+  const shouldEmbedDocs = !isProduction
+    || process.env['NX_TASK_TARGET_CONFIGURATION'] === 'standalone';
+
+  const documentationAssets = shouldEmbedDocs
+    ? [{
+        from: join(__dirname, '../../dist/apps/documentation-mf-remote/standalone'),
+        to: 'documentation-remote',
+        globOptions: { ignore: ['**/*.html', '**/sitemap.xml', '**/llms.txt'] },
+        info: { minimized: true },
+      }]
+    : [];
 
   const warmupOptions = {
     buildId,
@@ -75,13 +100,30 @@ export default async function createLandingConfig(
         mode,
         tsConfig: './tsconfig.app.json',
         main: './src/main.ts',
-        index: './src/index.html',
+        index: pageTemplate,
+        templateParameters: {
+          page: 'landing',
+          title: 'Codegena — OpenAPI and JSON Schema to TypeScript Generator',
+          description: [
+            'Generate TypeScript types from OpenAPI 3 and JSON Schema.',
+            'Add AJV validators with a plugin and explore files, dependencies',
+            'and diagnostics in the Playground.',
+          ].join(' '),
+          siteUrl: 'https://codegena.dev/',
+          imageUrl: 'https://codegena.dev/assets/og-image.png',
+          imageAlt: 'Codegena logo above “OpenAPI & JSON Schema → TypeScript”',
+        },
         baseHref: '',
         assets: ['./src/assets'],
         styles: [],
         outputHashing: isProduction ? 'all' : 'none',
         optimization: isProduction,
       }),
+      ...['playground', 'playground-session'].map((page) => new HtmlRspackPlugin({
+        filename: `${page}.html`,
+        template: pageTemplate,
+        templateParameters: { ...playgroundMetadata, page },
+      })),
       new NxReactRspackPlugin({ reactRefresh: !isProduction }),
       new CopyRspackPlugin({
         patterns: [
@@ -99,6 +141,8 @@ export default async function createLandingConfig(
             to: 'assets/ui-theme/[name].[contenthash:16][ext]',
           },
           { from: './src/manifest.webmanifest', to: 'manifest.webmanifest' },
+          { from: './src/robots.txt', to: 'robots.txt' },
+          // Standalone Landing serves this file directly. Hono redirects to Docs.
           {
             from: join(__dirname, '../documentation-mf-remote/docs/assets/llms.txt'),
             to: 'llms.txt',
@@ -139,12 +183,7 @@ export default async function createLandingConfig(
             from: join(__dirname, '../../dist/apps/playground-mf-remote/specifications'),
             to: 'specifications',
           },
-          {
-            from: join(__dirname, '../../dist/apps/documentation-mf-remote'),
-            to: 'documentation-remote',
-            globOptions: { ignore: ['**/*.html'] },
-            info: { minimized: true },
-          },
+          ...documentationAssets,
         ],
       }),
       resetStylesheetUrlPlugin,

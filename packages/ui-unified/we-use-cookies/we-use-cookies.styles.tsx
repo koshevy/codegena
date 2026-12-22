@@ -61,7 +61,7 @@ export const WeUseCookiesStyles = styled(Drawer)(({ theme }) => `
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    & .${cookieNoticeClasses.actions} > :first-child {
+    & .${cookieNoticeClasses.actions} > button:first-of-type {
       grid-column: 1 / -1;
     }
   }

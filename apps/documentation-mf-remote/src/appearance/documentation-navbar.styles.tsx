@@ -30,6 +30,10 @@ export function getDocumentationNavbarCss(theme: Theme): string {
   &[data-header-scrolled='false'] .navbar {
     background-color: transparent;
     border-bottom-color: transparent;
+
+    @media (scripting: none) {
+      background-color: var(--docs-startup-canvas);
+    }
   }
 
   /* A filtered navbar would confine its fixed drawer to the header height. */

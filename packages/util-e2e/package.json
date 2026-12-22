@@ -5,7 +5,8 @@
   "type": "commonjs",
   "types": "./src/index.ts",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./options": "./src/e2e-common-options.ts"
   },
   "nx": {
     "sourceRoot": "packages/util-e2e/src",

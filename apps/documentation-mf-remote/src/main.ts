@@ -33,6 +33,26 @@ function applyDocumentData(): void {
   }
 }
 
+function restoreMobileArticleHeading(): void {
+  const [navigation] = performance.getEntriesByType('navigation');
+
+  if (!window.location.hash || !(navigation instanceof PerformanceNavigationTiming)
+    || navigation.type !== 'reload') {
+    return;
+  }
+
+  // Reload collapses the mobile contents list. The browser restores its old
+  // scroll offset after pageshow, so align the heading on the next frame.
+  window.addEventListener('pageshow', () => {
+    requestAnimationFrame(() => {
+      if (document.querySelector('.theme-doc-toc-mobile')?.checkVisibility()) {
+        document.querySelector('article .anchor:target')?.scrollIntoView();
+      }
+    });
+  }, { once: true });
+}
+
 applyDocumentData();
 applySavedTheme();
 startPreloading();
+restoreMobileArticleHeading();

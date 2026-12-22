@@ -78,7 +78,11 @@ export function HeroIntro({
       aria-hidden
       className={heroIntroClasses.copyFade}
     >
-      <MotionSpan style={{ opacity: openingOpacity }}>{openingText}</MotionSpan>
+      <MotionSpan
+        style={{ opacity: openingOpacity }}
+      >
+        {openingText}
+      </MotionSpan>
       <MotionSpan
         className={heroIntroClasses.idea}
         style={{ opacity: ideaOpacity }}
@@ -94,7 +98,9 @@ export function HeroIntro({
       style={copyMotionStyle}
     >
       <p>
-        <span className={heroIntroClasses.accessible}>
+        <span
+          className={heroIntroClasses.accessible}
+        >
           {accessibleText}
         </span>
         {renderedCopyFade}
@@ -108,7 +114,7 @@ export function HeroIntro({
         className={heroIntroClasses.install}
         component="code"
       >
-        npx oas3ts@4 --help
+        npx oas3ts --help
       </Typography>
     </MotionDiv>
   );
@@ -136,7 +142,9 @@ export function HeroIntro({
 
   return (
     <MotionDiv style={rootMotionStyle}>
-      <HeroIntroStyles className={heroIntroClasses.root}>
+      <HeroIntroStyles
+        className={heroIntroClasses.root}
+      >
         <p
           aria-hidden
           className={heroIntroClasses.measure}

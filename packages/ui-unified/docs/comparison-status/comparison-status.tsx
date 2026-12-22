@@ -34,9 +34,13 @@ const statusLabels: Record<ComparisonStatusValue, string> = {
  * Shows how far a tool supports a feature, as a colored icon with a text
  * alternative.
  */
-export function ComparisonStatus({ status }: ComparisonStatusProps): ReactElement {
+export function ComparisonStatus({
+  status,
+  isTableVerdict,
+}: ComparisonStatusProps): ReactElement {
   const Icon = statusIcons[status];
   const label = statusLabels[status];
+  const renderedVerdict = isTableVerdict && <span>{label}</span>;
 
   return (
     <ComparisonStatusStyles
@@ -49,6 +53,7 @@ export function ComparisonStatus({ status }: ComparisonStatusProps): ReactElemen
         aria-hidden
         size="1em"
       />
+      {renderedVerdict}
     </ComparisonStatusStyles>
   );
 }

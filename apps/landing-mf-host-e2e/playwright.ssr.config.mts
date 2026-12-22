@@ -1,6 +1,7 @@
+import { returningVisitorStorage } from '@codegena/util-e2e';
 import { defineConfig } from '@playwright/test';
 
-import landingConfig, { returningVisitorStorage } from './playwright.config.mjs';
+import landingConfig from './playwright.config.mjs';
 
 const baseURL = 'https://localhost:8443';
 

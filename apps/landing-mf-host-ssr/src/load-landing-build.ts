@@ -58,7 +58,6 @@ export async function loadLandingBuild({
 
   return {
     clientRoot,
-    indexHtml,
     renderLanding,
   };
 }

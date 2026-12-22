@@ -3,14 +3,24 @@
 Run `npm exec -- nx run documentation-mf-remote-e2e:e2e`.
 Use headless desktop Chrome and iPhone 15 with isolated contexts and no retries.
 
+- **Implemented · P1 — Consent:** On a fresh standalone visit, check that the
+  notice links to the local privacy article. Disable analytics and reload.
+  The decision persists. Other journeys start with analytics already disabled.
 - **Implemented · P0 — Documentation home:** Open the root page and follow Get started.
   Standalone HTML loads without requesting the federation container.
   Check that an old Generate TypeScript bookmark redirects without a hydration
-  error in the prebuilt docs. See that the Comparisons card always shows a moving
+  error in the prebuilt docs. Follow a moved CLI bookmark and verify that its
+  query precedes the target section. See that the Comparisons card shows a moving
   gradient, which stands still with reduced motion.
+- **Implemented · P1 — Missing page:** Open the 404 page, check its status and
+  heading, then follow Back to Docs to the documentation home.
+- **Implemented · P1 — Blog:** Check the left alignment and article typography of a post
+  preview. Check that X and LinkedIn appear beside the author before and after following
+  Read more. On desktop, hover a recent post, open it with Enter and check its active state.
 - **Implemented · P1 — Page screenshots:** Compare the opening viewport of
   Documentation home, Promising areas, and Work locally in desktop and iPhone
-  Chromium. Use light mode, reduced motion, and loaded fonts for each capture.
+  Chromium. Capture the source and Codegena result for Text patterns as literal
+  types. Use light mode, reduced motion, and loaded fonts for each capture.
 - **Implemented · P0 — Documentation navigation:** Open articles in Overview, Guide,
   Quality, and Project info. Verify that the old Core features bookmark still opens
   the article at its new URL.
@@ -21,7 +31,9 @@ Use headless desktop Chrome and iPhone 15 with isolated contexts and no retries.
   demo in fullscreen, read the caption, and return focus to each illustration.
 - **Implemented · P1 — FAQ:** Read the question groups in the table of contents.
   Check that questions use body-size text and accordion spacing, then expand a
-  question to see its answer.
+  question to see its answer. Follow an inline code link. Open a question’s permanent link,
+  move through browser history and reload it. With JavaScript disabled, read every answer
+  and follow the links to a question, the roadmap tasks, and the CLI output section.
 - **Implemented · P1 — Roadmap:** Collapse and reopen the OpenAPI 3 task group
   from the keyboard. Follow YAML input (simple) and see the YAML comparison
   heading without reloading the page. Use Back to return to the roadmap. Scroll
@@ -35,7 +47,10 @@ Use headless desktop Chrome and iPhone 15 with isolated contexts and no retries.
   file trees, the syntax errors and the API results.
   Open an API feature from its table. Check that YAML is marked as not supported
   by Codegena. See the stress test times and its link to the GitHub specification.
-  Check that only selected examples mount their code editors and that tab
+  Open the built page with JavaScript disabled. Check that the page fits the
+  viewport and the Array tuples cells contain each tool's verdict as text.
+  Read each labelled source and result without switching tabs. With JavaScript enabled,
+  check that only selected examples mount their code editors and that tab
   selections survive section links and browser Back.
   On a direct visit in dark mode, the document uses the theme background and
   starts loading Golos before the article appears. The loaded page reuses that font.
@@ -82,7 +97,7 @@ Use headless desktop Chrome and iPhone 15 with isolated contexts and no retries.
   the source schema and generated TypeScript tabs with the keyboard and pointer.
 - **Implemented · P0 — Article metadata:** Open the docs home in standalone
   and embedded mode. Follow Core features and verify that the article title,
-  description, and canonical URL update and survive a reload.
+  description, canonical URL and Markdown alternate update and survive a reload.
 - **Implemented · P0 — Federation entry:** A separately built Rspack host loads
   the public App export, opens documentation, and navigates with normal browser
   article URLs. Both host and remote keep the browser console free of warnings

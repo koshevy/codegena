@@ -1,3 +1,4 @@
+import { themeModeStorageKey, writeStoredThemeMode } from '@codegena/ui-theme/theme-mode';
 import { swipeTouch } from '@codegena/util-e2e';
 import { type Locator, type Page } from '@playwright/test';
 import assert from 'node:assert/strict';
@@ -91,6 +92,7 @@ test('02.01 — JSON Schema story presents every generated-code example', async 
   const carousel = playground.getByRole('region', {
     name: 'Generated TypeScript examples',
   });
+
   const heading = playground.getByRole('heading', {
     name: 'Most detailed JSON Schema support',
   });
@@ -200,6 +202,7 @@ test('02.01 — wheel scroll stays inside the code slide', {
   const editor = page.getByRole('region', {
     name: `Generated code editor for ${examples[0].fileName}`,
   });
+
   const pageScrollTop = await page.evaluate(() => window.scrollY);
 
   await editor.hover();
@@ -223,6 +226,7 @@ test('02.01 — touch scroll reads code before expanding its drawer', {
   const editor = page.getByRole('region', {
     name: `Generated code editor for ${fileName}`,
   });
+
   const drawer = page.getByRole('dialog', { name: `code example: ${fileName}` });
   const pageScrollTop = await page.evaluate(() => window.scrollY);
 
@@ -338,7 +342,10 @@ test('02.01 — mobile Chromium fits short code drawers to the last line', {
   const fileName = examples[3].fileName;
   const editorLabel = `Generated code editor for ${fileName}`;
 
-  await page.addInitScript(() => localStorage.setItem('codegena:landing:theme', 'light'));
+  await page.addInitScript(writeStoredThemeMode, {
+    key: themeModeStorageKey,
+    mode: 'light' as const,
+  });
   await page.goto('/?testingMode=true');
   await scrollSecondScreenTo(page, 0.035);
   await page.getByRole('button', { name: `Show code example 4: ${fileName}` }).tap();

@@ -1,5 +1,6 @@
+import { themeModeStorageKey, writeStoredThemeMode } from '@codegena/ui-theme/theme-mode';
 import { testWithBrowserDiagnostics as test } from '@codegena/util-e2e';
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import assert from 'node:assert/strict';
 
 test('paints the Comparisons background and preloads Golos before mounting', async ({
@@ -180,7 +181,10 @@ const ajvVisits = process.env['DOCUMENTATION_E2E_SERVER'] === 'production'
 
 test('paints AJV links in light mode on the first client render', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
-  await page.addInitScript(() => localStorage.setItem('codegena:theme', 'system'));
+  await page.addInitScript(writeStoredThemeMode, {
+    key: themeModeStorageKey,
+    mode: 'system' as const,
+  });
 
   const firstPaintColors: string[] = [];
 
@@ -245,7 +249,7 @@ test('formats shell and TypeScript snippets for reading', async ({ page }) => {
   await page.goto('/guide/get-started');
 
   const shell = page.getByRole('region', { name: 'sh code example', exact: true })
-    .filter({ hasText: 'npx oas3ts@4 --help' });
+    .filter({ hasText: 'npx oas3ts --help' });
 
   const typescript = page.getByRole('region', { name: 'ts code example', exact: true })
     .filter({ hasText: 'import { mkdir, writeFile }' });
@@ -394,6 +398,110 @@ test('aligns the header and article layout on a wide screen', async ({ page }) =
 
   expect(headerBounds?.x).toBe(centeredLeft);
   expect(contentBounds?.x).toBe(centeredLeft);
+});
+
+const releaseTitle = 'The first 4.x alpha is ready';
+
+async function expectAuthorLinks(article: Locator, author: Locator): Promise<void> {
+  await expect(author).toBeVisible();
+
+  const name = await author.boundingBox();
+
+  assert(name);
+
+  for (const network of ['X', 'LinkedIn']) {
+    const link = article.getByRole('link', {
+      name: `Alexander Koshevoy on ${network}`,
+      exact: true,
+    });
+
+    await expect(link).toBeVisible();
+
+    const color = await link.evaluate((element) => getComputedStyle(element).color);
+    const icon = await link.boundingBox();
+
+    assert(icon);
+    expect(Math.abs(icon.y + icon.height / 2 - name.y - name.height / 2)).toBeLessThan(2);
+    await expect(link.locator('svg')).toHaveCSS('fill', color);
+  }
+}
+
+test('aligns blog previews and keeps author links visible on the post', async ({
+  page,
+}) => {
+  await page.goto('/blog');
+
+  const main = page.getByRole('main');
+  const title = main.getByRole('heading', { name: 'Blog', exact: true });
+  const heading = page.getByRole('heading', { name: releaseTitle, exact: true });
+  const article = main.getByRole('article').filter({ has: heading });
+  const author = article.getByRole('link', { name: 'Alexander Koshevoy', exact: true });
+  const paragraph = article.getByRole('paragraph').first();
+
+  const readMore = article.getByRole('link', {
+    name: `Read more about ${releaseTitle}`,
+    exact: true,
+  });
+
+  await expect(title).toBeVisible();
+  await expect(readMore).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+
+  const titleBounds = await title.boundingBox();
+
+  assert(titleBounds);
+
+  for (const element of [
+    heading,
+    article.locator('time'),
+    author,
+    paragraph,
+    readMore,
+  ]) {
+    const bounds = await element.boundingBox();
+
+    assert(bounds);
+    expect(Math.abs(bounds.x - titleBounds.x)).toBeLessThan(1);
+  }
+
+  await expect(paragraph).toHaveCSS('font-family', /^"?Roboto"?,/);
+  await expect(paragraph).toHaveCSS('font-size', '16px');
+
+  await expectAuthorLinks(article, author);
+
+  await readMore.click();
+  await expect(article.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(paragraph).toHaveCSS('font-family', /^"?Roboto"?,/);
+  await expect(paragraph).toHaveCSS('line-height', '25.6px');
+
+  await expectAuthorLinks(article, author);
+});
+
+test('highlights the recent blog post on hover and after navigation', {
+  tag: '@mouse',
+}, async ({ page }) => {
+  await page.goto('/blog');
+
+  const sidebar = page.getByRole('navigation', { name: 'Blog recent posts navigation' });
+  const post = sidebar.getByRole('link', { name: releaseTitle, exact: true });
+
+  const title = page.getByRole('main').getByRole('link', {
+    name: releaseTitle,
+    exact: true,
+  });
+
+  await expect(post).toBeVisible();
+
+  const accent = await title.evaluate((element) => getComputedStyle(element).color);
+
+  await post.hover();
+  await expect(post).toHaveCSS('color', accent);
+  await expect(post).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await post.press('Enter');
+  await expect(post).toHaveAttribute('aria-current', 'page');
+  await page.getByRole('main').hover();
+  await expect(post).toHaveCSS('color', accent);
+  await expect(post).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
 });
 
 test('keeps the shared editor, branding, and footer in the selected theme', async ({

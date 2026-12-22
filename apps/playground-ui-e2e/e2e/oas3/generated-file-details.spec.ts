@@ -43,7 +43,7 @@ test('shows file and directory totals in Generated file details', async ({
 
   const allFiles = header.getByRole('status', {
     exact: true,
-    name: '73 generated files total',
+    name: '76 generated files total',
   });
 
   await expect(counts).toHaveCount(0);
@@ -77,11 +77,11 @@ test('shows file and directory totals in Generated file details', async ({
   await expect(counts).toHaveCount(1);
 
   await header.getByRole('button', { name: 'Show all' }).click();
-  await expect(allFiles).toHaveText('73');
+  await expect(allFiles).toHaveText('76');
   await expect(counts).toHaveCount(1);
 
   await allFiles.hover();
-  await expect(page.getByRole('tooltip', { name: '73 generated files total' }))
+  await expect(page.getByRole('tooltip', { name: '76 generated files total' }))
     .toBeVisible();
 });
 

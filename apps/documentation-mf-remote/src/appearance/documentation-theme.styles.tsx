@@ -4,6 +4,7 @@ import Box from '@mui/material/Box';
 import { alpha, styled } from '@mui/material/styles';
 import { ChevronUp } from 'lucide-static';
 
+import { getDocumentationBlogCss } from './documentation-blog.styles';
 import { getDocumentationContentsCss } from './documentation-contents.styles';
 import { getDocumentationNavbarCss } from './documentation-navbar.styles';
 import { getDocumentationTableCss } from './documentation-table.styles';
@@ -78,7 +79,13 @@ export const DocumentationThemeStyles = styled(Box)(({ theme }) => {
     color: ${theme.palette.info.dark};
   }
 
-  & .theme-doc-markdown {
+  /* Legacy section links sit immediately before their sticky-header-aware headings. */
+  & .theme-doc-markdown > a[id]:not([href]) {
+    scroll-margin-top: var(--ifm-navbar-height);
+  }
+
+  & .theme-doc-markdown,
+  .plugin-blog & article > .markdown {
     --documentation-heading-spacing-scale: 1.3225;
     --ifm-h1-vertical-rhythm-bottom:
       calc(1.25 * var(--documentation-heading-spacing-scale));
@@ -278,8 +285,16 @@ export const DocumentationThemeStyles = styled(Box)(({ theme }) => {
     font-weight: 600;
   }
 
+  ${getDocumentationBlogCss(theme)}
+
   ${getDocumentationContentsCss(theme)}
 
   ${getDocumentationNavbarCss(theme)}
+
+  @media (scripting: none) {
+    & [data-themed-gantt] {
+      display: none;
+    }
+  }
   `;
 });

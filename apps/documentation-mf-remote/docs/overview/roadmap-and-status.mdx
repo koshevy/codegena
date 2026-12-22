@@ -8,6 +8,8 @@ import { DocsAlert } from '@codegena/ui-unified/docs';
 import { ThemedGantt } from '@codegena/ui-unified/gantt';
 import Link from '@docusaurus/core/lib/client/exports/Link';
 
+import { RoadmapList } from '../../src/roadmap-status';
+
 export const plannedFrom = new Date(2026, 11, 16);
 
 export const alphaDueDate = new Date(2026, 11, 15);
@@ -334,6 +336,10 @@ The roadmap is planned until the end of Q2 2027. It also covers the work left ov
 Some "Long-term activities" run in parallel, and others are not refined yet.
 
 Creating [a GitHub issue](https://github.com/koshevy/codegena/issues/new) is a way to influence this roadmap.
+
+<noscript>
+  <RoadmapList items={roadmap} />
+</noscript>
 
 <ThemedGantt
   ariaLabel="Codegena roadmap"

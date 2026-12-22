@@ -1,3 +1,4 @@
+export { RoadmapList } from './roadmap-list';
 export {
   isPlannedStatus,
   isRoadmapStatus,

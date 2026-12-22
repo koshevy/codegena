@@ -6,4 +6,5 @@ export type ComparisonStatusValue
 
 export interface ComparisonStatusProps {
   status: ComparisonStatusValue;
+  isTableVerdict?: boolean;
 }

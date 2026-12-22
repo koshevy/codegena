@@ -2,6 +2,8 @@ import defaultTemplate from '@docusaurus/core/lib/ssg/ssgTemplate.html';
 import type { Options, ThemeConfig } from '@docusaurus/preset-classic';
 import type { Config } from '@docusaurus/types';
 import { GlobExcludeDefault, normalizeUrl } from '@docusaurus/utils';
+import { writeFile } from 'node:fs/promises';
+import { join, relative, sep } from 'node:path';
 
 import { documentationThemePlugin } from './documentation-theme-plugin';
 import { legacyArticlePaths } from './legacy-article-paths';
@@ -10,6 +12,15 @@ import { scopeDocumentationCss } from './scope-documentation-css.mjs';
 
 const isHosted = process.env['CODEGENA_HOSTED_DOCS'] === 'true';
 const baseUrl = isHosted ? '/docs/' : '/';
+
+function mapLegacyArticleToRedirects(
+  [path, destination]: [string, string],
+): [string, string][] {
+  const source = normalizeUrl([baseUrl, path]);
+  const target = normalizeUrl([baseUrl, destination]);
+
+  return [[source, target], [`${source}/index.html`, target]];
+}
 
 const config: Config = {
   title: 'Codegena',
@@ -53,6 +64,18 @@ const config: Config = {
         showReadingTime: true,
       },
       sitemap: {
+        createSitemapItems: async ({ defaultCreateSitemapItems, ...params }) => {
+          const items = await defaultCreateSitemapItems(params);
+
+          if (isHosted) {
+            items.unshift(
+              { url: normalizeUrl([params.siteConfig.url, '/']) },
+              { url: normalizeUrl([params.siteConfig.url, '/playground']) },
+            );
+          }
+
+          return items;
+        },
         ignorePatterns: Object.keys(legacyArticlePaths)
           .map((path) => normalizeUrl([baseUrl, path])),
       },
@@ -63,13 +86,39 @@ const config: Config = {
     (context) => ({
       name: 'codegena-documentation-federation',
       contentLoaded: ({ actions: { addRoute } }) => {
+        if (isHosted) {
+          return;
+        }
+
+        // Standalone and federated Docs have no Hono server.
+        const component = relative(
+          context.generatedFilesDir,
+          join(context.siteDir, 'src/navigation/legacy-article-redirect'),
+        ).replaceAll(sep, '/');
+
         Object.entries(legacyArticlePaths).forEach(([path, destination]) => addRoute({
-          path: normalizeUrl([baseUrl, path]),
-          // Docusaurus imports this from its generated route registry.
-          component: '../src/navigation/legacy-article-redirect',
+          path,
+          component,
           exact: true,
-          props: { destination: normalizeUrl([baseUrl, destination]) },
+          props: { destination },
         }));
+      },
+      postBuild: async ({ outDir, routesPaths }) => {
+        if (!isHosted) {
+          return;
+        }
+
+        // Only published pages have an index alias. Unknown paths must stay 404s.
+        const indexFiles = routesPaths
+          .filter((route) => !route.endsWith('.html'))
+          .map((route) => [normalizeUrl([route, 'index.html']), route]);
+
+        const movedArticles = Object.entries(legacyArticlePaths)
+          .flatMap((article) => mapLegacyArticleToRedirects(article));
+
+        const manifest = JSON.stringify([...indexFiles, ...movedArticles]);
+
+        await writeFile(join(outDir, 'redirects.json'), manifest);
       },
       configurePostCss: (options) => {
         options.plugins.push(scopeDocumentationCss);

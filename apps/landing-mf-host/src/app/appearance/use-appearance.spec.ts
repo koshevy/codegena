@@ -1,7 +1,13 @@
 /**
  * @jest-environment jsdom
  */
-import { themeModeStorageKey } from '@codegena/ui-theme';
+import {
+  readThemeModePreference,
+  resetThemeModePreference,
+  themeModeStorageKey,
+  themeModeStorageKeys,
+  writeThemeModePreference,
+} from '@codegena/ui-theme/theme-mode';
 import { act, renderHook } from '@testing-library/react';
 
 import { AppearanceProvider } from './appearance-provider';
@@ -37,8 +43,8 @@ describe('useAppearance', () => {
   });
 
   it('reads legacy preferences and saves changes to the shared key', () => {
-    localStorage.setItem('theme-codegena-documentation', 'light');
-    localStorage.setItem('codegena:landing:theme', 'system');
+    localStorage.setItem(themeModeStorageKeys.documentation, 'light');
+    localStorage.setItem(themeModeStorageKeys.landing, 'system');
 
     const { result, unmount } = renderHook(useAppearance, {
       wrapper: AppearanceProvider,
@@ -46,7 +52,7 @@ describe('useAppearance', () => {
 
     expect(result.current.mode).toBe('system');
     unmount();
-    localStorage.removeItem('codegena:landing:theme');
+    localStorage.removeItem(themeModeStorageKeys.landing);
 
     const docsPreference = renderHook(useAppearance, { wrapper: AppearanceProvider });
 
@@ -57,8 +63,8 @@ describe('useAppearance', () => {
 
   it('prefers the shared choice and skips invalid legacy values', () => {
     localStorage.setItem(themeModeStorageKey, 'system');
-    localStorage.setItem('codegena:landing:theme', 'sepia');
-    localStorage.setItem('theme-codegena-documentation', 'light');
+    localStorage.setItem(themeModeStorageKeys.landing, 'sepia');
+    localStorage.setItem(themeModeStorageKeys.documentation, 'light');
 
     const shared = renderHook(useAppearance, { wrapper: AppearanceProvider });
 
@@ -69,6 +75,64 @@ describe('useAppearance', () => {
     const legacy = renderHook(useAppearance, { wrapper: AppearanceProvider });
 
     expect(legacy.result.current.mode).toBe('light');
+  });
+
+  it('resets shared and legacy choices without clearing unrelated settings', () => {
+    localStorage.setItem('unrelated', 'keep');
+    localStorage.setItem(themeModeStorageKeys.landing, 'light');
+    localStorage.setItem(themeModeStorageKeys.documentation, 'light');
+    writeThemeModePreference('system');
+
+    const { result } = renderHook(useAppearance, { wrapper: AppearanceProvider });
+
+    expect(result.current.mode).toBe('system');
+    act(resetThemeModePreference);
+    expect(result.current.mode).toBe('dark');
+    expect(readThemeModePreference()).toBe('dark');
+    expect(localStorage.length).toBe(1);
+    expect(localStorage.getItem('unrelated')).toBe('keep');
+  });
+
+  it('resets a temporary choice after a blocked write', () => {
+    const { result } = renderHook(useAppearance, { wrapper: AppearanceProvider });
+
+    const write = jest.spyOn(Storage.prototype, 'setItem').mockImplementationOnce(() => {
+      throw new DOMException('Storage is blocked', 'SecurityError');
+    });
+
+    try {
+      act(() => result.current.setMode('light'));
+      expect(readThemeModePreference()).toBe('light');
+      act(resetThemeModePreference);
+      expect(result.current.mode).toBe('dark');
+    }
+    finally {
+      write.mockRestore();
+    }
+  });
+
+  it('uses the default after a blocked reset until the next choice', () => {
+    writeThemeModePreference('light');
+
+    const { result } = renderHook(useAppearance, { wrapper: AppearanceProvider });
+
+    const remove = jest.spyOn(Storage.prototype, 'removeItem')
+      .mockImplementationOnce(() => {
+        throw new DOMException('Storage is blocked', 'SecurityError');
+      });
+
+    try {
+      act(resetThemeModePreference);
+      expect(result.current.mode).toBe('dark');
+      expect(localStorage.getItem(themeModeStorageKey)).toBe('light');
+
+      act(() => result.current.setMode('system'));
+      expect(result.current.mode).toBe('system');
+      expect(localStorage.getItem(themeModeStorageKey)).toBe('system');
+    }
+    finally {
+      remove.mockRestore();
+    }
   });
 
   it('uses the default when the browser blocks storage', () => {

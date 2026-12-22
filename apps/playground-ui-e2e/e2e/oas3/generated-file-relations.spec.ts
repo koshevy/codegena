@@ -9,6 +9,7 @@ const sharedBarrel = '_common/index.ts';
 const filesInOtherDirectories = [
   'files/get-all-inside-item/files-get-all-files-inside-item-response.ts',
   fileConsumer,
+  'items/_common/file-writable.ts',
   relatedModel,
 ];
 
@@ -37,13 +38,13 @@ test('reveals every related file through collapsed directories', async ({ page }
   const details = page.getByRole('region', { name: 'Generated file details' });
   const relations = details.getByRole('button', {
     exact: true,
-    name: `Explore 4 external relations for ${sourceFile}`,
+    name: `Explore 5 external relations for ${sourceFile}`,
   });
 
   await relations.hover();
   await expect(page.getByRole('tooltip', {
     exact: true,
-    name: '4 files linked by imports or re-exports',
+    name: '5 files linked by imports or re-exports',
   })).toBeVisible();
 
   await relations.click();

@@ -35,10 +35,10 @@ describe('TypeScript generated graph relations', () => {
   it.each([
     {
       fixture: 'oas3-onepassword-connect-property-access.json',
-      fileCount: 80,
-      importCount: 124,
-      modelCount: 61,
-      projectionCount: 4,
+      fileCount: 85,
+      importCount: 138,
+      modelCount: 66,
+      projectionCount: 5,
     },
     {
       fixture: 'oas3-api-github-com.json',
@@ -172,6 +172,7 @@ function expectProjectionPaths(
   const importsBySource = Map.groupBy(imports, ({ source }) => source);
   const importsByTarget = Map.groupBy(imports, ({ target }) => target);
   const usedModes = new Set<string>();
+  const checkedConsumers = new Set<string>();
 
   projections.forEach((projection) => checkProjection(projection));
 
@@ -194,6 +195,28 @@ function expectProjectionPaths(
     expect(usedModes.has(modeId)).toBe(false);
     usedModes.add(modeId);
 
+    checkConsumers(fileName, name, mode);
+
+    const prefix = mode === 'Writable' ? 'request-' : 'response-';
+
+    (importsByTarget.get(modelId) ?? []).forEach(({ source }) => {
+      if (posix.basename(source).startsWith(prefix)) {
+        expect(getBodyModels(filesById.get(source))).not.toContain(base);
+      }
+    });
+  }
+
+  function checkConsumers(
+    fileName: string,
+    name: string,
+    mode: Projection['mode'],
+  ): void {
+    if (checkedConsumers.has(fileName)) {
+      return;
+    }
+
+    checkedConsumers.add(fileName);
+
     const incoming = importsByTarget.get(fileName) ?? [];
 
     expect(posix.basename(fileName))
@@ -207,19 +230,29 @@ function expectProjectionPaths(
 
     const prefix = mode === 'Writable' ? 'request-' : 'response-';
 
-    consumers.forEach(({ source }) => {
+    for (const { source } of consumers) {
       const consumerFile = posix.basename(source);
+      const file = filesById.get(source);
 
-      expect(consumerFile.startsWith(prefix)).toBe(true);
-      expect(consumerFile).not.toMatch(/^(?:request|response)-headers-/);
-      expect(getBodyModels(filesById.get(source))).toContain(name);
-    });
-
-    (importsByTarget.get(modelId) ?? []).forEach(({ source }) => {
-      if (posix.basename(source).startsWith(prefix)) {
-        expect(getBodyModels(filesById.get(source))).not.toContain(base);
+      if (consumerFile.startsWith(prefix)) {
+        expect(consumerFile).not.toMatch(/^(?:request|response)-headers-/);
+        expect(getBodyModels(file)).toContain(name);
+        continue;
       }
-    });
+
+      // Each intermediate model must use the same direction as the body.
+      const parent = file?.statements.find((statement) => (
+        isTypeAliasDeclaration(statement) || isInterfaceDeclaration(statement)
+      ));
+
+      if (!parent) {
+        throw new Error(`Expected a ${mode} model in ${source} importing ${name}.`);
+      }
+
+      expect(parent.name.text.endsWith(mode)).toBe(true);
+      expect(parent.getText(file)).toContain(name);
+      checkConsumers(source, parent.name.text, mode);
+    }
   }
 }
 

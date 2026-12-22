@@ -19,11 +19,11 @@ So the CLI produces exactly what the library produces, with no extra logic of it
 
 An AI assistant doesn't need to import a library or write setup code. It runs a command and reads the result:
 
-1. It generates types from your specification with `oas3ts convert`.
+1. It generates types from your specification with `npx oas3ts convert`.
 2. It writes code against these types, so a type check catches its mistakes.
 3. It reads the warnings. Each one points at a line in the specification, as `file:line:col`, so the assistant
    knows where a constraint was lost and why.
-4. It checks the result with `oas3ts graph`, which describes files, declarations and their relations as JSON.
+4. It checks the result with `npx oas3ts graph`, which describes files, declarations and their relations as JSON.
 
 This loop is why the CLI matters for Claude, Codex and other coding assistants: the model writes the code, and
 Codegena gives it a quick, exact way to check it. Give your assistant
@@ -33,12 +33,12 @@ Codegena gives it a quick, exact way to check it. Give your assistant
 
 | Feature | Command |
 | --- | --- |
-| [TypeScript types](/core-features/overview) | `oas3ts convert <schema>` |
+| [TypeScript types](/core-features/overview) | `npx oas3ts convert <schema>` |
 | [Output modes](/core-features/output/output-modes) | `--mode=separateFiles` or `--mode=singleFile` |
 | [Plugins](/core-features/architecture/plugins) | `--plugins=<packages or files>` |
 | [Diagnostics](/core-features/architecture/diagnostics-and-logging) | Warnings with code frames on stdout |
-| [Graph payload](/core-features/graph/graph-payload) | `oas3ts graph <schema>` |
-| [Exploration tools](/core-features/playground/exploration-tools) | `oas3ts graph <schema> --format=web` |
+| [Graph payload](/core-features/graph/graph-payload) | `npx oas3ts graph <schema>` |
+| [Exploration tools](/core-features/playground/exploration-tools) | `npx oas3ts graph <schema> --format=web` |
 
 For every option, with examples, see the [CLI guide](/guide/cli).
 

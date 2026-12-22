@@ -51,7 +51,11 @@ export const visitorEntrypointRecord: TypescriptParserVisitorFn = (props) => {
     }
   }
 
-  const schemas = collectOperationSchemaResults(nestedResults);
+  const schemas = collectOperationSchemaResults(
+    nestedResults,
+    getAnotherByTransitiveNode,
+  );
+
   const libMembers = schemas.map(({ name, result: schemaResult }) => ({
     name,
     source: schemaResult.transitiveNode,

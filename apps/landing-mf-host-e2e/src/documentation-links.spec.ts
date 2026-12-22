@@ -35,10 +35,22 @@ test('DOCS-21 — serves the LLM documentation index at the root', async ({
   request,
 }) => {
   const response = await request.get('/llms.txt');
+  const guide = await response.text();
 
   expect(response.ok()).toBe(true);
   expect(response.headers()['content-type']).toMatch(/^text\/plain/);
-  expect(await response.text()).toContain('# Codegena');
+  expect(guide).toContain('# Codegena');
+
+  const base = 'https://codegena.dev/docs/assets/md/';
+  const api = `${base}guide/typescript-library/learn-the-api/index.md`;
+
+  expect(guide).toContain(`(${base}guide/get-started/index.md)`);
+  expect(guide).toContain(`(${base}guide/plugins/ajv-validators/index.md)`);
+  expect(guide).toContain(`(${base}roadmap-and-status/index.md)`);
+  expect(guide).toContain(`[@codegena/oas3-core](${api}#use-ultimateparser-directly)`);
+  expect(guide).toContain(`[@codegena/oas3-typescript](${api}#generate-and-write-files)`);
+  expect(guide).not.toContain('raw.githubusercontent.com');
+  expect(guide).not.toContain('github.com/koshevy/codegena/tree/');
 });
 
 test('DOCS-12 — contents links stay on the article and reveal its section', async ({

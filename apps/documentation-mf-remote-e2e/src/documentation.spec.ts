@@ -44,6 +44,9 @@ const openApiTools = [
 
 const jsonSchemaTools = [...openApiTools, 'json-schema-to-typescript', 'quicktype'];
 
+const jsonSchemaLabels = ['Source schema', ...jsonSchemaTools];
+const openApiLabels = ['Source OpenAPI', ...openApiTools];
+
 const comparisons = [
   {
     feature: 'Text patterns as literal types',
@@ -220,6 +223,21 @@ const openApiComparisons = [
   },
 ];
 
+test('returns to the Docs home from a missing page', async ({ page }) => {
+  await page.goto('/404.html');
+
+  const main = page.getByRole('main');
+
+  await expect(main.getByRole('heading', { name: 'Page not found', level: 1 }))
+    .toBeVisible();
+  await expect(main.getByRole('img', { name: '404' })).toBeVisible();
+  await main.getByRole('link', { name: 'Back to Docs' }).click();
+
+  await expect(page).toHaveURL('/');
+  await expect(page.getByRole('heading', { name: 'Codegena Documentation', level: 1 }))
+    .toBeVisible();
+});
+
 sections.forEach(({ path, title }) => {
   test(`opens ${title} directly`, async ({ page }) => {
     await page.goto(path);
@@ -246,8 +264,8 @@ test('expands a question on the FAQ page', async ({ page }) => {
 
   await expect(article.getByRole('heading', { level: 2 })).toHaveText([
     /^Basics/,
-    /^Using it/,
-    /^Extending it/,
+    /^Using Codegena/,
+    /^Extending Codegena/,
     /^Playground/,
     /^Project/,
   ]);
@@ -268,6 +286,166 @@ test('expands a question on the FAQ page', async ({ page }) => {
   })).toBeVisible();
 });
 
+const validationQuestion = 'How do I validate requests and responses at runtime?';
+const pluginsQuestion = 'Can I use multiple plugins together?';
+
+test('FAQ permalinks open the linked answer on load and history navigation', async ({
+  page,
+}) => {
+  await page.goto('/overview/faq#runtime-validation');
+
+  const article = page.getByRole('article');
+  const validation = article.getByRole('button', { name: validationQuestion });
+  const plugins = article.getByRole('button', { name: pluginsQuestion });
+  const answer = article.getByRole('region', { name: validationQuestion });
+
+  await expect(validation).toHaveAttribute('aria-expanded', 'true');
+  await expect(validation).toBeInViewport();
+  await expect(answer).toContainText('type guards');
+  await expect(plugins).toHaveAttribute('aria-expanded', 'false');
+
+  await plugins.press('Enter');
+
+  const link = article.getByRole('link', { name: `Permalink to ${pluginsQuestion}` });
+
+  await expect(link).toHaveAttribute('href', '#multiple-plugins');
+  await link.click();
+  await expect(page).toHaveURL(/\/overview\/faq\/?#multiple-plugins$/);
+  await expect(answer).toBeVisible();
+  await validation.click();
+  await expect(answer).toBeHidden();
+
+  await page.goBack();
+  await expect(validation).toHaveAttribute('aria-expanded', 'true');
+  await expect(validation).toBeInViewport();
+  await expect(plugins).toHaveAttribute('aria-expanded', 'true');
+
+  await plugins.click();
+  await expect(plugins).toHaveAttribute('aria-expanded', 'false');
+  await page.goForward();
+  await expect(plugins).toHaveAttribute('aria-expanded', 'true');
+  await expect(plugins).toBeInViewport();
+
+  await page.reload();
+  await expect(plugins).toHaveAttribute('aria-expanded', 'true');
+  await expect(plugins).toBeInViewport();
+  await expect(validation).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('FAQ inline code links use the same color as the other links', async ({
+  page,
+}) => {
+  await page.goto('/overview/faq');
+
+  const question = 'Can the CLI read JSON, JSONC and YAML from a file, a URL or stdin?';
+  const article = page.getByRole('article');
+  const answer = article.getByRole('region', { name: question });
+  const convert = answer.getByRole('link', { name: 'convert', exact: true });
+  const input = answer.getByRole('link', { name: 'standard input (stdin)' });
+
+  await article.getByRole('button', { name: question }).click();
+  await expect(convert).toBeVisible();
+
+  const linkColor = await input.evaluate((element) => getComputedStyle(element).color);
+
+  await expect(convert.getByRole('code')).toHaveCSS('color', linkColor);
+  await expect(answer).not.toHaveCSS('color', linkColor);
+  await convert.click();
+  await expect(page).toHaveURL(/\/guide\/cli\/?#generate-types$/);
+});
+
+test.describe('Static FAQ', { tag: '@docs-build' }, () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('reads all answers and follows question permalinks without JavaScript', async ({
+    page,
+  }) => {
+    await page.goto('/overview/faq');
+
+    const article = page.getByRole('article');
+    const questions = article.getByRole('heading', { level: 3, name: /\?$/ });
+    const answers = article.getByRole('region', { name: /\?$/ });
+    const permalinks = article.getByRole('link', { name: /^Permalink to / });
+
+    const question = article.getByRole('heading', { name: validationQuestion });
+    const toggle = article.getByRole('button', { name: validationQuestion });
+
+    const validation = article.getByRole('region', { name: validationQuestion });
+    const link = validation.getByRole('link', { name: /^Permalink to / });
+
+    await expect(question).toBeVisible();
+    await expect(toggle).toHaveCount(0);
+    await expect(validation).toContainText('type guards');
+    await expect(article.getByRole('region', { name: 'Who maintains Codegena?' }))
+      .toContainText('Alexander Koshevoy');
+
+    const total = await questions.count();
+
+    await expect(answers).toHaveCount(total);
+    await expect(permalinks).toHaveCount(total);
+
+    const targets = await permalinks.evaluateAll((links) => links.map((element) => {
+      const id = element.getAttribute('href')?.slice(1);
+
+      return id && document.getElementById(id)?.contains(element) ? id : null;
+    }));
+
+    const uniqueTargets = new Set(targets);
+
+    expect(uniqueTargets).not.toContain(null);
+    expect(uniqueTargets.size).toBe(total);
+    await link.click();
+    await expect(page).toHaveURL(/\/overview\/faq\/?#runtime-validation$/);
+    await expect(question).toBeInViewport();
+    await validation.getByRole('link', { name: 'AJV validators plugin' }).click();
+    await expect(page).toHaveURL(/\/guide\/plugins\/ajv-validators/);
+  });
+
+  test('follows the FAQ links to the roadmap and CLI without JavaScript', async ({
+    page,
+  }) => {
+    await page.goto('/overview/faq');
+
+    const article = page.getByRole('article');
+    const input = article.getByRole('region', {
+      name: /^Can the CLI resolve external \$ref links/,
+    });
+
+    await input.getByRole('link', { name: 'roadmap' }).click();
+    await expect(page).toHaveURL(/\/roadmap-and-status\/?#external-refs$/);
+    await expect(article.getByRole('link', { name: 'External $ref in the CLI' }))
+      .toBeInViewport();
+    await expect(article.getByText('Essential plugins', { exact: true })).toBeVisible();
+    await expect(article.getByText('Faster generation', { exact: true })).toBeVisible();
+    await expect(article.getByText('Result patching', { exact: true })).toBeVisible();
+    await expect(article.getByText('Plugins for external apps', { exact: true }))
+      .toBeVisible();
+
+    await page.goBack();
+
+    const ci = article.getByRole('region', {
+      name: 'Can I make CI fail on generation warnings?',
+    });
+
+    await ci.getByRole('link', { name: 'CLI', exact: true }).click();
+    await expect(page).toHaveURL(/\/guide\/cli\/?#terminal-output$/);
+
+    const header = page.getByRole('navigation', { name: 'Main', exact: true });
+
+    const heading = article.getByRole('heading', {
+      name: 'Streams, colors and exit codes',
+    });
+
+    await expect(heading).toBeInViewport();
+
+    const headerBounds = await header.boundingBox();
+    const headingBounds = await heading.boundingBox();
+
+    assert(headerBounds && headingBounds);
+    expect(headingBounds.y).toBeGreaterThanOrEqual(headerBounds.y + headerBounds.height);
+  });
+});
+
 function getComparisonRow(article: Locator, feature: string): Locator {
   const link = article.page().getByRole('link', { name: feature, exact: true });
 
@@ -284,6 +462,55 @@ async function getSelectedComparisonPanel(tabs: Locator): Promise<Locator> {
 
   return page.getByRole('tabpanel').and(page.locator(`[id="${panelId}"]`));
 }
+
+test.describe('Static comparisons', { tag: '@docs-build' }, () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('shows each source and result in order without JavaScript', async ({ page }) => {
+    await page.goto('/overview/comparisons');
+
+    const article = page.getByRole('article');
+    const panels = article.getByRole('tabpanel');
+    const labels = panels.getByRole('heading', { level: 4 });
+    const code = page.getByRole('region', { name: /code example$/ });
+    const sourceLink = page.getByRole('link', { name: 'whole schema at GitHub' });
+
+    const expectedLabels = [
+      ...comparisons.flatMap(() => jsonSchemaLabels),
+      ...openApiComparisons.flatMap(() => openApiLabels),
+      ...openApiTools,
+      ...jsonSchemaLabels,
+      ...jsonSchemaLabels,
+      'Source schema', 'Codegena', 'Hey API', 'Kubb',
+    ];
+
+    const row = getComparisonRow(article, 'Array tuples');
+
+    const overflow = await page.locator('html').evaluate((root) => (
+      root.scrollWidth - root.clientWidth
+    ));
+
+    expect(overflow).toBe(0);
+    await expect(row.getByRole('cell')).toHaveText([
+      'Array tuples',
+      'Supported',
+      'Incompletely supported',
+      'Supported',
+      'Incompletely supported',
+      'Supported',
+      'Not supported',
+      'Incompletely supported',
+      'Not supported',
+    ]);
+    await expect(article.getByRole('tablist')).toHaveCount(0);
+    await expect(labels).toHaveText(expectedLabels);
+    await expect(panels.filter({ has: code.or(sourceLink) }))
+      .toHaveCount(expectedLabels.length);
+    await expect(panels.first()).toContainText(comparisons[0].source);
+    await expect(panels.nth(1)).toContainText('export interface User');
+    await expect(panels.last()).toContainText('const { files } = await createKubb');
+  });
+});
 
 test('keeps comparison selections across anchors and mounts only active code', async ({
   page,
@@ -387,7 +614,7 @@ comparisons.forEach(({ feature, source, results }) => {
     await expect(row).toContainText(feature);
     await expect(row.getByRole('img', { name: /support|failed/i }))
       .toHaveCount(jsonSchemaTools.length);
-    await expect(tabs.getByRole('tab')).toHaveText(['Source schema', ...jsonSchemaTools]);
+    await expect(tabs.getByRole('tab')).toHaveText(jsonSchemaLabels);
     await expect(await getSelectedComparisonPanel(tabs)).toContainText(source);
 
     for (const [tool, result] of Object.entries(results)) {
@@ -408,7 +635,7 @@ openApiComparisons.forEach(({ feature, results, source }) => {
     await expect(row).toContainText(feature);
     await expect(row.getByRole('img', { name: /support/i }))
       .toHaveCount(openApiTools.length);
-    await expect(tabs.getByRole('tab')).toHaveText(['Source OpenAPI', ...openApiTools]);
+    await expect(tabs.getByRole('tab')).toHaveText(openApiLabels);
     await expect(await getSelectedComparisonPanel(tabs)).toContainText(source);
 
     for (const [tool, result] of Object.entries(results)) {
@@ -584,6 +811,7 @@ test('preserves indentation in each Why article code example', async ({ page }) 
   const tabs = page.getByRole('tablist', { name: 'Generated TypeScript examples' });
   const example = page.getByRole('tabpanel');
   const code = example.getByRole('region', { name: 'typescript code example' });
+
   const firstExample = tabs.getByRole('tab', {
     name: 'Cross-referenced top-level types',
   });
@@ -616,9 +844,11 @@ test('opens each Why article illustration in fullscreen', async ({ page }) => {
   await page.goto('/overview/why');
 
   const article = page.getByRole('article');
+
   const structure = page.getByRole('button', {
     name: /^Open in fullscreen: Playground showing generated files/,
   });
+
   const navigation = article.getByRole('button', {
     name: /^Open in fullscreen: Playground demo showing a search/,
   });
@@ -664,6 +894,14 @@ test('opens a bookmarked article with its query and section intact', async ({ pa
 
   await expect(page).toHaveURL('/core-features/overview?from=bookmark#feature-map');
   await expect(page.getByRole('heading', { name: 'Feature map', level: 2 }))
+    .toBeInViewport();
+});
+
+test('keeps the query before a moved CLI section', async ({ page }) => {
+  await page.goto('/core-features/cli/convert?tag=a&tag=b');
+
+  await expect(page).toHaveURL('/guide/cli?tag=a&tag=b#generate-types');
+  await expect(page.getByRole('heading', { name: 'Generate types', level: 2 }))
     .toBeInViewport();
 });
 

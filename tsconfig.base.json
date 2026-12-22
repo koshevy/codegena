@@ -36,6 +36,7 @@
     ],
     "paths": {
       "@codegena/util-dev-mode": ["packages/util-dev-mode/src/index.ts"],
+      "@codegena/util-e2e/options": ["packages/util-e2e/src/e2e-common-options.ts"],
       "playground-mf-remote/App": ["apps/playground-mf-remote/src/remote-entry.ts"],
       "documentation-mf-remote/App": ["apps/documentation-mf-remote/src/remote-entry.ts"],
       "@codegena/pwa": ["packages/pwa/src/index.ts"],

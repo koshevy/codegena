@@ -54,6 +54,13 @@ services:
     environment:
       CI: ${CI:-}
       LANDING_E2E_CHROMIUM: /usr/bin/chromium-headless-shell
+    volumes:
+      - type: bind
+        source: ../../dist/apps/documentation-mf-remote/hosted/assets/md
+        target: /docs/assets/md
+        read_only: true
+        bind:
+          create_host_path: false
     command: ["../../node_modules/.bin/playwright", "test", "--config=playwright.ssr.config.mts", "--retries=0", "--update-snapshots=none"]
   quality:
     <<: *browser-runner

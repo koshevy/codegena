@@ -35,15 +35,18 @@ const inheritedReadOnlyKeys = ['createdAt', 'id', 'lastEditedBy', 'state', 'upda
 
 const modelReferences = {
   'files/get-all-inside-item/files-get-all-files-inside-item-response.ts': ['File'],
+  'items/_common/field-readable.ts': ['GeneratorRecipeReadable'],
   'items/_common/field.ts': ['GeneratorRecipe'],
-  'items/_common/full-item-readable.ts': ['FullItem'],
-  'items/_common/full-item-writable.ts': ['FullItem'],
+  'items/_common/full-item-readable.ts': ['FieldReadable', 'File', 'ItemReadable'],
+  'items/_common/full-item-writable.ts': [
+    'FieldWritable',
+    'FileWritable',
+    'ItemWritable',
+  ],
   'items/_common/full-item.ts': ['Field', 'File', 'Item'],
   'items/_common/generator-recipe.ts': [],
   'items/_common/item.ts': [],
   'items/get-all/items-get-all-response.ts': ['Item'],
-  'items/update-item-summary/item-readable.ts': ['Item'],
-  'items/update-item-summary/item-writable.ts': ['Item'],
   'items/update-item-summary/request-items-update-item-summary.ts': ['ItemWritable'],
   'items/update-item-summary/response-items-update-item-summary.ts': [
     'ErrorResponse',
@@ -62,13 +65,14 @@ test('reuses one projection per mode throughout 1Password Connect', async ({
   const output = testInfo.outputPath('generated');
   const program = await compileGeneratedDownload(page, output);
 
-  expect(program.getRootFileNames()).toHaveLength(80);
-  expect(getOmitProjections(program, 60)).toEqual([
-    { base: 'FullItem', keys: ['favorite'], name: 'FullItemReadable' },
+  expect(program.getRootFileNames()).toHaveLength(85);
+  expect(getOmitProjections(program, 65)).toEqual([
+    { base: 'Field', keys: ['entropy'], name: 'FieldWritable' },
+    { base: 'File', keys: ['content_path'], name: 'FileWritable' },
     {
-      base: 'FullItem',
-      keys: inheritedReadOnlyKeys,
-      name: 'FullItemWritable',
+      base: 'GeneratorRecipe',
+      keys: ['excludeCharacters'],
+      name: 'GeneratorRecipeReadable',
     },
     { base: 'Item', keys: ['favorite'], name: 'ItemReadable' },
     { base: 'Item', keys: inheritedReadOnlyKeys, name: 'ItemWritable' },

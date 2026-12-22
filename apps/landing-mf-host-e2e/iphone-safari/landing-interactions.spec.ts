@@ -36,7 +36,7 @@ test('iPhone Safari stays aligned after closing the navigation menu', async ({
     expect(await readHorizontalPosition(), `After swiping ${direction}`).toBeLessThan(1);
   }
 
-  await page.getByRole('heading', { name: /^Code generation on steroids/ })
+  await page.getByRole('heading', { name: /^Codegena — OpenAPI and JSON Schema/ })
     .waitFor({ state: 'visible' });
   await attachSafariScreenshot(testInfo, screen, 'Hero after sideways swipes');
 });

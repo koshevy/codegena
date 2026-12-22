@@ -9,6 +9,7 @@ COPY package.json package-lock.json ./
 COPY apps/landing-mf-host-e2e/package.json ./apps/landing-mf-host-e2e/
 COPY packages/infr-nx/package.json ./packages/infr-nx/
 COPY packages/infr-docker-compose/package.json ./packages/infr-docker-compose/
+COPY packages/ui-theme/package.json ./packages/ui-theme/
 COPY packages/util-e2e/package.json ./packages/util-e2e/
 ENV PLAYWRIGHT_BROWSERS_PATH=/opt/playwright-browsers
 RUN --mount=type=cache,id=codegena-landing-e2e-npm,target=/root/.npm \
@@ -16,6 +17,7 @@ RUN --mount=type=cache,id=codegena-landing-e2e-npm,target=/root/.npm \
     --workspace=landing-mf-host-e2e \
   && npm exec --ignore-scripts -- playwright install ffmpeg
 COPY nx.json tsconfig.base.json ./
+COPY packages/ui-theme/theme-mode/ ./packages/ui-theme/theme-mode/
 COPY packages/util-e2e/src/ ./packages/util-e2e/src/
 COPY --chown=node:node apps/landing-mf-host-e2e/ ./apps/landing-mf-host-e2e/
 RUN chmod +x apps/landing-mf-host-e2e/iphone-safari/remote-mobilecli.mts \

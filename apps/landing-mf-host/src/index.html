@@ -1,14 +1,86 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-page="<%= page %>">
   <head>
     <meta charset="utf-8" />
-    <title>Codegena — OpenAPI to TypeScript</title>
-
+    <title><%= title %></title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta
-      name="description"
-      content="Turn an OpenAPI specification into clear TypeScript and explore every relationship in the generated code."
-    />
+    <meta name="description" content="<%= description %>" />
+
+    <!-- <% if (page != "playground-session") { %> -->
+    <link rel="canonical" href="<%= siteUrl %>" />
+    <!-- <% } %> -->
+
+    <!-- <% if (page == "landing") { %> -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Codegena" />
+    <meta property="og:url" content="<%= siteUrl %>" />
+    <meta property="og:title" content="<%= title %>" />
+    <meta property="og:description" content="<%= description %>" />
+    <meta property="og:image" content="<%= imageUrl %>" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="<%= imageAlt %>" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="<%= title %>" />
+    <meta name="twitter:description" content="<%= description %>" />
+    <meta name="twitter:image" content="<%= imageUrl %>" />
+    <meta name="twitter:image:alt" content="<%= imageAlt %>" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "<%= siteUrl %>#website",
+            "name": "Codegena",
+            "url": "<%= siteUrl %>",
+            "inLanguage": "en",
+            "about": { "@id": "<%= siteUrl %>#software" }
+          },
+          {
+            "@type": "SoftwareApplication",
+            "@id": "<%= siteUrl %>#software",
+            "name": "Codegena",
+            "url": "<%= siteUrl %>",
+            "image": "<%= imageUrl %>",
+            "description": "<%= description %>",
+            "applicationCategory": "DeveloperApplication",
+            "operatingSystem": "Cross-platform",
+            "isAccessibleForFree": true,
+            "license": "https://opensource.org/license/mit/",
+            "sameAs": "https://github.com/koshevy/codegena",
+            "offers": { "@type": "Offer", "price": 0 }
+          }
+        ]
+      }
+    </script>
+    <!-- <% } %> -->
+
+    <!-- <% if (page == "playground") { %> -->
+    <style>
+      .PlaygroundIntro { display: none; }
+
+      @media (scripting: none) {
+        [data-page="playground"] .PlaygroundIntro {
+          display: block;
+          font-size: 1rem;
+          line-height: 1.55;
+          margin: auto;
+          max-width: 46rem;
+          padding: clamp(1.5rem, 6vw, 5rem);
+        }
+
+        .PlaygroundIntro a { color: rgb(var(--preloading-accent)); }
+
+        html[data-page="playground"] .GlobalCSS__preloader,
+        html[data-page="playground"] .GlobalCSS__preloadingMessage {
+          display: none;
+        }
+      }
+    </style>
+    <!-- <% } %> -->
+
     <link rel="icon" type="image/svg+xml" href="/assets/codegena-favicon.svg" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="preload" href="/assets/ui-theme/reset.css" as="style" />
@@ -127,9 +199,9 @@
     <section class="PortraitNotice" aria-labelledby="portrait-notice-heading">
       <div class="PortraitNotice__prompt">
         <span class="PortraitNotice__icon" aria-hidden="true"></span>
-        <h1 class="PortraitNotice__heading" id="portrait-notice-heading">
+        <h2 class="PortraitNotice__heading" id="portrait-notice-heading">
           Turn your phone vertically
-        </h1>
+        </h2>
       </div>
     </section>
     <div class="GlobalCSS__preloader" role="status" aria-label="Loading Codegena"></div>
@@ -137,6 +209,34 @@
       Your connection seems slow.<br />
       Please be patient.
     </p>
-    <div id="root"></div>
+    <div id="root"><!-- <% if (page == "playground") { %> -->
+      <main class="PlaygroundIntro">
+        <h1>Codegena Playground</h1>
+        <p>
+          Explore an OpenAPI specification alongside the TypeScript it generates.
+          Select a declaration to find its source schema, follow imports in the
+          dependency graph, or search for a file or conversion warning.
+        </p>
+        <p>
+          Enable JavaScript to open the interactive 1Password example.
+          You can also inspect the example specifications directly.
+        </p>
+        <ul>
+          <li><a href="/specifications/pet-store.json">Pet store API</a></li>
+          <li><a href="/specifications/one-password.json">1Password Connect API</a></li>
+          <li><a href="/specifications/github.json">GitHub API</a></li>
+        </ul>
+        <h2>Playground guides</h2>
+        <ul>
+          <li>
+            <a href="/docs/core-features/playground/exploration-tools">Explore generated code</a>
+          </li>
+          <li>
+            <a href="/docs/guide/ui-playground/work-locally">Run the Playground locally</a>
+          </li>
+        </ul>
+        <a href="/">Codegena home</a>
+      </main>
+    <!-- <% } %> --></div>
   </body>
 </html>

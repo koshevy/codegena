@@ -2,12 +2,14 @@ import {
   desktopChromiumProject,
   e2eCommonOptions,
   mobileChromiumProject,
+  returningVisitorStorage,
 } from '@codegena/util-e2e';
 import { workspaceRoot } from '@nx/devkit';
 import { nxE2EPreset } from '@nx/playwright/preset';
 import { defineConfig } from '@playwright/test';
 
 const baseURL = 'http://127.0.0.1:8113';
+const federationURL = 'http://127.0.0.1:8114';
 const isProductionBuild = process.env['DOCUMENTATION_E2E_SERVER'] === 'production';
 const serverTarget = isProductionBuild ? 'serve-static' : 'serve:e2e';
 
@@ -19,6 +21,7 @@ export default defineConfig({
   use: {
     baseURL,
     headless: true,
+    storageState: returningVisitorStorage(baseURL, federationURL),
     trace: 'retain-on-failure',
   },
   webServer: [{
@@ -35,7 +38,7 @@ export default defineConfig({
       'npm exec -- nx run documentation-mf-remote-e2e:serve-host',
       '--output-style=stream',
     ].join(' '),
-    url: 'http://127.0.0.1:8114',
+    url: federationURL,
     reuseExistingServer: false,
     gracefulShutdown: { signal: 'SIGINT', timeout: 5000 },
     cwd: workspaceRoot,

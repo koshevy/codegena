@@ -16,14 +16,18 @@ test('03.00 — the playground peels away as ideology contours shrink', async ({
   await page.goto('/?testingMode=true');
 
   const playground = getInteractiveLandingFeatures(page);
+
   const ideology = page.getByRole('region', {
     name: 'Complexity management',
   });
+
   const stage = playground.locator(':scope > div');
   const pattern = ideology.getByTestId('ideology-contours');
+
   const boundary = await playground.evaluate((element) => (
     window.scrollY + element.getBoundingClientRect().bottom - window.innerHeight
   ));
+
   const viewportHeight = await page.evaluate(() => window.innerHeight);
 
   await scrollLandingTo(page, Math.floor(boundary + viewportHeight * 0.15));
@@ -31,6 +35,7 @@ test('03.00 — the playground peels away as ideology contours shrink', async ({
   const initialStageWidth = await stage.evaluate((element) => (
     element.getBoundingClientRect().width
   ));
+
   const initialPatternWidth = await pattern.evaluate((element) => (
     element.getBoundingClientRect().width
   ));
@@ -99,6 +104,7 @@ test('03.00 — the playground peels away as ideology contours shrink', async ({
   const fullStageWidth = await stage.evaluate((element) => (
     element.getBoundingClientRect().width
   ));
+
   const viewportWidth = await page.evaluate(() => window.innerWidth);
 
   expect(fullStageWidth).toBeGreaterThan(viewportWidth * 0.99);
@@ -188,9 +194,11 @@ test('03.02 — the footer groups documentation and project links', async ({ pag
     .toHaveAttribute('href', '/docs/for-investors-and-sponsors');
   await expect(links.getByRole('link', { name: 'GitHub' }))
     .toHaveAttribute('href', 'https://github.com/koshevy/codegena');
-  await expect(links.getByText('X (Twitter)', { exact: true })).toBeVisible();
-  await expect(links.getByText('LinkedIn', { exact: true })).toBeVisible();
-  await expect(links.getByRole('link')).toHaveCount(1);
+  await expect(links.getByRole('link', { name: 'X (Twitter)', exact: true }))
+    .toHaveAttribute('href', 'https://x.com/koshevy');
+  await expect(links.getByRole('link', { name: 'LinkedIn', exact: true }))
+    .toHaveAttribute('href', 'https://www.linkedin.com/in/koshevy/');
+  await expect(links.getByRole('link')).toHaveCount(3);
   await expect(footer.getByText('Alexander Koshevoy, 2026')).toBeVisible();
   await expect(footer.getByRole('link', { name: 'koshevy@gmail.com' })).toHaveCount(0);
 

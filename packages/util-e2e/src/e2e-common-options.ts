@@ -7,3 +7,8 @@ export const e2eCommonOptions = {
     threshold: 0.2,
   },
 } as const;
+
+export const returningVisitorConsent = {
+  name: 'codegena:cookie-consent',
+  value: 'disableAnalytics',
+} as const;

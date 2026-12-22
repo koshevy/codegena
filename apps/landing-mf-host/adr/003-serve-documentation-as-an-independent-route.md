@@ -12,9 +12,9 @@ decision-makers: Codegena project maintainers
 > Hono MUST serve generated Docs pages under `/docs/`.**
 
 - **🧭 Explicit URLs:** `/` shows landing. `/docs/*` shows documentation.
-  `/playground` redirects to the 1Password example; `/playground/:specUrl`
-  accepts a URL-encoded same-origin specification URL. Each example has a
-  bookmarkable path and can be reloaded directly.
+  Hono serves the public guide at `/playground`. The client router opens
+  the 1Password example there. Each `/playground/:specUrl` session accepts
+  a URL-encoded same-origin specification URL and can be bookmarked and reloaded.
 - **📦 Lazy views:** Route loaders download federation modules only when
   needed. Landing renders the header and hero first. A deferred bundle owns
   the feature sections, footer, and illustration editor setup. The host
@@ -55,9 +55,10 @@ decision-makers: Codegena project maintainers
   to the saved landing scroll position. Embedded article fragment links use
   host navigation and retain the current article. Root-relative bundle URLs
   preserve fragment handling.
-- **🌐 Hosting.** The release includes matching federation assets and the
-  generated Docs directory. The development host serves its browser entry
-  document for embedded article URLs.
+- **🌐 Hosting.** Hono serves the `hosted` configuration of Docs directly.
+  The development host and standalone preview embed the `standalone` build
+  through Module Federation. They serve the host entry document for embedded
+  article URLs. See the [Docs build decision](../../documentation-mf-remote/adr/002-publish-agentic-ready-docs-as-markdown.md).
 - **🎨 Loaded styles:** Documentation CSS activates only while its wrapper is
   mounted. Leaving docs MUST NOT restyle the landing page or Playground.
   Bootstrap supplies `DevModeEnvContext` for the session, so route changes

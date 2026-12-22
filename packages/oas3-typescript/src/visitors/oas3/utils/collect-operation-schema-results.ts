@@ -1,5 +1,7 @@
 import type { Node as TsNode } from 'typescript';
 
+import { getSourceSchema } from './with-property-wrapping';
+import type { VisitorFnProps } from '../../../typescript-parser-visitor-fn';
 import type {
   TypescriptParserVisitorResult,
 } from '../../../typescript-parser-visitor-result';
@@ -14,6 +16,7 @@ export interface OperationSchemaDependency {
  */
 export function collectOperationSchemaResults(
   results: TypescriptParserVisitorResult[],
+  getAnotherByTransitiveNode?: VisitorFnProps['getAnotherByTransitiveNode'],
 ): OperationSchemaDependency[] {
   const visited = new Set<TsNode>();
   const schemas = new Map<string, OperationSchemaDependency>();
@@ -24,6 +27,16 @@ export function collectOperationSchemaResults(
     }
 
     visited.add(result.ast);
+
+    const source = getSourceSchema(result.annotationsSourceNode ?? result.transitiveNode);
+
+    if (source && getAnotherByTransitiveNode) {
+      const original = getAnotherByTransitiveNode(source);
+
+      if (typeof original !== 'function') {
+        visit(original);
+      }
+    }
 
     const [scope, kind] = result.transitiveNode.source.jsonPath;
     const name = result.identifierName;

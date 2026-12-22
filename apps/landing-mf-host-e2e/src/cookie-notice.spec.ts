@@ -1,5 +1,9 @@
 import { expect, test } from '../fixtures';
-import { observeLandingDiagnostics, scrollLandingTo } from './landing-journey';
+import {
+  observeLandingDiagnostics,
+  scrollLandingTo,
+  waitForLandingFeatures,
+} from './landing-journey';
 
 const documentationPages = [
   { path: '/docs', title: 'Codegena Documentation' },
@@ -83,11 +87,16 @@ test('01.26 — the navigation menu takes priority over the notice', async ({ pa
 for (const { path, title } of documentationPages) {
   test(`CONSENT-01 — shows the notice on ${path} before consent`, async ({ page }) => {
     const expectNoDiagnostics = observeLandingDiagnostics(page);
+    const notice = page.getByRole('region', { name: 'Cookies and privacy' });
 
     await page.goto(path);
     await expect(page.getByRole('heading', { level: 1, name: title, exact: true }))
       .toBeVisible();
-    await expect(page.getByRole('region', { name: 'Cookies and privacy' })).toBeVisible();
+    await expect(notice).toBeVisible();
+    await expect(notice.getByRole('link', { name: 'Privacy policy' }))
+      .toHaveAttribute('href', '/docs/quality/personal-data-privacy');
+    await expect(notice.getByRole('link', { name: 'repository' }))
+      .toHaveAttribute('href', 'https://github.com/koshevy/codegena');
     expectNoDiagnostics();
   });
 }
@@ -117,6 +126,7 @@ for (const action of ['Accept all', 'Disable analytics']) {
     await page.getByRole('navigation', { name: 'Main', exact: true })
       .getByRole('link', { name: 'Codegena home' }).click();
     await expect(page.getByRole('region', { name: 'Welcome' })).toBeVisible();
+    await waitForLandingFeatures(page);
     await expect(notice).toBeHidden();
 
     await page.goto('/playground?testingMode=true');
@@ -127,7 +137,32 @@ for (const action of ['Accept all', 'Disable analytics']) {
     await page.goto('/docs/quality/personal-data-privacy');
     await expect(page.getByRole('heading', { level: 1, name: 'Personal data privacy' }))
       .toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
     await expect(notice).toBeHidden();
     expectNoDiagnostics();
+  });
+
+  test(`CONSENT-04 — Landing shares ${action} with open and newly loaded Docs`, async ({
+    context,
+    page,
+  }) => {
+    const docs = await context.newPage();
+    const notice = { name: 'Cookies and privacy' };
+    const landingNotice = page.getByRole('region', notice);
+    const docsNotice = docs.getByRole('region', notice);
+
+    await docs.goto('/docs/guide/get-started');
+    await expect(docsNotice).toBeVisible();
+    await page.goto('/?testingMode=true');
+    await landingNotice.getByRole('button', { name: action, exact: true }).click();
+    await expect(landingNotice).toBeHidden();
+    await expect(docsNotice).toBeHidden();
+
+    await page.goto('/docs/');
+    await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
+    await expect(landingNotice).toBeHidden();
+    await docs.reload();
+    await expect(docs.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
+    await expect(docsNotice).toBeHidden();
   });
 }

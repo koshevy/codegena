@@ -1,3 +1,7 @@
+import {
+  resetStoredThemeMode,
+  themeModeStorageKeys,
+} from '@codegena/ui-theme/theme-mode';
 import { expect, test } from '@mobilewright/test';
 import type { Page, Screen } from 'mobilewright';
 import assert from 'node:assert/strict';
@@ -40,17 +44,19 @@ async function tapButton(
   });
 }
 
-async function openHeroPlayground(page: Page, screen: Screen): Promise<void> {
-  await tapHeroPlayground(page, screen);
-  await page.getByRole('group', { name: 'Playground panel', exact: true })
-    .waitFor({ state: 'visible', timeout: 20_000 });
+async function waitForPlaygroundExample(page: Page, name: RegExp): Promise<void> {
+  // While the requested example converts, the URL still points to the previous
+  // example and its panel remains mounted behind the conversion screen.
+  const demo = page.getByRole('dialog', { name });
+  const panel = demo.getByRole('group', { name: 'Playground panel', exact: true });
+
+  await demo.waitFor({ state: 'visible', timeout: 15_000 });
+  await panel.waitFor({ state: 'visible', timeout: 55_000 });
 }
 
-async function selectLightTheme(page: Page): Promise<void> {
-  await page.evaluate(() => localStorage.setItem('codegena:landing:theme', 'light'));
-  await page.reload();
-  await page.getByRole('progressbar', { name: 'Current feature scroll progress' })
-    .waitFor({ state: 'attached' });
+async function openHeroPlayground(page: Page, screen: Screen): Promise<void> {
+  await tapHeroPlayground(page, screen);
+  await waitForPlaygroundExample(page, /^1Password small API set/);
 }
 
 test('one tap on Has warnings jumps to the first warning on iPhone Safari', async ({
@@ -85,6 +91,7 @@ test('one tap on Has warnings jumps to the first warning on iPhone Safari', asyn
     const card = document.querySelector(
       'article[aria-label="Warning: one-password.json:1526:21"]',
     );
+
     const panel = document.querySelector('[aria-label="Generated file details"]');
     const viewport = window.visualViewport;
 
@@ -151,6 +158,7 @@ test('iPhone Safari shows and hides a warning source in one step', async ({
 
   const collapsedBounds = await warning.boundingBox();
   const collapsed = Math.round(collapsedBounds?.height ?? 0);
+
   const readHeights = (): Promise<string | undefined> => page.evaluate(() => (
     document.documentElement.dataset['sourceHeights']
   ));
@@ -182,7 +190,8 @@ async function openGitHubPlayground(page: Page, screen: Screen): Promise<void> {
   await openHeroPlayground(page, screen);
   await screen.getByRole('button', { name: /^Open navigation menu$/ }).tap();
 
-  const example = page.getByRole('button', { name: /^Edge case for GitHub/ });
+  const name = /^Edge case for GitHub/;
+  const example = page.getByRole('button', { name });
 
   await example.waitFor({ state: 'visible' });
 
@@ -196,13 +205,11 @@ async function openGitHubPlayground(page: Page, screen: Screen): Promise<void> {
     x: bounds.x + bounds.width / 2,
     y: bounds.y + bounds.height / 2,
   }, 'Close navigation menu');
-  await expect.poll(() => page.evaluate(() => (
-    decodeURIComponent(window.location.pathname).includes('/specifications/github.json')
-  )), { timeout: 15_000 }).toBe(true);
-  await page.getByRole('status', { name: 'Specification is converting' })
-    .waitFor({ state: 'hidden', timeout: 55_000 });
-  await page.getByRole('group', { name: 'Playground panel', exact: true })
-    .waitFor({ state: 'visible' });
+  await waitForPlaygroundExample(page, name);
+
+  const path = await page.evaluate(() => decodeURIComponent(window.location.pathname));
+
+  expect(path).toContain('/specifications/github.json');
 }
 
 const fileScrollFixtures = [
@@ -265,10 +272,9 @@ for (const fixture of fileScrollFixtures) {
 test('typing Eve keeps the landing search above the iPhone Safari keyboard', async ({
   device, request, screen,
 }, info) => {
-  const page = await openReturningSafariLanding(device, request);
+  const page = await openReturningSafariLanding(device, request, 'light');
 
   try {
-    await selectLightTheme(page);
     await screen.swipe('up', { distance: 180, startX: 29, startY: 490 });
     await scrollToFeatureProgress(page, 0.09);
     await screen.getByRole('button', {
@@ -312,6 +318,7 @@ test('typing Eve keeps the landing search above the iPhone Safari keyboard', asy
       const results = suggestions.getBoundingClientRect();
       const bottom = viewport.offsetTop + viewport.height;
       const edge = document.elementFromPoint(4, bottom - 4);
+
       const areSurfacesOpaque = [drawer, suggestions].every((surface) => {
         const style = getComputedStyle(surface);
 
@@ -344,17 +351,16 @@ test('typing Eve keeps the landing search above the iPhone Safari keyboard', asy
     });
   }
   finally {
-    await page.evaluate(() => localStorage.removeItem('codegena:landing:theme'));
+    await page.evaluate(resetStoredThemeMode, themeModeStorageKeys);
   }
 });
 
 test('light Playground menu fits iPhone Safari and restores the wordmark', async ({
   device, request, screen,
 }, info) => {
-  const page = await openReturningSafariLanding(device, request);
+  const page = await openReturningSafariLanding(device, request, 'light');
 
   try {
-    await selectLightTheme(page);
     await openHeroPlayground(page, screen);
 
     const opener = screen.getByRole('button', { name: /^Open navigation menu$/ });
@@ -416,7 +422,7 @@ test('light Playground menu fits iPhone Safari and restores the wordmark', async
     });
   }
   finally {
-    await page.evaluate(() => localStorage.removeItem('codegena:landing:theme'));
+    await page.evaluate(resetStoredThemeMode, themeModeStorageKeys);
   }
 });
 
@@ -429,6 +435,7 @@ test('Pet store conversion from Unified UI fills behind both Safari bars', async
   await scrollToFeatureProgress(page, 16.9 / 17);
   await page.evaluate(() => {
     const fetchResource = window.fetch.bind(window);
+
     const holdConversion = new Promise<void>((resolve) => {
       const release = (): void => resolve();
 
@@ -471,7 +478,7 @@ test('iPhone Safari defaults to System appearance for a fresh visit', async ({
 }, testInfo) => {
   const page = await openReturningSafariLanding(device, request);
 
-  await page.evaluate(() => localStorage.removeItem('codegena:landing:theme'));
+  await page.evaluate(resetStoredThemeMode, themeModeStorageKeys);
   await page.reload();
   await expect.poll(() => page.getByRole('button', { name: 'Theme: System' }).count())
     .toBe(1);
@@ -590,6 +597,7 @@ test('Safari aligns GitHub declaration icons with their generated lines', async 
 
   const editorName = 'Generated code editor for _common/alert-updated-at.ts';
   const editor = await page.getByRole('region', { name: editorName }).boundingBox();
+
   const button = page.getByRole('button', {
     name: /^Reveal AlertUpdatedAt in source schema/,
   });

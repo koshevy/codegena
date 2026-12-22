@@ -1,10 +1,11 @@
 import type { ReactElement, RefObject } from 'react';
-import { useLoaderData, useOutletContext } from 'react-router-dom';
+import { useOutletContext } from 'react-router-dom';
 
 import type { LandingPreview } from './landing-preview';
 import { LandingRoute } from './landing-route';
 
 export interface LandingPageOutletContext {
+  appBuildId: string;
   cookieNoticeRef: RefObject<HTMLDivElement | null>;
   hasPainted: boolean;
   haveLandingFeaturesLoaded: boolean;
@@ -16,8 +17,8 @@ interface LandingPageRouteProps {
 }
 
 export function LandingPageRoute({ preview }: LandingPageRouteProps): ReactElement {
-  const appBuildId = useLoaderData<string>();
   const {
+    appBuildId,
     cookieNoticeRef,
     hasPainted,
     haveLandingFeaturesLoaded,

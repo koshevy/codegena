@@ -6,7 +6,7 @@ import { loadLandingBuild } from './load-landing-build';
 
 async function startServer(): Promise<void> {
   const build = await loadLandingBuild(environment);
-  const app = createApp(build, environment.documentationRoot);
+  const app = await createApp(build, environment.documentationRoot);
 
   serve({
     fetch: app.fetch,

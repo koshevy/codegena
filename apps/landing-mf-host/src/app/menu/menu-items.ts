@@ -1,3 +1,4 @@
+import { privacyPolicyPath, repositoryHref } from '@codegena/ui-unified/branding';
 import { GitHubInvertocatIcon } from '@codegena/ui-unified/github-invertocat-icon';
 import {
   BookOpen,
@@ -9,8 +10,8 @@ import {
   Newspaper,
 } from 'lucide-react';
 
-export const repositoryHref = 'https://github.com/koshevy/codegena';
-export const privacyPolicyHref = '/docs/quality/personal-data-privacy';
+export { repositoryHref };
+export const privacyPolicyHref = `/docs${privacyPolicyPath}`;
 
 export const menuItems = [
   { href: '/docs', icon: BookOpen, label: 'Docs' },

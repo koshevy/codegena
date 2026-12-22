@@ -1,3 +1,5 @@
+import { themeModeStorageKey, writeStoredThemeMode } from '@codegena/ui-theme/theme-mode';
+
 import { expect, test } from '../../fixtures';
 import { observeLandingDiagnostics } from '../landing-journey';
 import { onePasswordExample, openEmbeddedPlayground } from './journey';
@@ -109,7 +111,12 @@ test('02.06 — embedded navigation selects examples and returns to the shared t
     expectNoDiagnostics();
   });
 
-[{ mode: 'dark', label: 'Dark' }, { mode: 'light', label: 'Light' }].forEach(({
+const appearanceCases = [
+  { mode: 'dark', label: 'Dark' },
+  { mode: 'light', label: 'Light' },
+] as const;
+
+appearanceCases.forEach(({
   label: themeLabel,
   mode,
 }) => {
@@ -122,9 +129,7 @@ test('02.06 — embedded navigation selects examples and returns to the shared t
     const download = Promise.withResolvers<void>();
     const resume = Promise.withResolvers<void>();
 
-    await page.addInitScript((selectedMode) => {
-      localStorage.setItem('codegena:landing:theme', selectedMode);
-    }, mode);
+    await page.addInitScript(writeStoredThemeMode, { key: themeModeStorageKey, mode });
     await context.route('**/services/specification-converter*.js', async (route) => {
       download.resolve();
       await resume.promise;

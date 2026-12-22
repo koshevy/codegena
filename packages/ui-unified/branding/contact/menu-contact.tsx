@@ -11,6 +11,7 @@ import {
   MenuContactStyles,
 } from './menu-contact.styles';
 import { GitHubInvertocatIcon } from '../../icons/github-invertocat-icon';
+import { linkedInHref, repositoryHref, xHref } from '../site-footer';
 
 interface MenuContactProps {
   className?: string;
@@ -37,21 +38,21 @@ export function MenuContact({
       <IconButton
         aria-label="X"
         component="a"
-        href="#"
+        href={xHref}
       >
         <XIcon aria-hidden />
       </IconButton>
       <IconButton
         aria-label="GitHub"
         component="a"
-        href="https://github.com/koshevy/codegena"
+        href={repositoryHref}
       >
         <GitHubInvertocatIcon />
       </IconButton>
       <IconButton
         aria-label="LinkedIn"
         component="a"
-        href="#"
+        href={linkedInHref}
         ref={isSocialOnly ? lastLinkRef : undefined}
       >
         <LinkedInIcon aria-hidden />

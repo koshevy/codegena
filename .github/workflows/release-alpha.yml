@@ -80,11 +80,15 @@ jobs:
             ' "$manifest"
           done | while IFS= read -r name; do
             directory="dist/${name##*/}"
+            dist_tag=v4-latest
             case "$name" in
-              @codegena/audit-ci|@codegena/oas3-example-specs) directory="packages/${name##*/}" ;;
+              oas3ts) dist_tag=latest ;;
+              @codegena/audit-ci|@codegena/oas3-example-specs|@codegena/util-agentic-ready-docs) directory="packages/${name##*/}" ;;
             esac
             jq -e --arg name "$name" --arg version "$RELEASE_VERSION" '.name == $name and .version == $version' "$directory/package.json" >/dev/null
-            previous=$(jq -r --arg name "$name" --arg version "$RELEASE_VERSION" '.[] | select(.packageName == $name and .version == $version and .tag == "alpha") | .shasum' <<< "$staged")
+            previous=$(jq -r --arg name "$name" --arg version "$RELEASE_VERSION" --arg tag "$dist_tag" '
+              .[] | select(.packageName == $name and .version == $version and .tag == $tag) | .shasum
+            ' <<< "$staged")
             if [[ -n "$previous" ]]; then
               checksum=$(npm pack "./$directory" --dry-run --json --ignore-scripts | jq -er '.[].shasum')
               if [[ "$previous" != "$checksum" ]]; then
@@ -93,7 +97,7 @@ jobs:
               fi
               continue
             fi
-            npm stage publish "./$directory" --registry "$NPM_REGISTRY" --tag alpha --access public --ignore-scripts
+            npm stage publish "./$directory" --registry "$NPM_REGISTRY" --tag "$dist_tag" --access public --ignore-scripts
           done
       - name: Resolve UAT registry
         if: &deploy-uat ${{ !env.ACT || env.UAT_DEPLOY == 'true' }}
@@ -102,10 +106,9 @@ jobs:
           CADDY_IP_ADDRESS: ${{ secrets.UAT_IP_ADDRESS }}
           LANDING_CADDY_IMAGE: ${{ secrets.UAT_CADDY_IMAGE }}
           LANDING_SSR_IMAGE: ${{ secrets.UAT_SSR_IMAGE }}
-          UAT_HOSTNAME: ${{ secrets.UAT_HOSTNAME }}
         run: |
           : "${LANDING_SSR_IMAGE:?Set UAT_SSR_IMAGE}" "${LANDING_CADDY_IMAGE:?Set UAT_CADDY_IMAGE}"
-          : "${CADDY_IP_ADDRESS:?Set UAT_IP_ADDRESS}" "${UAT_HOSTNAME:?Set UAT_HOSTNAME}"
+          : "${CADDY_IP_ADDRESS:?Set UAT_IP_ADDRESS}"
           registry="${LANDING_SSR_IMAGE%%/*}"
           if [[ "$LANDING_SSR_IMAGE" != "$registry/"* || "$LANDING_CADDY_IMAGE" != "$registry/"* ]]; then
             echo "Use the same explicit registry in both UAT image references." >&2
@@ -161,11 +164,9 @@ jobs:
           env -u DEPLOY_SNIPPET_LANDING bash -c 'source /dev/stdin' /dev/fd/3 dist/docker-compose \
             3< <(printf '%s' "$DEPLOY_SNIPPET_LANDING") \
             < <(printf '%s' "$DEPLOY_SNIPPET_LANDING")
-      - name: Verify public UAT HTTPS
+      - name: Verify codegena.dev over HTTPS
         if: *deploy-uat
-        env:
-          UAT_HOSTNAME: ${{ secrets.UAT_HOSTNAME }}
         run: |
           curl --fail --silent --show-error --compressed --retry 3 \
-            "https://${UAT_HOSTNAME}/bundle-warmup.json" --output "$RUNNER_TEMP/uat-bundle-warmup.json"
+            "https://codegena.dev/bundle-warmup.json" --output "$RUNNER_TEMP/uat-bundle-warmup.json"
           cmp dist/apps/landing-mf-host/bundle-warmup.json "$RUNNER_TEMP/uat-bundle-warmup.json"

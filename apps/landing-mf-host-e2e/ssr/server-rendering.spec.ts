@@ -1,10 +1,64 @@
+import {
+  themeModeStorageKeys,
+  writeStoredThemeMode,
+} from '@codegena/ui-theme/theme-mode';
+import { createSlugger } from '@docusaurus/utils';
 import { type Locator, type Page } from '@playwright/test';
+import { parseHTML } from 'linkedom';
+import { marked } from 'marked';
+import { readdir } from 'node:fs/promises';
 
 import { expect, test } from '../fixtures';
 
 const homeUrl = '/?testingMode=true';
-const welcomeHeading = /Code generation on steroids/;
+const welcomeHeading = 'Codegena — OpenAPI and JSON Schema to TypeScript Generator';
 const featureBundle = '**/landing-features*.js';
+
+const markdownRoot = new URL('https://codegena.dev/docs/assets/md/');
+
+interface MarkdownPage {
+  anchors: Set<string>;
+  links: URL[];
+}
+
+function readMarkdown(content: string, source?: URL): MarkdownPage {
+  const html = marked.parse(content, { async: false });
+  const { document } = parseHTML(html);
+  const slugger = createSlugger();
+
+  const headings = document.querySelectorAll('h1, h2, h3, h4, h5, h6');
+  const slugs = Array.from(headings, (heading) => slugger.slug(heading.textContent));
+  const ids = Array.from(document.querySelectorAll('[id]'), (element) => element.id);
+
+  // llms.txt lists absolute URLs. Articles can also link to siblings or themselves.
+  const links = Array.from(document.querySelectorAll('a[href]'), (link) => (
+    link.getAttribute('href') ?? ''
+  ))
+    .filter((href) => !!source || href.startsWith(markdownRoot.href))
+    .map((href) => URL.parse(href, source))
+    .filter((url): url is URL => url?.href.startsWith(markdownRoot.href) === true);
+
+  return { anchors: new Set([...slugs, ...ids]), links };
+}
+
+function findUnreachablePages(
+  pages: ReadonlyMap<string, MarkdownPage>,
+  start: string,
+): string[] {
+  const unvisited = new Set(pages.keys());
+
+  function visit(path: string): void {
+    if (!unvisited.delete(path)) {
+      return;
+    }
+
+    pages.get(path)?.links.forEach(({ pathname }) => visit(pathname));
+  }
+
+  visit(start);
+
+  return [...unvisited];
+}
 
 interface StartupBundleManifest {
   groups: Record<string, string[]>;
@@ -104,6 +158,278 @@ async function revealLandingNavigation(page: Page, isMobile: boolean): Promise<L
 test.describe('Server markup', () => {
   test.use({ javaScriptEnabled: false });
 
+  test('publishes Landing search and sharing metadata before hydration', async ({
+    page,
+  }) => {
+    await page.goto('/?utm_source=preview');
+
+    const home = 'https://codegena.dev/';
+    const image = 'https://codegena.dev/assets/og-image.png';
+    const head = page.locator('head');
+
+    const description = await head.locator('meta[name="description"]')
+      .getAttribute('content');
+
+    expect(description).toContain('TypeScript types from OpenAPI 3 and JSON Schema');
+    await expect(page).toHaveTitle(welcomeHeading);
+    await expect(head.locator('link[rel="canonical"]')).toHaveAttribute('href', home);
+
+    const tags = await head.locator('meta').evaluateAll((elements) => (
+      Object.fromEntries(elements.map((meta) => [
+        meta.getAttribute('property') ?? meta.getAttribute('name'),
+        meta.getAttribute('content'),
+      ]))
+    ));
+
+    expect(tags).toMatchObject({
+      'og:type': 'website',
+      'og:site_name': 'Codegena',
+      'og:url': home,
+      'og:title': welcomeHeading,
+      'og:description': description,
+      'og:image': image,
+      'og:image:type': 'image/png',
+      'og:image:width': '1200',
+      'og:image:height': '630',
+      'og:image:alt': expect.stringContaining('Codegena'),
+      'twitter:card': 'summary_large_image',
+      'twitter:title': welcomeHeading,
+      'twitter:description': description,
+      'twitter:image': image,
+      'twitter:image:alt': expect.stringContaining('Codegena'),
+    });
+
+    const json = await head.locator('script[type="application/ld+json"]').innerText();
+    const metadata: unknown = JSON.parse(json);
+
+    expect(metadata).toMatchObject({
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'WebSite',
+          'name': 'Codegena',
+          'url': home,
+          'about': { '@id': 'https://codegena.dev/#software' },
+        },
+        {
+          '@type': 'SoftwareApplication',
+          '@id': 'https://codegena.dev/#software',
+          'name': 'Codegena',
+          'url': home,
+          description,
+          image,
+          'applicationCategory': 'DeveloperApplication',
+        },
+      ],
+    });
+
+    const { pathname } = new URL(image);
+    const preview = await page.goto(pathname);
+
+    expect(preview?.status()).toBe(200);
+    expect(preview?.headers()['content-type']).toBe('image/png');
+    await expect(page.locator('img')).toHaveJSProperty('naturalWidth', 1200);
+    await expect(page.locator('img')).toHaveJSProperty('naturalHeight', 630);
+  });
+
+  test('serves a readable Playground guide without JavaScript', async ({ page }) => {
+    const response = await page.goto('/playground?utm_source=docs');
+
+    expect(response?.status()).toBe(200);
+    expect(response?.request().redirectedFrom()).toBeNull();
+    expect(response?.headers()['x-robots-tag']).toBeUndefined();
+    await expect(page).toHaveTitle(/Codegena Playground/);
+    await expect(page.locator('head link[rel="canonical"]'))
+      .toHaveAttribute('href', 'https://codegena.dev/playground');
+    await expect(page.locator('head meta[name="description"]'))
+      .toHaveAttribute('content', /OpenAPI.*TypeScript/);
+    await expect(page.locator('head meta[name="robots"]')).toHaveCount(0);
+
+    const guide = page.getByRole('main');
+
+    await expect(guide.getByRole('heading', { level: 1, name: 'Codegena Playground' }))
+      .toBeVisible();
+    await expect(guide).toContainText('OpenAPI');
+    await expect(guide).toContainText('TypeScript');
+    await expect(guide.getByRole('link', { name: '1Password Connect API' }))
+      .toHaveAttribute('href', '/specifications/one-password.json');
+    await expect(guide.getByRole('link', { name: 'Explore generated code' }))
+      .toHaveAttribute('href', '/docs/core-features/playground/exploration-tools');
+    await expect(guide.getByRole('link', { name: 'Run the Playground locally' }))
+      .toHaveAttribute('href', '/docs/guide/ui-playground/work-locally');
+    await expect(page.getByRole('status', { name: 'Loading Codegena' })).toBeHidden();
+    await expect(page.getByText('Your connection seems slow.', { exact: false }))
+      .toHaveCSS('display', 'none');
+
+    await guide.getByRole('link', { name: 'Explore generated code' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Exploration tools' }))
+      .toBeVisible();
+  });
+
+  test('excludes individual Playground sessions from indexing', async ({ page }) => {
+    const url = '/playground/%2Fspecifications%2Fpet-store.json?testingMode=true';
+    const session = await page.goto(url);
+
+    expect(session?.status()).toBe(200);
+    expect(session?.headers()['x-robots-tag']).toBe('noindex');
+    await expect(page.locator('head link[rel="canonical"]')).toHaveCount(0);
+    await expect(page.locator('head meta[property="og:url"]')).toHaveCount(0);
+    await expect(page.locator('head meta[name="twitter:card"]')).toHaveCount(0);
+    await expect(page.locator('head script[type="application/ld+json"]')).toHaveCount(0);
+
+    const internal = await page.goto('/playground.html');
+    const internalSession = await page.goto('/playground-session.html');
+
+    expect(internal?.status()).toBe(404);
+    expect(internalSession?.status()).toBe(404);
+  });
+
+  test('advertises the agent guide and allows Playground crawls', async ({ page }) => {
+    const robots = await page.goto('/robots.txt');
+
+    expect(robots?.status()).toBe(200);
+    expect(robots?.headers()['content-type']).toMatch(/^text\/plain/);
+
+    const rules = await robots?.text();
+
+    expect(rules).toContain('User-agent: *');
+    expect(rules).toContain('Allow: /');
+    expect(rules).not.toContain('Disallow: /playground');
+    expect(rules).toContain('https://codegena.dev/docs/llms.txt');
+    expect(rules).toContain('Sitemap: https://codegena.dev/sitemap.xml');
+
+    const guide = await page.goto('/llms.txt');
+    const redirect = await guide?.request().redirectedFrom()?.response();
+
+    expect(redirect?.status()).toBe(308);
+    expect(redirect?.headers()['location']).toBe('/docs/llms.txt');
+    await expect(page).toHaveURL('/docs/llms.txt');
+    expect(guide?.status()).toBe(200);
+    expect(guide?.headers()['content-type']).toMatch(/^text\/plain/);
+    expect(await guide?.text()).toContain('## For AI assistants and agents');
+
+    const duplicate = await page.goto('/documentation-remote/llms.txt');
+
+    expect(duplicate?.status()).toBe(404);
+  });
+
+  test('checks local Markdown links and fragments in llms.txt and Docs', async ({
+    request,
+  }) => {
+    // The API client runs outside Chromium and uses Caddy's local test certificate.
+    const options = { ignoreHTTPSErrors: true, maxRedirects: 0 };
+    const guidePath = '/docs/llms.txt';
+    const index = await request.get(guidePath, options);
+
+    expect(index.status()).toBe(200);
+
+    const guide = readMarkdown(await index.text());
+
+    expect(guide.links.map(({ pathname }) => pathname))
+      .toContain('/docs/assets/md/index.md');
+
+    // The read-only build directory lists even pages no article links to.
+    // Only these local paths are requested. Links are checked against the responses.
+    const files = await readdir(markdownRoot.pathname, { recursive: true });
+    const articles = files.filter((file) => file.endsWith('.md'));
+
+    const entries = await Promise.all(articles.map(async (file) => {
+      const path = markdownRoot.pathname + file;
+      const source = new URL(path, markdownRoot);
+      const response = await request.get(path, options);
+      const content = await response.text();
+
+      expect(response.status(), path).toBe(200);
+      expect(response.headers()['content-type'], path).toContain('text/markdown');
+      expect(content.trim(), path).not.toBe('');
+      expect(content, path).not.toContain('Open this article at its new address');
+
+      return [path, readMarkdown(content, source)] as const;
+    }));
+
+    const pages = new Map(entries);
+
+    pages.set(guidePath, guide);
+
+    for (const [source, page] of pages) {
+      const missing = page.links.filter(({ pathname, hash }) => {
+        const target = pages.get(pathname);
+
+        const fragment = decodeURIComponent(hash.slice(1));
+
+        return !target || (!!fragment && !target.anchors.has(fragment));
+      });
+
+      expect.soft(missing.map(({ href }) => href), source).toEqual([]);
+    }
+
+    const orphans = findUnreachablePages(pages, guidePath);
+
+    expect(orphans, 'Markdown pages unreachable from llms.txt').toEqual([]);
+  });
+
+  test('publishes one sitemap for Landing, Playground and Docs', async ({ page }) => {
+    const sitemap = await page.goto('/sitemap.xml');
+
+    expect(sitemap?.status()).toBe(200);
+    expect(sitemap?.headers()['content-type']).toMatch(/^application\/xml/);
+
+    const urls = await page.evaluate((xml) => {
+      const parser = new DOMParser();
+      const document = parser.parseFromString(xml, 'application/xml');
+      const locations = document.querySelectorAll('urlset > url > loc');
+
+      return Array.from(locations, (loc) => loc.textContent);
+    }, await sitemap?.text() ?? '');
+
+    const uniqueUrls = new Set(urls);
+
+    expect(uniqueUrls.size).toBe(urls.length);
+    expect(urls).toContain('https://codegena.dev/');
+    expect(urls).toContain('https://codegena.dev/docs/');
+    expect(urls).toContain('https://codegena.dev/docs/guide/get-started');
+    expect(urls).toContain('https://codegena.dev/docs/blog');
+    expect(urls).not.toContain('https://codegena.dev/docs/faq');
+    expect(urls).toContain('https://codegena.dev/playground');
+    expect(urls).not.toContainEqual(
+      expect.stringMatching(/^https:\/\/codegena\.dev\/playground[/?]/),
+    );
+
+    const previous = await page.goto('/docs/sitemap.xml');
+    const redirect = await previous?.request().redirectedFrom()?.response();
+
+    expect(redirect?.status()).toBe(308);
+    await expect(page).toHaveURL('/sitemap.xml');
+
+    const duplicate = await page.goto('/documentation-remote/sitemap.xml');
+
+    expect(duplicate?.status()).toBe(404);
+  });
+
+  test('serves Markdown for the Docs home and nested articles', async ({ page }) => {
+    const home = await page.goto('/docs/assets/md/index.md');
+    const index = await home?.text();
+
+    expect(home?.status()).toBe(200);
+    expect(index).toContain('# Codegena Documentation');
+    expect(index).toContain('[Get started](/docs/assets/md/guide/get-started/index.md)');
+
+    const guide = await page.goto('/docs/assets/md/guide/get-started/index.md');
+    const markdown = await guide?.text();
+
+    expect(guide?.status()).toBe(200);
+    expect(guide?.headers()['content-type']).toBe('text/markdown; charset=utf-8');
+    expect(markdown).toContain('# Get started');
+    expect(markdown).toContain('[Why Codegena?](/docs/assets/md/overview/why/index.md)');
+    expect(markdown).toContain('## Use as a library');
+    expect(markdown).toContain('npx oas3ts --help');
+    expect(markdown).not.toContain('<script');
+
+    const missing = await page.goto('/docs/assets/md/missing/index.md');
+
+    expect(missing?.status()).toBe(404);
+  });
+
   test('redirects to the static Docs directory and serves articles', async ({ page }) => {
     const response = await page.goto('/docs?source=landing');
     const redirect = await response?.request().redirectedFrom()?.response();
@@ -132,9 +458,79 @@ test.describe('Server markup', () => {
       'href', 'https://codegena.dev/docs/guide/get-started',
     );
 
+    const markdown = page.locator('head link[rel="alternate"][type="text/markdown"]');
+
+    await expect(markdown).toHaveAttribute(
+      'href', 'https://codegena.dev/docs/assets/md/guide/get-started/index.md',
+    );
+
     const missing = await page.goto('/docs/not-a-published-article');
 
     expect(missing?.status()).toBe(404);
+    await expect(markdown).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Page not found', level: 1 }))
+      .toBeVisible();
+    await expect(page.getByRole('link', { name: 'Back to Docs' }))
+      .toHaveAttribute('href', '/docs/');
+  });
+
+  test('permanently moves old bookmarks without JavaScript', async ({ page }) => {
+    const query = '?from=old%20link&tag=a%2Bb&tag=b&flag';
+    const bookmark = `/docs/overview/core-features${query}#feature-map`;
+    const article = await page.goto(bookmark);
+    const redirect = await article?.request().redirectedFrom()?.response();
+
+    expect(redirect?.status()).toBe(308);
+    expect(redirect?.headers()['location']).toBe(`/docs/core-features/overview${query}`);
+    expect(article?.status()).toBe(200);
+    await expect(page).toHaveURL(`/docs/core-features/overview${query}#feature-map`);
+    await expect(page.getByRole('heading', { name: 'Feature map', level: 2 }))
+      .toBeInViewport();
+  });
+
+  test('places query parameters before the mapped CLI fragment', async ({ page }) => {
+    const article = await page.goto('/docs/core-features/cli/convert/?from=old');
+    const redirect = await article?.request().redirectedFrom()?.response();
+    const destination = '/docs/guide/cli?from=old#generate-types';
+
+    expect(redirect?.status()).toBe(308);
+    expect(redirect?.headers()['location']).toBe(destination);
+    await expect(page).toHaveURL(destination);
+    await expect(page.getByRole('heading', { name: 'Generate types', level: 2 }))
+      .toBeInViewport();
+  });
+
+  test('redirects index files directly to canonical URLs', async ({ page }) => {
+    const article = await page.goto('/docs/guide/get-started/index.html?source=link');
+    const redirect = await article?.request().redirectedFrom()?.response();
+
+    expect(redirect?.status()).toBe(308);
+    await expect(page).toHaveURL('/docs/guide/get-started?source=link');
+
+    const home = await page.goto('/index.html?source=link');
+    const homeRedirect = await home?.request().redirectedFrom()?.response();
+
+    expect(homeRedirect?.status()).toBe(308);
+    await expect(page).toHaveURL('/?source=link');
+    await expect(page.getByRole('heading', { level: 1, name: welcomeHeading }))
+      .toBeVisible();
+
+    const moved = await page.goto('/docs/faq/index.html?source=link#basics');
+    const original = moved?.request().redirectedFrom();
+    const movedRedirect = await original?.response();
+
+    expect(original?.redirectedFrom()).toBeNull();
+    expect(movedRedirect?.status()).toBe(308);
+    await expect(page).toHaveURL('/docs/overview/faq?source=link#basics');
+
+    const missing = await page.goto('/docs/not-a-published-article/index.html');
+
+    expect(missing?.status()).toBe(404);
+    expect(missing?.request().redirectedFrom()).toBeNull();
+
+    const errorPage = await page.goto('/docs/404.html');
+
+    expect(errorPage?.status()).toBe(404);
   });
 
   test('Caddy reuses public pages and bypasses query requests', async ({ page }) => {
@@ -163,10 +559,18 @@ test.describe('Server markup', () => {
   test('shows the whole landing page without JavaScript', async ({ page }) => {
     await page.goto(homeUrl);
 
-    const heading = page.getByRole('heading', { level: 1, name: welcomeHeading });
+    const heading = page.getByRole('heading', { level: 1 });
     const footer = page.getByRole('contentinfo', { name: 'Site footer' });
 
+    // Include CSS-hidden elements such as the landscape prompt.
+    await expect(page.locator('h1')).toHaveCount(1);
     await expect(heading).toBeVisible();
+    await expect(heading).toHaveAccessibleName(welcomeHeading);
+    await expect(heading).toContainText(welcomeHeading);
+    await expect(heading.getByText('Code generation on steroids', { exact: true }))
+      .toBeVisible();
+    await expect(heading.getByText('you\'ve always dreamed of.', { exact: true }))
+      .toBeVisible();
     await expect(heading.locator('..')).toHaveCSS('opacity', '1');
     await expect(footer.getByRole('link', { name: 'Full documentation', exact: true }))
       .toHaveAttribute('href', '/docs/');
@@ -206,6 +610,17 @@ test.describe('Server markup', () => {
       .toBeVisible();
     await expect(footer).toBeVisible();
   });
+});
+
+test('restores a section-only bookmark from the hosted Docs root', async ({ page }) => {
+  await page.goto('/docs/?from=bookmark#generate-typescript');
+
+  await expect(page).toHaveURL(
+    '/docs/guide/get-started?from=bookmark#generate-typescript',
+  );
+  await expect(page.getByRole('paragraph').filter({
+    hasText: 'Convert a specification to TypeScript.',
+  })).toBeInViewport();
 });
 
 test('enables the mobile navigation button after hydration', {
@@ -251,7 +666,10 @@ test('hydrates the landing heading and opens static Docs', async ({
   const errors: string[] = [];
 
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.addInitScript(() => localStorage.setItem('codegena:landing:theme', 'light'));
+  await page.addInitScript(writeStoredThemeMode, {
+    key: themeModeStorageKeys.landing,
+    mode: 'light' as const,
+  });
   await page.route(/\/main\.[a-f0-9]+\.js$/, async (route) => {
     scriptRequested.resolve();
     await releaseScript.promise;
@@ -319,10 +737,10 @@ test('hydrates the landing heading and opens static Docs', async ({
     await page.getByRole('menuitemradio', { name: 'Dark', exact: true }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 
-    const savedTheme = await page.evaluate(() => ({
-      mode: localStorage.getItem('codegena:theme'),
-      legacyDocsMode: localStorage.getItem('theme-codegena-documentation'),
-    }));
+    const savedTheme = await page.evaluate((keys) => ({
+      mode: localStorage.getItem(keys.shared),
+      legacyDocsMode: localStorage.getItem(keys.documentation),
+    }), themeModeStorageKeys);
 
     expect(savedTheme).toEqual({ mode: 'dark', legacyDocsMode: null });
     await docsHeader.getByRole('link', { name: 'Codegena home' }).click();
@@ -382,8 +800,9 @@ test('keeps the server-rendered page when the feature bundle fails', async ({
 
 test('styles Docs text and links before the regular styles load', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
-  await page.addInitScript(() => {
-    localStorage.setItem('codegena:theme', 'dark');
+  await page.addInitScript(writeStoredThemeMode, {
+    key: themeModeStorageKeys.shared,
+    mode: 'dark' as const,
   });
   await page.route(/\/docs\/assets\/(?:css\/|js\/(?!startup\.))/, (route) => (
     route.abort()
@@ -477,7 +896,22 @@ test('shows the static article after a lazy Docs chunk fails', async ({ page }) 
 });
 
 test('opens the federated Playground from a direct request', async ({ page }) => {
-  await page.goto('/playground?testingMode=true');
+  const resume = Promise.withResolvers<void>();
+
+  await page.route('**/main.*.js', async (route) => {
+    await resume.promise;
+    await route.continue();
+  }, { times: 1 });
+
+  try {
+    await page.goto('/playground?testingMode=true', { waitUntil: 'commit' });
+    await expect(page.getByRole('status', { name: 'Loading Codegena' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Codegena Playground' })).toBeHidden();
+  }
+  finally {
+    resume.resolve();
+  }
+
   await expect(page).toHaveURL(
     /\/playground\/%2Fspecifications%2Fone-password\.json\?testingMode=true$/i,
   );

@@ -213,8 +213,8 @@ test('directory selection reveals direct details and active relations', async ({
     name: 'Generated file details',
   });
 
-  const firstFile = getFileCard(page, 'items/_common/field.ts');
-  const secondFile = getFileCard(page, 'items/_common/full-item-writable.ts');
+  const firstFile = getFileCard(page, 'items/_common/field-writable.ts');
+  const secondFile = getFileCard(page, 'items/_common/field.ts');
   const barrel = getFileCard(page, 'items/_common/index.ts');
 
   await expect(firstFile).toBeInViewport();
@@ -253,7 +253,7 @@ test('directory selection reveals direct details and active relations', async ({
       imports: activeColors.filter((color) => color === importColor).length,
       placements: activeColors.filter((color) => color === placementColor).length,
     };
-  }).toEqual({ imports: 10, placements: 7 });
+  }).toEqual({ imports: 17, placements: 10 });
   expect(browserMessages).toEqual([]);
 });
 

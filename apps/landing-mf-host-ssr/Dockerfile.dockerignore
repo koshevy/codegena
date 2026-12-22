@@ -1,8 +1,9 @@
 **
 !dist/
 !dist/apps/
-!dist/apps/documentation-mf-remote-hosted/
-!dist/apps/documentation-mf-remote-hosted/**
+!dist/apps/documentation-mf-remote/
+!dist/apps/documentation-mf-remote/hosted/
+!dist/apps/documentation-mf-remote/hosted/**
 !dist/apps/landing-mf-host/
 !dist/apps/landing-mf-host/**
 !dist/apps/landing-mf-host-renderer/

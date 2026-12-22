@@ -5732,6 +5732,9 @@ export namespace Api1PasswordConnect {
       export type GeneratorRecipe = _ItemsCommon.GeneratorRecipe;
       export type Item = _ItemsCommon.Item;
       export type FullItemWritable = _ItemsCommon.FullItemWritable;
+      export type ItemWritable = _ItemsCommon.ItemWritable;
+      export type FieldWritable = _ItemsCommon.FieldWritable;
+      export type FileWritable = _ItemsCommon.FileWritable;
     }
     export namespace CreateNewItem {
       export type ResponseItemsCreateNewItem<
@@ -5870,7 +5873,6 @@ export namespace Api1PasswordConnect {
     export type Vault = _VaultsCommon.Vault;
     export type ItemsGetAllResponse = _GetAll.ItemsGetAllResponse;
     export type Item = _ItemsCommon.Item;
-    export type FullItemWritable = _ItemsCommon.FullItemWritable;
     export type FullItem = _ItemsCommon.FullItem;
     export type Field = _ItemsCommon.Field;
     /**
@@ -5879,6 +5881,10 @@ export namespace Api1PasswordConnect {
      */
     export type GeneratorRecipe = _ItemsCommon.GeneratorRecipe;
     export type File = _Common2.File;
+    export type FullItemWritable = _ItemsCommon.FullItemWritable;
+    export type ItemWritable = _ItemsCommon.ItemWritable;
+    export type FieldWritable = _ItemsCommon.FieldWritable;
+    export type FileWritable = _ItemsCommon.FileWritable;
     export type Patch = _UpdateSubsetAttributes.Patch;
     export type FilesGetAllFilesInsideItemResponse =
       _GetAllInsideItem.FilesGetAllFilesInsideItemResponse;
@@ -5896,6 +5902,12 @@ export namespace Api1PasswordConnect {
 }
 
 export type { Api1PasswordConnect as default };",
+  },
+  {
+    "fileName": "items/_common/field-writable.ts",
+    "source": "import type { Field } from './field';
+
+export type FieldWritable = Omit<Field, 'entropy'>;",
   },
   {
     "fileName": "items/_common/field.ts",
@@ -5930,13 +5942,25 @@ export interface Field {
 }",
   },
   {
-    "fileName": "items/_common/full-item-writable.ts",
-    "source": "import type { FullItem } from './full-item';
+    "fileName": "items/_common/file-writable.ts",
+    "source": "import type { File } from '../../_common/file';
 
-export type FullItemWritable = Omit<
-  FullItem,
-  'state' | 'createdAt' | 'updatedAt' | 'lastEditedBy'
->;",
+export type FileWritable = Omit<File, 'content_path'>;",
+  },
+  {
+    "fileName": "items/_common/full-item-writable.ts",
+    "source": "import type { ItemWritable } from './item-writable';
+import type { FieldWritable } from './field-writable';
+import type { FileWritable } from './file-writable';
+
+export interface FullItemWritable extends ItemWritable {
+  sections?: {
+    id?: string;
+    label?: string;
+  }[];
+  fields?: FieldWritable[];
+  files?: FileWritable[];
+}",
   },
   {
     "fileName": "items/_common/full-item.ts",
@@ -5977,7 +6001,19 @@ export interface GeneratorRecipe {
 export type { Field } from './field';
 export type { GeneratorRecipe } from './generator-recipe';
 export type { Item } from './item';
-export type { FullItemWritable } from './full-item-writable';",
+export type { FullItemWritable } from './full-item-writable';
+export type { ItemWritable } from './item-writable';
+export type { FieldWritable } from './field-writable';
+export type { FileWritable } from './file-writable';",
+  },
+  {
+    "fileName": "items/_common/item-writable.ts",
+    "source": "import type { Item } from './item';
+
+export type ItemWritable = Omit<
+  Item,
+  'state' | 'createdAt' | 'updatedAt' | 'lastEditedBy'
+>;",
   },
   {
     "fileName": "items/_common/item.ts",
