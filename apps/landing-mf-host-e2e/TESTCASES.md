@@ -433,6 +433,13 @@ Run `npm exec -- nx sync:check` to verify project-reference synchronization.
 
 ## iPhone Safari
 
+**JSON Schema first-entry motion** starts at the hero and swipes into the
+first feature. Short upward and downward swipes exercise Safari's toolbar.
+The test compares the painted heading, documentation link and code preview
+positions across the native video frames. It also runs against Nx serve when
+`BASE_URL` points to the local preview. Use `FFMPEG_PATH` if FFmpeg is not on
+the runner's path.
+
 **JSON Schema progress after rotation** scrolls to the first feature section,
 rotates to landscape, and captures the notice once it is visible in native
 Safari. It then rotates back and swipes again. The progress ball returns to its

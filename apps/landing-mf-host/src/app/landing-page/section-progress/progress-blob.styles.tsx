@@ -104,6 +104,19 @@ export const ProgressBlobStyles = styled(motion.div)(({
     }
   }
 
+  @supports (-webkit-touch-callout: none) and (animation-timeline: view()) {
+    @media (width <= 700px) and (hover: none) and (pointer: coarse) {
+      &.${progressBlobClasses.gradient} {
+        z-index: -1;
+
+        /* Paint the blur on its own layer behind the stage content in Safari. */
+        &::before {
+          will-change: filter;
+        }
+      }
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     &::before,
     &.${progressBlobClasses.animateGradient}::before,

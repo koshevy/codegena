@@ -60,6 +60,12 @@ export const FeatureIllustrationStyles = styled(motion.div)(({
       &:is([data-illustration='search'], [data-illustration='ide']) {
         --landing-orbit-bottom-bleed: var(--feature-stage-bottom-bleed);
       }
+
+      &:is([data-illustration='search'], [data-illustration='ide'])::before {
+        /* Keep the accelerated glow behind the illustration during toolbar changes. */
+        will-change: filter;
+        z-index: -1;
+      }
     }
   }
 

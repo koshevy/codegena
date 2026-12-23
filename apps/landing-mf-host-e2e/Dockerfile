@@ -17,7 +17,7 @@ RUN --mount=type=cache,id=codegena-landing-e2e-npm,target=/root/.npm \
     --workspace=landing-mf-host-e2e \
   && npm exec --ignore-scripts -- playwright install ffmpeg
 # Chromium's headless shell disables the back/forward cache used by SSR journeys.
-RUN apk add --no-cache chromium
+RUN apk add --no-cache chromium ffmpeg
 COPY nx.json tsconfig.base.json ./
 COPY packages/ui-theme/theme-mode/ ./packages/ui-theme/theme-mode/
 COPY packages/util-e2e/src/ ./packages/util-e2e/src/

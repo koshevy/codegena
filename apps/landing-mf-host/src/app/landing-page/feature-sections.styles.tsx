@@ -20,6 +20,7 @@ export const FeatureSectionsStyles = styled(Box)(({ theme }) => {
   const mobileStoryShortening = (featureStoryHeight - mobileFeatureStoryHeight) * 100;
   const unifiedUiTextColor = darken(theme.palette.secondary.onLight, 0.3);
   const unifiedUiBackgroundColor = emphasize(unifiedUiTextColor, 0.9);
+
   const unifiedUiGradient = `linear-gradient(
     135deg,
     ${theme.palette.info.onLight},
@@ -100,39 +101,22 @@ export const FeatureSectionsStyles = styled(Box)(({ theme }) => {
       }
 
       @media (width <= 700px) {
-        & { view-timeline-name: --feature-story-scroll; }
+        /* Paint the sticky stage with the document behind Safari’s bars. */
+        & { transform: translateZ(0); }
 
         /* Keep the native status-bar source full width as its contents narrow. */
         .${featureSectionsClasses.safariPin} {
-          --feature-stage-pin-height: calc(100lvh + ${safariToolbarBleed});
           --feature-stage-top-bleed: 0px;
 
-          height: calc(var(--feature-stage-pin-height) + var(--feature-stage-top-bleed));
+          height: calc(
+            100lvh + ${safariToolbarBleed} + var(--feature-stage-top-bleed)
+          );
           position: sticky;
           top: calc(0px - var(--feature-stage-top-bleed));
         }
 
         .${featureSectionsClasses.safariPin}:has(> [data-unified-ui-covered='true']) {
           --feature-stage-top-bleed: ${safariStatusBarBleed};
-        }
-
-        @supports (animation-range: contain 0% contain calc(100% - 1px)) {
-          .${featureSectionsClasses.safariPin}:has(
-            > [data-unified-ui-covered='true'],
-            > .${featureSectionsClasses.stage} > :is(
-              [data-illustration='code'], [data-illustration='terminal'],
-              [data-illustration='foldering'], [data-illustration='search'],
-              [data-illustration='ide']
-            )
-          ) {
-            /* Preserve sticky travel while letting Safari paint behind its bars. */
-            animation: followFeatureScroll linear both;
-            animation-range: contain 0% contain
-              calc(100% + 100dvh - var(--feature-stage-pin-height));
-            animation-timeline: --feature-story-scroll;
-            inset-inline: 0;
-            position: absolute;
-          }
         }
 
         .${featureSectionsClasses.safariPin} > .${featureSectionsClasses.stage} {
@@ -152,14 +136,6 @@ export const FeatureSectionsStyles = styled(Box)(({ theme }) => {
           overflow: visible;
         }
       }
-    }
-  }
-
-  @keyframes followFeatureScroll {
-    from { top: calc(0px - var(--feature-stage-top-bleed)); }
-
-    to {
-      top: calc(100% - var(--feature-stage-pin-height) - var(--feature-stage-top-bleed));
     }
   }
 
