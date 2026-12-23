@@ -25,8 +25,11 @@ export { csrExtrasGroups, ssrExtrasGroups };
 // The construction notice is off. Set a text here to show it again.
 export const underConstructionDisclamerText: string | undefined = undefined;
 
-export const bundleWarmupRuntime: BundleWarmupRuntime = {
-  buildId: appBuildId,
-  canWarmBundles: !devModeEnv.isDevMode,
-  manifestPath: bundleWarmupConfig.manifestPath,
-};
+// Replacing the development worker during startup can cancel pending Safari chunk loads.
+export const bundleWarmupRuntime: BundleWarmupRuntime | null = devModeEnv.isDevMode
+  ? null
+  : {
+      buildId: appBuildId,
+      canWarmBundles: true,
+      manifestPath: bundleWarmupConfig.manifestPath,
+    };
