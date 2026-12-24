@@ -1,7 +1,7 @@
 import type { FeatureTraits } from '../feature-story';
 
 export const jsonSchemaTraits: FeatureTraits = {
-  documentationHref: '/docs/core-features/json-schema/primitives',
+  documentationHref: '/docs/overview/comparisons',
   description: [
     'Codegena resolves related JSON Schema parts together, including',
     'string patterns, recursive and circular references, conditions,',

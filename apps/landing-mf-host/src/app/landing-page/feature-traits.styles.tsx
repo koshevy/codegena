@@ -113,6 +113,12 @@ export const FeatureTraitsStyles = styled(Box)(({ theme }) => {
     color: ${theme.palette.info.dark};
   }
 
+  &[data-unified-ui] .${featureTraitsClasses.textLink},
+  &[data-unified-ui] .${featureTraitsClasses.textLink}:hover {
+    border-bottom-color: currentcolor;
+    color: #fefefe;
+  }
+
   @media (max-width: 700px) {
     & {
       max-width: 100%;
@@ -131,6 +137,25 @@ export const FeatureTraitsStyles = styled(Box)(({ theme }) => {
       font-size: 0.875rem;
       line-height: 1.4;
       margin: 1.2rem 0 0.5rem;
+    }
+  }
+
+  @media (max-width: 700px) and (max-height: 650px),
+    (max-width: 360px) and (max-height: 700px) {
+    /* Use the space below the example chooser when the copy and chooser meet. */
+    &[data-unified-ui] {
+      position: static;
+
+      > div {
+        position: relative;
+        z-index: 2;
+      }
+
+      .${featureTraitsClasses.textLink} {
+        bottom: 0.5rem;
+        position: absolute;
+        z-index: 2;
+      }
     }
   }
   `;

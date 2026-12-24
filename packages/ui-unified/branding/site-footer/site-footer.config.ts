@@ -1,3 +1,5 @@
+import corePackage from '@codegena/oas3-core/package.json';
+
 export interface SiteFooterLink {
   href: string;
   label: string;
@@ -8,6 +10,7 @@ export interface SiteFooterColumnData {
   links: readonly SiteFooterLink[];
 }
 
+export const corePackageVersion = corePackage.version;
 export const privacyPolicyPath = '/quality/personal-data-privacy';
 export const xHref = 'https://x.com/koshevy';
 export const linkedInHref = 'https://www.linkedin.com/in/koshevy/';

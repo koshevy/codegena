@@ -65,6 +65,35 @@ test('paints the Comparisons background and preloads Golos before mounting', asy
   ))).toEqual([fontUrl]);
 });
 
+test('paints the Comparisons external-link icon in a square beside the text', async ({
+  page,
+}) => {
+  await page.goto('/overview/comparisons');
+
+  const link = page.getByRole('link', { name: 'openapi-typescript', exact: true });
+
+  await expect(link).toBeVisible();
+  await expect(link).toHaveAttribute('target', '_blank');
+
+  const icon = await link.evaluate((element) => {
+    const style = getComputedStyle(element, '::after');
+
+    return {
+      display: style.display,
+      height: Number(style.height.replace('px', '')),
+      margin: Number(style.marginInlineStart.replace('px', '')),
+      mask: style.maskImage,
+      width: Number(style.width.replace('px', '')),
+    };
+  });
+
+  expect(icon.display).toBe('inline-block');
+  expect(icon.width).toBeGreaterThan(0);
+  expect(icon.height).toEqual(icon.width);
+  expect(icon.margin).toBeGreaterThan(0);
+  expect(icon.mask).toMatch(/^url\(/);
+});
+
 test('shows a styled Literals page after the static Docs preloader', {
   tag: '@docs-build',
 }, async ({ page }) => {
@@ -115,15 +144,18 @@ test('keeps article heading styles separate from the footer', async ({ page }) =
     level: 4,
   });
 
-  const footer = page.getByRole('contentinfo', { name: 'Site footer' });
-  const footerHeading = footer.getByRole('heading', { name: 'Overview', exact: true });
+  const feedback = article.getByRole('complementary', {
+    name: 'Help to improve this page',
+  });
+  const footerHeading = feedback.getByRole('heading', {
+    name: 'Help to improve this page',
+  });
 
   await expect(graphHeading).toHaveCSS('font-size', '24px');
   await expect(graphHeading).toHaveCSS('font-weight', '500');
   await expect(declarationHeading).toHaveCSS('font-size', '20px');
   await expect(declarationHeading).toHaveCSS('font-weight', '500');
-  await expect(footerHeading).toHaveCSS('font-size', '14px');
-  await expect(footerHeading).toHaveCSS('font-weight', '550');
+  await expect(footerHeading).toHaveCSS('font-size', '16px');
 });
 
 test('uses Roboto for article paragraphs and alerts', async ({ page }) => {
@@ -527,7 +559,8 @@ test('keeps the shared editor, branding, and footer in the selected theme', asyn
   await expect(editor.locator('.monaco-editor')).toHaveCount(0);
   await expect(page.getByRole('navigation', { name: 'Main', exact: true })
     .getByRole('link', { name: 'Codegena home' })).toBeVisible();
-  await expect(page.getByRole('contentinfo', { name: 'Site footer' })).toBeVisible();
+  await expect(page.getByRole('article')
+    .getByRole('complementary', { name: 'Help to improve this page' })).toBeVisible();
 
   const navigation = page.getByRole('navigation', { name: 'Main', exact: true });
   const themeToggle = navigation.getByRole('button', { name: /^Theme:/ });
@@ -542,19 +575,48 @@ test('keeps the shared editor, branding, and footer in the selected theme', asyn
   expect(externalEditorRequests).toEqual([]);
 });
 
-test('navigates between partitions from the shared footer', async ({ page }) => {
-  await page.goto('/');
+test('shows article feedback, the contour background, and the core version', async ({
+  page,
+}) => {
+  await page.goto('/overview/why');
 
-  const footer = page.getByRole('contentinfo', { name: 'Site footer' });
+  const article = page.getByRole('article');
+  const feedback = article.getByRole('complementary', {
+    name: 'Help to improve this page',
+  });
 
-  await footer.getByRole('link', { name: 'Terms of use', exact: true }).click();
-  await expect(page).toHaveURL('/quality/terms-of-use');
-  await expect(page.getByRole('heading', { name: 'Terms of use', level: 1 }))
-    .toBeVisible();
+  await expect(feedback).toBeVisible();
+  await expect(page.getByRole('contentinfo', { name: 'Site footer' })).toHaveCount(0);
+  await expect(feedback.getByText(/^Core version: \d+\.\d+\.\d+/)).toBeVisible();
+  await expect(feedback.getByRole('link', { name: 'Edit this page' })).toHaveCount(0);
+  await expect(feedback.getByRole('link', { name: 'Report a docs issue' }))
+    .toHaveAttribute('href', 'https://github.com/koshevy/codegena/issues/new');
 
-  const investors = 'For sponsors and investors';
+  const mask = await feedback.evaluate((panel) => (
+    getComputedStyle(panel, '::before').maskImage.match(/^url\("?(.*?)"?\)$/)?.[1]
+  ));
 
-  await footer.getByRole('link', { name: investors, exact: true }).click();
-  await expect(page).toHaveURL('/for-investors-and-sponsors');
-  await expect(page.getByRole('heading', { name: investors, level: 1 })).toBeVisible();
+  assert(mask, 'The article footer must use the hero contour artwork.');
+
+  const pageUrl = new URL(page.url());
+  const artworkUrl = new URL(mask, pageUrl);
+
+  expect(artworkUrl.origin).toBe(pageUrl.origin);
+  expect(artworkUrl.pathname).toContain('hero-contours');
+
+  const artwork = await page.request.get(artworkUrl.href);
+
+  expect(artwork.ok()).toBe(true);
+  expect(artwork.headers()['content-type']).toContain('image/svg+xml');
+
+  await feedback.getByRole('link', { name: 'Contribute', exact: true }).click();
+  await expect(page).toHaveURL('/guide/extend-and-contributing/contribute');
+  await expect(page.getByRole('heading', {
+    name: 'Contribute to the Codegena',
+    level: 1,
+  })).toBeVisible();
+
+  await feedback.getByRole('link', { name: 'Get support', exact: true }).click();
+  await expect(page).toHaveURL('/contacts');
+  await expect(page.getByRole('heading', { name: 'Contacts', level: 1 })).toBeVisible();
 });

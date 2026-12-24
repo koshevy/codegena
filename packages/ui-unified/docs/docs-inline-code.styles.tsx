@@ -16,6 +16,13 @@ export const DocsInlineCode = styled('code')(({ theme }) => `
     white-space: nowrap;
   }
 
+  ${theme.breakpoints.down('sm')} {
+    &:not(pre code) {
+      overflow-wrap: anywhere;
+      white-space: normal;
+    }
+  }
+
   h2 &:not(pre code) {
     font-size: 0.8em;
     vertical-align: text-bottom;

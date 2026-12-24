@@ -1,6 +1,7 @@
 {
   "name": "@codegena/oas3-core",
   "version": "4.0.0-alpha.4.0",
+  "license": "MIT",
   "type": "module",
   "main": "./dist/index.esm.js",
   "module": "./dist/index.esm.js",

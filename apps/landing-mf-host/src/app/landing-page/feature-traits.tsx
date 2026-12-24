@@ -109,7 +109,9 @@ export function FeatureTraits({
   const renderedContent = isStatic ? renderedStaticTraits : renderedAnimatedTraits;
 
   return (
-    <FeatureTraitsStyles>
+    <FeatureTraitsStyles
+      data-unified-ui={isUnifiedUi || undefined}
+    >
       {renderedContent}
       {renderedDocumentationLink}
     </FeatureTraitsStyles>

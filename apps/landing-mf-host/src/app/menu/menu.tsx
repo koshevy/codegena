@@ -1,4 +1,3 @@
-import Typography from '@mui/material/Typography';
 import FocusTrap from '@mui/material/Unstable_TrapFocus';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import {
@@ -10,10 +9,10 @@ import {
 } from 'react';
 
 import { Actions } from './actions';
+import { GetStarted } from './get-started';
 import { LazyOverlay, LazySwipeOverlay } from './lazy-overlay';
 import { Links } from './links';
 import {
-  menuClasses,
   MenuFocusLayerStyles,
   MenuStyles,
 } from './menu.styles';
@@ -62,15 +61,6 @@ export function Menu({
 
   const renderedDesktopNavigation = <Links />;
 
-  const renderedMobileHint = (
-    <Typography
-      className={menuClasses.mobileHint}
-      variant="caption"
-    >
-      OpenAPI / TypeScript
-    </Typography>
-  );
-
   const renderedDrawerToggle = (
     <Toggle
       buttonRef={toggleRef}
@@ -116,7 +106,7 @@ export function Menu({
         inert={isOpen}
         ref={headerRef}
       >
-        {renderedMobileHint}
+        <GetStarted isMobileOnly />
         {renderedDesktopNavigation}
         <Actions />
       </MenuStyles>

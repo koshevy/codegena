@@ -360,11 +360,11 @@ documentationPages.forEach(({ name, path }) => {
     await expect(page.getByRole('heading', { name, level: 1, exact: true }))
       .toBeVisible();
 
-    const footer = page.getByRole('contentinfo', { name: 'Site footer' });
-
-    await footer.getByRole('link', { name: 'Codegena home' }).click();
+    await page.getByRole('navigation', { name: 'Main', exact: true })
+      .getByRole('link', { name: 'Codegena home', exact: true }).click();
     await expect(page).toHaveURL('/');
-    await footer.getByRole('link', { name, exact: true }).click();
+    await page.getByRole('contentinfo', { name: 'Site footer' })
+      .getByRole('link', { name, exact: true }).click();
     await expect(page).toHaveURL(path);
     await page.reload();
     await expect(page.getByRole('heading', { name, level: 1, exact: true }))

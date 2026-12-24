@@ -250,7 +250,7 @@ sections.forEach(({ path, title }) => {
 
     await expect(page.getByRole('contentinfo', {
       name: 'Site footer',
-    })).toBeVisible();
+    })).toHaveCount(0);
   });
 });
 
@@ -262,7 +262,9 @@ test('expands a question on the FAQ page', async ({ page }) => {
     name: 'Should I use the CLI or the library?',
   });
 
-  await expect(article.getByRole('heading', { level: 2 })).toHaveText([
+  await expect(article.locator('.theme-doc-markdown').getByRole('heading', {
+    level: 2,
+  })).toHaveText([
     /^Basics/,
     /^Using Codegena/,
     /^Extending Codegena/,
@@ -578,7 +580,9 @@ test('lists features and tools on the Comparisons page', async ({ page }) => {
     }),
   });
 
-  await expect(article.getByRole('heading', { level: 2 })).toHaveText([
+  await expect(article.locator('.theme-doc-markdown').getByRole('heading', {
+    level: 2,
+  })).toHaveText([
     /^JSON Schema features summarised/,
     /^OpenAPI3 Schema features summarised/,
     /^API features summarised/,
@@ -949,7 +953,9 @@ test('lists every plugin by category on the Plugins overview', async ({ page }) 
   const article = page.getByRole('article');
   const cards = article.locator('a[href^="/guide/plugins/"].MuiButton-root');
 
-  await expect(article.getByRole('heading', { level: 2 })).toHaveText([
+  await expect(article.locator('.theme-doc-markdown').getByRole('heading', {
+    level: 2,
+  })).toHaveText([
     /^Concerns/, /^Current status/, /^Validators/, /^HTTP Clients/, /^Other/,
   ]);
   await expect(cards).toHaveText([
@@ -995,6 +1001,11 @@ test('follows previous and next article links across categories', async ({ page 
     name: 'Integrate into your web app',
     level: 1,
   })).toBeVisible();
+  await expect.poll(async () => page.evaluate(() => {
+    const { clientWidth, scrollWidth } = document.documentElement;
+
+    return scrollWidth - clientWidth;
+  })).toBe(0);
   await pages.getByRole('link', {
     name: 'Next: TypeScript library Learn the API',
     exact: true,

@@ -14,6 +14,11 @@ const createUnifiedAssets = (
     glob: 'README.md',
   },
   {
+    input: join(directory, '../..'),
+    output: '.',
+    glob: 'LICENSE',
+  },
+  {
     input: join(directory, 'src/styles'),
     output: './src/styles',
     glob: '*.*',

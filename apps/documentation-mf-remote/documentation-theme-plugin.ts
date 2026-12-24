@@ -144,6 +144,7 @@ const overrides = {
   'CodeBlock': ['DocumentationCodeBlock', './src/code-block'],
   'CodeInline': ['DocsInlineCode', '@codegena/ui-unified/docs'],
   'DocBreadcrumbs/Items/Home': ['HomeBreadcrumb', './src/navigation'],
+  'DocItem/Footer': ['DocumentationArticleFooter', './src/navigation'],
   'DocItem/Paginator': ['DocItemPaginator', './src/navigation/pagination'],
   'DocSidebarItem': ['DocSidebarItem', './src/navigation/sidebar'],
   'Footer': ['DocumentationFooter', './src/navigation'],

@@ -39,9 +39,8 @@ for (const { name, home } of modes) {
     );
 
     const overviewUrl = new URL('/core-features/overview', page.url());
-    const footer = page.getByRole('contentinfo', { name: 'Site footer' });
 
-    await footer.getByRole('link', { name: 'Core features', exact: true }).click();
+    await page.getByRole('article').getByRole('link', { name: /^Overview/ }).click();
     await expect(page.getByRole('heading', {
       name: 'Overview',
       level: 1,

@@ -54,6 +54,24 @@ jobs:
           fi
       - name: Build apps and libraries
         run: npm exec -- nx run-many --target=build,build-alias,package-cli --parallel=1
+      - name: Package source-only libraries
+        if: steps.prepare.outputs.version != ''
+        env:
+          RELEASE_VERSION: ${{ steps.prepare.outputs.version }}
+        run: |
+          build_projects=$(npm exec -- nx show projects --withTarget build --json)
+          mkdir -p dist
+          jq -r --arg version "$RELEASE_VERSION" --argjson build_projects "$build_projects" '
+            select(.version == $version and .private != true)
+            | .name as $name
+            | select(($build_projects | index($name)) == null)
+            | input_filename | sub("/package.json$"; "")
+          ' packages/*/package.json | while IFS= read -r source; do
+            directory="dist/${source##*/}"
+            rm -rf -- "$directory"
+            cp -R "$source" "$directory"
+            cp LICENSE "$directory/LICENSE"
+          done
       - name: Upload release artifacts
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
         with:
@@ -78,20 +96,24 @@ jobs:
           NPM_REGISTRY: ${{ secrets.NPM_REGISTRY }}
         run: |
           : "${NPM_REGISTRY:?Set the NPM_REGISTRY secret}" "${NODE_AUTH_TOKEN:?Set the NPM_TOKEN secret}"
+          shopt -s nullglob
+          manifests=(dist/*/package.json)
+          if (( ${#manifests[@]} == 0 )); then
+            echo "No package manifests found under dist/." >&2
+            exit 1
+          fi
+          packages=$(jq -r --arg version "$RELEASE_VERSION" '
+            select(.private != true and .version == $version)
+            | [input_filename, .name, (.publishConfig.tag // "v4-latest")] | @tsv
+          ' "${manifests[@]}")
+          if [[ -z "$packages" ]]; then
+            echo "No public packages for $RELEASE_VERSION found under dist/." >&2
+            exit 1
+          fi
+
           staged=$(npm stage list --json --registry "$NPM_REGISTRY")
-          git diff --name-only HEAD^ HEAD -- ':(glob)packages/*/package.json' | while IFS= read -r manifest; do
-            jq -r --arg version "$RELEASE_VERSION" '
-              select(.version == $version and .private != true)
-              | .name, .nx.targets["build-alias"].options.aliases[]?
-            ' "$manifest"
-          done | while IFS= read -r name; do
-            directory="dist/${name##*/}"
-            dist_tag=v4-latest
-            case "$name" in
-              oas3ts) dist_tag=latest ;;
-              @codegena/audit-ci|@codegena/oas3-example-specs|@codegena/util-agentic-ready-docs) directory="packages/${name##*/}" ;;
-            esac
-            jq -e --arg name "$name" --arg version "$RELEASE_VERSION" '.name == $name and .version == $version' "$directory/package.json" >/dev/null
+          while IFS=$'\t' read -r manifest name dist_tag; do
+            directory="${manifest%/package.json}"
             previous=$(jq -r --arg name "$name" --arg version "$RELEASE_VERSION" --arg tag "$dist_tag" '
               .[] | select(.packageName == $name and .version == $version and .tag == $tag) | .shasum
             ' <<< "$staged")
@@ -104,7 +126,7 @@ jobs:
               continue
             fi
             npm stage publish "./$directory" --registry "$NPM_REGISTRY" --tag "$dist_tag" --access public --ignore-scripts
-          done
+          done <<< "$packages"
       - name: Push release commit and tag
         if: ${{ !env.ACT && steps.prepare.outputs.version != '' }}
         env:

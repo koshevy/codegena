@@ -114,6 +114,20 @@ export const SearchDrawerStyles = styled(Drawer)(
           width: var(--search-drawer-width);
         }
 
+        /* At the document start Safari fills its status bar with the page color. */
+        &[data-search-at-scroll-origin][data-search-keyboard] .MuiBackdrop-root::after {
+          background: linear-gradient(
+            var(--search-drawer-fill) 0.5rem,
+            transparent
+          );
+          content: '';
+          height: 3rem;
+          inset-inline: 0;
+          pointer-events: none;
+          position: absolute;
+          top: calc(var(--search-status-inset) + var(--search-viewport-top, 0px));
+        }
+
         & .MuiDrawer-paper {
           background: var(--search-drawer-fill);
         }

@@ -1,5 +1,5 @@
 import { expect, test } from '@mobilewright/test';
-import type { Device, Page, Screen } from 'mobilewright';
+import type { Page, Screen } from 'mobilewright';
 import assert from 'node:assert/strict';
 
 import {
@@ -14,6 +14,7 @@ import {
   sampleSafariChrome,
   tapHeroPlayground,
   tapSafariControl,
+  typeSafariSearchQuery,
 } from './safari-native-surface';
 
 const searchDialog = 'Search generated files and directories';
@@ -36,6 +37,19 @@ async function checkStatusPanel(
 
   const anchor = { native: screen.getByPlaceholder(placeholder), web: input };
   const frame = await captureSafariFrame(page, screen, anchor);
+  const painted = await sampleSafariChrome(page, frame, true);
+
+  await info.attach(label, { body: frame.body, contentType: 'image/png' });
+  expect.soft(painted.topSeam, 'The drawer joins its status-bar paint smoothly')
+    .toBeLessThan(14);
+
+  // Safari uses a solid status-bar fill at the document start.
+  if (await page.evaluate(() => window.scrollY <= 0)) {
+    expect.soft(painted.topContrast, 'The native status bar has a solid fill at the top')
+      .toBeLessThan(14);
+
+    return;
+  }
 
   await page.evaluate(async () => {
     const style = document.createElement('style');
@@ -55,16 +69,12 @@ async function checkStatusPanel(
     document.getElementById('ignore-search-status-panel')?.remove();
   });
 
-  const painted = await sampleSafariChrome(page, frame, true);
   const reference = await sampleSafariChrome(page, referenceFrame, true);
 
-  await info.attach(label, { body: frame.body, contentType: 'image/png' });
   expect.soft(
     paintedPixelFraction(painted.wordmark, reference.wordmark),
     'The drawer paint reaches the native status bar',
   ).toBeGreaterThan(0.1);
-  expect.soft(painted.topSeam, 'The drawer joins its status-bar paint smoothly')
-    .toBeLessThan(14);
 }
 
 function readViewportHeight(page: Page): Promise<number> {
@@ -72,13 +82,12 @@ function readViewportHeight(page: Page): Promise<number> {
 }
 
 async function typeSearch(
-  device: Device,
   screen: Screen,
   placeholder: string,
   query: string,
 ): Promise<void> {
   await focusSafariSearchInput(screen, placeholder);
-  await device.driver.typeText(query);
+  await typeSafariSearchQuery(screen, query);
 }
 
 async function observeSearchPress(page: Page): Promise<void> {
@@ -173,7 +182,7 @@ test('Safari keeps the landing search icon steady and paints its status panel', 
     .toBeLessThan(0.5);
 
   await checkStatusPanel(page, screen, landingPlaceholder, info, 'Landing search opened');
-  await typeSearch(device, screen, landingPlaceholder, 'Eve');
+  await typeSearch(screen, landingPlaceholder, 'Eve');
   await expect.poll(() => readViewportHeight(page)).toBeLessThan(viewportHeight - 100);
   await checkStatusPanel(
     page, screen, landingPlaceholder, info, 'Landing search with iOS keyboard',
@@ -200,7 +209,7 @@ test('Safari paints the Playground search panel behind the status bar', async ({
   await checkStatusPanel(
     page, screen, playgroundPlaceholder, info, 'Playground search opened',
   );
-  await typeSearch(device, screen, playgroundPlaceholder, 'error');
+  await typeSearch(screen, playgroundPlaceholder, 'error');
   await expect.poll(() => readViewportHeight(page)).toBeLessThan(viewportHeight - 100);
 
   await checkStatusPanel(

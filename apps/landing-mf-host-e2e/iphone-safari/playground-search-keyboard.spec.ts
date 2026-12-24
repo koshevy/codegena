@@ -7,6 +7,7 @@ import {
   focusSafariSearchInput,
   encodeSafariFrame,
   tapHeroPlayground,
+  typeSafariSearchQuery,
 } from './safari-native-surface';
 
 const searchName = 'Search in files and directories';
@@ -56,6 +57,7 @@ async function observePlaygroundLayout(page: Page): Promise<() => Promise<number
     const toolbar = document.querySelector<HTMLElement>(
       '[aria-label="Playground toolbar"]',
     );
+
     const surface = document.querySelector('[data-playground-surface]');
     const viewport = window.visualViewport;
 
@@ -167,6 +169,7 @@ async function readNativeSearchFrame(
     );
     const upper = row(fieldCenter - 5 * scale);
     const lower = row(fieldCenter + 5 * scale);
+
     const isBlue = (pixels: Uint8ClampedArray, offset: number): boolean => (
       pixels[offset + 2] >= 190
       && pixels[offset + 2] - pixels[offset] > 55
@@ -189,6 +192,7 @@ async function readNativeSearchFrame(
       const above = paint.getImageData(
         x, Math.round((viewport.top - 6) * scale), 1, 1,
       ).data;
+
       const below = paint.getImageData(
         x, Math.round((viewport.top + 6) * scale), 1, 1,
       ).data;
@@ -255,6 +259,7 @@ for (const view of ['List', 'Graph']) {
 
     await tapButton(page, screen, searchName);
     await dialog.getByRole('combobox').waitFor({ state: 'visible' });
+    await dialog.getByRole('option').first().waitFor({ state: 'visible' });
     await focusSafariSearchInput(screen, 'Search files, directories…');
     await expect.poll(() => screen.keyboard.isVisible()).toBe(true);
     await expect.poll(() => readSearchLayout(page)).toMatchObject({
@@ -264,17 +269,16 @@ for (const view of ['List', 'Graph']) {
 
     const focused = await readSearchLayout(page);
 
-    await dialog.getByRole('option').first().waitFor({ state: 'visible' });
     await info.attach('Playground search with the native keyboard', {
       body: await screen.screenshot(), contentType: 'image/png',
     });
 
-    await device.driver.typeText('error');
+    await typeSafariSearchQuery(screen, 'error');
     await expect.poll(() => readSearchLayout(page)).toMatchObject({
       resultsFit: true,
       value: 'error',
     });
-    await device.driver.typeText('-response');
+    await typeSafariSearchQuery(screen, '-response');
     await expect.poll(() => readSearchLayout(page)).toMatchObject({
       inputHasFocus: true,
       inputIsVisible: true,

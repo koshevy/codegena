@@ -1,3 +1,4 @@
+export { DocumentationArticleFooter } from './documentation-article-footer';
 export { DocumentationFooter } from './documentation-footer';
 export { HomeBreadcrumb } from './home-breadcrumb';
 export { HostLink } from './host-link';

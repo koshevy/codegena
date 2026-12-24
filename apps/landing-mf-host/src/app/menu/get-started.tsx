@@ -5,19 +5,27 @@ import { GetStartedStyles } from './get-started.styles';
 import { menuAction } from './menu-items';
 import { HostLink } from '../navigation';
 
-export function GetStarted(): ReactElement {
+interface GetStartedProps {
+  isMobileOnly?: boolean;
+}
+
+export function GetStarted({ isMobileOnly }: GetStartedProps): ReactElement {
+  const action = isMobileOnly ? { href: '/docs', label: 'DOCS' } : menuAction;
   const renderedIcon = <ArrowOutwardIcon aria-hidden />;
 
   return (
     <GetStartedStyles
-      aria-description="Open the Codegena getting started guide."
+      aria-description={
+        isMobileOnly ? undefined : 'Open the Codegena getting started guide.'
+      }
       component={HostLink}
+      data-mobile-only={isMobileOnly || undefined}
       endIcon={renderedIcon}
-      href={menuAction.href}
+      href={action.href}
       size="small"
       variant="outlined"
     >
-      {menuAction.label}
+      {action.label}
     </GetStartedStyles>
   );
 }

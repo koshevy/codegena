@@ -26,6 +26,10 @@ export const ThemeChoicesStyles = styled(Box)(({ theme }) => `
     gap: 0.5rem;
   }
 
+  &[data-compact] {
+    margin-block-start: var(--compact-theme-margin-start, 0px);
+  }
+
   &[data-compact] .${themeChoicesClasses.group} {
     border: 1px solid ${alpha(theme.palette.text.primary, 0.12)};
     border-radius: ${theme.shape.borderRadius}px;

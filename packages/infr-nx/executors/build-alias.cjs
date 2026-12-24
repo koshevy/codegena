@@ -31,12 +31,16 @@ function rewriteReferences(directory, originalName, alias) {
     });
 }
 
-function createManifest(manifest, { name, isLocal }) {
+function createManifest(manifest, { name, isLocal, publishTag }) {
   const result = {
     ...manifest,
     name,
     ...(isLocal && { private: true }),
   };
+
+  if (publishTag) {
+    result.publishConfig = { ...manifest.publishConfig, tag: publishTag };
+  }
 
   if (typeof manifest.bin === 'object' && manifest.bin) {
     result.bin = Object.fromEntries(
@@ -84,14 +88,23 @@ function writeAlias(source, manifest, alias) {
 }
 
 module.exports = async function buildAlias(
-  { buildDirectory, aliases = [], localAliases = [] }, { root },
+  {
+    buildDirectory,
+    aliases = [],
+    localAliases = [],
+    publishTags = {},
+  }, { root },
 ) {
   const source = resolve(root, buildDirectory);
   const buildRoot = dirname(source);
   const manifest = readManifest(source);
 
   const aliasBuilds = [
-    ...aliases.map((name) => ({ name, destination: join(buildRoot, basename(name)) })),
+    ...aliases.map((name) => ({
+      name,
+      destination: join(buildRoot, basename(name)),
+      publishTag: publishTags[name],
+    })),
     ...localAliases.map((name) => ({
       name,
       destination: join(buildRoot, name),

@@ -1,8 +1,7 @@
-import corePackage from '@codegena/oas3-core/package.json';
 import type { ReactElement } from 'react';
 
 import { SiteFooterColumn } from './site-footer-column';
-import { siteFooterColumns } from './site-footer.config';
+import { corePackageVersion, siteFooterColumns } from './site-footer.config';
 import type { SiteFooterProps } from './site-footer.props';
 import { footerClasses, FooterStyles } from './site-footer.styles';
 import { CodegenaWordmark } from '../wordmark';
@@ -48,7 +47,10 @@ export function SiteFooter({
       >
         <div className={footerClasses.brand}>
           {renderedBrand}
-          <p>Core version: {corePackage.version}</p>
+          <p>
+            Core version:{' '}
+            <span data-core-package-version>{corePackageVersion}</span>
+          </p>
         </div>
         {renderedColumns}
         {trailing}

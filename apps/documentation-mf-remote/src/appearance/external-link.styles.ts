@@ -5,7 +5,7 @@ const externalLinkIcon = `url("data:image/svg+xml,${
 }")`;
 
 // language=postcss
-export const externalLinkCss = String.raw`
+export const externalLinkCss = `
   & .documentation-sidebar-llms > .menu__link > svg {
     background-color: currentcolor;
     flex-shrink: 0;
@@ -17,11 +17,15 @@ export const externalLinkCss = String.raw`
     }
   }
 
-  /* The no-break space keeps the icon on the same line as the link text. */
+  /* WebKit paints an extra outline when the mask is on a plain inline box. */
   & .theme-doc-markdown a[target='_blank']::after {
     background-color: currentcolor;
-    content: '\00a0';
-    mask: ${externalLinkIcon} right center / 0.85em no-repeat;
-    padding-inline-start: 0.8em;
+    block-size: 0.85em;
+    content: '';
+    display: inline-block;
+    inline-size: 0.85em;
+    margin-inline-start: 0.2em;
+    mask: ${externalLinkIcon} center / contain no-repeat;
+    vertical-align: -0.05em;
   }
 `;

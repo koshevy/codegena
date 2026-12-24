@@ -8,6 +8,7 @@
 | --- | --- | --- |
 | ✅ Implemented | 🔴 P0 | 01.01 — Open the welcome screen and check its stacked loop and CODEGENA wordmark, heading, actions, and image. |
 | ✅ Implemented | 🔴 P0 | 01.02 — Scroll through the hero title, intro, prompt, and final heading into the second screen. Check the title’s accent colors in motion, its single color and line spacing at rest, the gently zooming contour pattern, and the second-screen code editor image. |
+| ✅ Implemented | 🟡 P1 | 01.02 — Use a small desktop wheel gesture and verify the animated headline moves between whole-pixel scroll updates. |
 | ✅ Implemented | 🔴 P0 | 01.02 — On a tall desktop viewport, keep headline text on screen while the install prompt appears. Verify both closing lines are fully visible as scrolling continues and reverses. |
 | ✅ Implemented | 🔴 P0 | iPhone Safari — Use How to install and check that both closing headline lines stay on-screen and steady while scrolling into and back out of the JSON Schema boundary. |
 | ✅ Implemented | 🔴 P0 | 01.07 — Enter the second screen and wait for its illustration to finish moving and scaling before capturing the code editor. The readiness check must not accept a nearly finished animation. |
@@ -218,9 +219,9 @@ The desktop dolly case captures the full-screen handoff while conversion waits.
   switch themes, and verify that Blog selection does not also select Docs.
 - **Implemented · P0 — DOCS-07:** Open the default 1Password Playground from
   docs, verify its encoded `specUrl`, reload, and return to landing.
-- **Implemented · P0 — DOCS-08:** Follow the CLI feature link to the Generate
-  TypeScript section. Check the fragment and visible section across Back and
-  Forward, and confirm the terminal keeps its original styles.
+- **Implemented · P0 — DOCS-08:** Follow the CLI feature link to the CLI guide.
+  Check the article URL and heading across Back and Forward, and confirm the
+  terminal keeps its original styles.
 - **Implemented · P0 — DOCS-09:** Open `/docs` directly and verify the native
   header gutters and hidden skip link, proving that layout CSS is active.
 - **Implemented · P1 — DOCS-10:** Follow an article by keyboard; Tab must start
@@ -230,7 +231,7 @@ The desktop dolly case captures the full-screen handoff while conversion waits.
 - **Implemented · P0 — DOCS-12:** Follow a table-of-contents link on desktop or
   mobile. Stay on the article, reveal the target heading, and reload its fragment.
 - **Implemented · P0 — DOCS-13:** Open Roadmap and status, About, and Contacts
-  through landing menus and footer. Return through the docs footer wordmark,
+  through landing menus and footer. Return through the docs header wordmark,
   reload each article, and check its main-menu selection.
 - **Implemented · P1 — DOCS-14:** Open Personal data privacy from the landing
   overlay's policy links.
@@ -577,7 +578,7 @@ Returning to the IDE chapter brings the blob back.
 The Playground wordmark case opens JSON Schema from the hero and samples the
 status-bar artwork before focus, after tapping the editor, while typing with
 the full iOS keyboard, and after keyboard dismissal.
-The landing menu check measures a 2rem gap above the theme choices. The two
+The landing menu check measures a 3.5rem gap above the theme choices. The two
 search cases check the translucent panel and its join with the search field
 on opening and while typing with the full iOS keyboard. The landing search
 case also checks the magnifier's position during a native press.

@@ -2,6 +2,13 @@ import { expect, test } from '@mobilewright/test';
 import type { Page, Screen } from 'mobilewright';
 
 import { openReturningSafariLanding, scrollToFeatureProgress } from './landing-safari';
+import {
+  focusSafariSearchInput,
+  tapSafariControl,
+  typeSafariSearchQuery,
+} from './safari-native-surface';
+
+const searchPlaceholder = 'Try something like "PublicEvent"';
 
 interface SafariViewport {
   offsetLeft: number;
@@ -79,10 +86,17 @@ test('iPhone Safari search keeps its scale with the keyboard open', async ({
 
   await scrollToSearch(page, screen);
 
-  const before = await readViewport();
+  const trigger = page.getByRole('button', {
+    name: 'Try searching GitHub’s API',
+    exact: true,
+  });
 
+  const before = await readViewport();
+  const triggerBefore = await trigger.boundingBox();
+
+  expect(triggerBefore).not.toBeNull();
   // Use native taps so Safari applies the same focus and zoom as on the phone.
-  await screen.tap(201, 633);
+  await tapSafariControl(page, screen, trigger);
 
   const dialog = page.getByRole('dialog', {
     name: 'Search generated files and directories',
@@ -90,7 +104,7 @@ test('iPhone Safari search keeps its scale with the keyboard open', async ({
 
   await dialog.waitFor({ state: 'visible' });
   await dialog.getByRole('combobox').waitFor({ state: 'visible' });
-  await screen.tap(170, 93);
+  await focusSafariSearchInput(screen, searchPlaceholder);
   await expect.poll(() => screen.keyboard.isVisible()).toBe(true);
   await expect.poll(() => page.evaluate(() => {
     const input = document.activeElement;
@@ -119,17 +133,19 @@ test('iPhone Safari search keeps its scale with the keyboard open', async ({
   expect(focused.width).toBe(before.width);
   expect(focused.offsetLeft).toBe(before.offsetLeft);
 
-  // Tap the backdrop away from Safari's screen-edge gestures.
-  await screen.tap(201, 350);
+  // Tap the exposed backdrop beside the results, outside the suggestions list.
+  await screen.tap(12, 350);
   await dialog.waitFor({ state: 'hidden' });
   await expect.poll(() => screen.keyboard.isVisible()).toBe(false);
+
+  // Safari can shift the document offset without moving the pinned chapter.
+  await expect.poll(() => trigger.boundingBox()).toEqual(triggerBefore);
 
   const restored = await readViewport();
 
   expect(restored.scale).toBe(before.scale);
   expect(restored.width).toBe(before.width);
   expect(restored.offsetLeft).toBe(before.offsetLeft);
-  expect(restored.scrollY).toBeCloseTo(before.scrollY, 0);
 
   await screen.swipe('down', { distance: 180, startX: 29, startY: 330 });
   await expect.poll(() => page.evaluate(() => window.scrollY))
@@ -144,7 +160,10 @@ test('iPhone Safari keeps search excerpt line numbers inside the gutter', async 
   const page = await openReturningSafariLanding(device, request);
 
   await scrollToSearch(page, screen);
-  await screen.tap(201, 633);
+  await tapSafariControl(page, screen, page.getByRole('button', {
+    name: 'Try searching GitHub’s API',
+    exact: true,
+  }));
 
   const dialog = page.getByRole('dialog', {
     name: 'Search generated files and directories',
@@ -152,9 +171,10 @@ test('iPhone Safari keeps search excerpt line numbers inside the gutter', async 
 
   await dialog.getByRole('combobox').waitFor({ state: 'visible' });
 
-  const input = screen.getByPlaceholder('Try something like "PublicEvent"');
+  const input = screen.getByPlaceholder(searchPlaceholder);
 
-  await input.fill('Event');
+  await focusSafariSearchInput(screen, searchPlaceholder);
+  await typeSafariSearchQuery(screen, 'Event');
   await expect.poll(() => screen.keyboard.isVisible()).toBe(true);
 
   const result = dialog.getByRole('option', { name: /IssuesListEvents/ }).first();

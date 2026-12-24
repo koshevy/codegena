@@ -20,6 +20,7 @@ export const SwipeOverlayStyles = styled('div')(({ theme }) => `
 
   .${swipeOverlayClasses.paper} {
     ${overlayPaperStyles(theme)}
+    --compact-theme-margin-start: 1.5rem;
     touch-action: pan-y;
     transform: translate3d(var(--menu-swipe-x, var(--menu-rest-x, 100%)), 0, 0);
     transition: transform var(--menu-swipe-duration) cubic-bezier(0.2, 0.7, 0.2, 1),

@@ -45,6 +45,9 @@ export default async function createLandingConfig(
     '@codegena/ui-unified/assets/codegena-favicon.svg',
   );
 
+  const contoursPath = configRequire.resolve(
+    '@codegena/ui-unified/assets/hero-contours.svg',
+  );
   const resetStylesPath = configRequire.resolve('@codegena/ui-theme/assets/reset.css');
 
   // Hono serves hosted Docs directly. Only the standalone SPA loads the remote.
@@ -130,6 +133,10 @@ export default async function createLandingConfig(
           {
             from: faviconPath,
             to: 'assets/codegena-favicon.svg',
+          },
+          {
+            from: contoursPath,
+            to: 'assets/hero-contours.svg',
           },
           {
             from: dirname(resetStylesPath),

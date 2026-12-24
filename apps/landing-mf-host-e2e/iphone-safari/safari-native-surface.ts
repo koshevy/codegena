@@ -1,6 +1,44 @@
+import { expect } from '@mobilewright/test';
 import type { Locator, Page, Screen } from 'mobilewright';
 
 import { tapSafariPoint } from './landing-safari';
+
+// Mobilewright does not expose individual software keys in Safari’s native tree.
+// These are the key centers of the configured iPhone 17 English keyboard.
+const letterKeys = new Map<string, readonly [number, number]>([
+  ['e', [102, 619]],
+  ['n', [280, 727]],
+  ['o', [340, 619]],
+  ['p', [379, 619]],
+  ['r', [142, 619]],
+  ['s', [82, 673]],
+  ['t', [181, 619]],
+  ['v', [200, 727]],
+]);
+
+export async function typeSafariSearchQuery(screen: Screen, text: string): Promise<void> {
+  for (const character of text) {
+    if (character === '-') {
+      await screen.tap(28, 780);
+      await screen.tap(23, 673);
+      await screen.tap(28, 780);
+      continue;
+    }
+
+    const lowercase = character.toLowerCase();
+    const key = letterKeys.get(lowercase);
+
+    if (!key) {
+      throw new Error(`Missing position for Safari keyboard key ${character}.`);
+    }
+
+    if (character !== lowercase) {
+      await screen.tap(28, 727);
+    }
+
+    await screen.tap(...key);
+  }
+}
 
 export async function focusSafariSearchInput(
   screen: Screen,
@@ -8,6 +46,14 @@ export async function focusSafariSearchInput(
 ): Promise<void> {
   if (!await screen.keyboard.isVisible()) {
     await screen.getByPlaceholder(placeholder).tap();
+  }
+
+  await expect.poll(() => screen.keyboard.isVisible()).toBe(true);
+
+  const keyboardIntroduction = screen.getByText(/Speed up your typing by sliding/);
+
+  if (await keyboardIntroduction.isVisible()) {
+    await screen.getByRole('button', { name: /^Continue$/ }).tap();
   }
 }
 
@@ -60,6 +106,7 @@ export async function captureSafariFrame(
     : anchor;
   const web = await control.web.boundingBox();
   const native = await control.native.boundingBox();
+
   const viewport = await page.evaluate(() => ({
     height: window.visualViewport?.height ?? window.innerHeight,
     width: window.visualViewport?.width ?? window.innerWidth,
@@ -120,9 +167,11 @@ export async function sampleSafariChrome(
     const color = (x: number, y: number): Uint8ClampedArray => (
       paint.getImageData(Math.round(width * x), y, 1, 1).data
     );
+
     const difference = (first: Uint8ClampedArray, second: Uint8ClampedArray): number => (
       Math.max(...[0, 1, 2].map((channel) => Math.abs(first[channel] - second[channel])))
     );
+
     // The edge samples stay outside section labels that can scroll to the top.
     const columns = [0.035, 0.5, 0.965];
     const topColors = columns.map((x) => color(x, top - 6));

@@ -1,8 +1,7 @@
 import type { Theme } from '@mui/material/styles';
 
 // language=postcss
-export function getDocumentationContentsCss(theme: Theme): string {
-  return `
+export const getDocumentationContentsCss = (theme: Theme): string => `
   & .table-of-contents__link {
     font-size: var(--documentation-article-font-size);
   }
@@ -29,5 +28,18 @@ export function getDocumentationContentsCss(theme: Theme): string {
     inset-inline-start: -0.625rem;
     position: absolute;
   }
+
+  .overflow-x-hidden {
+    overflow-x: hidden;
+  }
+
+  .no-wrap {
+    margin-left: -1rem;
+    margin-right: -1rem;
+    padding-left: 1rem;
+    padding-right: 1rem;
+    white-space: nowrap;
+    word-break: keep-all;
+    overflow-x: auto;
+  }
 `;
-}

@@ -2,6 +2,7 @@ export function anchorSearchBackdrop(
   element: HTMLDivElement | null,
 ): (() => void) | void {
   const viewport = window.visualViewport;
+
   const usesTouchSafari = CSS.supports('-webkit-touch-callout', 'none')
     && window.matchMedia('(hover: none) and (pointer: coarse)').matches;
 
@@ -12,7 +13,10 @@ export function anchorSearchBackdrop(
   }
 
   const alignBackdrop = (): void => {
-    element.style.setProperty('--search-overlay-top', `${window.scrollY}px`);
+    const scrollTop = window.scrollY;
+
+    element.style.setProperty('--search-overlay-top', `${scrollTop}px`);
+    element.toggleAttribute('data-search-at-scroll-origin', scrollTop <= 0);
   };
 
   const alignSearch = (): void => {

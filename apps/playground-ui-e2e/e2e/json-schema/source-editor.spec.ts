@@ -77,7 +77,6 @@ test('disables schema requests while keeping Codegena warnings', async ({ page }
 
   const sourceEditor = page.locator('.Playground__source .monaco-editor');
 
-  await expect(sourceEditor).toBeVisible();
   await sourceEditor.click({ position: { x: 100, y: 40 } });
   await page.keyboard.press('F8');
   await expect(sourceEditor.locator('.line-numbers.active-line-number'))

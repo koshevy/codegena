@@ -8,10 +8,14 @@ const swcJestConfig = JSON.parse(
 // Disable .swcrc look-up by SWC core because we're passing in swcJestConfig ourselves
 swcJestConfig.swcrc = false;
 
+const isLinuxArm64 = process.platform === 'linux' && process.arch === 'arm64';
+
 module.exports = {
   displayName: '@codegena/oas3-typescript',
   preset: '../../jest.preset.js',
   testEnvironment: 'node',
+  // Limit concurrent JVMs so regex analysis can finish within its safety budget.
+  ...(isLinuxArm64 && { maxWorkers: 2 }),
   transform: {
     '^.+\\.[tj]s$': ['@swc/jest', swcJestConfig],
   },

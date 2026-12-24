@@ -10,7 +10,16 @@ export const GetStartedStyles = styled(GradientButton<typeof HostLink>)`
     margin-left: 1rem;
   }
 
+  &[data-mobile-only='true'] {
+    display: none;
+    margin-left: 0;
+  }
+
   @media (max-width: 1000px) {
     & { display: none; }
+
+    &[data-mobile-only='true'] {
+      display: inline-flex;
+    }
   }
 `;

@@ -1,6 +1,7 @@
 {
   "name": "@codegena/oas3-typescript",
   "version": "4.0.0-alpha.4.0",
+  "license": "MIT",
   "type": "module",
   "main": "../../dist/oas3-typescript/index.cjs",
   "module": "../../dist/oas3-typescript/index.esm.js",
@@ -52,7 +53,10 @@
         ],
         "options": {
           "buildDirectory": "dist/oas3-typescript",
-          "aliases": ["@codegena/oapi3ts", "oapi3codegen", "oas3ts"]
+          "aliases": ["@codegena/oapi3ts", "oapi3codegen", "oas3ts"],
+          "publishTags": {
+            "oas3ts": "latest"
+          }
         }
       },
       "package-cli": {

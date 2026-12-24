@@ -9,6 +9,12 @@ const config: StorybookConfig = {
   staticDirs: [
     { from: '../src/assets', to: '/assets' },
     {
+      from: fileURLToPath(
+        import.meta.resolve('@codegena/ui-unified/assets/hero-contours.svg'),
+      ),
+      to: '/assets/hero-contours.svg',
+    },
+    {
       from: dirname(fileURLToPath(
         import.meta.resolve('@codegena/ui-theme/assets/reset.css'),
       )),

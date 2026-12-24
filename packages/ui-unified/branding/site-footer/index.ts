@@ -1,5 +1,6 @@
 export { SiteFooter } from './site-footer';
 export {
+  corePackageVersion,
   linkedInHref,
   privacyPolicyPath,
   repositoryHref,

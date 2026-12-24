@@ -25,7 +25,8 @@ export const DocsTabsStyles = styled(Tabs)(({ theme }) => `
     --tabs-fade-start: 0rem;
     --tabs-fade-end: 0rem;
 
-    scroll-padding-inline: ${arrowWidth};
+    /* Keep the focused tab clear of the arrows when scrolling rounds to a CSS pixel. */
+    scroll-padding-inline: calc(${arrowWidth} + 1px);
   }
 
   & .MuiTabScrollButton-root {

@@ -136,9 +136,15 @@ test('02.00 — the blob fills the screen at the start of section 06', async ({
     includeHidden: true,
     name: 'Landing section 7 of 8',
   })).toBeVisible({ visible: !isMobile });
-  await expect(playground.getByRole('link', {
-    name: 'Reveal in documentation',
-  })).toHaveCount(0);
+
+  const guideLink = playground.getByRole('link', { name: 'Reveal in documentation' });
+
+  await expect(guideLink).toBeVisible();
+  await expect(guideLink)
+    .toHaveAttribute('href', '/docs/guide/ui-playground/work-locally');
+  await expect(guideLink).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(guideLink).toHaveCSS('color', 'rgb(254, 254, 254)');
+  await expect(guideLink).toHaveCSS('border-bottom-color', 'rgb(254, 254, 254)');
 
   const sectionProgress = playground.getByRole('group', {
     includeHidden: true,

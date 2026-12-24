@@ -817,7 +817,8 @@ test('keeps the server-rendered page when the feature bundle fails', async ({
     return candidate.request().isNavigationRequest() && url.pathname === '/';
   });
 
-  await footer.getByRole('link', { name: 'Codegena home' }).click();
+  await page.getByRole('navigation', { name: 'Main', exact: true })
+    .getByRole('link', { name: 'Codegena home', exact: true }).click();
 
   const landingResponse = await pendingLandingResponse;
 

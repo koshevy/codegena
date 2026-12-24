@@ -1,4 +1,5 @@
 import { type Locator, type Page } from '@playwright/test';
+import assert from 'node:assert/strict';
 
 import { expect, test } from '../fixtures';
 import {
@@ -29,6 +30,73 @@ const navigationLabels = [
   'Get started',
   'Playground',
 ] as const;
+
+test('01.02 — the desktop headline moves between whole-pixel scroll steps', {
+  tag: '@desktop-effects',
+}, async ({ page }) => {
+  await page.goto('/');
+  await waitForWelcomeEntrance(page);
+  await scrollLandingTo(page, 260);
+
+  const track = page.getByRole('region', { name: 'Welcome' })
+    .locator('.PhraseLine__track').first();
+
+  await expect(track).toBeVisible();
+  await page.mouse.move(32, 160);
+
+  const recording = track.evaluate(async (element) => {
+    const readPosition = (): { x: number; scrollY: number } => {
+      const transform = new DOMMatrix(getComputedStyle(element).transform);
+
+      return { x: transform.m41, scrollY: window.scrollY };
+    };
+
+    const samples = [readPosition()];
+    const { dataset } = element as HTMLElement;
+
+    dataset['motionCapture'] = 'running';
+
+    for (let index = 0; index < 180; index += 1) {
+      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+      samples.push(readPosition());
+
+      if (!dataset['motionCapture']) {
+        break;
+      }
+    }
+
+    return samples;
+  });
+
+  await expect(track).toHaveAttribute('data-motion-capture', 'running');
+
+  await page.mouse.wheel(0, 28);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(265);
+  await expect(page.locator('html')).not.toHaveClass(/\blenis-scrolling\b/);
+  await track.evaluate((element) => {
+    delete (element as HTMLElement).dataset['motionCapture'];
+  });
+
+  const frames = await recording;
+  const first = frames[0];
+  const last = frames.at(-1);
+
+  assert(last, 'The desktop headline recording has a final frame.');
+
+  const scrollDistance = last.scrollY - first.scrollY;
+
+  expect(scrollDistance).toBeGreaterThan(5);
+
+  const horizontalStep = (last.x - first.x) / scrollDistance;
+
+  const hasFractionalMovement = frames.some(({ x }) => {
+    const steps = (x - first.x) / horizontalStep;
+
+    return Math.abs(steps - Math.round(steps)) > 0.15;
+  });
+
+  expect(hasFractionalMovement).toBe(true);
+});
 
 async function expectMenuActionPlacement(
   navigation: Locator,

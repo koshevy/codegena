@@ -1,6 +1,7 @@
 {
   "name": "@codegena/ui-unified",
   "version": "4.0.0-alpha.4.0",
+  "license": "MIT",
   "engines": {
     "node": ">=22",
     "npm": ">=11"
@@ -11,6 +12,7 @@
   "types": "./index.d.ts",
   "files": [
     "assets/codegena-favicon.svg",
+    "assets/hero-contours.svg",
     "**/*.js",
     "**/*.d.ts",
     "!**/*.tsbuildinfo"
@@ -83,6 +85,7 @@
     },
     "./assets/codegena-favicon.svg": "./assets/codegena-favicon.svg",
     "./assets/gantt.css": "./assets/gantt.css",
+    "./assets/hero-contours.svg": "./assets/hero-contours.svg",
     "./branding": {
       "types": "./branding.d.ts",
       "default": "./branding.esm.js"

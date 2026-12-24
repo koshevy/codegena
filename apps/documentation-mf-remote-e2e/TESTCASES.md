@@ -54,6 +54,7 @@ Use headless desktop Chrome and iPhone 15 with isolated contexts and no retries.
   selections survive section links and browser Back.
   On a direct visit in dark mode, the document uses the theme background and
   starts loading Golos before the article appears. The loaded page reuses that font.
+  Each external tool link shows a square external-link icon with a gap after the label.
 - **Implemented · P1 — Plugins overview:** See a card for every plugin, with
   a status chip on the planned ones, under Validators, HTTP Clients and Other. Open AJV validators
   from its card.
@@ -77,8 +78,9 @@ Use headless desktop Chrome and iPhone 15 with isolated contexts and no retries.
   open the docs menu and navigate to CLI, AJV validators, and Plugin for Codex.
   Check that the AJV validators icon aligns with the Plugins label and that
   selecting an article closes the menu.
-- **Implemented · P1 — Shared footer:** Open Terms of use and For sponsors
-  and investors from the footer and verify the article URLs.
+- **Implemented · P1 — Article footer:** See the feedback panel and core version inside
+  the article column. Check the contour artwork and docs issue link. Follow Contribute and
+  Get support to their articles.
 - **Implemented · P0 — Shared appearance:** Switch between light and dark themes.
   The page, shared code editor, logo, and footer follow the selected mode.
 - **Implemented · P0 — Local code editor:** Open a code example and verify readable,
@@ -96,7 +98,7 @@ Use headless desktop Chrome and iPhone 15 with isolated contexts and no retries.
 - **Implemented · P1 — React in MDX:** Read the themed callout and switch between
   the source schema and generated TypeScript tabs with the keyboard and pointer.
 - **Implemented · P0 — Article metadata:** Open the docs home in standalone
-  and embedded mode. Follow Core features and verify that the article title,
+  and embedded mode. Follow the Overview card and verify that the article title,
   description, canonical URL and Markdown alternate update and survive a reload.
 - **Implemented · P0 — Federation entry:** A separately built Rspack host loads
   the public App export, opens documentation, and navigates with normal browser

@@ -1,7 +1,10 @@
 import { expect, test } from '@mobilewright/test';
 import type { Page, Screen } from 'mobilewright';
 
-import { attachSafariScreenshot } from './attach-safari-screenshot';
+import {
+  attachSafariScreenshot,
+  attachSafariScreenshotWithVersionMask,
+} from './attach-safari-screenshot';
 import {
   openReturningSafariLanding,
   scrollToFeatureProgress,
@@ -225,10 +228,7 @@ test('iPhone Safari keeps the full landing scroll clear of its toolbar', async (
   await page.getByRole('contentinfo', { name: 'Site footer' })
     .waitFor({ state: 'visible' });
   await expectSurfaceAtBottom(page, '[aria-label="Site footer"]');
-  await testInfo.attach('Site footer', {
-    body: await screen.screenshot(),
-    contentType: 'image/png',
-  });
+  await attachSafariScreenshotWithVersionMask(testInfo, page, screen, 'Site footer');
 
   await screen.swipe('down', { distance: 130, startX: 12, startY: 255 });
   await expect.poll(() => page.evaluate(() => window.visualViewport?.height ?? 0))

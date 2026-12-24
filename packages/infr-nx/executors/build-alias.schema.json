@@ -18,6 +18,14 @@
       "minItems": 1,
       "uniqueItems": true
     },
+    "publishTags": {
+      "type": "object",
+      "description": "Optional npm dist-tags keyed by public alias name.",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
     "localAliases": {
       "type": "array",
       "description": "Private scoped workspace aliases written under their full package names.",

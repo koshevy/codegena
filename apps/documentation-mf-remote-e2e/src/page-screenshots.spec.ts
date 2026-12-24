@@ -1,5 +1,5 @@
 import { themeModeStorageKey, writeStoredThemeMode } from '@codegena/ui-theme/theme-mode';
-import { expect, test } from '@playwright/test';
+import { expect, type Locator, test } from '@playwright/test';
 
 const pages = [
   {
@@ -42,6 +42,42 @@ pages.forEach(({ path, snapshot, title }) => {
   });
 });
 
+async function expectComparisonScreenshot(
+  example: Locator,
+  snapshot: string,
+): Promise<void> {
+  await example.scrollIntoViewIfNeeded();
+
+  const originalStyle = await example.evaluate((element) => {
+    const style = element.getAttribute('style');
+    const documentTop = element.getBoundingClientRect().top + window.scrollY;
+
+    // Playwright crops on whole pixels. Snap the example before Chromium paints it.
+    element.style.position = 'relative';
+    element.style.top = `${Math.round(documentTop) - documentTop}px`;
+
+    return style;
+  });
+
+  try {
+    await expect.soft(example).toHaveScreenshot(snapshot, {
+      animations: 'disabled',
+      scale: 'css',
+    });
+  }
+  finally {
+    await example.evaluate((element, style) => {
+      if (style === null) {
+        element.removeAttribute('style');
+
+        return;
+      }
+
+      element.setAttribute('style', style);
+    }, originalStyle);
+  }
+}
+
 test('captures the comparison source and selected result', {
   tag: '@docs-screenshot',
 }, async ({ page }) => {
@@ -55,14 +91,8 @@ test('captures the comparison source and selected result', {
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   await page.evaluate(() => document.fonts.ready);
 
-  await expect(example).toHaveScreenshot('comparison-source.png', {
-    animations: 'disabled',
-    scale: 'css',
-  });
+  await expectComparisonScreenshot(example, 'comparison-source.png');
   await codegena.click();
   await expect(codegena).toHaveAttribute('aria-selected', 'true');
-  await expect(example).toHaveScreenshot('comparison-result.png', {
-    animations: 'disabled',
-    scale: 'css',
-  });
+  await expectComparisonScreenshot(example, 'comparison-result.png');
 });

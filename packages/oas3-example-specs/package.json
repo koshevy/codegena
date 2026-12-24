@@ -1,6 +1,7 @@
 {
   "name": "@codegena/oas3-example-specs",
   "version": "4.0.0-alpha.4.0",
+  "license": "MIT",
   "description": "Shared OpenAPI and JSON Schema examples for Codegena.",
   "exports": {
     "./account.schema.jsonc": "./specifications/account.schema.jsonc",

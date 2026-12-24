@@ -17,9 +17,11 @@ import { measureDeclarationIcons } from './measure-declaration-icons';
 import { observeFileScroll, readFileScrollMeasurements } from './observe-file-scroll';
 import {
   captureSafariFrame,
+  focusSafariSearchInput,
   paintedPixelFraction,
   sampleSafariChrome,
   tapHeroPlayground,
+  typeSafariSearchQuery,
 } from './safari-native-surface';
 
 async function tapButton(
@@ -297,7 +299,8 @@ test('typing Eve keeps the landing search above the iPhone Safari keyboard', asy
     });
 
     await dialog.getByRole('combobox').waitFor({ state: 'visible' });
-    await screen.getByPlaceholder('Try something like "PublicEvent"').fill('Eve');
+    await focusSafariSearchInput(screen, 'Try something like "PublicEvent"');
+    await typeSafariSearchQuery(screen, 'Eve');
     await expect.poll(() => screen.keyboard.isVisible()).toBe(true);
     await dialog.getByRole('option', { name: /Event/i }).first()
       .waitFor({ state: 'visible' });

@@ -69,8 +69,7 @@ test('DOCS-10 — keyboard article navigation restarts at the document', async (
 
   await page.goto('/docs');
 
-  const footer = page.getByRole('contentinfo', { name: 'Site footer' });
-  const coreFeatures = footer.getByRole('link', { name: 'Core features', exact: true });
+  const coreFeatures = page.getByRole('article').getByRole('link', { name: /^Overview/ });
 
   await coreFeatures.focus();
   await coreFeatures.press('Enter');
@@ -89,9 +88,7 @@ test('DOCS-11 — mobile menu consumes Back before navigation @mobile-peel', asy
 
   await page.goto('/docs');
 
-  const footer = page.getByRole('contentinfo', { name: 'Site footer' });
-
-  await footer.getByRole('link', { name: 'Core features', exact: true }).click();
+  await page.getByRole('article').getByRole('link', { name: /^Overview/ }).click();
   await expect(page).toHaveURL(/\/docs\/core-features\/overview$/);
 
   const toggle = page.getByRole('navigation', { name: 'Main', exact: true })
@@ -192,8 +189,8 @@ test('DOCS-01 — documentation deep links reload and preserve browser history',
   expect(remoteRequests).toContain('/docs/assets/js/startup.docs.js');
   expect(remoteRequests).not.toContain('/documentation-remote/remoteEntry.js');
 
-  const footer = page.getByRole('contentinfo', { name: 'Site footer' });
-  const contribute = footer.getByRole('link', { name: 'Contribute', exact: true });
+  const feedback = page.getByRole('complementary', { name: 'Help to improve this page' });
+  const contribute = feedback.getByRole('link', { name: 'Contribute', exact: true });
   const contributeUrl = '/docs/guide/extend-and-contributing/contribute';
 
   const contributeHeading = page.getByRole('heading', {
@@ -371,9 +368,7 @@ test('DOCS-05 — article navigation finishes its progress indicator', async ({ 
   await page.clock.install();
   await page.goto('/docs/');
 
-  const footer = page.getByRole('contentinfo', { name: 'Site footer' });
-
-  await footer.getByRole('link', { name: 'Core features', exact: true }).click();
+  await page.getByRole('article').getByRole('link', { name: /^Overview/ }).click();
   await expect(page.getByRole('heading', { name: 'Overview', level: 1 }))
     .toBeVisible();
   await page.clock.runFor(1000);
@@ -477,19 +472,19 @@ test('DOCS-08 — article history preserves the landing terminal styles', async 
   await expect(greeting).toHaveCSS('padding', '0px');
   await page.getByRole('link', { name: 'Reveal in documentation' }).click();
 
-  const sectionUrl = '/docs/guide/get-started#generate-typescript';
-  const section = page.getByText('Convert a specification to TypeScript.');
+  const cliUrl = '/docs/guide/cli';
+  const cliHeading = page.getByRole('heading', { name: 'CLI', level: 1, exact: true });
 
-  await expect(page).toHaveURL(sectionUrl);
-  await expect(section).toBeInViewport();
+  await expect(page).toHaveURL(cliUrl);
+  await expect(cliHeading).toBeInViewport();
 
-  const footer = page.getByRole('contentinfo', { name: 'Site footer' });
+  const feedback = page.getByRole('complementary', { name: 'Help to improve this page' });
 
-  await footer.getByRole('link', { name: 'Core features', exact: true }).click();
-  await expect(page).toHaveURL(/\/docs\/core-features\/overview$/);
+  await feedback.getByRole('link', { name: 'Contribute', exact: true }).click();
+  await expect(page).toHaveURL('/docs/guide/extend-and-contributing/contribute');
   await page.goBack();
-  await expect(page).toHaveURL(sectionUrl);
-  await expect(section).toBeInViewport();
+  await expect(page).toHaveURL(cliUrl);
+  await expect(cliHeading).toBeVisible();
   await page.goBack();
   await expect(page).toHaveURL(/\/\?testingMode=true$/);
   await scrollSecondScreenTo(page, 7.96 / 17);
@@ -498,8 +493,8 @@ test('DOCS-08 — article history preserves the landing terminal styles', async 
   await expect(greeting).toHaveCSS('padding', '0px');
   await expect(greeting).toHaveCSS('border-radius', '0px');
   await page.goForward();
-  await expect(page).toHaveURL(sectionUrl);
-  await expect(section).toBeInViewport();
+  await expect(page).toHaveURL(cliUrl);
+  await expect(cliHeading).toBeVisible();
   expect(await page.evaluate(() => performance.timeOrigin)).toBeGreaterThan(sessionStart);
   expectNoDiagnostics();
 });

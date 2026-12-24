@@ -4,6 +4,7 @@ slug: /roadmap-and-status
 hide_table_of_contents: true
 ---
 
+import { corePackageVersion } from '@codegena/ui-unified/branding';
 import { DocsAlert } from '@codegena/ui-unified/docs';
 import { ThemedGantt } from '@codegena/ui-unified/gantt';
 import Link from '@docusaurus/core/lib/client/exports/Link';
@@ -11,13 +12,9 @@ import Link from '@docusaurus/core/lib/client/exports/Link';
 import { RoadmapList } from '../../src/roadmap-status';
 
 export const plannedFrom = new Date(2026, 11, 16);
-
 export const alphaDueDate = new Date(2026, 11, 15);
-
 export const alphaDelayedTo = new Date(2026, 11, 20);
-
 export const stablePrepareFrom = new Date(2026, 11, 20);
-
 export const playgroundGapsEnd = new Date(2027, 3, 15);
 
 export const roadmap = [
@@ -323,6 +320,19 @@ export const roadmap = [
 The roadmap is planned until the end of Q2 2027. It also covers the work left over from the "V4 alpha release" stage.
 
 <DocsAlert severity="secondary">
+  The current core version is <strong><span data-core-package-version>{corePackageVersion}</span></strong>. See the npm packages:
+  <Link
+    href={`https://www.npmjs.com/package/@codegena/oas3-core/v/${corePackageVersion}`}
+  >@codegena/oas3-core</Link>{', '}
+  <Link
+    href={`https://www.npmjs.com/package/@codegena/graph-core/v/${corePackageVersion}`}
+  >@codegena/graph-core</Link>{', and '}
+  <Link
+    href={`https://www.npmjs.com/package/@codegena/oas3-typescript/v/${corePackageVersion}`}
+  >@codegena/oas3-typescript</Link>{' and its aliases.'}
+</DocsAlert>
+
+<DocsAlert severity="secondary">
   We are currently focused on <strong>"Preparing the V4 stable release"</strong>
   so that Codegena is fully production ready.
   This stage unlocks "Improvements after the V4 stable release" with advanced features.
@@ -341,9 +351,15 @@ Creating [a GitHub issue](https://github.com/koshevy/codegena/issues/new) is a w
   <RoadmapList items={roadmap} />
 </noscript>
 
-<ThemedGantt
-  ariaLabel="Codegena roadmap"
-  items={roadmap}
-  linkComponent={Link}
-  plannedFrom={plannedFrom}
-/>
+{/* Markdown uses the no-script roadmap above and skips the interactive chart. */}
+<aside
+  role="presentation"
+  style={{ display: 'contents' }}
+>
+  <ThemedGantt
+    ariaLabel="Codegena roadmap"
+    items={roadmap}
+    linkComponent={Link}
+    plannedFrom={plannedFrom}
+  />
+</aside>

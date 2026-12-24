@@ -1,6 +1,9 @@
 import { useTheme } from '@mui/material/styles';
-import { useTransform } from 'motion/react';
-import type { ReactElement } from 'react';
+import useMediaQuery from '@mui/material/useMediaQuery';
+import type Lenis from 'lenis';
+import { useLenis } from 'lenis/react';
+import { useMotionValue, useTransform } from 'motion/react';
+import { type ReactElement, useCallback } from 'react';
 
 import type { HeroPhraseLinesProps } from './hero-phrase-lines.props';
 import { HeroPhraseLinesStyles } from './hero-phrase-lines.styles';
@@ -16,16 +19,29 @@ export function HeroPhraseLines({
   stageRef,
 }: HeroPhraseLinesProps): ReactElement {
   const theme = useTheme();
-  const extraOpacity = useTransform(scrollY, [50, 180], [0, 1]);
+
+  const hasFinePointer = useMediaQuery('(hover: hover) and (pointer: fine)', {
+    noSsr: true,
+  });
+
+  const smoothScrollY = useMotionValue(scrollY.get());
+
+  const handleLenisScroll = useCallback(({ scroll }: Lenis): void => {
+    smoothScrollY.set(scroll);
+  }, [smoothScrollY]);
+
+  const lenis = useLenis(hasFinePointer ? handleLenisScroll : undefined);
+  const phraseScrollY = hasFinePointer && lenis ? smoothScrollY : scrollY;
+  const extraOpacity = useTransform(phraseScrollY, [50, 180], [0, 1]);
 
   const firstLineColor = useTransform(
-    scrollY,
+    phraseScrollY,
     [50, 180],
     [theme.palette.text.primary, theme.palette.info.dark],
   );
 
   const secondLineColor = useTransform(
-    scrollY,
+    phraseScrollY,
     [50, 180],
     [theme.palette.info.dark, theme.palette.secondary.dark],
   );
@@ -59,7 +75,7 @@ export function HeroPhraseLines({
           'on steroids',
         ]}
         mainColor={firstLineColor}
-        scrollY={scrollY}
+        scrollY={phraseScrollY}
       />
       <PhraseLine
         contentRef={contentRef}
@@ -83,7 +99,7 @@ export function HeroPhraseLines({
           'you\'ve always dreamed of.',
         ]}
         mainColor={secondLineColor}
-        scrollY={scrollY}
+        scrollY={phraseScrollY}
         reverse
       />
     </HeroPhraseLinesStyles>
