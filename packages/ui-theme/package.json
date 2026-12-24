@@ -1,6 +1,6 @@
 {
   "name": "@codegena/ui-theme",
-  "version": "4.0.0-alpha.4.0",
+  "version": "4.0.0-alpha.6.0",
   "license": "MIT",
   "engines": {
     "node": ">=22",
@@ -36,7 +36,7 @@
     }
   },
   "devDependencies": {
-    "@codegena/infr-nx": "4.0.0-alpha.4.0",
+    "@codegena/infr-nx": "4.0.0-alpha.6.0",
     "@nx/jest": "23.3.2",
     "@nx/react": "23.3.2",
     "@storybook/addon-docs": "10.6.7",

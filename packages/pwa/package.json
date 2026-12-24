@@ -1,6 +1,6 @@
 {
   "name": "@codegena/pwa",
-  "version": "4.0.0-alpha.4.0",
+  "version": "4.0.0-alpha.6.0",
   "license": "MIT",
   "engines": {
     "node": ">=22",
@@ -69,7 +69,7 @@
     "hono": "^4.13.26"
   },
   "devDependencies": {
-    "@codegena/infr-nx": "4.0.0-alpha.4.0",
+    "@codegena/infr-nx": "4.0.0-alpha.6.0",
     "@nx/jest": "23.3.2",
     "@playwright/test": "^1.36.0",
     "@swc/core": "1.15.8",

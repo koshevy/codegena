@@ -1,6 +1,6 @@
 {
   "name": "documentation-mf-remote",
-  "version": "4.0.0-alpha.4.0",
+  "version": "4.0.0-alpha.6.0",
   "private": true,
   "dependencies": {
     "@docusaurus/core": "3.10.2",
@@ -17,8 +17,8 @@
     "react-router-dom": "^5.3.4"
   },
   "devDependencies": {
-    "@codegena/infr-nx": "4.0.0-alpha.4.0",
-    "@codegena/util-agentic-ready-docs": "4.0.0-alpha.4.0",
+    "@codegena/infr-nx": "4.0.0-alpha.6.0",
+    "@codegena/util-agentic-ready-docs": "4.0.0-alpha.6.0",
     "@docusaurus/faster": "3.10.2",
     "@docusaurus/module-type-aliases": "3.10.2",
     "@docusaurus/types": "3.10.2",
@@ -36,9 +36,9 @@
     "webpack-merge": "^6.0.1"
   },
   "peerDependencies": {
-    "@codegena/ui-theme": "4.0.0-alpha.4.0",
-    "@codegena/ui-unified": "4.0.0-alpha.4.0",
-    "@codegena/util-dev-mode": "4.0.0-alpha.4.0",
+    "@codegena/ui-theme": "4.0.0-alpha.6.0",
+    "@codegena/ui-unified": "4.0.0-alpha.6.0",
+    "@codegena/util-dev-mode": "4.0.0-alpha.6.0",
     "@emotion/react": "11.x",
     "@emotion/styled": "11.x",
     "@mui/material": "5.x",

@@ -1,6 +1,6 @@
 {
   "name": "@codegena/oas3-core",
-  "version": "4.0.0-alpha.4.0",
+  "version": "4.0.0-alpha.6.0",
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.esm.js",
@@ -33,8 +33,8 @@
     "yaml": "^2.9.1"
   },
   "devDependencies": {
-    "@codegena/infr-nx": "4.0.0-alpha.4.0",
-    "@codegena/oas3-example-specs": "4.0.0-alpha.4.0",
+    "@codegena/infr-nx": "4.0.0-alpha.6.0",
+    "@codegena/oas3-example-specs": "4.0.0-alpha.6.0",
     "@nx/jest": "23.3.2",
     "@swc/core": "1.15.8",
     "@swc/jest": "~0.2.38",

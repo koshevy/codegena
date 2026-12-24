@@ -1,6 +1,6 @@
 {
   "name": "@codegena/oas3-typescript",
-  "version": "4.0.0-alpha.4.0",
+  "version": "4.0.0-alpha.6.0",
   "license": "MIT",
   "type": "module",
   "main": "../../dist/oas3-typescript/index.cjs",
@@ -78,8 +78,8 @@
     }
   },
   "dependencies": {
-    "@codegena/graph-core": "4.0.0-alpha.4.0",
-    "@codegena/oas3-core": "4.0.0-alpha.4.0",
+    "@codegena/graph-core": "4.0.0-alpha.6.0",
+    "@codegena/oas3-core": "4.0.0-alpha.6.0",
     "import-meta-resolve": "^4.2.0",
     "open": "^10.1.0",
     "pathe": "^2.0.3",
@@ -90,8 +90,8 @@
     "yargs": "^18.2.0"
   },
   "devDependencies": {
-    "@codegena/infr-nx": "4.0.0-alpha.4.0",
-    "@codegena/oas3-example-specs": "4.0.0-alpha.4.0",
+    "@codegena/infr-nx": "4.0.0-alpha.6.0",
+    "@codegena/oas3-example-specs": "4.0.0-alpha.6.0",
     "@nx/jest": "23.3.2",
     "@swc/core": "1.15.8",
     "@swc/jest": "~0.2.38",

@@ -1,3 +1,13 @@
+## 4.0.0-alpha.6.0 (2026-12-24)
+
+### 🩹 Fixes
+
+- **landing-mf-host:** fix iphone site mechanics ([875e2f6](https://github.com/koshevy/codegena/commit/875e2f6))
+
+### ❤️ Thank You
+
+- Aleksander Koshevoy
+
 ## 4.0.0-alpha.4.0 (2026-12-22)
 
 ### 🚀 Features
