@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+
+const [plugin, specification, expectedRelations] = process.argv.slice(2);
+const { typeFile, modelFile, guardName, peerGuardFile } = JSON.parse(expectedRelations);
+
+const stdout = execFileSync('npx', [
+  '--offline', '--', 'oas3ts', 'graph', specification,
+  '--format=json', '--plugins', plugin, '--silent',
+], { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
+const { nodes, edges } = JSON.parse(stdout);
+const guard = nodes.find(({ data }) => data.identifierName === guardName);
+
+assert.ok(guard?.parentId, 'Expected a file containing ' + guardName);
+assert.equal(guard.data.declarationType, 'Function');
+assert.equal(typeof guard.data.line, 'number');
+
+function assertFileImport(source, target) {
+  assert.ok(edges.some((edge) => (
+    edge.source === source && edge.target === target && edge.data.relation === 'import'
+  )), 'Missing file import ' + source + ' → ' + target);
+  assert.ok(edges.every((edge) => (
+    edge.data.relation !== 'reference'
+    || !edge.source.startsWith(source + '::')
+    || !edge.target.startsWith(target + '::')
+  )), 'Redundant declaration reference between ' + source + ' and ' + target);
+}
+
+assertFileImport(guard.parentId, typeFile);
+
+if (modelFile) {
+  assertFileImport(typeFile, modelFile);
+}
+
+if (peerGuardFile) {
+  assertFileImport(guard.parentId, peerGuardFile);
+}

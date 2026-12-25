@@ -1,0 +1,82 @@
+{
+  "name": "landing-mf-host-e2e",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "sourceRoot": "apps/landing-mf-host-e2e/src",
+  "tags": ["application:frontend"],
+  "implicitDependencies": ["landing-mf-host", "landing-mf-host-ssr"],
+  "// targets": "to see all targets run: nx show project landing-mf-host-e2e --web",
+  "targets": {
+    "docker-compose-build": {
+      "executor": "@codegena/infr-docker-compose:build",
+      "cache": false,
+      "options": {
+        "rootEnvFilePath": "apps/landing-mf-host-ssr/.env.local",
+        "services": ["playwright"]
+      }
+    },
+    "docker-compose-build-chrome": {
+      "executor": "@codegena/infr-docker-compose:build",
+      "cache": false,
+      "options": {
+        "rootEnvFilePath": "apps/landing-mf-host-ssr/.env.local",
+        "services": ["chrome"]
+      }
+    },
+    "docker-compose-up": {
+      "executor": "@codegena/infr-docker-compose:up",
+      "cache": false,
+      "dependsOn": ["docker-compose-build", "landing-mf-host-ssr:docker-compose-build"],
+      "options": {
+        "rootEnvFilePath": "apps/landing-mf-host-ssr/.env.local",
+        "services": ["playwright", "ssr"],
+        "exitCodeFrom": "playwright"
+      }
+    },
+    "e2e-iphone-safari": {
+      "executor": "@codegena/infr-docker-compose:up",
+      "cache": false,
+      "dependsOn": ["docker-compose-build", "landing-mf-host-ssr:docker-compose-build"],
+      "parallelism": false,
+      "options": {
+        "rootEnvFilePath": "apps/landing-mf-host-ssr/.env.local",
+        "services": ["iphone-safari", "ssr-safari"],
+        "exitCodeFrom": "iphone-safari"
+      }
+    },
+    "e2e-ssr": {
+      "executor": "@codegena/infr-docker-compose:up",
+      "cache": false,
+      "dependsOn": ["docker-compose-build", "landing-mf-host-ssr:docker-compose-build"],
+      "parallelism": false,
+      "options": {
+        "rootEnvFilePath": "apps/landing-mf-host-ssr/.env.local",
+        "services": ["ssr-checks", "caddy", "ssr"],
+        "exitCodeFrom": "ssr-checks"
+      }
+    },
+    "e2e-quality": {
+      "executor": "@codegena/infr-docker-compose:up",
+      "cache": false,
+      "dependsOn": ["docker-compose-build", "docker-compose-build-chrome", "landing-mf-host-ssr:docker-compose-build"],
+      "parallelism": false,
+      "options": {
+        "rootEnvFilePath": "apps/landing-mf-host-ssr/.env.local",
+        "services": ["quality", "chrome", "caddy", "ssr"],
+        "exitCodeFrom": "quality"
+      }
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "tsc --noEmit -p tsconfig.e2e.json",
+        "cwd": "apps/landing-mf-host-e2e"
+      }
+    },
+    "e2e": {
+      "executor": "nx:noop",
+      "cache": false,
+      "dependsOn": ["docker-compose-up"]
+    }
+  }
+}

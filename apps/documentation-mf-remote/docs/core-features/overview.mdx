@@ -1,0 +1,43 @@
+---
+title: Overview
+slug: /core-features/overview
+---
+
+Codegena has unique features in several areas: its architecture, the way it interprets JSON Schema, its OpenAPI
+support, and more. These articles cover each of them in detail, so you can understand how it all works.
+
+If you are looking for the main concept behind Codegena, see [Why Codegena?](/overview/why).
+
+## Feature map
+
+| Area | What it covers |
+| --- | --- |
+| [JSON Schema](/core-features/json-schema/primitives) | JSON Schema powers OpenAPI, and it works just as well on its own. See how Codegena turns it into TypeScript, and what happens to regexes, objects, refs and recursive refs along the way. |
+| [OpenAPI](/core-features/openapi/operations-and-naming) | How Codegena reads an OpenAPI document: how requests, responses and parameters become types, and how it lays out the generated files. |
+| [Generated output](/core-features/output/output-modes) | One file or many, how schemas map to types, and how your descriptions end up as doc comments. |
+| [Architecture](/core-features/architecture/transitive-nodes) | What happens under the hood: parsing, source tracking, visitors and plugins, in Node.js and in the browser. |
+| [Graph and search](/core-features/graph/graph-payload) | Codegena can also produce a graph of generated files, declarations and the links between them. Here's what's inside, and how to search and render it. |
+| [Playground](/core-features/playground/embedding) | A UI for exploring generated code. Embed it in your app, reuse its pieces or restyle it. |
+| [CLI](/core-features/cli) | A thin wrapper around the visitors, and the main way for AI assistants to generate code and check it. |
+
+## Where to start
+
+- **You consume an API.** Read [Responses and requests](/core-features/openapi/responses-and-requests) and
+  [Matrix types](/core-features/openapi/matrix-types), then [Parameters and headers](/core-features/openapi/parameters-and-headers) and
+  [Output layout](/core-features/openapi/output-layout).
+- **You write schemas.** Start with [Objects](/core-features/json-schema/objects), then
+  [Unions](/core-features/json-schema/unions), [Conditionals](/core-features/json-schema/conditionals)
+  and [Regular expressions](/core-features/json-schema/regex).
+- **You build tools.** Read [Transitive nodes](/core-features/architecture/transitive-nodes),
+  [Graph payload](/core-features/graph/graph-payload) and [Plugins](/core-features/architecture/plugins).
+
+## Not implemented yet
+
+Some features are still missing: webhooks and callbacks, and external `$ref`s in the CLI. To see what is ready today and where Codegena is heading
+next, check [Roadmap and status](/roadmap-and-status).
+
+## Related
+
+- [Why Codegena?](/overview/why)
+- [JSON Schema reference](https://json-schema.org/understanding-json-schema/reference)
+- [OpenAPI documentation](https://learn.openapis.org/)

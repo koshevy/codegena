@@ -1,0 +1,2586 @@
+---
+title: Comparisons
+---
+
+import { ComparisonStatus, DocsAlert, DocsInlineCode } from '@codegena/ui-unified/docs';
+
+import CodeExampleTextPatternsAsLiteralTypesSourceSchemaJson from './code-examples/comparisons/text-patterns-as-literal-types/source-schema-json.md';
+import CodeExampleTextPatternsAsLiteralTypesCodegenaTypescript from './code-examples/comparisons/text-patterns-as-literal-types/codegena-typescript.md';
+import CodeExampleTextPatternsAsLiteralTypesOpenapiTypescript from './code-examples/comparisons/text-patterns-as-literal-types/openapi-typescript.md';
+import CodeExampleTextPatternsAsLiteralTypesOrvalTypescript from './code-examples/comparisons/text-patterns-as-literal-types/orval-typescript.md';
+import CodeExampleTextPatternsAsLiteralTypesHeyApiTypescript from './code-examples/comparisons/text-patterns-as-literal-types/hey-api-typescript.md';
+import CodeExampleTextPatternsAsLiteralTypesKubbTypescript from './code-examples/comparisons/text-patterns-as-literal-types/kubb-typescript.md';
+import CodeExampleTextPatternsAsLiteralTypesOpenapiGeneratorTypescript from './code-examples/comparisons/text-patterns-as-literal-types/openapi-generator-typescript.md';
+import CodeExampleTextPatternsAsLiteralTypesJsonSchemaToTypescript from './code-examples/comparisons/text-patterns-as-literal-types/json-schema-to-typescript.md';
+import CodeExampleTextPatternsAsLiteralTypesQuicktypeTypescript from './code-examples/comparisons/text-patterns-as-literal-types/quicktype-typescript.md';
+import CodeExampleArrayTuplesSourceSchemaJson from './code-examples/comparisons/array-tuples/source-schema-json.md';
+import CodeExampleArrayTuplesCodegenaTypescript from './code-examples/comparisons/array-tuples/codegena-typescript.md';
+import CodeExampleArrayTuplesOpenapiTypescript from './code-examples/comparisons/array-tuples/openapi-typescript.md';
+import CodeExampleArrayTuplesOrvalTypescript from './code-examples/comparisons/array-tuples/orval-typescript.md';
+import CodeExampleArrayTuplesHeyApiTypescript from './code-examples/comparisons/array-tuples/hey-api-typescript.md';
+import CodeExampleArrayTuplesKubbTypescript from './code-examples/comparisons/array-tuples/kubb-typescript.md';
+import CodeExampleArrayTuplesOpenapiGeneratorTypescript from './code-examples/comparisons/array-tuples/openapi-generator-typescript.md';
+import CodeExampleArrayTuplesJsonSchemaToTypescript from './code-examples/comparisons/array-tuples/json-schema-to-typescript.md';
+import CodeExampleArrayTuplesQuicktypeTypescript from './code-examples/comparisons/array-tuples/quicktype-typescript.md';
+import CodeExampleExtraAndPatternedKeysSourceSchemaJson from './code-examples/comparisons/extra-and-patterned-keys/source-schema-json.md';
+import CodeExampleExtraAndPatternedKeysCodegenaTypescript from './code-examples/comparisons/extra-and-patterned-keys/codegena-typescript.md';
+import CodeExampleExtraAndPatternedKeysOpenapiTypescript from './code-examples/comparisons/extra-and-patterned-keys/openapi-typescript.md';
+import CodeExampleExtraAndPatternedKeysOrvalTypescript from './code-examples/comparisons/extra-and-patterned-keys/orval-typescript.md';
+import CodeExampleExtraAndPatternedKeysHeyApiTypescript from './code-examples/comparisons/extra-and-patterned-keys/hey-api-typescript.md';
+import CodeExampleExtraAndPatternedKeysKubbTypescript from './code-examples/comparisons/extra-and-patterned-keys/kubb-typescript.md';
+import CodeExampleExtraAndPatternedKeysOpenapiGeneratorTypescript from './code-examples/comparisons/extra-and-patterned-keys/openapi-generator-typescript.md';
+import CodeExampleExtraAndPatternedKeysJsonSchemaToTypescript from './code-examples/comparisons/extra-and-patterned-keys/json-schema-to-typescript.md';
+import CodeExampleExtraAndPatternedKeysQuicktypeTypescript from './code-examples/comparisons/extra-and-patterned-keys/quicktype-typescript.md';
+import CodeExampleExtendingNamedObjectsSourceSchemaJson from './code-examples/comparisons/extending-named-objects/source-schema-json.md';
+import CodeExampleExtendingNamedObjectsCodegenaTypescript from './code-examples/comparisons/extending-named-objects/codegena-typescript.md';
+import CodeExampleExtendingNamedObjectsOpenapiTypescript from './code-examples/comparisons/extending-named-objects/openapi-typescript.md';
+import CodeExampleExtendingNamedObjectsOrvalTypescript from './code-examples/comparisons/extending-named-objects/orval-typescript.md';
+import CodeExampleExtendingNamedObjectsHeyApiTypescript from './code-examples/comparisons/extending-named-objects/hey-api-typescript.md';
+import CodeExampleExtendingNamedObjectsKubbTypescript from './code-examples/comparisons/extending-named-objects/kubb-typescript.md';
+import CodeExampleExtendingNamedObjectsOpenapiGeneratorTypescript from './code-examples/comparisons/extending-named-objects/openapi-generator-typescript.md';
+import CodeExampleExtendingNamedObjectsJsonSchemaToTypescript from './code-examples/comparisons/extending-named-objects/json-schema-to-typescript.md';
+import CodeExampleExtendingNamedObjectsQuicktypeTypescript from './code-examples/comparisons/extending-named-objects/quicktype-typescript.md';
+import CodeExampleDependentPropertiesSourceSchemaJson from './code-examples/comparisons/dependent-properties/source-schema-json.md';
+import CodeExampleDependentPropertiesCodegenaTypescript from './code-examples/comparisons/dependent-properties/codegena-typescript.md';
+import CodeExampleDependentPropertiesOpenapiTypescript from './code-examples/comparisons/dependent-properties/openapi-typescript.md';
+import CodeExampleDependentPropertiesOrvalTypescript from './code-examples/comparisons/dependent-properties/orval-typescript.md';
+import CodeExampleDependentPropertiesHeyApiTypescript from './code-examples/comparisons/dependent-properties/hey-api-typescript.md';
+import CodeExampleDependentPropertiesKubbTypescript from './code-examples/comparisons/dependent-properties/kubb-typescript.md';
+import CodeExampleDependentPropertiesOpenapiGeneratorTypescript from './code-examples/comparisons/dependent-properties/openapi-generator-typescript.md';
+import CodeExampleDependentPropertiesJsonSchemaToTypescript from './code-examples/comparisons/dependent-properties/json-schema-to-typescript.md';
+import CodeExampleDependentPropertiesQuicktypeTypescript from './code-examples/comparisons/dependent-properties/quicktype-typescript.md';
+import CodeExampleUnionSeveralTypesInTypeSourceSchemaJson from './code-examples/comparisons/union-several-types-in-type/source-schema-json.md';
+import CodeExampleUnionSeveralTypesInTypeCodegenaTypescript from './code-examples/comparisons/union-several-types-in-type/codegena-typescript.md';
+import CodeExampleUnionSeveralTypesInTypeOpenapiTypescript from './code-examples/comparisons/union-several-types-in-type/openapi-typescript.md';
+import CodeExampleUnionSeveralTypesInTypeOrvalTypescript from './code-examples/comparisons/union-several-types-in-type/orval-typescript.md';
+import CodeExampleUnionSeveralTypesInTypeHeyApiTypescript from './code-examples/comparisons/union-several-types-in-type/hey-api-typescript.md';
+import CodeExampleUnionSeveralTypesInTypeKubbTypescript from './code-examples/comparisons/union-several-types-in-type/kubb-typescript.md';
+import CodeExampleUnionSeveralTypesInTypeOpenapiGeneratorTypescript from './code-examples/comparisons/union-several-types-in-type/openapi-generator-typescript.md';
+import CodeExampleUnionSeveralTypesInTypeJsonSchemaToTypescript from './code-examples/comparisons/union-several-types-in-type/json-schema-to-typescript.md';
+import CodeExampleUnionSeveralTypesInTypeQuicktypeTypescript from './code-examples/comparisons/union-several-types-in-type/quicktype-typescript.md';
+import CodeExampleUnionAnyofSourceSchemaJson from './code-examples/comparisons/union-anyof/source-schema-json.md';
+import CodeExampleUnionAnyofCodegenaTypescript from './code-examples/comparisons/union-anyof/codegena-typescript.md';
+import CodeExampleUnionAnyofOpenapiTypescript from './code-examples/comparisons/union-anyof/openapi-typescript.md';
+import CodeExampleUnionAnyofOrvalTypescript from './code-examples/comparisons/union-anyof/orval-typescript.md';
+import CodeExampleUnionAnyofHeyApiTypescript from './code-examples/comparisons/union-anyof/hey-api-typescript.md';
+import CodeExampleUnionAnyofKubbTypescript from './code-examples/comparisons/union-anyof/kubb-typescript.md';
+import CodeExampleUnionAnyofOpenapiGeneratorTypescript from './code-examples/comparisons/union-anyof/openapi-generator-typescript.md';
+import CodeExampleUnionAnyofJsonSchemaToTypescript from './code-examples/comparisons/union-anyof/json-schema-to-typescript.md';
+import CodeExampleUnionAnyofQuicktypeTypescript from './code-examples/comparisons/union-anyof/quicktype-typescript.md';
+import CodeExampleUnionOneofSourceSchemaJson from './code-examples/comparisons/union-oneof/source-schema-json.md';
+import CodeExampleUnionOneofCodegenaTypescript from './code-examples/comparisons/union-oneof/codegena-typescript.md';
+import CodeExampleUnionOneofOpenapiTypescript from './code-examples/comparisons/union-oneof/openapi-typescript.md';
+import CodeExampleUnionOneofOrvalTypescript from './code-examples/comparisons/union-oneof/orval-typescript.md';
+import CodeExampleUnionOneofHeyApiTypescript from './code-examples/comparisons/union-oneof/hey-api-typescript.md';
+import CodeExampleUnionOneofKubbTypescript from './code-examples/comparisons/union-oneof/kubb-typescript.md';
+import CodeExampleUnionOneofOpenapiGeneratorTypescript from './code-examples/comparisons/union-oneof/openapi-generator-typescript.md';
+import CodeExampleUnionOneofJsonSchemaToTypescript from './code-examples/comparisons/union-oneof/json-schema-to-typescript.md';
+import CodeExampleUnionOneofQuicktypeTypescript from './code-examples/comparisons/union-oneof/quicktype-typescript.md';
+import CodeExampleIntersectionInlineBranchesMergeIntoOneTypeSourceSchemaJson from './code-examples/comparisons/intersection-inline-branches-merge-into-one-type/source-schema-json.md';
+import CodeExampleIntersectionInlineBranchesMergeIntoOneTypeCodegenaTypescript from './code-examples/comparisons/intersection-inline-branches-merge-into-one-type/codegena-typescript.md';
+import CodeExampleIntersectionInlineBranchesMergeIntoOneTypeOpenapiTypescript from './code-examples/comparisons/intersection-inline-branches-merge-into-one-type/openapi-typescript.md';
+import CodeExampleIntersectionInlineBranchesMergeIntoOneTypeOrvalTypescript from './code-examples/comparisons/intersection-inline-branches-merge-into-one-type/orval-typescript.md';
+import CodeExampleIntersectionInlineBranchesMergeIntoOneTypeHeyApiTypescript from './code-examples/comparisons/intersection-inline-branches-merge-into-one-type/hey-api-typescript.md';
+import CodeExampleIntersectionInlineBranchesMergeIntoOneTypeKubbTypescript from './code-examples/comparisons/intersection-inline-branches-merge-into-one-type/kubb-typescript.md';
+import CodeExampleIntersectionInlineBranchesMergeIntoOneTypeOpenapiGeneratorTypescript from './code-examples/comparisons/intersection-inline-branches-merge-into-one-type/openapi-generator-typescript.md';
+import CodeExampleIntersectionInlineBranchesMergeIntoOneTypeJsonSchemaToTypescript from './code-examples/comparisons/intersection-inline-branches-merge-into-one-type/json-schema-to-typescript.md';
+import CodeExampleIntersectionInlineBranchesMergeIntoOneTypeQuicktypeTypescript from './code-examples/comparisons/intersection-inline-branches-merge-into-one-type/quicktype-typescript.md';
+import CodeExampleIntersectionNamedBasesStayNamedSourceSchemaJson from './code-examples/comparisons/intersection-named-bases-stay-named/source-schema-json.md';
+import CodeExampleIntersectionNamedBasesStayNamedCodegenaTypescript from './code-examples/comparisons/intersection-named-bases-stay-named/codegena-typescript.md';
+import CodeExampleIntersectionNamedBasesStayNamedOpenapiTypescript from './code-examples/comparisons/intersection-named-bases-stay-named/openapi-typescript.md';
+import CodeExampleIntersectionNamedBasesStayNamedOrvalTypescript from './code-examples/comparisons/intersection-named-bases-stay-named/orval-typescript.md';
+import CodeExampleIntersectionNamedBasesStayNamedHeyApiTypescript from './code-examples/comparisons/intersection-named-bases-stay-named/hey-api-typescript.md';
+import CodeExampleIntersectionNamedBasesStayNamedKubbTypescript from './code-examples/comparisons/intersection-named-bases-stay-named/kubb-typescript.md';
+import CodeExampleIntersectionNamedBasesStayNamedOpenapiGeneratorTypescript from './code-examples/comparisons/intersection-named-bases-stay-named/openapi-generator-typescript.md';
+import CodeExampleIntersectionNamedBasesStayNamedJsonSchemaToTypescript from './code-examples/comparisons/intersection-named-bases-stay-named/json-schema-to-typescript.md';
+import CodeExampleIntersectionNamedBasesStayNamedQuicktypeText from './code-examples/comparisons/intersection-named-bases-stay-named/quicktype-text.md';
+import CodeExampleIntersectionHardCasesWithComplexObjectsCodegenaTypescript from './code-examples/comparisons/intersection-hard-cases-with-complex-objects/codegena-typescript.md';
+import CodeExampleIntersectionHardCasesWithComplexObjectsOpenapiTypescript from './code-examples/comparisons/intersection-hard-cases-with-complex-objects/openapi-typescript.md';
+import CodeExampleIntersectionHardCasesWithComplexObjectsOrvalTypescript from './code-examples/comparisons/intersection-hard-cases-with-complex-objects/orval-typescript.md';
+import CodeExampleIntersectionHardCasesWithComplexObjectsHeyApiTypescript from './code-examples/comparisons/intersection-hard-cases-with-complex-objects/hey-api-typescript.md';
+import CodeExampleIntersectionHardCasesWithComplexObjectsKubbTypescript from './code-examples/comparisons/intersection-hard-cases-with-complex-objects/kubb-typescript.md';
+import CodeExampleIntersectionHardCasesWithComplexObjectsOpenapiGeneratorTypescript from './code-examples/comparisons/intersection-hard-cases-with-complex-objects/openapi-generator-typescript.md';
+import CodeExampleIntersectionHardCasesWithComplexObjectsJsonSchemaToTypescript from './code-examples/comparisons/intersection-hard-cases-with-complex-objects/json-schema-to-typescript.md';
+import CodeExampleIntersectionHardCasesWithComplexObjectsQuicktypeText from './code-examples/comparisons/intersection-hard-cases-with-complex-objects/quicktype-text.md';
+import CodeExampleNegationSourceSchemaJson from './code-examples/comparisons/negation/source-schema-json.md';
+import CodeExampleNegationCodegenaTypescript from './code-examples/comparisons/negation/codegena-typescript.md';
+import CodeExampleNegationOpenapiTypescript from './code-examples/comparisons/negation/openapi-typescript.md';
+import CodeExampleNegationOrvalTypescript from './code-examples/comparisons/negation/orval-typescript.md';
+import CodeExampleNegationHeyApiTypescript from './code-examples/comparisons/negation/hey-api-typescript.md';
+import CodeExampleNegationKubbTypescript from './code-examples/comparisons/negation/kubb-typescript.md';
+import CodeExampleNegationOpenapiGeneratorTypescript from './code-examples/comparisons/negation/openapi-generator-typescript.md';
+import CodeExampleNegationJsonSchemaToTypescript from './code-examples/comparisons/negation/json-schema-to-typescript.md';
+import CodeExampleNegationQuicktypeTypescript from './code-examples/comparisons/negation/quicktype-typescript.md';
+import CodeExampleConditionalsSourceSchemaJson from './code-examples/comparisons/conditionals/source-schema-json.md';
+import CodeExampleConditionalsCodegenaTypescript from './code-examples/comparisons/conditionals/codegena-typescript.md';
+import CodeExampleConditionalsOpenapiTypescript from './code-examples/comparisons/conditionals/openapi-typescript.md';
+import CodeExampleConditionalsOrvalTypescript from './code-examples/comparisons/conditionals/orval-typescript.md';
+import CodeExampleConditionalsHeyApiTypescript from './code-examples/comparisons/conditionals/hey-api-typescript.md';
+import CodeExampleConditionalsKubbTypescript from './code-examples/comparisons/conditionals/kubb-typescript.md';
+import CodeExampleConditionalsOpenapiGeneratorTypescript from './code-examples/comparisons/conditionals/openapi-generator-typescript.md';
+import CodeExampleConditionalsJsonSchemaToTypescript from './code-examples/comparisons/conditionals/json-schema-to-typescript.md';
+import CodeExampleConditionalsQuicktypeTypescript from './code-examples/comparisons/conditionals/quicktype-typescript.md';
+import CodeExampleRecursionAndCyclesSourceSchemaJson from './code-examples/comparisons/recursion-and-cycles/source-schema-json.md';
+import CodeExampleRecursionAndCyclesCodegenaTypescript from './code-examples/comparisons/recursion-and-cycles/codegena-typescript.md';
+import CodeExampleRecursionAndCyclesOpenapiTypescript from './code-examples/comparisons/recursion-and-cycles/openapi-typescript.md';
+import CodeExampleRecursionAndCyclesOrvalTypescript from './code-examples/comparisons/recursion-and-cycles/orval-typescript.md';
+import CodeExampleRecursionAndCyclesHeyApiTypescript from './code-examples/comparisons/recursion-and-cycles/hey-api-typescript.md';
+import CodeExampleRecursionAndCyclesKubbTypescript from './code-examples/comparisons/recursion-and-cycles/kubb-typescript.md';
+import CodeExampleRecursionAndCyclesOpenapiGeneratorTypescript from './code-examples/comparisons/recursion-and-cycles/openapi-generator-typescript.md';
+import CodeExampleRecursionAndCyclesJsonSchemaToTypescript from './code-examples/comparisons/recursion-and-cycles/json-schema-to-typescript.md';
+import CodeExampleRecursionAndCyclesQuicktypeTypescript from './code-examples/comparisons/recursion-and-cycles/quicktype-typescript.md';
+import CodeExampleLongRecursionsCodegenaTypescript from './code-examples/comparisons/long-recursions/codegena-typescript.md';
+import CodeExampleLongRecursionsOpenapiTypescript from './code-examples/comparisons/long-recursions/openapi-typescript.md';
+import CodeExampleLongRecursionsOrvalTypescript from './code-examples/comparisons/long-recursions/orval-typescript.md';
+import CodeExampleLongRecursionsHeyApiTypescript from './code-examples/comparisons/long-recursions/hey-api-typescript.md';
+import CodeExampleLongRecursionsKubbTypescript from './code-examples/comparisons/long-recursions/kubb-typescript.md';
+import CodeExampleLongRecursionsOpenapiGeneratorTypescript from './code-examples/comparisons/long-recursions/openapi-generator-typescript.md';
+import CodeExampleLongRecursionsJsonSchemaToTypescript from './code-examples/comparisons/long-recursions/json-schema-to-typescript.md';
+import CodeExampleLongRecursionsQuicktypeText from './code-examples/comparisons/long-recursions/quicktype-text.md';
+import CodeExampleDynamicReferencesSourceSchemaJson from './code-examples/comparisons/dynamic-references/source-schema-json.md';
+import CodeExampleDynamicReferencesCodegenaTypescript from './code-examples/comparisons/dynamic-references/codegena-typescript.md';
+import CodeExampleDynamicReferencesOpenapiTypescript from './code-examples/comparisons/dynamic-references/openapi-typescript.md';
+import CodeExampleDynamicReferencesOrvalTypescript from './code-examples/comparisons/dynamic-references/orval-typescript.md';
+import CodeExampleDynamicReferencesHeyApiTypescript from './code-examples/comparisons/dynamic-references/hey-api-typescript.md';
+import CodeExampleDynamicReferencesKubbTypescript from './code-examples/comparisons/dynamic-references/kubb-typescript.md';
+import CodeExampleDynamicReferencesOpenapiGeneratorTypescript from './code-examples/comparisons/dynamic-references/openapi-generator-typescript.md';
+import CodeExampleDynamicReferencesJsonSchemaToTypescript from './code-examples/comparisons/dynamic-references/json-schema-to-typescript.md';
+import CodeExampleDynamicReferencesQuicktypeTypescript from './code-examples/comparisons/dynamic-references/quicktype-typescript.md';
+import CodeExampleRequestsForEveryContentTypeSourceOpenapiJson from './code-examples/comparisons/requests-for-every-content-type/source-openapi-json.md';
+import CodeExampleRequestsForEveryContentTypeCodegenaTypescript from './code-examples/comparisons/requests-for-every-content-type/codegena-typescript.md';
+import CodeExampleRequestsForEveryContentTypeOpenapiTypescript from './code-examples/comparisons/requests-for-every-content-type/openapi-typescript.md';
+import CodeExampleRequestsForEveryContentTypeOrvalTypescript from './code-examples/comparisons/requests-for-every-content-type/orval-typescript.md';
+import CodeExampleRequestsForEveryContentTypeHeyApiTypescript from './code-examples/comparisons/requests-for-every-content-type/hey-api-typescript.md';
+import CodeExampleRequestsForEveryContentTypeKubbTypescript from './code-examples/comparisons/requests-for-every-content-type/kubb-typescript.md';
+import CodeExampleRequestsForEveryContentTypeOpenapiGeneratorTypescript from './code-examples/comparisons/requests-for-every-content-type/openapi-generator-typescript.md';
+import CodeExampleResponsesForEveryStatusAndContentTypeSourceOpenapiJson from './code-examples/comparisons/responses-for-every-status-and-content-type/source-openapi-json.md';
+import CodeExampleResponsesForEveryStatusAndContentTypeCodegenaTypescript from './code-examples/comparisons/responses-for-every-status-and-content-type/codegena-typescript.md';
+import CodeExampleResponsesForEveryStatusAndContentTypeOpenapiTypescript from './code-examples/comparisons/responses-for-every-status-and-content-type/openapi-typescript.md';
+import CodeExampleResponsesForEveryStatusAndContentTypeOrvalTypescript from './code-examples/comparisons/responses-for-every-status-and-content-type/orval-typescript.md';
+import CodeExampleResponsesForEveryStatusAndContentTypeHeyApiTypescript from './code-examples/comparisons/responses-for-every-status-and-content-type/hey-api-typescript.md';
+import CodeExampleResponsesForEveryStatusAndContentTypeKubbTypescript from './code-examples/comparisons/responses-for-every-status-and-content-type/kubb-typescript.md';
+import CodeExampleResponsesForEveryStatusAndContentTypeOpenapiGeneratorTypescript from './code-examples/comparisons/responses-for-every-status-and-content-type/openapi-generator-typescript.md';
+import CodeExampleParametersAndHeadersSourceOpenapiJson from './code-examples/comparisons/parameters-and-headers/source-openapi-json.md';
+import CodeExampleParametersAndHeadersCodegenaTypescript from './code-examples/comparisons/parameters-and-headers/codegena-typescript.md';
+import CodeExampleParametersAndHeadersOpenapiTypescript from './code-examples/comparisons/parameters-and-headers/openapi-typescript.md';
+import CodeExampleParametersAndHeadersOrvalTypescript from './code-examples/comparisons/parameters-and-headers/orval-typescript.md';
+import CodeExampleParametersAndHeadersHeyApiTypescript from './code-examples/comparisons/parameters-and-headers/hey-api-typescript.md';
+import CodeExampleParametersAndHeadersKubbTypescript from './code-examples/comparisons/parameters-and-headers/kubb-typescript.md';
+import CodeExampleParametersAndHeadersOpenapiGeneratorTypescript from './code-examples/comparisons/parameters-and-headers/openapi-generator-typescript.md';
+import CodeExampleNullableSourceOpenapiJson from './code-examples/comparisons/nullable/source-openapi-json.md';
+import CodeExampleNullableCodegenaTypescript from './code-examples/comparisons/nullable/codegena-typescript.md';
+import CodeExampleNullableOpenapiTypescript from './code-examples/comparisons/nullable/openapi-typescript.md';
+import CodeExampleNullableOrvalTypescript from './code-examples/comparisons/nullable/orval-typescript.md';
+import CodeExampleNullableHeyApiTypescript from './code-examples/comparisons/nullable/hey-api-typescript.md';
+import CodeExampleNullableKubbTypescript from './code-examples/comparisons/nullable/kubb-typescript.md';
+import CodeExampleNullableOpenapiGeneratorTypescript from './code-examples/comparisons/nullable/openapi-generator-typescript.md';
+import CodeExampleReadOnlyAndWriteOnlySourceOpenapiJson from './code-examples/comparisons/read-only-and-write-only/source-openapi-json.md';
+import CodeExampleReadOnlyAndWriteOnlyCodegenaTypescript from './code-examples/comparisons/read-only-and-write-only/codegena-typescript.md';
+import CodeExampleReadOnlyAndWriteOnlyOpenapiTypescript from './code-examples/comparisons/read-only-and-write-only/openapi-typescript.md';
+import CodeExampleReadOnlyAndWriteOnlyOrvalTypescript from './code-examples/comparisons/read-only-and-write-only/orval-typescript.md';
+import CodeExampleReadOnlyAndWriteOnlyHeyApiTypescript from './code-examples/comparisons/read-only-and-write-only/hey-api-typescript.md';
+import CodeExampleReadOnlyAndWriteOnlyKubbTypescript from './code-examples/comparisons/read-only-and-write-only/kubb-typescript.md';
+import CodeExampleReadOnlyAndWriteOnlyOpenapiGeneratorTypescript from './code-examples/comparisons/read-only-and-write-only/openapi-generator-typescript.md';
+import CodeExampleDiscriminatorSourceOpenapiJson from './code-examples/comparisons/discriminator/source-openapi-json.md';
+import CodeExampleDiscriminatorCodegenaTypescript from './code-examples/comparisons/discriminator/codegena-typescript.md';
+import CodeExampleDiscriminatorOpenapiTypescript from './code-examples/comparisons/discriminator/openapi-typescript.md';
+import CodeExampleDiscriminatorOrvalTypescript from './code-examples/comparisons/discriminator/orval-typescript.md';
+import CodeExampleDiscriminatorHeyApiTypescript from './code-examples/comparisons/discriminator/hey-api-typescript.md';
+import CodeExampleDiscriminatorKubbTypescript from './code-examples/comparisons/discriminator/kubb-typescript.md';
+import CodeExampleDiscriminatorOpenapiGeneratorTypescript from './code-examples/comparisons/discriminator/openapi-generator-typescript.md';
+import CodeExampleWebhooksSourceOpenapiJson from './code-examples/comparisons/webhooks/source-openapi-json.md';
+import CodeExampleWebhooksCodegenaTypescript from './code-examples/comparisons/webhooks/codegena-typescript.md';
+import CodeExampleWebhooksOpenapiTypescript from './code-examples/comparisons/webhooks/openapi-typescript.md';
+import CodeExampleWebhooksOrvalTypescript from './code-examples/comparisons/webhooks/orval-typescript.md';
+import CodeExampleWebhooksHeyApiTypescript from './code-examples/comparisons/webhooks/hey-api-typescript.md';
+import CodeExampleWebhooksKubbTypescript from './code-examples/comparisons/webhooks/kubb-typescript.md';
+import CodeExampleWebhooksOpenapiGeneratorTypescript from './code-examples/comparisons/webhooks/openapi-generator-typescript.md';
+import CodeExampleCallbacksSourceOpenapiJson from './code-examples/comparisons/callbacks/source-openapi-json.md';
+import CodeExampleCallbacksCodegenaTypescript from './code-examples/comparisons/callbacks/codegena-typescript.md';
+import CodeExampleCallbacksOpenapiTypescript from './code-examples/comparisons/callbacks/openapi-typescript.md';
+import CodeExampleCallbacksOrvalTypescript from './code-examples/comparisons/callbacks/orval-typescript.md';
+import CodeExampleCallbacksHeyApiTypescript from './code-examples/comparisons/callbacks/hey-api-typescript.md';
+import CodeExampleCallbacksKubbTypescript from './code-examples/comparisons/callbacks/kubb-typescript.md';
+import CodeExampleCallbacksOpenapiGeneratorTypescript from './code-examples/comparisons/callbacks/openapi-generator-typescript.md';
+import CodeExampleFileStructureCodegenaText from './code-examples/comparisons/file-structure/codegena-text.md';
+import CodeExampleFileStructureOpenapiTypescriptText from './code-examples/comparisons/file-structure/openapi-typescript-text.md';
+import CodeExampleFileStructureOrvalText from './code-examples/comparisons/file-structure/orval-text.md';
+import CodeExampleFileStructureHeyApiText from './code-examples/comparisons/file-structure/hey-api-text.md';
+import CodeExampleFileStructureKubbText from './code-examples/comparisons/file-structure/kubb-text.md';
+import CodeExampleFileStructureOpenapiGeneratorText from './code-examples/comparisons/file-structure/openapi-generator-text.md';
+import CodeExampleJsonAndJsoncSyntaxErrorDetailsSourceSchemaJsonc from './code-examples/comparisons/json-and-jsonc-syntax-error-details/source-schema-jsonc.md';
+import CodeExampleJsonAndJsoncSyntaxErrorDetailsCodegenaText from './code-examples/comparisons/json-and-jsonc-syntax-error-details/codegena-text.md';
+import CodeExampleJsonAndJsoncSyntaxErrorDetailsCodegenaText2 from './code-examples/comparisons/json-and-jsonc-syntax-error-details/codegena-text-2.md';
+import CodeExampleJsonAndJsoncSyntaxErrorDetailsOpenapiTypescriptText from './code-examples/comparisons/json-and-jsonc-syntax-error-details/openapi-typescript-text.md';
+import CodeExampleJsonAndJsoncSyntaxErrorDetailsOpenapiTypescriptText2 from './code-examples/comparisons/json-and-jsonc-syntax-error-details/openapi-typescript-text-2.md';
+import CodeExampleJsonAndJsoncSyntaxErrorDetailsOrvalText from './code-examples/comparisons/json-and-jsonc-syntax-error-details/orval-text.md';
+import CodeExampleJsonAndJsoncSyntaxErrorDetailsOrvalText2 from './code-examples/comparisons/json-and-jsonc-syntax-error-details/orval-text-2.md';
+import CodeExampleJsonAndJsoncSyntaxErrorDetailsHeyApiText from './code-examples/comparisons/json-and-jsonc-syntax-error-details/hey-api-text.md';
+import CodeExampleJsonAndJsoncSyntaxErrorDetailsHeyApiText2 from './code-examples/comparisons/json-and-jsonc-syntax-error-details/hey-api-text-2.md';
+import CodeExampleJsonAndJsoncSyntaxErrorDetailsKubbText from './code-examples/comparisons/json-and-jsonc-syntax-error-details/kubb-text.md';
+import CodeExampleJsonAndJsoncSyntaxErrorDetailsKubbText2 from './code-examples/comparisons/json-and-jsonc-syntax-error-details/kubb-text-2.md';
+import CodeExampleJsonAndJsoncSyntaxErrorDetailsOpenapiGeneratorText from './code-examples/comparisons/json-and-jsonc-syntax-error-details/openapi-generator-text.md';
+import CodeExampleJsonAndJsoncSyntaxErrorDetailsOpenapiGeneratorText2 from './code-examples/comparisons/json-and-jsonc-syntax-error-details/openapi-generator-text-2.md';
+import CodeExampleJsonAndJsoncSyntaxErrorDetailsJsonSchemaToTypescriptText from './code-examples/comparisons/json-and-jsonc-syntax-error-details/json-schema-to-typescript-text.md';
+import CodeExampleJsonAndJsoncSyntaxErrorDetailsJsonSchemaToTypescriptText2 from './code-examples/comparisons/json-and-jsonc-syntax-error-details/json-schema-to-typescript-text-2.md';
+import CodeExampleJsonAndJsoncSyntaxErrorDetailsQuicktypeText from './code-examples/comparisons/json-and-jsonc-syntax-error-details/quicktype-text.md';
+import CodeExampleJsonAndJsoncSyntaxErrorDetailsQuicktypeText2 from './code-examples/comparisons/json-and-jsonc-syntax-error-details/quicktype-text-2.md';
+import CodeExampleSourceAwareResultForYamlSourceSchemaYaml from './code-examples/comparisons/source-aware-result-for-yaml/source-schema-yaml.md';
+import CodeExampleSourceAwareResultForYamlCodegenaTypescript from './code-examples/comparisons/source-aware-result-for-yaml/codegena-typescript.md';
+import CodeExampleSourceAwareResultForYamlHeyApiTypescript from './code-examples/comparisons/source-aware-result-for-yaml/hey-api-typescript.md';
+import CodeExampleSourceAwareResultForYamlKubbTypescript from './code-examples/comparisons/source-aware-result-for-yaml/kubb-typescript.md';
+import CodeExampleSourceAwareResultForJsonSourceSchemaJson from './code-examples/comparisons/source-aware-result-for-json/source-schema-json.md';
+import CodeExampleSourceAwareResultForJsonCodegenaTypescript from './code-examples/comparisons/source-aware-result-for-json/codegena-typescript.md';
+import CodeExampleSourceAwareResultForJsonOpenapiTypescript from './code-examples/comparisons/source-aware-result-for-json/openapi-typescript.md';
+import CodeExampleSourceAwareResultForJsonOrvalTypescript from './code-examples/comparisons/source-aware-result-for-json/orval-typescript.md';
+import CodeExampleSourceAwareResultForJsonHeyApiTypescript from './code-examples/comparisons/source-aware-result-for-json/hey-api-typescript.md';
+import CodeExampleSourceAwareResultForJsonKubbTypescript from './code-examples/comparisons/source-aware-result-for-json/kubb-typescript.md';
+import CodeExampleSourceAwareResultForJsonOpenapiGeneratorJava from './code-examples/comparisons/source-aware-result-for-json/openapi-generator-java.md';
+import CodeExampleSourceAwareResultForJsonJsonSchemaToTypescript from './code-examples/comparisons/source-aware-result-for-json/json-schema-to-typescript.md';
+import CodeExampleSourceAwareResultForJsonQuicktypeTypescript from './code-examples/comparisons/source-aware-result-for-json/quicktype-typescript.md';
+import {
+  ComparisonTab,
+  ComparisonTableStyles,
+  ComparisonTabs,
+} from '../../src/comparisons';
+
+We compared Codegena 4.x (alpha) with seven other OpenAPI and JSON Schema to TypeScript generators.
+
+We ran the comparison in December 2026 using default settings unless otherwise stated.
+  - [openapi-typescript](https://openapi-ts.dev) 7.13.0
+  - [Orval](https://orval.dev) 8.53.0
+  - [Hey API](https://heyapi.dev) 0.99.0
+  - [Kubb](https://kubb.dev) 5.41.6
+  - [OpenAPI Generator](https://openapi-generator.tech) 7.28.0 (`typescript-fetch`)
+  - [json-schema-to-typescript](https://github.com/bcherny/json-schema-to-typescript) 16.0.0
+  - [quicktype](https://quicktype.io) 26.0.0
+
+The tools that need an OpenAPI document received the same schemas as components.
+Schemas without a root type were wrapped in an `Example` object.
+The [source schemas and generated examples](https://github.com/koshevy/codegena/tree/a441883/apps/documentation-mf-remote/docs/overview/code-examples/comparisons) are available in the repository for independent verification.
+
+## JSON Schema features summarised
+
+JSON Schema is the most important part. All the complexity of data types comes from it, and it takes compiler-like
+parsing to handle it.
+
+You can't really extend or patch this part with plugins, so a missing JSON Schema feature is fatal.
+
+<ComparisonTableStyles>
+
+| Feature | Codegena | openapi-typescript | Orval | Hey API | Kubb | OpenAPI Generator | json-schema-to-typescript | quicktype |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| [Text patterns as literal types](#text-patterns-as-literal-types) | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="incompletely" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="incompletely" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> |
+| [Array tuples](#array-tuples) | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="incompletely" /> | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="incompletely" /> | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="incompletely" /> | <ComparisonStatus isTableVerdict status="notSupported" /> |
+| [Extra and patterned keys](#extra-and-patterned-keys) | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="incompletely" /> | <ComparisonStatus isTableVerdict status="incompletely" /> | <ComparisonStatus isTableVerdict status="incompletely" /> | <ComparisonStatus isTableVerdict status="incompletely" /> | <ComparisonStatus isTableVerdict status="incompletely" /> | <ComparisonStatus isTableVerdict status="incompletely" /> | <ComparisonStatus isTableVerdict status="incompletely" /> |
+| [Extending named objects](#extending-named-objects) | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="incompletely" /> | <ComparisonStatus isTableVerdict status="incompletely" /> | <ComparisonStatus isTableVerdict status="incompletely" /> | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="incompletely" /> | <ComparisonStatus isTableVerdict status="incompletely" /> | <ComparisonStatus isTableVerdict status="supported" /> |
+| [Dependent properties](#dependent-properties) | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> |
+| [Union: several types in `type`](#union-several-types-in-type) | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="error" /> |
+| [Union: `anyOf`](#union-anyof) | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="incompletely" /> |
+| [Union: `oneOf`](#union-oneof) | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="incompletely" /> | <ComparisonStatus isTableVerdict status="incompletely" /> | <ComparisonStatus isTableVerdict status="incompletely" /> | <ComparisonStatus isTableVerdict status="incompletely" /> | <ComparisonStatus isTableVerdict status="incompletely" /> | <ComparisonStatus isTableVerdict status="incompletely" /> | <ComparisonStatus isTableVerdict status="notSupported" /> |
+| [Intersection: inline branches merge into one type](#intersection-inline-branches-merge-into-one-type) | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="incompletely" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="incompletely" /> | <ComparisonStatus isTableVerdict status="incompletely" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="supported" /> |
+| [Intersection: named bases stay named](#intersection-named-bases-stay-named) | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="error" /> |
+| [Intersection: hard cases with complex objects](#intersection-hard-cases-with-complex-objects) | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="incompletely" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="error" /> |
+| [Negation](#negation) | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> |
+| [Conditionals](#conditionals) | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> |
+| [Recursion and cycles](#recursion-and-cycles) | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="supported" /> |
+| [Long recursions](#long-recursions) | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="incompletely" /> | <ComparisonStatus isTableVerdict status="incompletely" /> | <ComparisonStatus isTableVerdict status="incompletely" /> | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="incompletely" /> | <ComparisonStatus isTableVerdict status="incompletely" /> | <ComparisonStatus isTableVerdict status="error" /> |
+| [Dynamic references](#dynamic-references) | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> |
+
+</ComparisonTableStyles>
+
+<div className="overflow-x-hidden">
+  <center className="no-wrap">
+    <span className="no-wrap"><ComparisonStatus status="supported" /> Supported</span> &nbsp;
+    <span className="no-wrap"><ComparisonStatus status="incompletely" /> Incompletely supported</span> &nbsp;
+    <span className="no-wrap"><ComparisonStatus status="notSupported" /> Not supported</span>
+    <span className="no-wrap"><ComparisonStatus status="error" /> Generation failed or a bug</span>
+  </center>
+</div>
+
+## OpenAPI3 Schema features summarised
+
+OpenAPI3 wraps JSON Schemas into parameters, requests and responses with status codes and content types.
+A generator should keep all this data, including the type of each status code and content type.
+
+<ComparisonTableStyles>
+
+Solutions <DocsInlineCode>json-schema-to-typescript</DocsInlineCode>
+and <DocsInlineCode>quicktype</DocsInlineCode> are not here,
+because they don't read OpenAPI documents.
+
+| Feature | Codegena | openapi-typescript | Orval | Hey API | Kubb | OpenAPI Generator |
+| --- | --- | --- | --- | --- | --- | --- |
+| [Requests for every content type](#requests-for-every-content-type) | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="incompletely" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="incompletely" /> | <ComparisonStatus isTableVerdict status="notSupported" /> |
+| [Responses for every status and content type](#responses-for-every-status-and-content-type) | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="incompletely" /> | <ComparisonStatus isTableVerdict status="incompletely" /> | <ComparisonStatus isTableVerdict status="incompletely" /> | <ComparisonStatus isTableVerdict status="notSupported" /> |
+| [Parameters and headers](#parameters-and-headers) | <ComparisonStatus isTableVerdict status="incompletely" /> | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="incompletely" /> | <ComparisonStatus isTableVerdict status="incompletely" /> | <ComparisonStatus isTableVerdict status="incompletely" /> | <ComparisonStatus isTableVerdict status="incompletely" /> |
+| [`nullable`](#nullable) | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="supported" /> |
+| [True `readOnly` and `writeOnly` support](#true-readonly-and-writeonly-support) | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="incompletely" /> | <ComparisonStatus isTableVerdict status="incompletely" /> | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="incompletely" /> |
+| [`discriminator`](#discriminator) | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="supported" /> |
+| [Webhooks](#webhooks) | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="incompletely" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="incompletely" /> |
+| [Callbacks](#callbacks) | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> |
+| [File structure](#file-structure) | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="incompletely" /> | <ComparisonStatus isTableVerdict status="incompletely" /> | <ComparisonStatus isTableVerdict status="incompletely" /> |
+
+<div className="overflow-x-hidden">
+  <center className="no-wrap">
+    <span className="no-wrap"><ComparisonStatus status="supported" /> Supported</span> &nbsp;
+    <span className="no-wrap"><ComparisonStatus status="incompletely" /> Incompletely supported</span> &nbsp;
+    <span className="no-wrap"><ComparisonStatus status="notSupported" /> Not supported</span>
+  </center>
+</div>
+
+</ComparisonTableStyles>
+
+## API features summarised
+
+An API allows building custom code generation logic: traversing the generated result, searching it, changing it and
+adding extra files.
+
+Here are the features we focused on while developing Codegena. For details, see [Core features](/core-features/overview)
+and [Learn the API](/guide/typescript-library/learn-the-api).
+
+<ComparisonTableStyles>
+
+| Feature | Codegena | openapi-typescript | Orval | Hey API | Kubb | OpenAPI Generator | json-schema-to-typescript | quicktype |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| [JSON and JSONC syntax error details](#json-and-jsonc-syntax-error-details) | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="incompletely" /> | <ComparisonStatus isTableVerdict status="incompletely" /> | <ComparisonStatus isTableVerdict status="incompletely" /> | <ComparisonStatus isTableVerdict status="incompletely" /> | <ComparisonStatus isTableVerdict status="incompletely" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> |
+| [Source-aware result for JSON](#source-aware-result-for-json) | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="incompletely" /> | <ComparisonStatus isTableVerdict status="incompletely" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> |
+| [Source-aware result for YAML](#source-aware-result-for-yaml) | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="incompletely" /> | <ComparisonStatus isTableVerdict status="incompletely" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> |
+| [External schemas and specifications](#external-schemas-and-specifications) | <ComparisonStatus isTableVerdict status="incompletely" /> | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="supported" /> |
+| [External `$ref` in the CLI by default](#external-ref-in-the-cli-by-default) | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="supported" /> |
+| [Result as an AST, not just text](#result-as-an-ast-not-just-text) | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="incompletely" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> |
+| [One parsed schema for several languages](#one-parsed-schema-for-several-languages) | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="incompletely" /> | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="incompletely" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="incompletely" /> |
+| [Custom file paths](#custom-file-paths) | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="incompletely" /> | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="incompletely" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> |
+| [Plugins that work with the result](#plugins-that-work-with-the-result) | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="incompletely" /> | <ComparisonStatus isTableVerdict status="incompletely" /> | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="incompletely" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="incompletely" /> |
+| [Plugins that add files](#plugins-that-add-files) | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="incompletely" /> |
+| [Dependency graph](#dependency-graph) | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="incompletely" /> | <ComparisonStatus isTableVerdict status="incompletely" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> |
+| [Search out of the box](#search-out-of-the-box) | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> |
+| [Runs in the browser](#runs-in-the-browser) | <ComparisonStatus isTableVerdict status="supported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="notSupported" /> | <ComparisonStatus isTableVerdict status="incompletely" /> | <ComparisonStatus isTableVerdict status="supported" /> |
+
+</ComparisonTableStyles>
+
+<div className="overflow-x-hidden">
+  <center className="no-wrap">
+    <span className="no-wrap"><ComparisonStatus status="supported" /> Supported</span> &nbsp;
+    <span className="no-wrap"><ComparisonStatus status="incompletely" /> Incompletely supported</span> &nbsp;
+    <span className="no-wrap"><ComparisonStatus status="notSupported" /> Not supported</span>
+  </center>
+</div>
+
+## Stress test
+
+We took the
+[GitHub REST API](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-example-specs/specifications/oas3-api-github-com.json):
+13.5 MB of JSON, 1,242 operations and 996 schemas. We used multi-file mode where a tool has it.
+
+At first glance, Codegena seems much slower than the others, and [here is why](#why-is-codegena-slower-than-others).
+But it processes all status codes and content types, while most other generators ignore most of them. So it has more types to
+explore, and exploring types is a complicated operation that affects performance. It also writes more than twice as many
+files as Kubb or OpenAPI Generator.
+
+| Tool | Time | Result |
+| --- | --- | --- |
+| Kubb | 1.3 s. | Types only, in 2,245 files |
+| openapi-typescript | 1.3 s. | Types in one file |
+| Hey API | 1.5 s. | Types only, in 2 files |
+| Orval | 2.4 s. | Types and a `fetch` client in 8,784 files |
+| OpenAPI Generator | 2.5 s. | Models only, in 2,184 files plus a docs page for each |
+| Codegena | 4.3 s. | Types in 5,257 files, formatted with Prettier |
+
+The time is the median of 10 full runs from the command line on an Apple M5 Pro with Node.js 24.
+Where possible, the tools generated only types;
+<DocsInlineCode>json-schema-to-typescript</DocsInlineCode> and quicktype are not here
+because they don't read OpenAPI.
+
+<DocsAlert
+  severity="error"
+  icon={<ComparisonStatus status="error" />}
+>
+  <strong>OpenAPI Generator</strong> also tried to generate an API client by default and crashed after 3 seconds.
+  We had to turn the client off explicitly.
+</DocsAlert>
+
+### Why is Codegena slower than others?
+
+Almost half of the time, about 1.9 sec, goes to [Prettier](https://prettier.io), which formats the code together with its
+TSDoc comments. We don't leave this for later, so every plugin in the chain can get the finished code of any file, not a
+draft.
+
+Another 0.7 s. pays for features that are rare in other tools:
+[source-aware JSON parsing](/core-features/architecture/source-aware-parsing) takes 0.26 sec, and
+[the file structure](/core-features/openapi/output-layout) with printing takes 0.46 s.
+
+The core itself does well. It goes through all the references and builds all the types in about 0.7 sec, and it has a good
+margin of safety: a 39 MB file with three copies of this specification took 12 s.
+
+We could let you switch off Prettier and [the safety check](/core-features/json-schema/regex#safety) of regular
+expressions, but we won't. Code is rarely generated in real time, so complete and safe output matters more to us than a
+couple of seconds.
+
+<DocsAlert severity="secondary">
+  We are going to make Codegena faster. Follow our [Roadmap and status](/roadmap-and-status) to see how it goes. The core
+  is still at an early stage, and for now we focus a bit more on making it complete and predictable.
+</DocsAlert>
+
+## JSON Schema features in detail
+
+Each example runs one schema through several tools. The results are real output, cut down to the generated types.
+
+### Text patterns as literal types
+
+A [pattern](https://json-schema.org/understanding-json-schema/reference/string#regexp) says what a string must look
+like. Codegena [turns it into](/core-features/json-schema/regex) a [literal type](/core-features/json-schema/literals),
+so TypeScript catches a typo like `role: 'edtior'` right in your editor.
+
+- <ComparisonStatus status="incompletely" /> Orval and Kubb write a plain `string` and keep the pattern only in a comment.
+- <ComparisonStatus status="notSupported" /> No other tool here supports TypeScript literal template types
+
+<ComparisonTabs
+  ariaLabel="Text patterns as literal types"
+>
+
+<ComparisonTab label="Source schema">
+
+<CodeExampleTextPatternsAsLiteralTypesSourceSchemaJson />
+
+</ComparisonTab>
+
+<ComparisonTab label="Codegena">
+
+<CodeExampleTextPatternsAsLiteralTypesCodegenaTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="openapi-typescript">
+
+<CodeExampleTextPatternsAsLiteralTypesOpenapiTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Orval">
+
+<CodeExampleTextPatternsAsLiteralTypesOrvalTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Hey API">
+
+<CodeExampleTextPatternsAsLiteralTypesHeyApiTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Kubb">
+
+<CodeExampleTextPatternsAsLiteralTypesKubbTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="OpenAPI Generator">
+
+<CodeExampleTextPatternsAsLiteralTypesOpenapiGeneratorTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab
+  label="json-schema-to-typescript"
+>
+
+<CodeExampleTextPatternsAsLiteralTypesJsonSchemaToTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="quicktype">
+
+<CodeExampleTextPatternsAsLiteralTypesQuicktypeTypescript />
+
+</ComparisonTab>
+
+</ComparisonTabs>
+
+### Array tuples
+
+The [prefixItems](https://json-schema.org/understanding-json-schema/reference/array#tupleValidation) keyword sets a type for each position in an array. Here, `LogLine` is a time, a level,
+and then any number of strings.
+
+Codegena turns it into a [tuple](/core-features/json-schema/arrays-and-tuples) with an open end.
+
+- <ComparisonStatus status="supported" /> Orval and Kubb keep the open end too.
+- <ComparisonStatus status="incompletely" /> The openapi-typescript tool allows no strings after the level.
+- <ComparisonStatus status="incompletely" /> Hey API requires exactly one string after the level.
+- <ComparisonStatus status="incompletely" /> The json-schema-to-typescript tool builds tuples only from the older syntax, where `items` is an array.
+- <ComparisonStatus status="notSupported" /> OpenAPI Generator and quicktype write plain arrays, straight inside the `Example` object.
+
+<ComparisonTabs ariaLabel="Array tuples">
+
+<ComparisonTab label="Source schema">
+
+<CodeExampleArrayTuplesSourceSchemaJson />
+
+</ComparisonTab>
+
+<ComparisonTab label="Codegena">
+
+<CodeExampleArrayTuplesCodegenaTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="openapi-typescript">
+
+<CodeExampleArrayTuplesOpenapiTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Orval">
+
+<CodeExampleArrayTuplesOrvalTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Hey API">
+
+<CodeExampleArrayTuplesHeyApiTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Kubb">
+
+<CodeExampleArrayTuplesKubbTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="OpenAPI Generator">
+
+<CodeExampleArrayTuplesOpenapiGeneratorTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab
+  label="json-schema-to-typescript"
+>
+
+<CodeExampleArrayTuplesJsonSchemaToTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="quicktype">
+
+<CodeExampleArrayTuplesQuicktypeTypescript />
+
+</ComparisonTab>
+
+</ComparisonTabs>
+
+### Extra and patterned keys
+
+The [additionalProperties](https://json-schema.org/understanding-json-schema/reference/object#additionalproperties)
+keyword sets a type for extra keys, and every tool here supports it.
+Meanwhile [patternProperties](https://json-schema.org/understanding-json-schema/reference/object#patternProperties)
+keyword also describes the keys themselves, and here the tools differ.
+
+Codegena keeps the fixed part of the [key pattern](/core-features/json-schema/objects#extra-and-patterned-keys), so
+TypeScript catches a typo such as `titel-en`.
+
+- <ComparisonStatus status="incompletely" /> Tools openapi-typescript, Hey API and json-schema-to-typescript keep the value type, but allow any key.
+- <ComparisonStatus status="incompletely" /> The quicktype tool allows any key with any value.
+- <ComparisonStatus status="incompletely" /> Kubb does the same. It can keep a simple prefix, but only when `additionalProperties` is `false`.
+- <ComparisonStatus status="incompletely" /> Orval and OpenAPI Generator leave patterned keys out.
+
+<ComparisonTabs
+  ariaLabel="Extra and patterned keys"
+>
+
+<ComparisonTab label="Source schema">
+
+<CodeExampleExtraAndPatternedKeysSourceSchemaJson />
+
+</ComparisonTab>
+
+<ComparisonTab label="Codegena">
+
+<CodeExampleExtraAndPatternedKeysCodegenaTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="openapi-typescript">
+
+<CodeExampleExtraAndPatternedKeysOpenapiTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Orval">
+
+<CodeExampleExtraAndPatternedKeysOrvalTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Hey API">
+
+<CodeExampleExtraAndPatternedKeysHeyApiTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Kubb">
+
+<CodeExampleExtraAndPatternedKeysKubbTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="OpenAPI Generator">
+
+<CodeExampleExtraAndPatternedKeysOpenapiGeneratorTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab
+  label="json-schema-to-typescript"
+>
+
+<CodeExampleExtraAndPatternedKeysJsonSchemaToTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="quicktype">
+
+<CodeExampleExtraAndPatternedKeysQuicktypeTypescript />
+
+</ComparisonTab>
+
+</ComparisonTabs>
+
+### Extending named objects
+
+A schema can build on another one and add its own properties. Codegena writes this as an
+[interface that extends](/core-features/json-schema/objects#extending-named-objects) the named types.
+
+Every tool handles `AuditedArticle`, which uses [allOf](https://json-schema.org/understanding-json-schema/reference/combining#allOf). `Article` is harder: its own properties sit
+next to a [$ref](https://json-schema.org/understanding-json-schema/structuring#dollarref).
+
+- <ComparisonStatus status="supported" /> Kubb keeps all its properties and combines types with `&`.
+- <ComparisonStatus status="supported" /> The quicktype tool keeps all its properties by copying them.
+- <ComparisonStatus status="incompletely" /> Tools openapi-typescript, Orval and Hey API lose the properties of `Article` itself.
+- <ComparisonStatus status="incompletely" /> The json-schema-to-typescript tool loses the ones from `Entity`.
+- <ComparisonStatus status="incompletely" /> OpenAPI Generator writes an empty interface.
+
+<DocsAlert severity="success">
+  <strong>Pay attention!</strong> No other tool here keeps the inheritance this clear:
+  <DocsInlineCode style={{ whiteSpace: 'normal' }}>export interface AuditedArticle extends Entity, Audited</DocsInlineCode>.
+  The others combine types with <DocsInlineCode>&</DocsInlineCode> or copy the properties, which makes
+  the types harder to explore.
+
+  In some other cases, Codegena uses an intersection instead of inheritance. See
+  [Intersection: named bases stay named](#intersection-named-bases-stay-named) and
+  [Interfaces vs intersections](/core-features/json-schema/intersections#interfaces-vs-intersections).
+</DocsAlert>
+
+<ComparisonTabs
+  ariaLabel="Extending named objects"
+>
+
+<ComparisonTab label="Source schema">
+
+<CodeExampleExtendingNamedObjectsSourceSchemaJson />
+
+</ComparisonTab>
+
+<ComparisonTab label="Codegena">
+
+<CodeExampleExtendingNamedObjectsCodegenaTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="openapi-typescript">
+
+<CodeExampleExtendingNamedObjectsOpenapiTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Orval">
+
+<CodeExampleExtendingNamedObjectsOrvalTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Hey API">
+
+<CodeExampleExtendingNamedObjectsHeyApiTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Kubb">
+
+<CodeExampleExtendingNamedObjectsKubbTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="OpenAPI Generator">
+
+<CodeExampleExtendingNamedObjectsOpenapiGeneratorTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab
+  label="json-schema-to-typescript"
+>
+
+<CodeExampleExtendingNamedObjectsJsonSchemaToTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="quicktype">
+
+<CodeExampleExtendingNamedObjectsQuicktypeTypescript />
+
+</ComparisonTab>
+
+</ComparisonTabs>
+
+### Dependent properties
+
+The [dependentRequired](https://json-schema.org/understanding-json-schema/reference/conditionals#dependentRequired) keyword says that one property requires others: here, `cardNumber`
+requires `billingAddress`.
+
+Codegena writes [two variants](/core-features/json-schema/objects#dependent-properties), without `cardNumber` or with
+both properties, so TypeScript rejects a `cardNumber` on its own.
+
+- <ComparisonStatus status="notSupported" /> No other tool here reads this keyword.
+
+<ComparisonTabs ariaLabel="Dependent properties">
+
+<ComparisonTab label="Source schema">
+
+<CodeExampleDependentPropertiesSourceSchemaJson />
+
+</ComparisonTab>
+
+<ComparisonTab label="Codegena">
+
+<CodeExampleDependentPropertiesCodegenaTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="openapi-typescript">
+
+<CodeExampleDependentPropertiesOpenapiTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Orval">
+
+<CodeExampleDependentPropertiesOrvalTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Hey API">
+
+<CodeExampleDependentPropertiesHeyApiTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Kubb">
+
+<CodeExampleDependentPropertiesKubbTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="OpenAPI Generator">
+
+<CodeExampleDependentPropertiesOpenapiGeneratorTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab
+  label="json-schema-to-typescript"
+>
+
+<CodeExampleDependentPropertiesJsonSchemaToTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="quicktype">
+
+<CodeExampleDependentPropertiesQuicktypeTypescript />
+
+</ComparisonTab>
+
+</ComparisonTabs>
+
+### Union: several types in `type`
+
+A list in [type](https://json-schema.org/understanding-json-schema/reference/type) allows a value of any of the listed types. Codegena writes it as
+[a union](/core-features/json-schema/unions#several-types-in-type).
+
+- <ComparisonStatus status="supported" /> Tools openapi-typescript, Orval, Hey API, Kubb and json-schema-to-typescript write a union too.
+- <ComparisonStatus status="error" /> The quicktype tool loses the `Id` type. It writes the union only where `Id` is used, here in the
+  `value` property of our `Example` wrapper. When `Id` is the whole schema, no type is written at all.
+- <ComparisonStatus status="notSupported" /> OpenAPI Generator writes an empty interface, which accepts anything except `null` and `undefined`.
+
+<ComparisonTabs
+  ariaLabel="Union: several types in type"
+>
+
+<ComparisonTab label="Source schema">
+
+<CodeExampleUnionSeveralTypesInTypeSourceSchemaJson />
+
+</ComparisonTab>
+
+<ComparisonTab label="Codegena">
+
+<CodeExampleUnionSeveralTypesInTypeCodegenaTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="openapi-typescript">
+
+<CodeExampleUnionSeveralTypesInTypeOpenapiTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Orval">
+
+<CodeExampleUnionSeveralTypesInTypeOrvalTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Hey API">
+
+<CodeExampleUnionSeveralTypesInTypeHeyApiTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Kubb">
+
+<CodeExampleUnionSeveralTypesInTypeKubbTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="OpenAPI Generator">
+
+<CodeExampleUnionSeveralTypesInTypeOpenapiGeneratorTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab
+  label="json-schema-to-typescript"
+>
+
+<CodeExampleUnionSeveralTypesInTypeJsonSchemaToTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="quicktype">
+
+<CodeExampleUnionSeveralTypesInTypeQuicktypeTypescript />
+
+</ComparisonTab>
+
+</ComparisonTabs>
+
+### Union: `anyOf`
+
+The [anyOf](https://json-schema.org/understanding-json-schema/reference/combining#anyOf) keyword allows a value that matches at least one of the branches. Here, a contact has an `email`, a
+`phone` or both. Codegena writes it as [a union](/core-features/json-schema/unions#anyof).
+
+- <ComparisonStatus status="supported" /> Tools openapi-typescript, Orval, Hey API, Kubb and json-schema-to-typescript write a union too.
+- <ComparisonStatus status="incompletely" /> The quicktype tool merges the branches into one object with optional properties, so it also accepts a contact with neither.
+- <ComparisonStatus status="notSupported" /> OpenAPI Generator requires both properties, so it rejects valid contacts.
+
+<ComparisonTabs ariaLabel="Union: anyOf">
+
+<ComparisonTab label="Source schema">
+
+<CodeExampleUnionAnyofSourceSchemaJson />
+
+</ComparisonTab>
+
+<ComparisonTab label="Codegena">
+
+<CodeExampleUnionAnyofCodegenaTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="openapi-typescript">
+
+<CodeExampleUnionAnyofOpenapiTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Orval">
+
+<CodeExampleUnionAnyofOrvalTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Hey API">
+
+<CodeExampleUnionAnyofHeyApiTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Kubb">
+
+<CodeExampleUnionAnyofKubbTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="OpenAPI Generator">
+
+<CodeExampleUnionAnyofOpenapiGeneratorTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab
+  label="json-schema-to-typescript"
+>
+
+<CodeExampleUnionAnyofJsonSchemaToTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="quicktype">
+
+<CodeExampleUnionAnyofQuicktypeTypescript />
+
+</ComparisonTab>
+
+</ComparisonTabs>
+
+### Union: `oneOf`
+
+The [oneOf](https://json-schema.org/understanding-json-schema/reference/combining#oneOf) keyword allows a value that matches exactly one of the branches. Here, a shape has a `radius` or a
+`side`, but not both. Codegena makes the branches [exclude each other](/core-features/json-schema/unions#oneof).
+
+- <ComparisonStatus status="incompletely" /> Tools openapi-typescript, Orval, Hey API, Kubb, OpenAPI Generator and json-schema-to-typescript write a plain union, which
+  also accepts a shape with both.
+- <ComparisonStatus status="notSupported" /> The quicktype tool makes both properties optional, so it accepts a shape with both or with neither.
+
+When the branches are references to named types, Codegena also writes a plain union by default. The `completeOpposition`
+mode makes them exclude each other too.
+
+<ComparisonTabs ariaLabel="Union: oneOf">
+
+<ComparisonTab label="Source schema">
+
+<CodeExampleUnionOneofSourceSchemaJson />
+
+</ComparisonTab>
+
+<ComparisonTab label="Codegena">
+
+<CodeExampleUnionOneofCodegenaTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="openapi-typescript">
+
+<CodeExampleUnionOneofOpenapiTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Orval">
+
+<CodeExampleUnionOneofOrvalTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Hey API">
+
+<CodeExampleUnionOneofHeyApiTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Kubb">
+
+<CodeExampleUnionOneofKubbTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="OpenAPI Generator">
+
+<CodeExampleUnionOneofOpenapiGeneratorTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab
+  label="json-schema-to-typescript"
+>
+
+<CodeExampleUnionOneofJsonSchemaToTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="quicktype">
+
+<CodeExampleUnionOneofQuicktypeTypescript />
+
+</ComparisonTab>
+
+</ComparisonTabs>
+
+### Intersection: inline branches merge into one type
+
+The [allOf](https://json-schema.org/understanding-json-schema/reference/combining#allOf) keyword requires a value to match every branch. Here, the second branch makes `a` required, although
+only the first one describes it.
+
+Codegena [merges the branches](/core-features/json-schema/intersections#inline-branches-merge-into-one-type) into one
+interface where `a` is required.
+
+- <ComparisonStatus status="supported" /> The quicktype tool does the same.
+- <ComparisonStatus status="incompletely" /> Orval and Kubb also require `a`, but leave the branches joined with `&`.
+- <ComparisonStatus status="incompletely" /> OpenAPI Generator writes one interface, but `a` stays optional.
+- <ComparisonStatus status="notSupported" /> Tools openapi-typescript, Hey API and json-schema-to-typescript do neither, so they accept an object without `a`.
+
+<ComparisonTabs
+  ariaLabel="Intersection: inline branches merge into one type"
+>
+
+<ComparisonTab label="Source schema">
+
+<CodeExampleIntersectionInlineBranchesMergeIntoOneTypeSourceSchemaJson />
+
+</ComparisonTab>
+
+<ComparisonTab label="Codegena">
+
+<CodeExampleIntersectionInlineBranchesMergeIntoOneTypeCodegenaTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="openapi-typescript">
+
+<CodeExampleIntersectionInlineBranchesMergeIntoOneTypeOpenapiTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Orval">
+
+<CodeExampleIntersectionInlineBranchesMergeIntoOneTypeOrvalTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Hey API">
+
+<CodeExampleIntersectionInlineBranchesMergeIntoOneTypeHeyApiTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Kubb">
+
+<CodeExampleIntersectionInlineBranchesMergeIntoOneTypeKubbTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="OpenAPI Generator">
+
+<CodeExampleIntersectionInlineBranchesMergeIntoOneTypeOpenapiGeneratorTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab
+  label="json-schema-to-typescript"
+>
+
+<CodeExampleIntersectionInlineBranchesMergeIntoOneTypeJsonSchemaToTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="quicktype">
+
+<CodeExampleIntersectionInlineBranchesMergeIntoOneTypeQuicktypeTypescript />
+
+</ComparisonTab>
+
+</ComparisonTabs>
+
+### Intersection: named bases stay named
+
+`Article` refers to `Entity` and also declares its own `createdAt`. Codegena keeps both: the
+[name of the base type](/core-features/json-schema/intersections#named-bases-stay-named) and the property.
+
+- <ComparisonStatus status="supported" /> Orval and Kubb keep both too.
+- <ComparisonStatus status="supported" /> Tools openapi-typescript, Hey API and json-schema-to-typescript keep both too.
+- <ComparisonStatus status="error" /> The quicktype tool gives up with an error.
+- <ComparisonStatus status="notSupported" /> OpenAPI Generator copies the properties, and `createdAt` becomes a number.
+
+<ComparisonTabs
+  ariaLabel="Intersection: named bases stay named"
+>
+
+<ComparisonTab label="Source schema">
+
+<CodeExampleIntersectionNamedBasesStayNamedSourceSchemaJson />
+
+</ComparisonTab>
+
+<ComparisonTab label="Codegena">
+
+<CodeExampleIntersectionNamedBasesStayNamedCodegenaTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="openapi-typescript">
+
+<CodeExampleIntersectionNamedBasesStayNamedOpenapiTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Orval">
+
+<CodeExampleIntersectionNamedBasesStayNamedOrvalTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Hey API">
+
+<CodeExampleIntersectionNamedBasesStayNamedHeyApiTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Kubb">
+
+<CodeExampleIntersectionNamedBasesStayNamedKubbTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="OpenAPI Generator">
+
+<CodeExampleIntersectionNamedBasesStayNamedOpenapiGeneratorTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab
+  label="json-schema-to-typescript"
+>
+
+<CodeExampleIntersectionNamedBasesStayNamedJsonSchemaToTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="quicktype">
+
+<CodeExampleIntersectionNamedBasesStayNamedQuicktypeText />
+
+</ComparisonTab>
+
+</ComparisonTabs>
+
+<DocsAlert severity="info">
+  Why is it an intersection here and not an interface? See
+  [Interfaces vs intersections](/core-features/json-schema/intersections#interfaces-vs-intersections).
+</DocsAlert>
+
+### Intersection: hard cases with complex objects
+
+An intersection of many complex objects can drive a generator crazy. Here,
+[InlineObjectCompositionPatterns](/core-features/json-schema/intersections#hard-cases-with-complex-objects) joins eight
+`allOf` branches: rules for every key, rules for two key patterns, and exclusions with `not`. Only Codegena keeps the key
+patterns apart.
+
+- <ComparisonStatus status="error" /> The quicktype tool gives up with an error.
+- <ComparisonStatus status="incompletely" /> Even Orval, one of the more reliable tools here, loses most of the data. It keeps two branches and turns the other six
+  into <DocsInlineCode style={{ whiteSpace: 'normal' }}>unknown & unknown & unknown & unknown & unknown & unknown</DocsInlineCode>,
+  which looks like a defect.
+- <ComparisonStatus status="notSupported" /> Tools openapi-typescript, Kubb and json-schema-to-typescript apply the rules of each key pattern to every key, so they reject
+  ordinary entries.
+- <ComparisonStatus status="notSupported" /> Hey API writes `unknown`, and OpenAPI Generator writes an empty interface.
+
+<ComparisonTabs
+  ariaLabel="Intersection: hard cases with complex objects"
+>
+
+<ComparisonTab label="Source schema">
+
+<DocsAlert severity="info">
+The example is too large. Check the
+[whole schema at GitHub](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-example-specs/specifications/comprehensive.jsonc#L233).
+It was converted completely, but only the target type `InlineObjectCompositionPatterns` is shown.
+</DocsAlert>
+
+</ComparisonTab>
+
+<ComparisonTab label="Codegena">
+
+<CodeExampleIntersectionHardCasesWithComplexObjectsCodegenaTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="openapi-typescript">
+
+<CodeExampleIntersectionHardCasesWithComplexObjectsOpenapiTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Orval">
+
+<CodeExampleIntersectionHardCasesWithComplexObjectsOrvalTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Hey API">
+
+<CodeExampleIntersectionHardCasesWithComplexObjectsHeyApiTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Kubb">
+
+<CodeExampleIntersectionHardCasesWithComplexObjectsKubbTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="OpenAPI Generator">
+
+<CodeExampleIntersectionHardCasesWithComplexObjectsOpenapiGeneratorTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab
+  label="json-schema-to-typescript"
+>
+
+<CodeExampleIntersectionHardCasesWithComplexObjectsJsonSchemaToTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="quicktype">
+
+<CodeExampleIntersectionHardCasesWithComplexObjectsQuicktypeText />
+
+</ComparisonTab>
+
+</ComparisonTabs>
+
+### Negation
+
+The [not](https://json-schema.org/understanding-json-schema/reference/combining#not) keyword excludes the values that match a schema.
+Here, a profile can't have a `password`, `NotNull` can't be `null`, and a role can't be `admin`.
+
+TypeScript has no "everything except" type, so Codegena
+[subtracts](/core-features/json-schema/negation) the excluded part and writes an ordinary type.
+
+- <ComparisonStatus status="notSupported" /> No other tool here reads this keyword, so they still allow `password`, `null` and `admin`.
+
+<ComparisonTabs ariaLabel="Negation">
+
+<ComparisonTab label="Source schema">
+
+<CodeExampleNegationSourceSchemaJson />
+
+</ComparisonTab>
+
+<ComparisonTab label="Codegena">
+
+<CodeExampleNegationCodegenaTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="openapi-typescript">
+
+<CodeExampleNegationOpenapiTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Orval">
+
+<CodeExampleNegationOrvalTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Hey API">
+
+<CodeExampleNegationHeyApiTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Kubb">
+
+<CodeExampleNegationKubbTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="OpenAPI Generator">
+
+<CodeExampleNegationOpenapiGeneratorTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab
+  label="json-schema-to-typescript"
+>
+
+<CodeExampleNegationJsonSchemaToTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="quicktype">
+
+<CodeExampleNegationQuicktypeTypescript />
+
+</ComparisonTab>
+
+</ComparisonTabs>
+
+### Conditionals
+
+The [if, then and else](https://json-schema.org/understanding-json-schema/reference/conditionals#ifthenelse) keywords make part of a schema depend on a value. Here, a courier needs an `address`, and a pickup needs
+a `store`.
+
+Codegena writes [a union of two variants](/core-features/json-schema/conditionals), so TypeScript rejects a courier
+without an `address`.
+
+- <ComparisonStatus status="notSupported" /> No other tool here reads these keywords, so both `address` and `store` are always optional.
+
+<ComparisonTabs ariaLabel="Conditionals">
+
+<ComparisonTab label="Source schema">
+
+<CodeExampleConditionalsSourceSchemaJson />
+
+</ComparisonTab>
+
+<ComparisonTab label="Codegena">
+
+<CodeExampleConditionalsCodegenaTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="openapi-typescript">
+
+<CodeExampleConditionalsOpenapiTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Orval">
+
+<CodeExampleConditionalsOrvalTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Hey API">
+
+<CodeExampleConditionalsHeyApiTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Kubb">
+
+<CodeExampleConditionalsKubbTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="OpenAPI Generator">
+
+<CodeExampleConditionalsOpenapiGeneratorTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab
+  label="json-schema-to-typescript"
+>
+
+<CodeExampleConditionalsJsonSchemaToTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="quicktype">
+
+<CodeExampleConditionalsQuicktypeTypescript />
+
+</ComparisonTab>
+
+</ComparisonTabs>
+
+### Recursion and cycles
+
+A schema can refer to itself, like `TreeNode`. Two schemas can also refer to each other, like `Person` and `Company`.
+
+Codegena turns each [reference](https://json-schema.org/understanding-json-schema/structuring#dollarref) into
+[a named type](/core-features/json-schema/references-and-recursion#recursion-and-cycles), so the cycles stay intact.
+
+- <ComparisonStatus status="supported" /> Tools openapi-typescript, Orval, Hey API, Kubb, OpenAPI Generator and json-schema-to-typescript do the same.
+- <ComparisonStatus status="supported" /> The quicktype tool does too, but renames `Person` to `PersonElement`.
+
+<ComparisonTabs ariaLabel="Recursion and cycles">
+
+<ComparisonTab label="Source schema">
+
+<CodeExampleRecursionAndCyclesSourceSchemaJson />
+
+</ComparisonTab>
+
+<ComparisonTab label="Codegena">
+
+<CodeExampleRecursionAndCyclesCodegenaTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="openapi-typescript">
+
+<CodeExampleRecursionAndCyclesOpenapiTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Orval">
+
+<CodeExampleRecursionAndCyclesOrvalTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Hey API">
+
+<CodeExampleRecursionAndCyclesHeyApiTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Kubb">
+
+<CodeExampleRecursionAndCyclesKubbTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="OpenAPI Generator">
+
+<CodeExampleRecursionAndCyclesOpenapiGeneratorTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab
+  label="json-schema-to-typescript"
+>
+
+<CodeExampleRecursionAndCyclesJsonSchemaToTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="quicktype">
+
+<CodeExampleRecursionAndCyclesQuicktypeTypescript />
+
+</ComparisonTab>
+
+</ComparisonTabs>
+
+### Long recursions
+
+A cycle can run through many schemas. Here,
+[FirstLevel](/core-features/json-schema/references-and-recursion#longer-cycles) leads to `SecondLevel` and so on up to
+`SeventhLevel`, and the levels refer back to each other.
+
+<DocsAlert severity="info">
+  This is one of the scenarios that drive generators crazy the most. A real gut check!
+</DocsAlert>
+
+Codegena keeps all seven levels, their own properties and every link between them.
+
+- <ComparisonStatus status="supported" /> Kubb keeps them too, but copies the properties of the base level instead of naming it.
+- <ComparisonStatus status="incompletely" /> Tools openapi-typescript, Orval and Hey API break the chain: `FirstLevel` loses its link to `SecondLevel`, and `ThirdLevel`
+  loses its link to `FourthLevel`.
+- <ComparisonStatus status="incompletely" /> The json-schema-to-typescript tool loses the properties of the base levels and writes numbered copies, up to `FirstLevel6`.
+- <ComparisonStatus status="incompletely" /> OpenAPI Generator writes the first, third and fourth levels as empty interfaces.
+- <ComparisonStatus status="error" /> The quicktype tool gives up with an error, caused by another part of the same schema.
+
+<ComparisonTabs ariaLabel="Long recursions">
+
+<ComparisonTab label="Source schema">
+
+<DocsAlert severity="info">
+The example is too large. Check the
+[whole schema at GitHub](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-example-specs/specifications/comprehensive.jsonc#L773).
+It was converted completely, but only the levels from `FirstLevel` to `SeventhLevel` are shown.
+</DocsAlert>
+
+</ComparisonTab>
+
+<ComparisonTab label="Codegena">
+
+<CodeExampleLongRecursionsCodegenaTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="openapi-typescript">
+
+<CodeExampleLongRecursionsOpenapiTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Orval">
+
+<CodeExampleLongRecursionsOrvalTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Hey API">
+
+<CodeExampleLongRecursionsHeyApiTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Kubb">
+
+<CodeExampleLongRecursionsKubbTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="OpenAPI Generator">
+
+<CodeExampleLongRecursionsOpenapiGeneratorTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab
+  label="json-schema-to-typescript"
+>
+
+<CodeExampleLongRecursionsJsonSchemaToTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="quicktype">
+
+<CodeExampleLongRecursionsQuicktypeText />
+
+</ComparisonTab>
+
+</ComparisonTabs>
+
+### Dynamic references
+
+[$dynamicRef](https://json-schema.org/draft/2020-12/json-schema-core#dynamic-ref) refers to a schema by its anchor. Here,
+`total` in `Invoice` is `Money`, and Codegena [finds it](/core-features/json-schema/references-and-recursion#dynamic-references).
+
+- <ComparisonStatus status="supported" /> Kubb finds it too.
+- <ComparisonStatus status="notSupported" /> Tools openapi-typescript, Orval, Hey API and quicktype write `unknown`.
+- <ComparisonStatus status="notSupported" /> OpenAPI Generator writes `any | null`.
+- <ComparisonStatus status="notSupported" /> The json-schema-to-typescript tool writes an object with any keys.
+
+<ComparisonTabs ariaLabel="Dynamic references">
+
+<ComparisonTab label="Source schema">
+
+<CodeExampleDynamicReferencesSourceSchemaJson />
+
+</ComparisonTab>
+
+<ComparisonTab label="Codegena">
+
+<CodeExampleDynamicReferencesCodegenaTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="openapi-typescript">
+
+<CodeExampleDynamicReferencesOpenapiTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Orval">
+
+<CodeExampleDynamicReferencesOrvalTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Hey API">
+
+<CodeExampleDynamicReferencesHeyApiTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Kubb">
+
+<CodeExampleDynamicReferencesKubbTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="OpenAPI Generator">
+
+<CodeExampleDynamicReferencesOpenapiGeneratorTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab
+  label="json-schema-to-typescript"
+>
+
+<CodeExampleDynamicReferencesJsonSchemaToTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="quicktype">
+
+<CodeExampleDynamicReferencesQuicktypeTypescript />
+
+</ComparisonTab>
+
+</ComparisonTabs>
+
+## OpenAPI3 features in detail
+
+Each example runs one OpenAPI document through the tools that can read it. Only the parts
+that describe requests and responses are shown.
+
+### Requests for every content type
+
+The same call can often take its data in several formats. Here, `createPet` accepts four
+[content types](https://spec.openapis.org/oas/v3.1.2.html#request-body-content), and each body has its own type in
+`#/components`.
+
+Codegena keeps them all in [one type](/core-features/openapi/responses-and-requests), and you pick the one you need:
+`RequestCreatePet<'text/csv'>` is `PetCsv`.
+
+- <ComparisonStatus status="supported" /> The openapi-typescript tool keeps them all too.
+- <ComparisonStatus status="incompletely" /> Kubb keeps them all, but only with the option `operations: 'export'`, as shown here. By default, its types plugin
+  writes no request types.
+- <ComparisonStatus status="incompletely" /> Orval keeps all the bodies, but in one union without content types, so you can't tell which is which.
+- <ComparisonStatus status="notSupported" /> Hey API and OpenAPI Generator keep only `NewPet`, the JSON body.
+
+<ComparisonTabs
+  ariaLabel="Requests for every content type"
+>
+
+<ComparisonTab label="Source OpenAPI">
+
+<CodeExampleRequestsForEveryContentTypeSourceOpenapiJson />
+
+</ComparisonTab>
+
+<ComparisonTab label="Codegena">
+
+<CodeExampleRequestsForEveryContentTypeCodegenaTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="openapi-typescript">
+
+<CodeExampleRequestsForEveryContentTypeOpenapiTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Orval">
+
+<CodeExampleRequestsForEveryContentTypeOrvalTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Hey API">
+
+<CodeExampleRequestsForEveryContentTypeHeyApiTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Kubb">
+
+<CodeExampleRequestsForEveryContentTypeKubbTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="OpenAPI Generator">
+
+<CodeExampleRequestsForEveryContentTypeOpenapiGeneratorTypescript />
+
+</ComparisonTab>
+
+</ComparisonTabs>
+
+### Responses for every status and content type
+
+One call can end in many ways. Here, `savePet` can answer with five
+[status codes](https://spec.openapis.org/oas/v3.1.2.html#responses-code) and four
+[content types](https://spec.openapis.org/oas/v3.1.2.html#response-content), and each body has its own type in
+`#/components`. Does every one of them make it into the code?
+
+With Codegena, yes. [One type](/core-features/openapi/responses-and-requests) covers them all, and you
+[pick the one you need](/core-features/openapi/matrix-types): `ResponseSavePet<200, 'text/csv'>` is `PetCsv`.
+
+- <ComparisonStatus status="supported" /> The openapi-typescript tool keeps them all too.
+- <ComparisonStatus status="incompletely" /> Kubb keeps them all, but only with the option `operations: 'export'`, as shown here. By default, its types plugin
+  writes no response types.
+- <ComparisonStatus status="incompletely" /> Hey API keeps all the status codes, but only one content type for each: `PetCsv` and `ErrorText` are lost.
+- <ComparisonStatus status="incompletely" /> Orval keeps only the successful responses, in one union without status codes. All the errors are lost.
+- <ComparisonStatus status="notSupported" /> OpenAPI Generator keeps only `UpdatedPet`.
+
+<ComparisonTabs
+  ariaLabel="Responses for every status and content type"
+>
+
+<ComparisonTab label="Source OpenAPI">
+
+<CodeExampleResponsesForEveryStatusAndContentTypeSourceOpenapiJson />
+
+</ComparisonTab>
+
+<ComparisonTab label="Codegena">
+
+<CodeExampleResponsesForEveryStatusAndContentTypeCodegenaTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="openapi-typescript">
+
+<CodeExampleResponsesForEveryStatusAndContentTypeOpenapiTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Orval">
+
+<CodeExampleResponsesForEveryStatusAndContentTypeOrvalTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Hey API">
+
+<CodeExampleResponsesForEveryStatusAndContentTypeHeyApiTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Kubb">
+
+<CodeExampleResponsesForEveryStatusAndContentTypeKubbTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="OpenAPI Generator">
+
+<CodeExampleResponsesForEveryStatusAndContentTypeOpenapiGeneratorTypescript />
+
+</ComparisonTab>
+
+</ComparisonTabs>
+
+### Parameters and headers
+
+Not all data travels in the body. Here, `listPets` takes [parameters](https://spec.openapis.org/oas/v3.1.2.html#parameter-locations) from the path, query,
+headers and a cookie. Its responses, 200 and 429, carry [headers](https://spec.openapis.org/oas/v3.1.2.html#response-headers) of their own.
+
+Codegena makes [a type for each group](/core-features/openapi/parameters-and-headers) and lets you pick response headers
+by status: `ResponseHeadersListPets<429>` has `Retry-After`.
+
+- <ComparisonStatus status="incompletely" /> Codegena skips cookies, with a warning in the log, and makes required response headers optional.
+- <ComparisonStatus status="supported" /> The openapi-typescript tool keeps everything.
+- <ComparisonStatus status="incompletely" /> Kubb keeps everything too, but only with the option `operations: 'export'`, as shown here.
+- <ComparisonStatus status="incompletely" /> Hey API skips cookies and response headers.
+- <ComparisonStatus status="incompletely" /> OpenAPI Generator asks for the cookie but never sends it, and skips response headers.
+- <ComparisonStatus status="incompletely" /> Orval keeps only the path and query. The option `headers: true` adds request headers.
+
+<ComparisonTabs
+  ariaLabel="Parameters and headers"
+>
+
+<ComparisonTab label="Source OpenAPI">
+
+<CodeExampleParametersAndHeadersSourceOpenapiJson />
+
+</ComparisonTab>
+
+<ComparisonTab label="Codegena">
+
+<CodeExampleParametersAndHeadersCodegenaTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="openapi-typescript">
+
+<CodeExampleParametersAndHeadersOpenapiTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Orval">
+
+<CodeExampleParametersAndHeadersOrvalTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Hey API">
+
+<CodeExampleParametersAndHeadersHeyApiTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Kubb">
+
+<CodeExampleParametersAndHeadersKubbTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="OpenAPI Generator">
+
+<CodeExampleParametersAndHeadersOpenapiGeneratorTypescript />
+
+</ComparisonTab>
+
+</ComparisonTabs>
+
+### `nullable`
+
+In OpenAPI 3.0, a value that can be `null` is marked with
+[nullable: true](https://spec.openapis.org/oas/v3.0.4.html#schema-nullable). OpenAPI 3.1 dropped it, but plenty of
+real specs still use it.
+
+Codegena honors `nullable: true` on explicitly typed schemas regardless of the OpenAPI version or JSON Schema dialect.
+In this example, both the `tags` array and its individual items can be `null`. In OpenAPI 3.1 and later, you can
+also express a nullable string as `"type": ["string", "null"]`.
+
+- <ComparisonStatus status="supported" /> Codegena and all the other tools add `null` everywhere it belongs.
+
+<ComparisonTabs ariaLabel="nullable">
+
+<ComparisonTab label="Source OpenAPI">
+
+<CodeExampleNullableSourceOpenapiJson />
+
+</ComparisonTab>
+
+<ComparisonTab label="Codegena">
+
+<CodeExampleNullableCodegenaTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="openapi-typescript">
+
+<CodeExampleNullableOpenapiTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Orval">
+
+<CodeExampleNullableOrvalTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Hey API">
+
+<CodeExampleNullableHeyApiTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Kubb">
+
+<CodeExampleNullableKubbTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="OpenAPI Generator">
+
+<CodeExampleNullableOpenapiGeneratorTypescript />
+
+</ComparisonTab>
+
+</ComparisonTabs>
+
+### True `readOnly` and `writeOnly` support
+
+The name [readOnly](https://spec.openapis.org/oas/v3.0.4.html#schema-read-only) is easy to misread. It looks like the
+`readonly` modifier of a TypeScript property: a value you can read, but not change. In OpenAPI it means something else.
+Together with [writeOnly](https://spec.openapis.org/oas/v3.0.4.html#schema-write-only), it is a way to decompose one
+model by the direction its data travels:
+
+- The server makes fields like `id` and `dateCreated`. They are `readOnly`: you get them back in responses, but you
+  never send them.
+- You send fields like `password`, but the server never sends them back. They are `writeOnly`.
+
+So one `User` schema can describe both the request and the response, without a chain of models like `UserBase`,
+`NewUser` and `User` that inherit from each other. A good generator does this split for you: the request type
+has no `readOnly` fields, and the response type has no `writeOnly` fields.
+
+Codegena keeps one `User` interface and adds a projection with `Omit` for each direction: the request uses
+`UserWritable`, which has no `id` and `dateCreated`, and the response uses `UserReadable`, which has no `password`.
+Each marked field also gets a note in its TSDoc.
+
+- <ComparisonStatus status="supported" /> Codegena, Hey API and Kubb leave `id` and `dateCreated` out of the request, and `password` out of
+  the response.
+- <ComparisonStatus status="incompletely" /> Orval and OpenAPI Generator leave `id` and `dateCreated` out of the request, but keep `password` in
+  the response. Orval does it with its own helper, `NonReadonly`.
+- <ComparisonStatus status="incompletely" /> The openapi-typescript tool, with the option `--read-write-markers` used here, marks the fields and adds
+  `Writable` and `Readable` helpers. But the request and the response both use the same `User`, so you apply the
+  helpers yourself.
+
+<ComparisonTabs ariaLabel="True readOnly and writeOnly support">
+
+<ComparisonTab label="Source OpenAPI">
+
+<CodeExampleReadOnlyAndWriteOnlySourceOpenapiJson />
+
+</ComparisonTab>
+
+<ComparisonTab label="Codegena">
+
+<CodeExampleReadOnlyAndWriteOnlyCodegenaTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="openapi-typescript">
+
+<CodeExampleReadOnlyAndWriteOnlyOpenapiTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Orval">
+
+<CodeExampleReadOnlyAndWriteOnlyOrvalTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Hey API">
+
+<CodeExampleReadOnlyAndWriteOnlyHeyApiTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Kubb">
+
+<CodeExampleReadOnlyAndWriteOnlyKubbTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="OpenAPI Generator">
+
+<CodeExampleReadOnlyAndWriteOnlyOpenapiGeneratorTypescript />
+
+</ComparisonTab>
+
+</ComparisonTabs>
+
+### `discriminator`
+
+A [discriminator](https://spec.openapis.org/oas/v3.1.2.html#discriminator-object) names the property that tells the
+variants apart. Here it is `petType`: check it for `cat`, and TypeScript should know that `indoor` is there.
+
+Codegena adds the value from the mapping to each branch of the `Pet` union, so `Cat` and `Dog` stay reusable as they
+are. If a branch already declares its own value, such as `"petType": { "const": "cat" }`, Codegena keeps it and adds
+nothing.
+
+- <ComparisonStatus status="supported" /> Codegena, Hey API, Kubb and OpenAPI Generator add it in the `Pet` union.
+- <ComparisonStatus status="supported" /> Tools openapi-typescript and Orval put the exact value into `Cat` and `Dog`.
+
+<ComparisonTabs ariaLabel="discriminator">
+
+<ComparisonTab label="Source OpenAPI">
+
+<CodeExampleDiscriminatorSourceOpenapiJson />
+
+</ComparisonTab>
+
+<ComparisonTab label="Codegena">
+
+<CodeExampleDiscriminatorCodegenaTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="openapi-typescript">
+
+<CodeExampleDiscriminatorOpenapiTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Orval">
+
+<CodeExampleDiscriminatorOrvalTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Hey API">
+
+<CodeExampleDiscriminatorHeyApiTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Kubb">
+
+<CodeExampleDiscriminatorKubbTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="OpenAPI Generator">
+
+<CodeExampleDiscriminatorOpenapiGeneratorTypescript />
+
+</ComparisonTab>
+
+</ComparisonTabs>
+
+### Webhooks
+
+With [webhooks](https://spec.openapis.org/oas/v3.1.2.html#oas-webhooks), the roles are swapped: the API calls you.
+Here it sends an `Adoption` when a pet finds a home, and expects a `Receipt` back.
+
+Codegena [doesn't support this yet](/core-features/overview#not-implemented-yet). It skips the webhook together with
+the types that only the webhook uses.
+
+- <ComparisonStatus status="notSupported" /> Codegena generates nothing for the webhook.
+- <ComparisonStatus status="supported" /> The openapi-typescript tool describes both the incoming data and the answer.
+- <ComparisonStatus status="incompletely" /> Hey API describes the incoming data, but not the answer.
+- <ComparisonStatus status="incompletely" /> OpenAPI Generator describes both, but as a method that sends the webhook instead of receiving it.
+- <ComparisonStatus status="notSupported" /> Orval and Kubb generate `Adoption` and `Receipt`, but don't connect them to the webhook.
+
+<ComparisonTabs ariaLabel="Webhooks">
+
+<ComparisonTab label="Source OpenAPI">
+
+<CodeExampleWebhooksSourceOpenapiJson />
+
+</ComparisonTab>
+
+<ComparisonTab label="Codegena">
+
+<CodeExampleWebhooksCodegenaTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="openapi-typescript">
+
+<CodeExampleWebhooksOpenapiTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Orval">
+
+<CodeExampleWebhooksOrvalTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Hey API">
+
+<CodeExampleWebhooksHeyApiTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Kubb">
+
+<CodeExampleWebhooksKubbTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="OpenAPI Generator">
+
+<CodeExampleWebhooksOpenapiGeneratorTypescript />
+
+</ComparisonTab>
+
+</ComparisonTabs>
+
+### Callbacks
+
+A [callback](https://spec.openapis.org/oas/v3.1.2.html#callback-object) is a webhook that you order yourself: pass a
+`callbackUrl` to `subscribe`, and the API will call it later with an `Adoption`.
+
+Nobody handles this one. Codegena [doesn't support it yet](/core-features/overview#not-implemented-yet) either.
+
+- <ComparisonStatus status="notSupported" /> Codegena skips the callback together with its `Adoption` type.
+- <ComparisonStatus status="notSupported" /> All the other tools generate `Adoption`, but don't connect it to the callback.
+
+<ComparisonTabs ariaLabel="Callbacks">
+
+<ComparisonTab label="Source OpenAPI">
+
+<CodeExampleCallbacksSourceOpenapiJson />
+
+</ComparisonTab>
+
+<ComparisonTab label="Codegena">
+
+<CodeExampleCallbacksCodegenaTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="openapi-typescript">
+
+<CodeExampleCallbacksOpenapiTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Orval">
+
+<CodeExampleCallbacksOrvalTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Hey API">
+
+<CodeExampleCallbacksHeyApiTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Kubb">
+
+<CodeExampleCallbacksKubbTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="OpenAPI Generator">
+
+<CodeExampleCallbacksOpenapiGeneratorTypescript />
+
+</ComparisonTab>
+
+</ComparisonTabs>
+
+### File structure
+
+A real API brings dozens of types, and you need to find your way around them. Here, every tool got the whole
+[1Password Connect spec](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-example-specs/specifications/oas3-onepassword-connect.json):
+15 operations under six [tags](https://spec.openapis.org/oas/v3.1.2.html#operation-tags). Where a tool has options to
+split the output into files, they are on.
+
+Codegena [follows the API](/core-features/openapi/output-layout) by default. Each tag gets a folder, and so does each
+operation inside it, unless the tag has only one. A type used by one operation sits next to it, and a shared one goes
+to the nearest `_common`.
+
+- <ComparisonStatus status="supported" /> Orval makes a folder for each tag with a file for each operation, and sorts the models by tag too. This takes
+  `mode: 'tags-operations'`, `splitByTags: true` and a client that supports this mode, such as `fetch`.
+- <ComparisonStatus status="incompletely" /> Kubb also makes a folder for each tag with a file for each operation, but keeps all the models in one folder. This
+  takes `operations: 'export'` and `group: { type: 'tag' }`.
+- <ComparisonStatus status="incompletely" /> OpenAPI Generator writes one file for each tag and keeps all the models in one folder.
+- <ComparisonStatus status="incompletely" /> Hey API puts all the types into `types.gen.ts` and all the calls into `sdk.gen.ts`. To split them, you have to write
+  your own `getFilePath` function.
+- <ComparisonStatus status="notSupported" /> The openapi-typescript tool always writes one file.
+
+<ComparisonTabs ariaLabel="File structure">
+
+<ComparisonTab label="Codegena">
+
+<CodeExampleFileStructureCodegenaText />
+
+</ComparisonTab>
+
+<ComparisonTab label="openapi-typescript">
+
+<CodeExampleFileStructureOpenapiTypescriptText />
+
+</ComparisonTab>
+
+<ComparisonTab label="Orval">
+
+<CodeExampleFileStructureOrvalText />
+
+</ComparisonTab>
+
+<ComparisonTab label="Hey API">
+
+<CodeExampleFileStructureHeyApiText />
+
+</ComparisonTab>
+
+<ComparisonTab label="Kubb">
+
+<CodeExampleFileStructureKubbText />
+
+</ComparisonTab>
+
+<ComparisonTab label="OpenAPI Generator">
+
+<CodeExampleFileStructureOpenapiGeneratorText />
+
+</ComparisonTab>
+
+</ComparisonTabs>
+
+## API features in detail
+
+Each example calls the tool from code instead of the command line. The results are what it really printed.
+Sections without an example rely on the API docs and types of each tool.
+
+### JSON and JSONC syntax error details
+
+How each tool reports a missing comma in JSON and in JSONC, which is JSON with comments.
+
+Codegena [shows the file, line, column and the code around it](/core-features/architecture/source-aware-parsing) in
+both cases. It points at the first token after the missing comma, but the message doesn't name the comma itself.
+
+- <ComparisonStatus status="incompletely" /> Tools openapi-typescript, Orval and Kubb show the place and the code in plain JSON. In JSONC they
+  stumble over the comment and never get to the comma.
+- <ComparisonStatus status="incompletely" /> Hey API does the same in plain JSON. For JSONC it only says that the file is not valid.
+- <ComparisonStatus status="incompletely" /> OpenAPI Generator gives the line and column without the code, and doesn't accept the comment.
+- <ComparisonStatus status="notSupported" /> The json-schema-to-typescript tool names the file, but not the place.
+- <ComparisonStatus status="notSupported" /> The quicktype tool fails with an internal error that says nothing about the syntax.
+
+Tools that read only OpenAPI get the same schema inside an OpenAPI document, so their line numbers are different.
+
+<ComparisonTabs
+  ariaLabel="JSON and JSONC syntax error details"
+>
+
+<ComparisonTab label="Source schema">
+
+<CodeExampleJsonAndJsoncSyntaxErrorDetailsSourceSchemaJsonc />
+
+</ComparisonTab>
+
+<ComparisonTab label="Codegena">
+
+JSON, without the comment:
+
+<CodeExampleJsonAndJsoncSyntaxErrorDetailsCodegenaText />
+
+JSONC, with the comment:
+
+<CodeExampleJsonAndJsoncSyntaxErrorDetailsCodegenaText2 />
+
+</ComparisonTab>
+
+<ComparisonTab label="openapi-typescript">
+
+JSON, without the comment:
+
+<CodeExampleJsonAndJsoncSyntaxErrorDetailsOpenapiTypescriptText />
+
+JSONC, with the comment:
+
+<CodeExampleJsonAndJsoncSyntaxErrorDetailsOpenapiTypescriptText2 />
+
+</ComparisonTab>
+
+<ComparisonTab label="Orval">
+
+Orval prints the error, but the call itself doesn't fail.
+
+JSON, without the comment:
+
+<CodeExampleJsonAndJsoncSyntaxErrorDetailsOrvalText />
+
+JSONC, with the comment:
+
+<CodeExampleJsonAndJsoncSyntaxErrorDetailsOrvalText2 />
+
+</ComparisonTab>
+
+<ComparisonTab label="Hey API">
+
+JSON, without the comment:
+
+<CodeExampleJsonAndJsoncSyntaxErrorDetailsHeyApiText />
+
+JSONC, with the comment:
+
+<CodeExampleJsonAndJsoncSyntaxErrorDetailsHeyApiText2 />
+
+</ComparisonTab>
+
+<ComparisonTab label="Kubb">
+
+JSON, without the comment:
+
+<CodeExampleJsonAndJsoncSyntaxErrorDetailsKubbText />
+
+JSONC, with the comment:
+
+<CodeExampleJsonAndJsoncSyntaxErrorDetailsKubbText2 />
+
+</ComparisonTab>
+
+<ComparisonTab label="OpenAPI Generator">
+
+Run from the command line. The stack traces and repeated messages are cut.
+
+JSON, without the comment:
+
+<CodeExampleJsonAndJsoncSyntaxErrorDetailsOpenapiGeneratorText />
+
+JSONC, with the comment:
+
+<CodeExampleJsonAndJsoncSyntaxErrorDetailsOpenapiGeneratorText2 />
+
+</ComparisonTab>
+
+<ComparisonTab
+  label="json-schema-to-typescript"
+>
+
+JSON, without the comment:
+
+<CodeExampleJsonAndJsoncSyntaxErrorDetailsJsonSchemaToTypescriptText />
+
+JSONC, with the comment:
+
+<CodeExampleJsonAndJsoncSyntaxErrorDetailsJsonSchemaToTypescriptText2 />
+
+</ComparisonTab>
+
+<ComparisonTab label="quicktype">
+
+JSON, without the comment:
+
+<CodeExampleJsonAndJsoncSyntaxErrorDetailsQuicktypeText />
+
+JSONC, with the comment:
+
+<CodeExampleJsonAndJsoncSyntaxErrorDetailsQuicktypeText2 />
+
+</ComparisonTab>
+
+</ComparisonTabs>
+
+### Source-aware result for JSON
+
+A source-aware result remembers where it came from. The API returns an object with metadata, not just text, and the
+metadata says which place in the source JSON each type was made from. With that, an editor can jump from a type to its
+schema, and a linter can point at the exact line.
+
+Codegena [keeps this place](/core-features/architecture/source-aware-parsing) for every declaration: the file, the path
+inside the JSON, and the exact offset and length of the text.
+
+- <ComparisonStatus status="incompletely" /> Kubb returns a JSON pointer for each type, such as `#/components/schemas/UserRole`, but no position
+  in the text.
+- <ComparisonStatus status="incompletely" /> Hey API returns a JSON pointer too, with no position in the text.
+- <ComparisonStatus status="notSupported" /> The openapi-typescript tool returns TypeScript nodes that know nothing about the source.
+- <ComparisonStatus status="notSupported" /> Orval only writes files, and OpenAPI Generator returns only a list of them.
+- <ComparisonStatus status="notSupported" /> The json-schema-to-typescript tool returns a string, and quicktype returns lines of text.
+
+<ComparisonTabs
+  ariaLabel="Source-aware result for JSON"
+>
+
+<ComparisonTab label="Source schema">
+
+<CodeExampleSourceAwareResultForJsonSourceSchemaJson />
+
+</ComparisonTab>
+
+<ComparisonTab label="Codegena">
+
+<CodeExampleSourceAwareResultForJsonCodegenaTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="openapi-typescript">
+
+<CodeExampleSourceAwareResultForJsonOpenapiTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Orval">
+
+<CodeExampleSourceAwareResultForJsonOrvalTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Hey API">
+
+<CodeExampleSourceAwareResultForJsonHeyApiTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Kubb">
+
+<CodeExampleSourceAwareResultForJsonKubbTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="OpenAPI Generator">
+
+<CodeExampleSourceAwareResultForJsonOpenapiGeneratorJava />
+
+</ComparisonTab>
+
+<ComparisonTab
+  label="json-schema-to-typescript"
+>
+
+<CodeExampleSourceAwareResultForJsonJsonSchemaToTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="quicktype">
+
+<CodeExampleSourceAwareResultForJsonQuicktypeTypescript />
+
+</ComparisonTab>
+
+</ComparisonTabs>
+
+### Source-aware result for YAML
+
+Many OpenAPI specifications are written in YAML. A source-aware result says which place in the YAML file each type
+was made from, so an editor can open it.
+
+Codegena reads YAML directly and [keeps the place](/core-features/architecture/source-aware-parsing) in the YAML file
+for every declaration, just like for JSON: the path inside the document, and the exact offset and length of the text.
+
+- <ComparisonStatus status="supported" /> Codegena points each type at its exact place in the YAML text.
+- <ComparisonStatus status="incompletely" /> Kubb returns a JSON pointer for each type, but no position in the text.
+- <ComparisonStatus status="incompletely" /> Hey API returns a JSON pointer too, with no position in the text.
+- <ComparisonStatus status="notSupported" /> Tools openapi-typescript, Orval, OpenAPI Generator, json-schema-to-typescript and quicktype read YAML, but their results
+  say nothing about the source.
+
+Kubb and Hey API get the same schema inside an OpenAPI document, so their positions and pointers are different.
+
+<ComparisonTabs
+  ariaLabel="Source-aware result for YAML"
+>
+
+<ComparisonTab label="Source schema">
+
+<CodeExampleSourceAwareResultForYamlSourceSchemaYaml />
+
+</ComparisonTab>
+
+<ComparisonTab label="Codegena">
+
+<CodeExampleSourceAwareResultForYamlCodegenaTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Hey API">
+
+<CodeExampleSourceAwareResultForYamlHeyApiTypescript />
+
+</ComparisonTab>
+
+<ComparisonTab label="Kubb">
+
+<CodeExampleSourceAwareResultForYamlKubbTypescript />
+
+</ComparisonTab>
+
+</ComparisonTabs>
+
+### External schemas and specifications
+
+Whether a tool can follow a `$ref` to another file or URL, such as `./schemas/pets.json#/$defs/Pet`.
+
+Codegena leaves this to a custom function, `externalSchemaResolver`, which finds the schema and returns it already
+parsed. A `$ref` to a whole file, with no `#/` part, is still an error.
+
+- <ComparisonStatus status="supported" /> Tools openapi-typescript, Hey API, Kubb, OpenAPI Generator,
+  json-schema-to-typescript and quicktype follow files and URLs on their own.
+- <ComparisonStatus status="supported" /> Orval does it too, once the files are listed in `externalRefs.allow`.
+
+### External `$ref` in the CLI by default
+
+Whether the same `$ref`s work from the command line, with no extra settings.
+
+Codegena can't do this yet: the CLI writes `unknown` in place of the external type. It is
+[on the roadmap](/roadmap-and-status#external-refs).
+
+- <ComparisonStatus status="supported" /> Tools openapi-typescript, Hey API, Kubb, OpenAPI Generator,
+  json-schema-to-typescript and quicktype do it by default.
+- <ComparisonStatus status="notSupported" /> Orval stops with an error until the files are allowed in its config.
+
+### Result as an AST, not just text
+
+An AST is the code as a tree. It makes changes easier than text does: for example, adding `readonly` to every property.
+
+Codegena returns [a TypeScript AST for each file](/guide/typescript-library/learn-the-api#update-generation-results)
+and can print it after the changes.
+
+- <ComparisonStatus status="supported" /> The openapi-typescript tool [returns
+  TypeScript AST nodes](https://openapi-ts.dev/node), and Hey API [builds its code from them](https://heyapi.dev/docs/openapi/typescript/plugins/custom).
+- <ComparisonStatus status="incompletely" /> Kubb has [its own
+  AST](https://kubb.dev/docs/5.x/introduction/architecture), but the body of a type is already plain text there.
+- <ComparisonStatus status="notSupported" /> Orval, json-schema-to-typescript and quicktype put the code together as
+  text, and OpenAPI Generator fills in text templates.
+
+### One parsed schema for several languages
+
+Whether a tool can parse a schema once and use the result to generate code in several languages.
+
+Codegena parses a schema once into [nodes that know nothing about the target
+language](/core-features/architecture/transitive-nodes). Any number of
+[visitors](/core-features/architecture/language-visitors) can then render them. For now, TypeScript is the only
+language with a ready visitor.
+
+- <ComparisonStatus status="supported" /> Kubb works in a similar way: its plugins [share one neutral
+  AST](https://kubb.dev/docs/5.x/introduction/architecture). Its ready plugins are for TypeScript too.
+- <ComparisonStatus status="incompletely" /> The quicktype tool knows about 20 languages and accepts the same input for each, but
+  rebuilds its model every time.
+- <ComparisonStatus status="incompletely" /> OpenAPI Generator knows dozens of languages, but one run is for one
+  language and parses the document again.
+- <ComparisonStatus status="incompletely" /> Hey API has a separate generator for
+  [Python](https://heyapi.dev/docs/openapi/python/get-started). They share code, but not the parsed result.
+- <ComparisonStatus status="notSupported" /> Tools openapi-typescript, Orval and json-schema-to-typescript are
+  made for TypeScript only.
+
+### Custom file paths
+
+Whether the paths and names of the generated files can be changed.
+
+Codegena passes each path through [a custom function](/guide/typescript-library/learn-the-api#update-generation-results),
+`transformFilePath`, and the imports follow.
+
+- <ComparisonStatus status="supported" /> Hey API takes [a function for file
+  names](https://heyapi.dev/docs/openapi/typescript/configuration/output), and Kubb has [resolvers for names and
+  paths](https://kubb.dev/docs/5.x/how-to/customize).
+- <ComparisonStatus status="incompletely" /> Orval lets you choose [the layout, naming style and
+  extension](https://orval.dev/docs/reference/configuration/output), but not the path of each file.
+- <ComparisonStatus status="incompletely" /> OpenAPI Generator lets you name files made from [your own
+  templates](https://openapi-generator.tech/docs/customization). The rest needs a generator written in Java.
+- <ComparisonStatus status="notSupported" /> Tools openapi-typescript, json-schema-to-typescript and quicktype give you
+  all the TypeScript code in one piece, so there are no paths to change.
+
+### Plugins that work with the result
+
+Whether plugins can read and change the generated types and files.
+
+Codegena hands the finished TypeScript files [to every plugin](/guide/extend-and-contributing/create-own-plugin).
+
+- <ComparisonStatus status="supported" /> [Hey API](https://heyapi.dev/docs/openapi/typescript/plugins/custom) and
+  [Kubb](https://kubb.dev/docs/5.x/tutorials/creating-plugins) plugins can go through the generated code too.
+- <ComparisonStatus status="incompletely" /> The openapi-typescript tool has no plugins, but its
+  [hooks](https://openapi-ts.dev/node) can change each type on the way.
+- <ComparisonStatus status="incompletely" /> Orval can change operations before generation and run [a
+  hook](https://orval.dev/docs/reference/configuration/hooks) after the files are written.
+- <ComparisonStatus status="incompletely" /> OpenAPI Generator and quicktype let you extend [a generator in
+  Java](https://openapi-generator.tech/docs/new-generator) or [a
+  renderer](https://github.com/glideapps/quicktype/blob/master/doc/CustomRenderer.md), not plug into the result.
+- <ComparisonStatus status="notSupported" /> The json-schema-to-typescript tool has no plugins.
+
+### Plugins that add files
+
+Whether plugins can add files of their own, such as validators, mocks or API clients.
+
+For example, Codegena's [AJV validators plugin](/guide/plugins/ajv-validators) adds files with type guards for your
+models.
+
+- <ComparisonStatus status="supported" /> [Hey API](https://heyapi.dev/docs/openapi/typescript/plugins/custom) and
+  [Kubb](https://kubb.dev/docs/5.x/tutorials/creating-plugins) plugins can add any files.
+- <ComparisonStatus status="supported" /> Orval adds them through [a custom
+  client](https://orval.dev/docs/guides/custom-client), and OpenAPI Generator through [your own
+  templates](https://openapi-generator.tech/docs/customization).
+- <ComparisonStatus status="incompletely" /> The quicktype tool can do it only inside [a custom
+  renderer](https://github.com/glideapps/quicktype/blob/master/doc/CustomRenderer.md).
+- <ComparisonStatus status="notSupported" /> Tools openapi-typescript and json-schema-to-typescript can't add files.
+
+### Dependency graph
+
+Whether a tool returns a graph that shows which files and types use each other.
+
+Codegena builds [a graph of files, declarations and links between them](/core-features/graph/graph-payload), and every
+declaration points to its schema.
+
+- <ComparisonStatus status="incompletely" /> Hey API returns a graph of references in the source document, but not in
+  the generated code.
+- <ComparisonStatus status="incompletely" /> Kubb returns files with their imports and has helpers that find cycles
+  between schemas, but no ready graph.
+- <ComparisonStatus status="notSupported" /> Tools openapi-typescript, Orval, OpenAPI Generator and json-schema-to-typescript
+  don't have one. The quicktype tool builds a graph of types inside, but doesn't return it.
+
+### Search out of the box
+
+Whether a tool can search the generated types and files.
+
+Codegena has [its own search engine](/core-features/graph/search) for files, declarations, warnings and lines of the
+source. It works [from code](/guide/typescript-library/learn-the-api#search-api) and in the Playground.
+
+- <ComparisonStatus status="notSupported" /> None of the other tools has a search API for the generated code.
+
+### Runs in the browser
+
+Whether a tool can run on a web page, without a server.
+
+Codegena [does](/core-features/architecture/browser-and-node-runtime): this is how the Playground works, and the
+specification never leaves the browser.
+
+We tried to build the other JavaScript tools with Vite, without any polyfills, and run them in Chrome.
+
+- <ComparisonStatus status="supported" /> The quicktype tool just works. Its [web app](https://app.quicktype.io) is built on it.
+- <ComparisonStatus status="incompletely" /> The json-schema-to-typescript tool has [a browser
+  demo](https://borischerny.com/json-schema-to-typescript-browser/), but needs polyfills for Node.js modules.
+- <ComparisonStatus status="notSupported" /> Tools openapi-typescript, Orval, Hey API and Kubb expect Node.js, and OpenAPI
+  Generator needs Java.
+
+## Conclusion
+
+As you can see, Codegena gives you much more complete functionality, and its code is more elegant and predictable.
+
+It is still [slower than the others](#why-is-codegena-slower-than-others), but we are
+[working on it](/roadmap-and-status). And everyone we interviewed said that these few seconds don't matter much when
+they generate code.

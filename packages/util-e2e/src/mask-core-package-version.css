@@ -1,0 +1,8 @@
+/* Keep release numbers out of screenshot comparisons without hiding their labels. */
+[data-core-package-version] {
+  display: none;
+}
+
+:has(> [data-core-package-version])::after {
+  content: '…';
+}

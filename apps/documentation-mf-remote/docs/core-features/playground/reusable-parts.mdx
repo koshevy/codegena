@@ -1,0 +1,38 @@
+---
+title: Reusable parts
+slug: /core-features/playground/reusable-parts
+---
+
+The Playground is assembled from features that can be used on their own. Each feature has its own
+entrypoint, so importing one does not pull in the rest.
+
+| Entrypoint | Provides |
+| --- | --- |
+| `@codegena/playground-ui/playground` | The complete `Playground` |
+| `@codegena/playground-ui/generated-files-list` | The tree of generated files and declarations |
+| `@codegena/playground-ui/generated-file-details` | Virtualized cards with generated code and warnings |
+| `@codegena/playground-ui/json-editor` | The themed Monaco editor for the specification |
+| `@codegena/playground-ui/search` | Search wired to the graph |
+| `@codegena/playground-ui/navigation` | Navigation state and `FileReferenceResolutionContext` |
+| `@codegena/playground-ui/appearance` | `PlaygroundAppearanceProvider` for shared theme mode |
+| `@codegena/playground-ui/preferences` | The preferences button and storage |
+| `@codegena/playground-ui/download-files` | ZIP and single-file downloads |
+| `@codegena/playground-ui/clipboard` | Copy with a notification |
+| `@codegena/playground-ui/converting-placeholder` | The loading view shown during conversion |
+| `@codegena/playground-ui/misc-ui` | Warning presentation and copy menu |
+| `@codegena/playground-ui/graph-utils` | Helpers for file IDs and source locations |
+
+The graph view and search UI come from separate packages, [`@codegena/graph-ui` and
+`@codegena/graph-search-ui`](/core-features/graph/graph-ui).
+
+## Resolving imports in generated code
+
+Generated code contains imports. To make them clickable, the Playground resolves each import to a generated
+file. Configure the rules with `FileReferenceResolutionContext`: start from `defaultFileReferenceResolution` and
+override `extensions`, `extensionAliases` or `directoryEntryName`.
+
+## Related
+
+- [Embedding](/core-features/playground/embedding)
+- [Exploration tools](/core-features/playground/exploration-tools)
+- [Graph UI](/core-features/graph/graph-ui)

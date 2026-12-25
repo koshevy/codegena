@@ -1,0 +1,85 @@
+{
+  "openapi": "3.1.0",
+  "info": { "title": "Items", "version": "1" },
+  "paths": {
+    "/items": {
+      "post": {
+        "operationId": "saveItem",
+        "parameters": [
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "writeOnly": true } },
+          { "name": "serverId", "in": "query", "schema": { "type": "string", "readOnly": true } },
+          { "name": "inactive", "in": "query", "schema": { "type": "string", "readOnly": false } }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["id", "secret"],
+                "properties": {
+                  "id": { "type": "string", "readOnly": true },
+                  "secret": { "type": "string", "writeOnly": true },
+                  "shared": { "$ref": "#/components/schemas/Shared", "writeOnly": true }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Saved",
+            "headers": {
+              "X-Visible": { "schema": { "type": "string", "readOnly": true } },
+              "X-Hidden": { "schema": { "type": "string", "writeOnly": true } },
+              "X-Cached": { "$ref": "#/components/headers/Cached" },
+              "X-Internal": { "$ref": "#/components/headers/Internal" }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["id", "secret"],
+                  "properties": {
+                    "id": { "type": "string", "readOnly": true },
+                    "secret": { "type": "string", "writeOnly": true },
+                    "shared": { "$ref": "#/components/schemas/Shared" }
+                  }
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created",
+            "headers": {
+              "X-Private": { "schema": { "type": "string", "writeOnly": true } }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "headers": {
+      "Cached": { "schema": { "type": "string", "readOnly": true } },
+      "Internal": { "schema": { "type": "string", "writeOnly": true } }
+    },
+    "schemas": {
+      "Shared": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "readOnly": true, "description": "Stable item ID." },
+          "secret": { "type": "string", "writeOnly": true },
+          "inheritedId": {
+            "readOnly": true,
+            "allOf": [{ "type": "string", "description": "Inherited ID." }]
+          },
+          "trace": {
+            "description": "Trace identifier.",
+            "allOf": [{ "$ref": "#/components/schemas/TraceId" }]
+          }
+        }
+      },
+      "TraceId": { "type": "string", "readOnly": true }
+    }
+  }
+}

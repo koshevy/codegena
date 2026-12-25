@@ -1,0 +1,74 @@
+---
+title: Unions
+slug: /core-features/json-schema/unions
+---
+
+import { DocsAlert, DocsInlineCode } from '@codegena/ui-unified/docs';
+
+import CodeExampleSeveralTypesInTypeJson from './code-examples/unions-several-types-in-type-json.md';
+import CodeExampleSeveralTypesInTypeTypescript from './code-examples/unions-several-types-in-type-typescript.md';
+import CodeExampleAnyofJson from './code-examples/unions-anyof-json.md';
+import CodeExampleAnyofTypescript from './code-examples/unions-anyof-typescript.md';
+import CodeExampleOneofJson from './code-examples/unions-oneof-json.md';
+import CodeExampleOneofTypescript from './code-examples/unions-oneof-typescript.md';
+import CodeExampleOneofTypescript2 from './code-examples/unions-oneof-typescript-2.md';
+import { SchemaOutputTabs } from '../../../src/schema-output-tabs';
+
+JSON Schema has three ways to say "one of several types": an array in [type](https://json-schema.org/understanding-json-schema/reference/type), [anyOf](https://json-schema.org/understanding-json-schema/reference/combining#anyOf) and [oneOf](https://json-schema.org/understanding-json-schema/reference/combining#oneOf).
+All three become TypeScript unions, but `oneOf` needs more care.
+
+## Several types in `type`
+
+<SchemaOutputTabs>
+  <CodeExampleSeveralTypesInTypeJson />
+  <CodeExampleSeveralTypesInTypeTypescript />
+</SchemaOutputTabs>
+
+## `anyOf`
+
+The `anyOf` keyword allows a value that matches one or more branches. That is exactly a TypeScript union, so the
+branches are kept as they are. Identical branches appear once.
+
+<SchemaOutputTabs>
+  <CodeExampleAnyofJson />
+  <CodeExampleAnyofTypescript />
+</SchemaOutputTabs>
+
+## `oneOf`
+
+The `oneOf` keyword requires exactly one branch to match. A plain TypeScript union would also accept an object with
+both `radius` and `side`. Codegena makes inline branches exclude each other:
+
+<SchemaOutputTabs>
+  <CodeExampleOneofJson />
+  <CodeExampleOneofTypescript />
+</SchemaOutputTabs>
+
+Branches that are named references, such as `oneOf: [{ $ref: Circle }, { $ref: Square }]`, stay readable by
+default: `Circle | Square`.
+
+<DocsAlert severity="info">
+  This trade-off is configurable with <DocsInlineCode>oneOfMode</DocsInlineCode>.
+  The default, <DocsInlineCode>sameAsAnyOfForRefs</DocsInlineCode>, opposes inline branches and keeps references named.
+  The <DocsInlineCode>sameAsAnyOf</DocsInlineCode> mode emits a plain union everywhere.
+  The <DocsInlineCode>completeOpposition</DocsInlineCode> mode also resolves references and makes them exclude each other;
+  circular references stay named, with a warning.
+</DocsAlert>
+
+With `completeOpposition`, the referenced version becomes:
+
+<CodeExampleOneofTypescript2 />
+
+## Shared parts
+
+Properties written next to `oneOf` or `anyOf` apply to every compatible branch, including branches reached
+through references. See [Intersections](/core-features/json-schema/intersections).
+
+## Related
+
+- [Fidelity options](/core-features/output/fidelity-options)
+- [Intersections](/core-features/json-schema/intersections)
+- [References and recursion](/core-features/json-schema/references-and-recursion)
+- [Conditionals](/core-features/json-schema/conditionals)
+- [Type-specific keywords](https://json-schema.org/understanding-json-schema/reference/type)
+- [Boolean JSON Schema combination](https://json-schema.org/understanding-json-schema/reference/combining)

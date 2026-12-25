@@ -1,0 +1,99 @@
+{
+  "name": "documentation-mf-remote",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/documentation-mf-remote/src",
+  "projectType": "application",
+  "tags": ["mf:remote"],
+  "targets": {
+    "serve": {
+      "dependsOn": ["@codegena/source:apply-dependency-patches"],
+      "executor": "nx:run-commands",
+      "continuous": true,
+      "options": {
+        "command": "docusaurus start --port 8103 --host 127.0.0.1 --no-open",
+        "cwd": "apps/documentation-mf-remote",
+        "env": {
+          "DOCUSAURUS_NO_PERSISTENT_CACHE": "1"
+        }
+      },
+      "configurations": {
+        "e2e": {
+          "command": "docusaurus start --port 8113 --host 127.0.0.1 --no-open"
+        }
+      }
+    },
+    "build": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["@codegena/source:apply-dependency-patches"],
+      "defaultConfiguration": "hosted",
+      "parallelism": false,
+      "outputs": ["{options.outputPath}"],
+      "inputs": ["default", "^default"],
+      "options": {
+        "cwd": "apps/documentation-mf-remote",
+        "command": "docusaurus build --out-dir ../../{args.outputPath}"
+      },
+      "configurations": {
+        "hosted": {
+          "outputPath": "dist/apps/documentation-mf-remote/hosted",
+          "env": {
+            "CODEGENA_HOSTED_DOCS": "true",
+            "DOCUSAURUS_GENERATED_FILES_DIR_NAME": ".docusaurus/hosted"
+          }
+        },
+        "standalone": {
+          "outputPath": "dist/apps/documentation-mf-remote/standalone",
+          "env": {
+            "CODEGENA_HOSTED_DOCS": "false",
+            "DOCUSAURUS_GENERATED_FILES_DIR_NAME": ".docusaurus/standalone"
+          }
+        }
+      }
+    },
+    "build-md": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["build"],
+      "defaultConfiguration": "hosted",
+      "outputs": ["{options.cwd}/assets/md"],
+      "options": {
+        "command": "agentic-ready-docs . assets/md \"**/index.html\" --site-path {args.sitePath} --base-path {args.sitePath}assets/md/"
+      },
+      "configurations": {
+        "hosted": {
+          "cwd": "dist/apps/documentation-mf-remote/hosted",
+          "sitePath": "/docs/"
+        },
+        "standalone": {
+          "cwd": "dist/apps/documentation-mf-remote/standalone",
+          "sitePath": "/"
+        }
+      }
+    },
+    "serve-static": {
+      "executor": "@nx/web:file-server",
+      "continuous": true,
+      "options": {
+        "buildTarget": "documentation-mf-remote:build-md:standalone",
+        "staticFilePath": "dist/apps/documentation-mf-remote/standalone",
+        "port": 8113,
+        "host": "127.0.0.1",
+        "watch": false,
+        "spa": false
+      }
+    },
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "eslint . && stylelint \"src/**/*.styles.tsx\"",
+        "cwd": "apps/documentation-mf-remote"
+      }
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "tsc --noEmit -p tsconfig.app.json",
+        "cwd": "apps/documentation-mf-remote"
+      }
+    }
+  }
+}

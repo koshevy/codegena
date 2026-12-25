@@ -1,0 +1,15 @@
+import type { BasicError } from './generated/_common/basic-error';
+import type { RequestReposUpdate } from './generated/repos/update/request-repos-update';
+import type { ResponseRateLimitGet } from './generated/rate-limit/response-rate-limit-get';
+import type { QueryParametersReposListForOrg } from './generated/repos/list-for-org/query-parameters-repos-list-for-org';
+import type { ResponseHeadersReposListForOrg } from './generated/repos/list-for-org/response-headers-repos-list-for-org';
+import { isResponseReposGetCommit } from './generated/_ajv-validators/repos/get-commit/is-response-repos-get-commit';
+import { isResponseRateLimitGet } from './generated/_ajv-validators/rate-limit/is-response-rate-limit-get';
+
+export const error: BasicError = { message: 404 };
+export const update: RequestReposUpdate = { private: 'true' };
+export const notFound: ResponseRateLimitGet<404> = { message: false };
+export const query: QueryParametersReposListForOrg = { direction: 'sideways' };
+export const headers: ResponseHeadersReposListForOrg = { Link: 1 };
+isResponseRateLimitGet({}, 500);
+isResponseReposGetCommit('diff', 200, 'text/plain');

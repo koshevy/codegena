@@ -1,0 +1,53 @@
+---
+title: Browser and Node runtime
+slug: /core-features/architecture/browser-and-node-runtime
+---
+
+import { DocsTabs } from '@codegena/ui-unified/docs';
+
+import CodeExampleWorkerExampleTypescript from './code-examples/browser-and-node-runtime-worker-example-typescript.md';
+import CodeExamplePageExampleTypescript from './code-examples/browser-and-node-runtime-page-example-typescript.md';
+
+The generator is not tied to a server. The same conversion API runs in Node.js and in the browser, which is
+how the Playground converts specifications locally, without uploading them anywhere.
+
+## One API, two inputs
+
+Both `jsonSchemaToTypescript` and `convertSourceToGraph` accept either loaded text with a source ID or a file path.
+
+- In Node.js 22+, a path is read with the built-in file system.
+- In the browser, fetch or import the text first and pass it with a stable `srcFileId`. That ID is used in
+  names and diagnostics. A custom synchronous file adapter can also be supplied.
+
+Shared code avoids Node-only modules: paths use `pathe`, formatting uses Prettier's standalone build, and
+logging has no terminal dependencies.
+
+## Conversion in a worker
+
+Converting a large specification takes time. The `@codegena/graph-core/conversion` module can run it in a
+Web Worker so the page stays responsive:
+
+<DocsTabs
+  ariaLabel="Worker conversion files"
+  items={[
+    {
+      label: 'worker.ts',
+      value: 'worker',
+      content: <CodeExampleWorkerExampleTypescript />,
+    },
+    {
+      label: 'page.ts',
+      value: 'page',
+      content: <CodeExamplePageExampleTypescript />,
+    },
+  ]}
+/>
+
+Only the input text crosses the worker boundary. The worker is terminated when the conversion finishes or
+the `signal` aborts, so leaving a specification cancels unfinished work.
+
+## Related
+
+- [Graph payload](/core-features/graph/graph-payload)
+- [Playground embedding](/core-features/playground/embedding)
+- [Personal data privacy](/quality/personal-data-privacy)

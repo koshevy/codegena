@@ -1,0 +1,24 @@
+import type {
+  RequestSavePet,
+  ResponseSavePet,
+} from './save-pet';
+
+declare function saveRequest(pet: RequestSavePet<'application/json'>): void;
+declare function saveResponse(pet: ResponseSavePet<200, 'application/json'>): void;
+declare function previewRequest(
+  pet: RequestSavePet<'application/vnd.pets.preview+json'>,
+): void;
+declare function previewResponse(pet: ResponseSavePet<201, 'application/json'>): void;
+declare function readOnlyRequest(
+  pet: RequestSavePet<'application/vnd.pets.read-only+json'>,
+): void;
+declare function writeOnlyResponse(
+  pet: ResponseSavePet<200, 'application/vnd.pets.write-only+json'>,
+): void;
+
+saveRequest({ id: 'pet-1', name: 'Miso', secret: 'token' });
+saveResponse({ id: 'pet-1', name: 'Miso', secret: 'token' });
+previewRequest({ id: 'pet-1', name: 'Miso', secret: 'token', preview: true });
+previewResponse({ id: 'pet-1', name: 'Miso', secret: 'token', preview: true });
+readOnlyRequest({ id: 'pet-1', name: 'Miso' });
+writeOnlyResponse({ name: 'Miso', secret: 'token' });

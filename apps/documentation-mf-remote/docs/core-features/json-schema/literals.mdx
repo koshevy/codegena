@@ -1,0 +1,71 @@
+---
+title: Literals (const and enum)
+sidebar_label: Literals
+slug: /core-features/json-schema/literals
+---
+
+import { DocsAlert } from '@codegena/ui-unified/docs';
+
+import CodeExampleObjectsAndArraysJson from './code-examples/literals-objects-and-arrays-json.md';
+import CodeExampleObjectsAndArraysTypescript from './code-examples/literals-objects-and-arrays-typescript.md';
+import CodeExampleScalarsJson from './code-examples/literals-scalars-json.md';
+import CodeExampleScalarsTypescript from './code-examples/literals-scalars-typescript.md';
+import CodeExampleLiteralsInCompositionsJson from './code-examples/literals-literals-in-compositions-json.md';
+import CodeExampleLiteralsInCompositionsTypescript from './code-examples/literals-literals-in-compositions-typescript.md';
+import { SchemaOutputTabs } from '../../../src/schema-output-tabs';
+
+The [const](https://json-schema.org/understanding-json-schema/reference/const#constant-values) and [enum](https://json-schema.org/understanding-json-schema/reference/enum#enumerated-values) keywords describe exact values. Codegena turns them into literal types,
+and not only for strings and numbers: any JSON value, including objects and arrays, keeps its exact shape.
+
+## Objects and arrays
+
+An object `const` becomes an object literal type. An `enum` of objects becomes a union of them, and an `enum`
+of arrays becomes a union of tuples.
+
+<SchemaOutputTabs>
+  <CodeExampleObjectsAndArraysJson />
+  <CodeExampleObjectsAndArraysTypescript />
+</SchemaOutputTabs>
+
+The duplicate `email` channel appears once. Values are compared by their contents, not by position in the
+document.
+
+## Scalars
+
+<SchemaOutputTabs>
+  <CodeExampleScalarsJson />
+  <CodeExampleScalarsTypescript />
+</SchemaOutputTabs>
+
+A literal wins over the declared [type: string](https://json-schema.org/understanding-json-schema/reference/type): `Status` is a union of three strings, not `string`. A schema with
+only `enum` needs no `type` at all, and its values may mix types.
+
+## Literals in compositions
+
+Together, `const` and `enum` form one set of allowed values. Composition keywords work on that set:
+
+- The [allOf](https://json-schema.org/understanding-json-schema/reference/combining#allOf) keyword keeps only the values every branch allows.
+- The [not](https://json-schema.org/understanding-json-schema/reference/combining#not) keyword removes values.
+- An empty set becomes `never`.
+
+<SchemaOutputTabs>
+  <CodeExampleLiteralsInCompositionsJson />
+  <CodeExampleLiteralsInCompositionsTypescript />
+</SchemaOutputTabs>
+
+<DocsAlert severity="info">
+  Runtime validation comes from plugins, such as [Codegena's plugin supporting AJV](/guide/plugins/ajv-validators).
+  Each plugin may apply different or extended validation logic, but all of them are wrapped in Codegena's types,
+  which describe the most common case.
+</DocsAlert>
+
+## Related
+
+- [Primitives](/core-features/json-schema/primitives)
+- [Objects](/core-features/json-schema/objects) and [Arrays and tuples](/core-features/json-schema/arrays-and-tuples)
+- [Intersections](/core-features/json-schema/intersections) and [Negation](/core-features/json-schema/negation)
+- [Type inference](/core-features/json-schema/type-inference)
+- [Constant values](https://json-schema.org/understanding-json-schema/reference/const)
+- [Enumerated values](https://json-schema.org/understanding-json-schema/reference/enum)
+- [Type-specific keywords](https://json-schema.org/understanding-json-schema/reference/type)
+- [Boolean JSON Schema combination](https://json-schema.org/understanding-json-schema/reference/combining)

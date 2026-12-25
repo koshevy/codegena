@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://codegena.dev/sitemap.xml
+
+# AI assistants can read https://codegena.dev/docs/llms.txt for CLI examples and guides.

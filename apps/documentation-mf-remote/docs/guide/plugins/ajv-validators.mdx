@@ -1,0 +1,121 @@
+---
+title: AJV precompiled validators plugin
+sidebar_label: AJV validators plugin
+description: Type guards that validate values at runtime against JSON Schema.
+---
+
+import { DocsAlert, DocsTabs } from '@codegena/ui-unified/docs';
+
+import CodeExampleCliCommandBash from './code-examples/ajv-validators-cli-command-bash.md';
+import CodeExampleCodeExampleTypescript from './code-examples/ajv-validators-code-example-typescript.md';
+import CodeExampleCheckRequestsBeforeSendingTypescript from './code-examples/ajv-validators-check-requests-before-sending-typescript.md';
+import CodeExampleAddressAnyContentTypeTypescript from './code-examples/ajv-validators-address-any-content-type-typescript.md';
+import CodeExampleGuardResponsesTypescript from './code-examples/ajv-validators-guard-responses-typescript.md';
+import CodeExampleAddressAnyStatusTypescript from './code-examples/ajv-validators-address-any-status-typescript.md';
+import CodeExampleAddressAnyResponseContentTypeTypescript from './code-examples/ajv-validators-address-any-response-content-type-typescript.md';
+import CodeExampleValidateAnyReusableModelTypescript from './code-examples/ajv-validators-validate-any-reusable-model-typescript.md';
+import CodeExampleTypescriptForbidsUnsupportedContentTypesAndCodesTypescript from './code-examples/ajv-validators-typescript-forbids-unsupported-content-types-and-codes-typescript.md';
+import CodeExampleValidationErrorsTypescript from './code-examples/ajv-validators-validation-errors-typescript.md';
+
+Once the schemas are extracted from a specification, it seems natural to use them for validation. In reality, it is
+not that simple. The most popular and full-featured JSON Schema validator is [AJV](https://ajv.js.org/), and it can't
+be used as is under a strict [CSP](https://developer.mozilla.org/ru/docs/Web/HTTP/Guides/CSP)
+because [AJV needs `'unsafe-eval'`](https://ajv.js.org/security.html#content-security-policy). A production-ready application
+always has such a policy, so the only way is to use [precompiled AJV validators](https://ajv.js.org/standalone.html).
+
+The Codegena AJV plugin for the TypeScript generator extracts requests, responses, parameters and reusable models,
+precompiles AJV validators for them and adds advanced types.
+
+<DocsAlert severity="warning">
+  AJV doesn't cover all of JSON Schema validation. For example, it
+  [doesn't support circular references](https://ajv.js.org/security.html#circular-references-in-javascript-objects),
+  which are an important part of [Codegena's functionality](/core-features/json-schema/references-and-recursion). The
+  problem with [Zod](/guide/plugins/zod) is even deeper. Test how your schemas check data, and don't rely on the
+  validators completely in really complex cases.
+</DocsAlert>
+
+## Generate code
+
+Run the plugin from the [CLI](/guide/cli#plugins) or from code with the [TypeScript library](/guide/typescript-library/learn-the-api).
+
+<DocsTabs
+  ariaLabel="Use the AJV validators plugin"
+  items={[
+    {
+      label: 'CLI',
+      value: 'cli',
+      content: <CodeExampleCliCommandBash />,
+    },
+    {
+      label: 'Code',
+      value: 'code',
+      content: <CodeExampleCodeExampleTypescript />,
+    },
+  ]}
+/>
+
+## Check requests before sending
+
+You can check the data before sending it. Each request guard works both as a validator and as a type guard: it checks
+the value at runtime, and if the value is valid, TypeScript narrows it to the request type. Guards exist for request
+bodies and for path and query parameters.
+
+<DocsAlert severity="info">
+  Learn how Codegena turns requests and responses into types in
+  [Responses and requests](/core-features/openapi/responses-and-requests) and
+  [Matrix types](/core-features/openapi/matrix-types).
+</DocsAlert>
+
+<CodeExampleCheckRequestsBeforeSendingTypescript />
+
+### Address any content type
+
+If the request body has several content types, pass the one you send as the second argument. For example, when
+`createPet` also accepts `application/x-www-form-urlencoded` with `name` and `tag`:
+
+<CodeExampleAddressAnyContentTypeTypescript />
+
+## Guard responses
+
+You can check a response before using it. Each response guard works both as a validator and as a type guard: it checks
+the value at runtime, and if the value is valid, TypeScript narrows it with the same
+[matrix type](/core-features/openapi/matrix-types). Pass the status to check the body of that status.
+
+<CodeExampleGuardResponsesTypescript />
+
+### Address any status
+
+Pass the status from the response. Each check then narrows the body to the type of that status:
+
+<CodeExampleAddressAnyStatusTypescript />
+
+### Address any response content type
+
+If a response has several content types, pass the content type after the status. For example, when `showPetById`
+returns `200` as `application/json` or `image/png`:
+
+<CodeExampleAddressAnyResponseContentTypeTypescript />
+
+The status comes first, then the media type. Both are optional. Pass `undefined` to skip the status and select only the
+media type.
+
+## Validate any reusable model
+
+The plugin also adds a guard for each reusable model from `components.schemas`. Use it for data that doesn't come with
+a request or a response, such as a cached value or a message from another window. For example, `isPet` checks a `Pet`:
+
+<CodeExampleValidateAnyReusableModelTypescript />
+
+## TypeScript forbids unsupported content types and codes
+
+The guard accepts only the content types that the document declares for the response. Any other literal is a compile
+error, so TypeScript catches a mistyped or undocumented content type before the code runs:
+
+<CodeExampleTypescriptForbidsUnsupportedContentTypesAndCodesTypescript />
+
+## Validation errors
+
+When a check fails, `.errors` on the guard holds the AJV errors. Read it right after the call, because the next call
+replaces it:
+
+<CodeExampleValidationErrorsTypescript />

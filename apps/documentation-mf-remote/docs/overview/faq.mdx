@@ -1,0 +1,1463 @@
+---
+title: FAQ
+---
+
+import { DocsAlert, DocsFaq, DocsTerminal } from '@codegena/ui-unified/docs';
+import Link from '@docusaurus/core/lib/client/exports/Link';
+
+import { greetingOutput } from '../../src/cli-examples';
+import { DocumentationCodeBlock } from '../../src/code-block';
+
+## Basics
+
+<DocsFaq
+  items={[
+    {
+      anchor: 'standalone-json-schema',
+      question: 'Can I use Codegena with a standalone JSON Schema without OpenAPI?',
+      answer: (
+        <>
+          <p>
+            <strong>Yes.</strong> Codegena treats OpenAPI’s schema language as a dialect of JSON Schema.
+            The same TypeScript generator accepts both standalone schemas and full OpenAPI documents.
+          </p>
+          <p>
+            Try this simple example in your terminal. It takes just a few seconds.
+            The CLI reads the schema from <Link to="/guide/cli#direct-stdio-usage">standard input (stdin)</Link>
+            {' '}and <Link to="/core-features/output/output-modes#stdout-mode">prints the generated type</Link>
+            {' '}without creating any files.
+          </p>
+          <DocsTerminal
+            command={`echo '{"enum":["on","off"]}' | npx oas3ts convert --mode=stdout`}
+            output="export type Schema = 'on' | 'off';"
+            prompt="$"
+          />
+        </>
+      ),
+    },
+    {
+      anchor: 'get-started',
+      question: 'How do I get started with my own API specification?',
+      answer: (
+        <>
+          <p>
+            Open a terminal in the directory containing your specification. Replace{' '}
+            <code>openapi.yaml</code> with your file name and run the{' '}
+            <Link to="/guide/cli#generate-types">CLI</Link>.
+          </p>
+          <DocsTerminal
+            command="npx oas3ts convert openapi.yaml"
+            prompt="$"
+          />
+          <p>
+            Codegena writes the TypeScript files to <code>./generated</code>. Start with{' '}
+            <Link to="/core-features/openapi/output-layout#navigating-from-the-root">
+              the exports in index.ts
+            </Link> or <Link to="/guide/ui-playground/work-locally#open-a-specification">
+              explore the result in the Playground
+            </Link>.
+          </p>
+        </>
+      ),
+    },
+    {
+      anchor: 'http-clients',
+      question: 'Does Codegena generate HTTP clients or just TypeScript types?',
+      answer: (
+        <>
+          <p>
+            Codegena generates TypeScript models and types for parameters, headers, requests
+            and responses. It also gives plugins <Link to="/core-features/architecture/plugins#what-a-plugin-gets">
+              the metadata for each operation
+            </Link>. We plan to provide HTTP clients through{' '}
+            <Link to="/guide/plugins/overview">plugins</Link>.
+          </p>
+          <p>
+            We believe we’ve built the most advanced TypeScript type generator for OpenAPI
+            and JSON Schema. Our focus now is on improving it and making it more stable.
+          </p>
+          <p>
+            We’re committed to delivering the plugins on our{' '}
+            <Link to="/roadmap-and-status#essential-plugins">roadmap</Link>.
+            Want to help build one? See our{' '}
+            <Link to="/guide/extend-and-contributing/contribute">contributing guide</Link>.
+          </p>
+        </>
+      ),
+    },
+    {
+      anchor: 'compare-generators',
+      question: 'How does Codegena compare with OpenAPI Generator, openapi-typescript and Orval?',
+      answer: (
+        <>
+          <p>
+            We compared Codegena with OpenAPI Generator, openapi-typescript, Orval, Hey API, Kubb,
+            json-schema-to-typescript and quicktype. Codegena handled{' '}
+            <Link to="/overview/comparisons#intersection-hard-cases-with-complex-objects">
+              complex object intersections
+            </Link>
+            {' '}particularly well and preserved every link in a{' '}
+            <Link to="/overview/comparisons#long-recursions">cycle spanning seven nested schemas</Link>.
+          </p>
+          <p>
+            In our tests, <strong>only Codegena</strong> translated{' '}
+            <Link to="/overview/comparisons#text-patterns-as-literal-types">
+              regular expressions into TypeScript literal types
+            </Link>
+            {' '}and handled complex literal constraints such as{' '}
+            <Link to="/overview/comparisons#negation">excluding the admin role from an enum</Link>.
+          </p>
+          <p>
+            In our <Link to="/overview/comparisons#stress-test">GitHub API benchmark</Link>,
+            Codegena took 4.3 seconds. The other tools took 1.3 to 2.5 seconds.
+            We expect that difference to have little impact on most CI/CD pipelines.{' '}
+            <Link to="/roadmap-and-status#faster-generation">Track progress on our roadmap</Link>.
+          </p>
+          <p>
+            See the <Link to="/overview/comparisons">full comparison</Link> for the schemas, generated code
+            and timings side by side.
+          </p>
+        </>
+      ),
+    },
+    {
+      anchor: 'requirements',
+      question: 'What versions of Node.js and TypeScript do I need?',
+      answer: (
+        <>
+          <p>
+            To <Link to="/guide/get-started#the-fastest-way">run the CLI</Link>, use Node.js 22
+            or later and npm 11 or later. If you use the TypeScript library in your project,
+            install TypeScript 6.x alongside it.
+          </p>
+          <p>
+            Your application can use a different compiler version. We{' '}
+            <Link to="/core-features/output/output-modes#compatibility">test the generated types</Link>
+            {' '}with TypeScript 5, 6 and 7.
+          </p>
+        </>
+      ),
+    },
+    {
+      anchor: 'without-nodejs',
+      question: 'Can I use Codegena without Node.js?',
+      answer: (
+        <>
+          <p>
+            <strong>Yes.</strong> You can explore the examples in the{' '}
+            <a href="https://codegena.dev/playground">online Playground</a> or run the{' '}
+            <Link to="/core-features/architecture/browser-and-node-runtime#conversion-in-a-worker">
+              generator in a browser
+            </Link>. The current CLI requires Node.js.
+          </p>
+          <p>
+            We’re considering a standalone CLI binary that would run without a separate
+            Node.js installation. If you need one, <Link to="/contacts#contact-the-author">contact us</Link>
+            {' '}and tell us which operating system you use.
+          </p>
+        </>
+      ),
+    },
+    {
+      anchor: 'supported-versions',
+      question: 'Which OpenAPI and JSON Schema versions are supported?',
+      answer: (
+        <>
+          <p>
+            Codegena reads <strong>OpenAPI 3.0, 3.1 and 3.2</strong> and supports{' '}
+            <Link to="/core-features/overview#feature-map">JSON Schema features</Link> across multiple drafts.
+            You don’t need to select a dialect. Some features, including{' '}
+            <Link to="/core-features/openapi/operations-and-naming#original-information-is-kept">
+              webhooks and callbacks
+            </Link>, aren’t converted yet.
+          </p>
+          <p>
+            Real-world schemas often mix dialects or contain mistakes. We aim to support as many combinations
+            of keywords as possible and use precedence rules to resolve conflicts.
+          </p>
+          <p>
+            Take <Link to="/core-features/json-schema/arrays-and-tuples">tuples</Link>, for example.
+            JSON Schema Draft 7 defines each position’s type in an <code>items</code> array.{' '}
+            <a href="https://json-schema.org/draft/2020-12">Draft 2020-12</a> uses <code>prefixItems</code>.
+            Codegena accepts either form. If both arrays appear, it reads <code>prefixItems</code> first
+            and appends the entries from <code>items</code>.
+          </p>
+        </>
+      ),
+    },
+    {
+      anchor: 'production-readiness',
+      question: 'Is Codegena 4.x ready for production?',
+      answer: (
+        <>
+          <p>
+            <strong>Codegena 4.x is still in alpha.</strong> We take an exceptionally rigorous
+            approach to <Link to="/quality/testing-and-quality-assurance">testing and quality assurance</Link>.
+            Our <Link to="/overview/comparisons">comparison</Link> shows that Codegena already handles
+            some complex schemas more reliably than generators marketed as production-ready.
+          </p>
+          <p>
+            You can already evaluate Codegena for production workloads. Please read our{' '}
+            <Link to="/quality/terms-of-use">Terms of Use</Link> first.
+            If you <Link to="/quality/testing-and-quality-assurance#report-a-bug">report a bug</Link>,
+            we’ll help you resolve it as quickly as possible, <strong>free of charge</strong>.
+          </p>
+        </>
+      ),
+    },
+    {
+      anchor: 'migrate-to-v4',
+      question: 'How do I migrate from Codegena 3.x to 4.x?',
+      answer: (
+        <>
+          <p>
+            Codegena 3.x was a misstep. It didn’t deliver any of the benefits we had planned.
+          </p>
+          <p>
+            Keep your 3.x output for comparison. Install the 4.x release you want to evaluate
+            and confirm the version with <code>npx oas3ts --version</code>. Generate the new
+            types in a separate directory.
+          </p>
+          <DocsTerminal
+            command="npx oas3ts convert openapi.yaml -o ./generated-v4"
+            prompt="$"
+          />
+          <p>
+            Compare <Link to="/core-features/openapi/output-layout">file paths and exports</Link>,
+            update your imports and check the{' '}
+            <Link to="/core-features/openapi/matrix-types">request and response types</Link>.
+            Run your type checker and tests before switching over.
+          </p>
+          <p>
+            If your build script uses the 3.x <code>Convertor</code> API, see how to{' '}
+            <Link to="/guide/typescript-library/learn-the-api#generate-and-write-files">
+              generate and write files with jsonSchemaToTypescript
+            </Link> in 4.x.
+          </p>
+        </>
+      ),
+    },
+    {
+      anchor: 'commercial-use',
+      question: 'Is Codegena free, and can I use it in commercial projects?',
+      answer: (
+        <>
+          <p>
+            <strong>Yes.</strong> Codegena is free to use under the{' '}
+            <a href="https://opensource.org/license/mit">MIT License</a>, including in commercial
+            projects. Keep the copyright and license notices when distributing copies or
+            substantial portions of Codegena.
+          </p>
+          <p>
+            The <Link to="/quality/terms-of-use#authorship-attribution">Terms of Use</Link>
+            {' '}separately state that if you reuse certain features first introduced by Codegena,
+            you must credit Codegena publicly on request.
+          </p>
+        </>
+      ),
+    },
+  ]}
+/>
+
+## Using Codegena {/* #using-it */}
+
+<DocsFaq
+  items={[
+    {
+      anchor: 'cli-or-library',
+      question: 'Should I use the CLI or the library?',
+      answer: (
+        <>
+          <p>
+            The <Link to="/guide/cli">CLI</Link> is the <strong>easiest way to get started</strong>.
+            Run it with <code>npx</code> for quick conversions or automate code generation in a CI/CD pipeline.
+          </p>
+          <p>
+            This command reads a YAML schema from{' '}
+            <Link to="/guide/cli#direct-stdio-usage">standard input (stdin)</Link> and prints the
+            generated TypeScript directly in your terminal.
+          </p>
+          <div style={{ whiteSpace: 'pre-wrap' }}>
+            <DocsTerminal
+              command={[
+                "npx oas3ts convert --mode=stdout <<'EOF'",
+                'title: Article',
+                'type: object',
+                'required: [id, title, status]',
+                'properties:',
+                '  id:',
+                '    type: integer',
+                '  title:',
+                '    type: string',
+                '  status:',
+                '    enum: [draft, published]',
+                '  tags:',
+                '    type: array',
+                '    items:',
+                '      type: string',
+                'EOF',
+              ].join('\n')}
+              output={[
+                '/**',
+                ' * ## Article',
+                ' */',
+                'export interface Article {',
+                '  id: number;',
+                '  title: string;',
+                "  status: 'draft' | 'published';",
+                '  tags?: string[];',
+                '}',
+              ].join('\n')}
+              prompt="$"
+            />
+          </div>
+          <p>
+            Use the <Link to="/guide/typescript-library/learn-the-api">TypeScript library</Link> to
+            integrate Codegena into your own tools or fine-tune the output with{' '}
+            <Link to="/core-features/output/fidelity-options">advanced options</Link>.
+          </p>
+        </>
+      ),
+    },
+    {
+      anchor: 'input-formats',
+      question: 'Can the CLI read JSON, JSONC and YAML from a file, a URL or stdin?',
+      answer: (
+        <p>
+          <strong>Yes.</strong> Both <Link to="/guide/cli#generate-types"><code>convert</code></Link> and{' '}
+          <Link to="/guide/cli#explore-the-graph"><code>graph</code></Link> can read JSON, JSONC and YAML
+          from a local file, an HTTP or HTTPS URL, or{' '}
+          <Link to="/guide/cli#direct-stdio-usage">standard input (stdin)</Link>.
+        </p>
+      ),
+    },
+    {
+      anchor: 'private-specifications',
+      question: 'Can I use Codegena with private or authenticated API specifications?',
+      answer: (
+        <>
+          <p>
+            <strong>Yes.</strong> The CLI accepts local files and{' '}
+            <Link to="/guide/cli#direct-stdio-usage">standard input</Link>. If the URL requires
+            authentication, use your usual authenticated client to download the specification
+            or pipe it directly into <code>npx oas3ts convert</code>.
+          </p>
+          <p>
+            The CLI has no flag for custom authorization headers. Keep credentials out of URLs,
+            shell history and CI logs.
+          </p>
+        </>
+      ),
+    },
+    {
+      anchor: 'external-refs',
+      question: 'Can the CLI resolve external $ref links in a specification split across files?',
+      answer: (
+        <p>
+          <strong>Not yet.</strong> Support for{' '}
+          <Link to="/overview/comparisons#external-ref-in-the-cli-by-default">
+            resolving <code>$ref</code> links across files
+          </Link>
+          {' '}in the CLI is on our <Link to="/roadmap-and-status#external-refs">roadmap</Link>.
+        </p>
+      ),
+    },
+    {
+      anchor: 'ci-cd',
+      question: 'How do I integrate Codegena into my CI/CD pipeline?',
+      answer: (
+        <>
+          <p>
+            Add <code>oas3ts</code> and <code>typescript</code> as development dependencies and
+            commit your lockfile. In an npm project, generate the types before checking the
+            application that uses them.
+          </p>
+          <DocsTerminal
+            command="npm ci && npx oas3ts convert openapi.yaml && npx tsc --noEmit"
+            prompt="$"
+          />
+          <p>
+            If generation fails, the pipeline stops. If the API changes, the type checker can
+            catch outdated calls. <Link to="/guide/cli#terminal-output">Generation warnings</Link>
+            {' '}alone don’t fail the build.
+          </p>
+        </>
+      ),
+    },
+    {
+      anchor: 'regeneration',
+      question: 'How do I regenerate code when the specification changes?',
+      answer: (
+        <>
+          <p>
+            Rerun the same <Link to="/guide/cli#generate-types">conversion command</Link> with the
+            updated specification. Codegena regenerates all the types. It overwrites matching
+            files and leaves obsolete files in place.
+          </p>
+          <p>
+            We plan to support <strong>incremental regeneration</strong> so only affected files
+            need to change. We also plan to let you{' '}
+            <Link to="/overview/promising-areas">patch generated code</Link> and preserve your
+            edits between runs. Track progress on our{' '}
+            <Link to="/roadmap-and-status#result-patching">roadmap</Link>.
+          </p>
+        </>
+      ),
+    },
+    {
+      anchor: 'generated-file-changes',
+      question: 'Can regeneration overwrite my changes or leave obsolete files behind?',
+      answer: (
+        <>
+          <p>
+            <strong>Yes.</strong> The CLI overwrites files at the paths it generates. If you rename
+            or remove an operation, files from the previous run can remain on disk.
+          </p>
+          <p>
+            Keep handwritten code outside the <Link to="/guide/cli#generate-types">output directory</Link>.
+            For a clean result, generate into an empty directory and review the changes before
+            replacing the previous output.
+          </p>
+        </>
+      ),
+    },
+  ]}
+/>
+
+### Generated code
+
+<DocsFaq
+  items={[
+    {
+      anchor: 'single-file',
+      question: 'Can I generate a single TypeScript file instead of a directory of files?',
+      answer: (
+        <>
+          <p>
+            <strong>Yes.</strong> Use{' '}
+            <Link to="/core-features/output/output-modes#single-file"><code>--mode=singleFile</code></Link>
+            {' '}to write all generated types to one file, <code>types.ts</code>.
+          </p>
+          <DocsTerminal
+            caption="Writes all Petstore API types to ./generated/types.ts."
+            command="npx oas3ts convert https://petstore3.swagger.io/api/v3/openapi.json --mode=singleFile"
+            output={`${greetingOutput}\nGenerated 1 TypeScript file(s) in 1.11s.`}
+            prompt="$"
+          />
+          <p>
+            Use <Link to="/core-features/output/output-modes#stdout-mode"><code>--mode=stdout</code></Link>
+            {' '}to print the same code to standard output without creating a file. You can pipe it to
+            another command or redirect it to a file of your choice.
+          </p>
+          <DocsTerminal
+            command={`echo '{"enum":["draft","published"]}' | npx oas3ts convert --mode=stdout`}
+            output="export type Schema = 'draft' | 'published';"
+            prompt="$"
+          />
+        </>
+      ),
+    },
+    {
+      anchor: 'runtime-dependencies',
+      question: 'Does the generated TypeScript require any runtime dependencies?',
+      answer: (
+        <>
+          <p>
+            <strong>No.</strong> The default generator produces TypeScript types. You can use them
+            with <code>import type</code> without shipping Codegena with your application.
+          </p>
+          <p>
+            <Link to="/core-features/openapi/output-layout#what-plugins-add">Plugins</Link> can also
+            generate executable code, such as validators or HTTP clients. Check the plugin’s
+            documentation for any runtime dependencies.
+          </p>
+        </>
+      ),
+    },
+    {
+      anchor: 'shared-types',
+      question: 'How does Codegena decide where to place shared types?',
+      answer: (
+        <>
+          <p>
+            Codegena groups files by how your API uses each type. A type used by one operation
+            stays with that operation. By default, a shared type goes in the{' '}
+            <Link to="/core-features/openapi/output-layout#where-components-go">_common directory</Link>
+            {' '}under the nearest directory its consumers share.
+          </p>
+          <p>
+            For example, a type used only by <code>catalog/get-item</code> and{' '}
+            <code>catalog/list-items</code> goes in <code>catalog/_common</code>.
+          </p>
+        </>
+      ),
+    },
+    {
+      anchor: 'custom-names',
+      question: 'Can I customize generated type names, file names and directory structure?',
+      answer: (
+        <>
+          <p>
+            For OpenAPI, use descriptive component names and stable{' '}
+            <Link to="/core-features/openapi/operations-and-naming">operation IDs</Link>.
+            In the TypeScript library, <code>rootSchemaTypeName</code> lets you name an
+            otherwise unnamed root schema.
+          </p>
+          <p>
+            Use <Link to="/core-features/openapi/output-layout#changing-file-paths">transformFilePath</Link>
+            {' '}to change file names and paths, or{' '}
+            <Link to="/core-features/output/fidelity-options">getCommonDirectoryName</Link> to
+            rename shared directories. Both options leave the exported type names unchanged.
+          </p>
+        </>
+      ),
+    },
+    {
+      anchor: 'stable-paths',
+      question: 'How stable are generated names and paths when a specification changes?',
+      answer: (
+        <>
+          <p>
+            With the same inputs, settings and generator version, names and paths are reproducible.
+            Changing an <code>operationId</code> can rename its types. Changing a tag can move
+            its files. A model used by a second operation may move into a{' '}
+            <Link to="/core-features/openapi/output-layout#where-components-go">shared directory</Link>.
+          </p>
+          <p>
+            Keep operation IDs stable and use the{' '}
+            <Link to="/core-features/openapi/output-layout#navigating-from-the-root">root exports</Link>
+            {' '}to reduce the number of imports you need to update when files move.
+          </p>
+        </>
+      ),
+    },
+    {
+      anchor: 'nullable-and-optional',
+      question: 'How does Codegena handle nullable and optional properties?',
+      answer: (
+        <>
+          <p>
+            An <Link to="/core-features/json-schema/objects#properties-and-requiredness">
+              optional property
+            </Link> can be omitted. A <Link to="/overview/comparisons#nullable">nullable property</Link>
+            {' '}can have the value <code>null</code>. A property can be both.
+          </p>
+          <DocumentationCodeBlock language="typescript">
+            {[
+              'interface Profile {',
+              '  name: string;               // Required',
+              '  displayName: null | string; // Required, may be null',
+              '  nickname?: null | string;   // Optional, may be null',
+              '}',
+            ].join('\n')}
+          </DocumentationCodeBlock>
+          <p>
+            A property listed in <code>required</code> must be present. For a nullable string,
+            OpenAPI 3.0 uses <code>type: string</code> with <code>nullable: true</code>.
+            In JSON Schema and OpenAPI 3.1 or later, you can use <code>type: [string, "null"]</code>.
+            Codegena accepts both forms across dialects.
+          </p>
+        </>
+      ),
+    },
+    {
+      anchor: 'read-only-write-only',
+      question: 'How do readOnly and writeOnly affect generated request and response types?',
+      answer: (
+        <>
+          <p>
+            In OpenAPI, these flags tell Codegena which fields the client can send in a request
+            and which it can receive in a response. See the{' '}
+            <Link to="/overview/comparisons#true-readonly-and-writeonly-support">generated types for a user account</Link>.
+          </p>
+          <ul>
+            <li>
+              <strong><code>readOnly</code></strong> fields are excluded from request types.
+              For example, the server assigns an <code>id</code> and returns it to the client.
+            </li>
+            <li>
+              <strong><code>writeOnly</code></strong> fields are excluded from response types.
+              For example, the client sends a <code>password</code> and the server never sends it back.
+            </li>
+          </ul>
+          <p>
+            Codegena applies these rules at <strong>every nesting level</strong>, including inherited
+            fields, objects inside <Link to="/core-features/json-schema/arrays-and-tuples">arrays</Link>
+            {' '}and models reached through{' '}
+            <Link to="/core-features/json-schema/references-and-recursion#named-references">
+              chains of <code>$ref</code> links
+            </Link>.
+          </p>
+        </>
+      ),
+    },
+    {
+      anchor: 'response-types',
+      question: 'How do I get the response type for a specific HTTP status code and content type?',
+      answer: (
+        <>
+          <p>
+            A <Link to="/core-features/openapi/matrix-types">matrix type</Link> maps each combination
+            of HTTP status code and content type to a response body type. Pass the <strong>status code
+            first</strong> and the <strong>content type second</strong>.
+          </p>
+          <p>
+            In the <Link to="/core-features/openapi/responses-and-requests#narrowing-the-response-type">
+              <code>createPet</code> example
+            </Link>, a <code>400</code> response can contain either a JSON object or plain text.
+          </p>
+          <DocumentationCodeBlock language="typescript">
+            {`type CreatedPet = ResponseCreatePet<201, 'application/json'>; // Pet
+type JsonError = ResponseCreatePet<400, 'application/json'>; // { message: string }
+type TextError = ResponseCreatePet<400, 'text/plain'>; // string`}
+          </DocumentationCodeBlock>
+        </>
+      ),
+    },
+    {
+      anchor: 'recursive-references',
+      question: 'Can a schema use $ref to refer to itself or form a cycle?',
+      answer: (
+        <>
+          <p>
+            <strong>Yes.</strong> Codegena supports{' '}
+            <Link to="/core-features/json-schema/references-and-recursion">recursive and circular references</Link>
+            {' '}at any depth.
+          </p>
+          <p>
+            Deep recursion is one of the hardest cases for code generators. Even tools that handle
+            simple cycles can lose properties or break links as the chain grows.
+          </p>
+          <ul>
+            <li>
+              In our <Link to="/overview/comparisons#recursion-and-cycles">simple recursion example</Link>,{' '}
+              <code>TreeNode</code> refers to itself, while <code>Person</code> and <code>Company</code>
+              {' '}refer to each other.
+            </li>
+            <li>
+              In our <Link to="/overview/comparisons#long-recursions">seven-level example</Link>,
+              Codegena preserves every model, all its properties and every link between models.
+            </li>
+          </ul>
+        </>
+      ),
+    },
+    {
+      anchor: 'schema-composition',
+      question: 'How do allOf, anyOf and oneOf translate to TypeScript?',
+      answer: (
+        <>
+          <ul>
+            <li>
+              <Link to="/core-features/json-schema/intersections">allOf</Link> requires a
+              value to match <strong>every</strong> schema. This corresponds to a TypeScript intersection
+              (<code>A &amp; B</code>). Codegena can merge compatible object schemas into a single type.
+            </li>
+            <li>
+              <Link to="/core-features/json-schema/unions#anyof">anyOf</Link> requires a
+              value to match <strong>at least one</strong> schema. Codegena generates a union
+              (<code>A | B</code>), which also accepts values that match both.
+            </li>
+            <li>
+              <Link to="/core-features/json-schema/unions#oneof">oneOf</Link> requires a
+              value to match <strong>exactly one</strong> schema. A value that matches both is invalid.
+            </li>
+          </ul>
+          <p>
+            For <code>oneOf</code>, Codegena tries to make inline object types mutually exclusive.
+            By default, named <code>$ref</code> branches remain a plain union. The TypeScript
+            library lets you adjust this with{' '}
+            <Link to="/core-features/output/fidelity-options">oneOfMode</Link>.
+          </p>
+          <p>
+            TypeScript can’t always tell the branches apart. For example, both <code>integer</code>
+            {' '}and <code>number</code> become <code>number</code>. Use{' '}
+            <Link to="/guide/plugins/ajv-validators">runtime validation</Link> when you need to
+            enforce an exact match.
+          </p>
+        </>
+      ),
+    },
+    {
+      anchor: 'discriminators',
+      question: 'How are discriminators and polymorphic schemas handled?',
+      answer: (
+        <>
+          <p>
+            A <Link to="/overview/comparisons#discriminator">discriminator</Link> identifies
+            which variant a value represents. For example, a <code>Pet</code> schema can use{' '}
+            <code>petType</code> to distinguish cats from dogs.
+          </p>
+          <DocumentationCodeBlock language="typescript">
+            {[
+              'type Pet =',
+              "  | (Cat & { petType: 'cat' })",
+              "  | (Dog & { petType: 'dog' });",
+            ].join('\n')}
+          </DocumentationCodeBlock>
+          <p>
+            Codegena applies the mapped values to the{' '}
+            <Link to="/core-features/json-schema/unions#oneof">union</Link>, keeping the original
+            models reusable. When <code>pet.petType === 'cat'</code>, TypeScript narrows{' '}
+            <code>pet</code> to the <code>Cat</code> branch.
+          </p>
+        </>
+      ),
+    },
+    {
+      anchor: 'regular-expressions',
+      question: 'Can Codegena express a regular expression as a TypeScript type?',
+      answer: (
+        <>
+          <p>
+            <strong>Yes.</strong> Codegena can translate{' '}
+            <Link to="/core-features/json-schema/regex#how-patterns-translate">regular expressions</Link>
+            {' '}into <strong>TypeScript template literal types</strong>. For example, the pattern{' '}
+            <code>^user-[0-9]+$</code> matches <code>user-</code> followed by one or more digits.
+          </p>
+          <DocumentationCodeBlock language="typescript">
+            {"export type UserId = `user-${string}`;"}
+          </DocumentationCodeBlock>
+          <p>
+            TypeScript checks the prefix, so it accepts <code>user-42</code> and rejects <code>order-42</code>.
+            The <code>{'${string}'}</code> placeholder allows any suffix. Use{' '}
+            <Link to="/guide/plugins/ajv-validators">runtime validation</Link> to enforce the digits-only rule.
+          </p>
+          <p>
+            For a pattern like <code>^(admin|editor)$</code>, Codegena generates a{' '}
+            <Link to="/overview/comparisons#text-patterns-as-literal-types">union of string literals</Link>.
+            TypeScript accepts only the two listed roles.
+          </p>
+          <DocumentationCodeBlock language="typescript">
+            {"export type UserRole = 'admin' | 'editor';"}
+          </DocumentationCodeBlock>
+        </>
+      ),
+    },
+    {
+      anchor: 'runtime-validation',
+      question: 'How do I validate requests and responses at runtime?',
+      answer: (
+        <>
+          <p>
+            Use the <Link to="/guide/plugins/ajv-validators#generate-code">AJV validators plugin</Link>
+            {' '}to generate <strong>type guards</strong> alongside your TypeScript types. Each guard checks
+            a value at runtime. If the check succeeds, TypeScript narrows the value to the matching type.
+          </p>
+          <p>
+            In the <Link to="/core-features/openapi/responses-and-requests#source-and-result">
+              createPet example
+            </Link>, the first guard checks the request body. The second checks the response body
+            against the schema for HTTP <code>201 Created</code>.
+          </p>
+          <DocumentationCodeBlock language="typescript">
+            {[
+              'import {',
+              '  isRequestCreatePet,',
+              "} from './generated/_ajv-validators/pets/is-request-create-pet';",
+              'import {',
+              '  isResponseCreatePet,',
+              "} from './generated/_ajv-validators/pets/is-response-create-pet';",
+              '',
+              'if (isRequestCreatePet(requestBody)) {',
+              '  console.log(requestBody.name); // requestBody is a NewPet',
+              '}',
+              '',
+              'if (isResponseCreatePet(responseBody, 201)) {',
+              '  console.log(responseBody.id); // responseBody is a Pet',
+              '}',
+            ].join('\n')}
+          </DocumentationCodeBlock>
+          <p>
+            If a check fails, read the <Link to="/guide/plugins/ajv-validators#validation-errors">
+              validation errors
+            </Link> from the guard’s <code>.errors</code> property.
+          </p>
+        </>
+      ),
+    },
+    {
+      anchor: 'schema-constraints',
+      question: 'Does generated TypeScript enforce every schema constraint?',
+      answer: (
+        <>
+          <p>
+            <strong>No.</strong> TypeScript can check that a value is a string, for example,
+            but a <code>string</code> type can’t enforce <code>minLength: 8</code>.
+            See <Link to="/core-features/output/fidelity-options#constraints-that-never-fit">
+              which constraints need runtime checks
+            </Link>.
+          </p>
+          <p>
+            To check actual data, use the{' '}
+            <Link to="/guide/plugins/ajv-validators#generate-code">AJV validators plugin</Link>
+            {' '}and call the generated guards when you send a request or receive a response.
+          </p>
+        </>
+      ),
+    },
+  ]}
+/>
+
+### Troubleshooting
+
+<DocsFaq
+  items={[
+    {
+      anchor: 'unsupported-features',
+      question: 'How does Codegena handle unsupported schema features?',
+      answer: (
+        <>
+          <p>
+            Codegena generates the closest type it can and continues whenever possible.
+            A <Link to="/core-features/architecture/diagnostics-and-logging#where-you-see-it">
+              warning
+            </Link> explains what Codegena couldn’t preserve and points to the source.
+            Some constraints can be lost without a warning.
+          </p>
+          <p>
+            For example, Codegena warns about a{' '}
+            <Link to="/core-features/json-schema/strings#length-limits">minimum string length</Link>
+            {' '}and generates <code>string</code>. An array of strings with <code>uniqueItems: true</code>
+            {' '}can become <code>string[]</code> silently. Use{' '}
+            <Link to="/guide/plugins/ajv-validators">runtime validation</Link> to check uniqueness.
+          </p>
+        </>
+      ),
+    },
+    {
+      anchor: 'unknown-types',
+      question: 'Why does Codegena use unknown in generated declarations?',
+      answer: (
+        <>
+          <p>
+            <code>unknown</code> can be the correct type. For example, an empty schema{' '}
+            <code>{'{}'}</code> on a property allows any value. Codegena also uses{' '}
+            <code>unknown</code> as a type-safe fallback when it can’t{' '}
+            <Link to="/core-features/json-schema/type-inference">infer a more specific type</Link>.
+          </p>
+          <p>
+            Before using the value as a string, for example, check it with a{' '}
+            <a href="https://www.typescriptlang.org/docs/handbook/2/narrowing.html#typeof-type-guards">
+              type guard
+            </a> such as <code>typeof value === 'string'</code>. We use <code>unknown</code>
+            {' '}because <code>any</code> bypasses this protection, letting mistakes slip through{' '}
+            <Link to="/quality/testing-and-quality-assurance#strict-typescript-and-linting">
+              type checking
+            </Link>.
+          </p>
+        </>
+      ),
+    },
+    {
+      anchor: 'trace-warnings',
+      question: 'How do I trace a warning back to the exact line in my specification?',
+      answer: (
+        <>
+          <p>
+            The <Link to="/core-features/architecture/diagnostics-and-logging#where-you-see-it">CLI</Link>
+            {' '}shows the source location as <code>file:line:column</code>. In most terminals, you can
+            click a link like <code>strings.json:10:12</code> to open the file at line 10, column 12.
+          </p>
+          <p>
+            In the <Link to="/guide/ui-playground/work-locally#warnings">Playground</Link>, select{' '}
+            <strong>Show source</strong> on the warning, then click the code snippet. The editor jumps
+            to the exact line and highlights the affected part of your specification.
+          </p>
+        </>
+      ),
+    },
+    {
+      anchor: 'ci-warnings',
+      question: 'Can I make CI fail on generation warnings?',
+      answer: (
+        <>
+          <p>
+            The <Link to="/guide/cli#terminal-output">CLI</Link> has no built-in option to
+            fail a build on warnings. A conversion can succeed even if it reports warnings.
+          </p>
+          <p>
+            Real-world specifications balance competing demands from different standards, documentation
+            tools like Redoc and Swagger UI, code generators for multiple languages, and in-house tools.
+            No single specification fits them all perfectly. Aiming for zero warnings can make sense
+            for linting, but we see no value in it for code generation.
+          </p>
+          <p>
+            Codegena aims to generate usable code whenever possible, even when TypeScript can only{' '}
+            <Link to="/core-features/output/fidelity-options#constraints-that-never-fit">approximate a constraint</Link>.{' '}
+            <Link to="/core-features/architecture/diagnostics-and-logging#where-you-see-it">Warnings</Link>
+            {' '}explain those trade-offs and help you investigate them.{' '}
+            <strong>They should never block your build.</strong>
+          </p>
+        </>
+      ),
+    },
+    {
+      anchor: 'performance',
+      question: 'Why can Codegena be slower than other generators on large specifications?',
+      answer: (
+        <>
+          <p>
+            In our GitHub API benchmark, formatting the generated code and documentation comments
+            with <strong>Prettier</strong> accounted for nearly half the total time.
+          </p>
+          <p>
+            Codegena often generates more types because it processes{' '}
+            <Link to="/overview/comparisons#responses-for-every-status-and-content-type">
+              every documented HTTP status code and content type
+            </Link>. It also preserves more detail in each type by analyzing constraints and relationships
+            at every level of nested schemas.
+          </p>
+          <p>
+            That extra analysis takes time. Codegena also tracks source locations and{' '}
+            <Link to="/core-features/json-schema/regex#safety">checks regular expressions for safety</Link>.
+          </p>
+          <DocsAlert severity="secondary">
+            <strong>Improving generation performance is a priority on our roadmap.</strong>
+            {' '}Read the{' '}
+            <Link to="/overview/comparisons#why-is-codegena-slower-than-others">detailed performance breakdown</Link>
+            {' '}and <Link to="/roadmap-and-status#faster-generation">track our progress</Link>.
+          </DocsAlert>
+        </>
+      ),
+    },
+  ]}
+/>
+
+### AI assistants and automation
+
+<DocsFaq
+  items={[
+    {
+      anchor: 'ai-assistants',
+      question: 'Why use Codegena when an AI assistant can generate TypeScript?',
+      answer: (
+        <>
+          <p>
+            Codegena is <Link to="/overview/why#is-it-still-relevant-in-the-era-of-ai">deterministic</Link>.
+            With the same specification, settings and Codegena version, you get{' '}
+            <strong>the same TypeScript types every time</strong>. This makes builds reproducible
+            and API changes easier to review.
+          </p>
+          <p>
+            Generation is inexpensive even at scale. When your specification changes, Codegena can
+            regenerate <Link to="/overview/comparisons#stress-test">thousands of TypeScript files</Link>
+            {' '}<strong>without using a single AI token</strong>.
+          </p>
+          <p>
+            An AI agent can reuse Codegena’s output to <strong>generate, enrich and analyze code</strong>.{' '}
+            <Link to="/core-features/graph/graph-payload">Codegena’s Graph API</Link> lets the agent
+            trace each declaration back to its source schema, follow dependencies and inspect warnings.
+          </p>
+          <p>
+            In the <Link to="/guide/typescript-library/practical-cases#use-in-ai-agents-with-mastra">
+              Mastra integration example
+            </Link>, the agent builds an HTTP client function that fetches a pet by ID. It finds{' '}
+            <code>ResponseShowPetById</code>, follows its references to <code>Pet</code> and <code>Error</code>,
+            and imports the types from the generated files. Reading just those few declarations saves
+            tokens and leaves more room in the model’s context window for your application code.
+          </p>
+          <p>
+            That’s especially useful if you need to run an open-source model on limited local hardware
+            for security or privacy reasons. A small local model gets the same generated types as a
+            more powerful one.
+          </p>
+          <p>
+            Your agent can also check its work with the{' '}
+            <Link to="/core-features/cli#the-main-way-to-work-with-ai-assistants">Codegena CLI</Link>
+            {' '}and the TypeScript compiler, much as it would with a linter. Codegena regenerates
+            the types and TypeScript flags outdated calls.
+          </p>
+        </>
+      ),
+    },
+    {
+      anchor: 'assistant-setup',
+      question: 'How do I use Codegena with Claude, Codex or Cursor?',
+      answer: (
+        <>
+          <p>
+            Ask your assistant to read <a href="https://codegena.dev/llms.txt">https://codegena.dev/llms.txt</a>.
+            If it can’t open the link, paste the file’s contents into the chat.
+          </p>
+          <p>
+            Give it the path to your API specification and ask it to{' '}
+            <Link to="/guide/cli#generate-types">generate TypeScript types with the CLI</Link>.
+            For example, <code style={{ whiteSpace: 'normal' }}>npx oas3ts convert openapi.yaml</code>
+            {' '}writes the types to <code>./generated</code>.
+          </p>
+          <DocsAlert severity="secondary">
+            We intend to develop plugins for <Link to="/guide/tools/plugin-for-codex">Codex</Link> and{' '}
+            <Link to="/guide/tools/plugin-for-claude">Claude</Link>, along with a{' '}
+            <Link to="/guide/tools/extension-for-vscode">VS Code extension</Link>.
+            Track our progress on the <Link to="/roadmap-and-status#tools">roadmap</Link>.
+          </DocsAlert>
+        </>
+      ),
+    },
+    {
+      anchor: 'llms-txt',
+      question: 'How do I give my assistant access to the documentation through llms.txt?',
+      answer: (
+        <>
+          <p>
+            <a href="https://codegena.dev/llms.txt">llms.txt</a> is a compact guide designed for AI
+            assistants. It includes ready-to-use examples, CLI commands and links to the full
+            documentation.
+          </p>
+          <p>
+            For ongoing access, add the following instruction to your project’s{' '}
+            <code>AGENTS.md</code>, <code>CLAUDE.md</code> or equivalent configuration file.
+          </p>
+          <DocumentationCodeBlock language="plaintext">
+            {`Before working with Codegena, read https://codegena.dev/llms.txt
+and follow the relevant documentation links for your task.`}
+          </DocumentationCodeBlock>
+          <p>
+            This lets your assistant retrieve the information it needs while keeping its context
+            window free for your application code.
+          </p>
+          <p>
+            If your assistant has no internet access, download the file and include it in your
+            project’s context.
+          </p>
+        </>
+      ),
+    },
+    {
+      anchor: 'assistant-stdio',
+      question: 'Can an assistant convert a schema without creating temporary files?',
+      answer: (
+        <>
+          <p>
+            <strong>Yes.</strong> Your assistant can pipe a schema into the CLI through{' '}
+            <Link to="/guide/cli#direct-stdio-usage">standard input (stdin)</Link>.
+            With <code>--mode=stdout</code>, the CLI writes the generated TypeScript to{' '}
+            <Link to="/core-features/output/output-modes#stdout-mode">standard output (stdout)</Link>.
+          </p>
+          <DocsTerminal
+            command={`echo '{"type":"array","items":{"type":"string"}}' | npx oas3ts convert --mode=stdout`}
+            output="export type Schema = string[];"
+            prompt="$"
+          />
+          <p>
+            Warnings go to <Link to="/guide/cli#terminal-output">standard error (stderr)</Link>,
+            so your assistant gets only the code on stdout.
+          </p>
+        </>
+      ),
+    },
+  ]}
+/>
+
+## Extending Codegena {/* #extending-it */}
+
+<DocsFaq
+  items={[
+    {
+      anchor: 'writing-plugins',
+      question: 'How do I write my own plugin?',
+      answer: (
+        <>
+          <p>
+            Codegena generates TypeScript models and types for{' '}
+            <Link to="/core-features/openapi/parameters-and-headers">parameters and headers</Link>
+            {' '}as well as <Link to="/core-features/openapi/responses-and-requests">
+              requests and responses
+            </Link>. It also gives your plugin{' '}
+            <Link to="/core-features/architecture/transitive-nodes#what-a-transitive-node-is">
+              resolved metadata
+            </Link> for every OpenAPI operation, request and response.
+          </p>
+          <p>
+            Your plugin can combine these types with HTTP methods, paths, content types and
+            status codes to build a typed HTTP client without parsing the specification again.
+          </p>
+          <p>
+            The easiest way to start is to give your AI assistant the{' '}
+            <Link to="/guide/extend-and-contributing/create-own-plugin">plugin creation guide</Link>
+            {' '}and a prompt like this one.
+          </p>
+          <DocumentationCodeBlock language="plaintext">
+            {`Follow https://codegena.dev/docs/guide/extend-and-contributing/create-own-plugin
+to write a TypeScript plugin that generates a fetch-based HTTP client
+for every OpenAPI operation.
+
+Accept CSRF_TOKEN through the client’s initialization options and
+include it in the X-CSRF-Token header of each trusted API request.
+
+Log requests, parameters, results and failures through Sentry.logger,
+marking each entry as “Via generated code”.
+
+Exclude credentials, tokens and sensitive data from logs.`}
+          </DocumentationCodeBlock>
+          <p>
+            To build it yourself, create a class that implements{' '}
+            <Link to="/core-features/architecture/language-visitors#the-contract">UltimateParserVisitor</Link>
+            {' '}and make it the default export of <code>fetch-client.ts</code>.
+          </p>
+          <p>
+            Generate one method per <Link to="/core-features/openapi/operations-and-naming">
+              OpenAPI operation
+            </Link>. Route all calls through a shared <code>fetch</code> wrapper that logs to
+            Sentry and sends <code>X-CSRF-Token</code> only to trusted API origins.
+          </p>
+          <p>
+            Use <code>groupInSeparatedFiles</code> to emit <code>client.ts</code>, then{' '}
+            <Link to="/guide/cli#plugins">run the plugin with the CLI</Link>.
+          </p>
+          <DocsTerminal
+            command="npx oas3ts convert openapi.yaml --plugins=./fetch-client.ts --silent=true"
+            prompt="$"
+          />
+          <p>
+            Pass the current session’s CSRF token when you create the client at runtime.
+            Here’s how you could call a generated <code>listPets</code> method.
+          </p>
+          <DocumentationCodeBlock language="typescript">
+            {[
+              "import { createClient } from './generated/client';",
+              '',
+              'export function loadPets(csrfToken: string) {',
+              '  const client = createClient({ CSRF_TOKEN: csrfToken });',
+              '',
+              '  return client.listPets({ limit: 10 });',
+              '}',
+            ].join('\n')}
+          </DocumentationCodeBlock>
+          <p>
+            For this call, log <code>Via generated code</code> with the operation name,{' '}
+            <code>limit</code>, HTTP status and number of pets returned. If the request fails,
+            log the error category. Keep tokens and raw payloads out of the logs.
+          </p>
+        </>
+      ),
+    },
+    {
+      anchor: 'multiple-plugins',
+      question: 'Can I use multiple plugins together?',
+      answer: (
+        <>
+          <p>
+            <strong>Yes.</strong> Codegena generates TypeScript types first, then runs plugins{' '}
+            <strong>in the order you list them</strong>. Here, the{' '}
+            <Link to="/guide/plugins/ajv-validators#generate-code">AJV validators plugin</Link>
+            {' '}runs before the local HTTP client plugin from the previous example.
+          </p>
+          <p>
+            With the <Link to="/guide/cli#plugins">CLI</Link>, pass a comma-separated list of
+            installed package names and local file paths to <code>--plugins</code>.
+          </p>
+          <DocsTerminal
+            command="npx oas3ts convert openapi.yaml --plugins=@codegena/oas3-typescript-plugin-ajv,./fetch-client.ts --silent=true"
+            prompt="$"
+          />
+          <p>
+            With the <Link to="/core-features/architecture/language-visitors#several-visitors-in-one-run">
+              TypeScript library
+            </Link>, pass an array of plugin instances as the second argument to{' '}
+            <code>jsonSchemaToTypescript</code>.
+          </p>
+          <DocumentationCodeBlock language="typescript">
+            {[
+              "import { jsonSchemaToTypescript } from '@codegena/oas3-typescript';",
+              "import AjvValidators from '@codegena/oas3-typescript-plugin-ajv';",
+              '',
+              "import FetchClientPlugin from './fetch-client.ts';",
+              '',
+              'const files = await jsonSchemaToTypescript(',
+              "  { srcFilePath: 'openapi.yaml', mode: 'separateFiles' },",
+              '  [new AjvValidators(), new FetchClientPlugin()],',
+              ');',
+            ].join('\n')}
+          </DocumentationCodeBlock>
+          <p>
+            Each plugin receives the same <Link to="/core-features/architecture/plugins#what-a-plugin-gets">
+              resolved schema and operation metadata
+            </Link>. The optional <code>setPrimaryGroups</code> hook gives each plugin access to the
+            built-in generator’s TypeScript files. Files added by one plugin appear in the final
+            output and aren’t passed to the next plugin.
+          </p>
+        </>
+      ),
+    },
+    {
+      anchor: 'dependency-graph',
+      question: 'How do I inspect the dependency graph programmatically?',
+      answer: (
+        <>
+          <p>
+            Run <Link to="/guide/cli#explore-the-graph">the graph command</Link> to export
+            the graph as JSON, or{' '}
+            <Link to="/core-features/graph/graph-payload#building-a-graph-in-code">
+              build it in TypeScript
+            </Link> with <code>convertSourceToGraph</code>.
+          </p>
+          <DocsTerminal
+            command="npx oas3ts graph openapi.yaml > graph.json"
+            prompt="$"
+          />
+          <p>
+            The <Link to="/core-features/graph/graph-payload#shape">graph payload</Link> contains
+            nodes, edges and logs. For example, this function follows a file’s import edges
+            and returns the IDs of its dependencies.
+          </p>
+          <DocumentationCodeBlock language="typescript">
+            {[
+              "import type { GraphPayload } from '@codegena/graph-core';",
+              '',
+              'function importsOf(graph: GraphPayload, fileId: string): string[] {',
+              '  return graph.edges',
+              '    .filter((edge) => (',
+              "      edge.source === fileId && edge.data.relation === 'import'",
+              '    ))',
+              '    .map((edge) => edge.target);',
+              '}',
+            ].join('\n')}
+          </DocumentationCodeBlock>
+        </>
+      ),
+    },
+    {
+      anchor: 'other-languages',
+      question: 'Are languages other than TypeScript planned?',
+      answer: (
+        <>
+          <p>
+            <strong>Yes.</strong> TypeScript is the only language Codegena supports today.
+            Our <Link to="/roadmap-and-status">roadmap</Link> lists additional languages
+            as a long-term goal, with no release date yet.
+          </p>
+          <p>
+            Codegena’s core is <strong>language-independent</strong>. It converts OpenAPI documents
+            and JSON Schemas into a <Link to="/core-features/architecture/transitive-nodes">
+              common model
+            </Link>. To support another language, you can write a{' '}
+            <Link to="/core-features/architecture/language-visitors#not-tied-to-typescript">
+              visitor
+            </Link> that translates this model into code for that language.
+          </p>
+        </>
+      ),
+    },
+  ]}
+/>
+
+## Playground
+
+<DocsFaq
+  items={[
+    {
+      anchor: 'explore-generated-code',
+      question: 'How does the Playground help me explore code generated by the CLI?',
+      answer: (
+        <>
+          <p>
+            Run the <Link to="/guide/cli#web-mode">graph command in web mode</Link> to open
+            the Playground locally with your specification and the generated TypeScript side by side.
+          </p>
+          <DocsTerminal
+            command="npx oas3ts graph openapi.yaml --format=web"
+            output={[
+              'Preparing the graph for openapi.yaml…',
+              '',
+              'oas3ts Playground  v<version>',
+              'Your graph is ready. Opening it in your default browser…',
+              'http://127.0.0.1:5338',
+              '',
+              'Press Ctrl+C to stop the local server.',
+            ].join('\n')}
+            prompt="$"
+          />
+          <p>
+            In the <Link to="/guide/ui-playground/work-locally#graph-viewer">graph viewer</Link>,
+            select a type to see which types it depends on and which ones use it.
+            Shift-click a second type to highlight the paths between them.
+          </p>
+          <p>
+            To <Link to="/guide/ui-playground/work-locally#warnings">trace a warning</Link>,
+            click the warning icon on a file or graph node. Select <strong>Show source</strong>,
+            then click the snippet to highlight the exact line in your specification.
+          </p>
+        </>
+      ),
+    },
+    {
+      anchor: 'playground-privacy',
+      question: 'Is my specification sent anywhere when I open it in the Playground?',
+      answer: (
+        <>
+          <p>
+            When you <Link to="/guide/cli#web-mode">open a local file with the CLI</Link>,
+            the Playground works offline. Your specification and generated code stay
+            on your computer. If you give the CLI a URL, it contacts the server hosting the file.
+          </p>
+          <p>
+            The <a href="https://codegena.dev/playground">Playground on codegena.dev</a>
+            {' '}processes the selected example entirely in your browser. It doesn’t upload
+            the specification or the generated code.
+          </p>
+          <p>
+            With your permission, we may use Google Analytics to review aggregate usage
+            statistics for codegena.dev. Choose <strong>Disable analytics</strong> to opt out.
+          </p>
+          <p>
+            See our <Link to="/quality/security">security practices</Link> and{' '}
+            <Link to="/quality/personal-data-privacy#what-applies-to-you">privacy policy</Link>.
+          </p>
+        </>
+      ),
+    },
+    {
+      anchor: 'offline-playground',
+      question: 'Can I run the Playground locally without an internet connection?',
+      answer: (
+        <>
+          <p>
+            <strong>Yes.</strong> The Playground ships with the CLI. Once you{' '}
+            <Link to="/guide/get-started#install-globally-using-npm">install the CLI globally</Link>,
+            you can <Link to="/guide/ui-playground/work-locally#open-a-specification">
+              open a local specification
+            </Link> offline.
+          </p>
+          <DocsTerminal
+            command="oas3ts graph ./openapi.yaml --format=web"
+            output={[
+              'Your graph is ready. Opening it in your default browser…',
+              'http://127.0.0.1:5338',
+              '',
+              'Press Ctrl+C to stop the local server.',
+            ].join('\n')}
+            prompt="$"
+          />
+          <p>
+            If your specification is hosted at a URL, download it before you go offline.
+          </p>
+        </>
+      ),
+    },
+    {
+      anchor: 'embed-playground',
+      question: 'Can I embed the Playground in my own app?',
+      answer: (
+        <p>
+          <strong>Yes.</strong> You can use the Playground as a{' '}
+          <Link to="/guide/ui-playground/integrate-into-your-web-app#use-as-a-react-component">
+            React component
+          </Link> or integrate it as a{' '}
+          <Link to="/core-features/playground/embedding#as-a-module-federation-remote">
+            Module Federation remote
+          </Link>.
+        </p>
+      ),
+    },
+  ]}
+/>
+
+## Project
+
+<DocsFaq
+  items={[
+    {
+      anchor: 'maintainers',
+      question: 'Who maintains Codegena?',
+      answer: (
+        <>
+          <p>
+            <Link to="/about#authors">Alexander Koshevoy</Link> created Codegena and maintains it
+            with the help of a small group of supporters. We’ll introduce our core contributors soon.
+          </p>
+          <p>
+            Want to join the team?{' '}
+            <a href="https://github.com/koshevy/codegena/discussions/88">Introduce yourself on GitHub</a>
+            {' '}and read our <Link to="/guide/extend-and-contributing/contribute">contributing guide</Link>.
+          </p>
+        </>
+      ),
+    },
+    {
+      anchor: 'maintenance',
+      question: 'What are the plans for maintaining Codegena long term?',
+      answer: (
+        <>
+          <p>
+            We plan to invite regular contributors to join the core team and share responsibility
+            for code reviews, bug fixes and releases.
+          </p>
+          <p>
+            <Link to="/for-investors-and-sponsors#for-sponsors">Sponsorship</Link> would help us
+            fund ongoing maintenance and the improvements on our{' '}
+            <Link to="/roadmap-and-status">roadmap</Link> while keeping Codegena’s tools free
+            and open source.
+          </p>
+        </>
+      ),
+    },
+    {
+      anchor: 'report-bugs',
+      question: 'How do I report a bug?',
+      answer: (
+        <>
+          <p>
+            <a href="https://github.com/koshevy/codegena/issues/new?labels=bug">Open a bug report on GitHub</a>
+            {' '}and attach the <Link to="/quality/testing-and-quality-assurance#report-a-bug">
+              smallest specification that reproduces the problem
+            </Link>. Remove any credentials and private data first.
+          </p>
+          <p>
+            Include your Codegena version (<code>npx oas3ts --version</code> for the{' '}
+            <Link to="/guide/cli">CLI</Link>) and the exact steps you followed.
+            Describe <strong>what you expected</strong> and <strong>what actually happened</strong>,
+            including any relevant output or error messages.
+          </p>
+        </>
+      ),
+    },
+    {
+      anchor: 'report-security',
+      question: 'How do I report a security vulnerability privately?',
+      answer: (
+        <>
+          <p>
+            Email Alexander Koshevoy at <a href="mailto:koshevy@gmail.com">koshevy@gmail.com</a>.
+            Include the affected Codegena version and a brief summary of the potential impact.
+            Ask how to share sensitive details securely.
+          </p>
+          <p>
+            <strong>GitHub issues are public.</strong> Don’t post credentials, private specifications
+            or exploit details there. See{' '}
+            <Link to="/quality/security#reporting-a-vulnerability">Security</Link> and{' '}
+            <Link to="/contacts#contact-the-author">Contacts</Link>.
+          </p>
+        </>
+      ),
+    },
+    {
+      anchor: 'contribute',
+      question: 'How can I contribute to or support the project?',
+      answer: (
+        <ul>
+          <li>
+            To <Link to="/guide/extend-and-contributing/contribute">contribute code</Link>,
+            propose your change in a GitHub issue. Once a maintainer approves it, open a draft
+            pull request.
+          </li>
+          <li>
+            <a href="https://github.com/koshevy/codegena/issues/new?labels=bug">Report a bug</a>
+            {' '}with the smallest specification that reproduces it.
+          </li>
+          <li>
+            To join the team,{' '}
+            <a href="https://github.com/koshevy/codegena/discussions/88">introduce yourself on GitHub</a>
+            {' '}and tell us what you’d like to work on.
+          </li>
+          <li>
+            <Link to="/contacts#contact-the-author">Contact us</Link> about{' '}
+            <Link to="/for-investors-and-sponsors#for-sponsors">sponsoring development</Link>
+            {' '}to help fund maintenance and new features.
+          </li>
+        </ul>
+      ),
+    },
+  ]}
+/>

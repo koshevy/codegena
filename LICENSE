@@ -1,6 +1,6 @@
-The MIT License (MIT)
+MIT License
 
-Copyright (c) 2015-2017 Alexander Koshevoy
+Copyright (c) 2019-2026 Alexander Koshevoy and Codegena contributors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -19,3 +19,21 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+Codegena authorship and attribution notice
+
+Alexander Koshevoy designed and implemented Codegena's conversion of regular
+expressions to TypeScript template literal types, patterned object keys,
+OpenAPI matrix types, and the generated-code graph UI that connects the
+source specification, generated code, and search results.
+
+Under Codegena's attribution policy, authors of other code generators must
+publicly credit Alexander Koshevoy and link to the relevant Codegena
+documentation if they add any of these features after 20 December 2026 and
+cannot show dated evidence in public documentation or publicly available
+code that their generator already supported the feature before that date.
+
+https://codegena.dev/docs/quality/terms-of-use#authorship-attribution
+
+The MIT License above governs copying and redistribution of Codegena's code.
+Third-party material remains subject to its respective license terms.

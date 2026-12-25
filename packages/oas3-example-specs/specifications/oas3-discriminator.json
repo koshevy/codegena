@@ -1,0 +1,47 @@
+{
+  "openapi": "3.0.3",
+  "info": { "title": "Pets API", "version": "1" },
+  "paths": {
+    "/pets": {
+      "get": {
+        "operationId": "getPet",
+        "responses": {
+          "200": {
+            "description": "A pet",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Pet" }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Cat": {
+        "type": "object",
+        "properties": { "name": { "type": "string" } },
+        "required": ["name"]
+      },
+      "Pet": {
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "cat": "#/components/schemas/Cat",
+            "dog": "#/components/schemas/Pet/oneOf/1"
+          }
+        },
+        "oneOf": [
+          { "$ref": "#/components/schemas/Cat" },
+          {
+            "type": "object",
+            "properties": { "barks": { "type": "boolean" } },
+            "required": ["barks"]
+          }
+        ]
+      }
+    }
+  }
+}

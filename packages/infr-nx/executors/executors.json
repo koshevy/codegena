@@ -1,0 +1,9 @@
+{
+  "executors": {
+    "build-alias": {
+      "implementation": "./build-alias.cjs",
+      "schema": "./build-alias.schema.json",
+      "description": "Copy a built npm package under additional package names."
+    }
+  }
+}

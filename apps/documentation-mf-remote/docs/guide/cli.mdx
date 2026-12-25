@@ -1,0 +1,194 @@
+---
+title: CLI
+---
+
+import { DocsAlert, DocsInlineCode, DocsTerminal } from '@codegena/ui-unified/docs';
+import Link from '@docusaurus/core/lib/client/exports/Link';
+
+import CodeExampleOverviewSh from './code-examples/cli-overview-sh.md';
+import CodeExampleGenerateTypesSh from './code-examples/cli-generate-types-sh.md';
+import CodeExampleExploreTheGraphSh from './code-examples/cli-explore-the-graph-sh.md';
+import CodeExampleExploreTheGraphText from './code-examples/cli-explore-the-graph-text.md';
+import CodeExampleWebModeSh from './code-examples/cli-web-mode-sh.md';
+import CodeExampleDirectStdioUsageSh from './code-examples/cli-direct-stdio-usage-sh.md';
+import CodeExampleDirectStdioUsageTs from './code-examples/cli-direct-stdio-usage-ts.md';
+import CodeExampleDirectStdioUsageSh2 from './code-examples/cli-direct-stdio-usage-sh-2.md';
+import CodeExamplePluginsSh from './code-examples/cli-plugins-sh.md';
+import { convertOutput } from '../../src/cli-examples';
+import { SchemaOutputTabs } from '../../src/schema-output-tabs';
+
+The `@codegena/oas3-typescript` package comes with a CLI. It installs one program under several names:
+
+  - `oas3ts`
+  - `oapi3ts`
+  - `oas3-typescript`.
+
+They all run the same thing, and `oas3ts` is the main one, used
+throughout these docs. You already used it in [Get started](/guide/get-started); this guide covers it in detail.
+
+<DocsTerminal
+  caption="A real run with the sample path shortened. Run the CLI in your terminal, or ask your AI assistant to run it for you."
+  command="npx oas3ts convert pets.json -o generated"
+  output={convertOutput}
+/>
+
+All the help you need is built into the CLI. The `--help` option lists the commands and the options they
+share, and `--help` after a command shows that command's own options:
+
+<CodeExampleOverviewSh />
+
+The `oas3ts` program has two subcommands:
+
+- The [`convert`](#generate-types) command writes TypeScript files.
+- The [`graph`](#explore-the-graph) command builds the graph of the result, to print it or open it in the Playground.
+
+Both read a JSON Schema or OpenAPI specification, written in JSON, JSONC or YAML, from:
+
+- A local path.
+- An HTTP(S) URL.
+- The stdin stream. See [Direct stdio usage](#direct-stdio-usage).
+
+Files and URLs ending in `.yaml` or `.yml` are read as YAML, the rest as JSON or JSONC. Warnings and
+declaration links point at lines and columns of the original file in both formats.
+
+## Requirements
+
+You need Node.js 22 or later and npm 11 or later. The `npx` command runs the CLI without installing it; see
+[Get started](/guide/get-started) for other ways to install it.
+
+## Generate types
+
+<CodeExampleGenerateTypesSh />
+
+| Option | Default | Purpose |
+| --- | --- | --- |
+| `[schema]` | stdin | Local path or HTTP(S) URL. Quote URLs with query parameters. Leave it out to read stdin. |
+| `-o`, `--outputDir` | `./generated` | Output directory |
+| `--mode` | `separateFiles` | `separateFiles`, `singleFile` or `stdout`; see [Output modes](/core-features/output/output-modes) |
+| `--plugins` | | Comma-separated plugin packages or local files; see [Plugins](#plugins) |
+| `--silent` | `false` | Hide greetings, progress and server messages |
+
+What `convert` guarantees:
+
+- **Safe output paths.** Every planned file is checked before anything is written. A path that would escape the
+  output directory stops the run.
+- **Batched writes.** Files are written in batches, and output stays consistent across batch boundaries.
+- **Diagnostics with locations.** Each warning has a code frame and a `file:line:col` link to the schema; see
+  [Diagnostics and logging](/core-features/architecture/diagnostics-and-logging).
+- **A summary.** The run ends with the number of generated files and the time it took.
+
+<DocsAlert severity="warning">
+  [Fidelity options](/core-features/output/fidelity-options), such as `oneOfMode`, are available in the TypeScript
+  library. The CLI uses their defaults.
+</DocsAlert>
+
+## Explore the graph
+
+The `graph` command builds the [graph payload](/core-features/graph/graph-payload) of the same result: files, declarations,
+their relations and the warnings.
+
+<CodeExampleExploreTheGraphSh />
+
+| Format | Output |
+| --- | --- |
+| `json` (default) | The graph payload on stdout: `nodes`, `edges` and `logs` |
+| `web` | Starts a local server with the Playground, prints its URL and opens it. Press Ctrl+C to stop. |
+| `graphviz` | Directed DOT on stdout: directories, files and declarations, linked by `placement`, `declares` and `import` |
+
+The `graph` command also takes `--mode`, with the same values as `convert`, and builds the graph of that output
+shape. The `--mode=stdout` option builds it from a single file and cannot be combined with `--format=web`.
+
+With `--format=web`, `--port` sets the local port of the Playground. It is `5338` by default, so the address stays
+the same between runs. Pass `--port=0` to pick a free port.
+
+A Graphviz fragment:
+
+<CodeExampleExploreTheGraphText />
+
+The graph is cached in the system temporary directory, keyed by the checksum of the specification text, its file
+name and the CLI version, and reused when they match. With `--plugins`, it is rebuilt every time so plugin
+changes take effect.
+
+### Web mode
+
+The `--format=web` option opens the graph in the [UI Playground](/guide/ui-playground/work-locally), the same app as on this site, with
+your specification already loaded:
+
+<CodeExampleWebModeSh />
+
+- The Playground ships inside the CLI package. The CLI serves it on `127.0.0.1`, port `5338` unless you pass
+  `--port`, so your specification stays on your machine. If the port is busy, the CLI stops and asks for another
+  one.
+- The CLI prints the URL and opens it in your default browser. If no browser can be opened, it says so, and you
+  open the URL yourself.
+- The specification editor shows JSON or JSONC indented and YAML as written. Declaration links and warnings
+  point at the displayed lines.
+- Plugin output appears in the Playground next to the generated types.
+- The server runs until you press Ctrl+C.
+
+See the [UI Playground guide](/guide/ui-playground/work-locally) for what you can do there.
+
+## Direct stdio usage
+
+Both commands can read the specification from stdin and print the result to stdout, without touching
+the disk. Leave out the path, add `--mode=stdout`, and pass the specification through a heredoc or a pipe:
+
+<SchemaOutputTabs generatedLabel="Output" sourceLabel="Command">
+  <CodeExampleDirectStdioUsageSh />
+  <CodeExampleDirectStdioUsageTs />
+</SchemaOutputTabs>
+
+The `--mode=stdout` option always produces a single file, as `--mode=singleFile` does, and prints it instead of writing
+`types.ts`. Warnings go to stderr, so stdout holds only the code. When a plugin adds files, each one follows the
+types, headed by a `// file-name.ts` comment. The `-o` option is ignored.
+
+The command `graph --mode=stdout` prints the graph payload of that single file:
+
+<CodeExampleDirectStdioUsageSh2 />
+
+Stdin has no file name, so the content decides the format: JSON or JSONC when it starts with `{`, `[` or a
+comment, YAML otherwise. The specification is named `schema.json` or `schema.yaml` in warnings, and plugin
+paths are resolved from the current working directory.
+
+This is the quickest way to convert a fragment of a specification, and it suits AI assistants: they can generate
+types for a single schema, or check TypeScript they wrote against the specification, for example during a review.
+
+<Link id="terminal-output" />
+
+### Streams, colors and exit codes
+
+Which stream gets what, in every mode:
+
+| Stream | Content |
+| --- | --- |
+| stdout | For `convert`: warnings with code frames and the summary, or only the code with `--mode=stdout`. For `graph`: only the JSON or DOT |
+| stderr | Errors, progress and Playground server messages. With `--mode=stdout`, also the warnings |
+
+Graph JSON and DOT always go to stdout, so `graph` works in pipes with or without `--silent`. Running `oas3ts`
+without a command prints help and exits with code 1.
+
+<DocsAlert severity="info">
+  Colors follow the terminal: they are off when the output is redirected or
+  <DocsInlineCode>NO_COLOR</DocsInlineCode> is set, and <DocsInlineCode>FORCE_COLOR=1</DocsInlineCode> turns them on.
+</DocsAlert>
+
+## Plugins
+
+Both commands accept `--plugins`: a comma-separated list of npm package entrypoints or local files. Install each
+plugin package in the project where you run `oas3ts`. A path that starts with `./`, `../` or `/` is a local file;
+a relative path is resolved from the current working directory.
+
+<CodeExamplePluginsSh />
+
+The built-in TypeScript visitor runs first, then plugins in the order given. Plugin output is written next to the
+types, for example under `_ajv-validators/`, and appears in the graph with its own relations. A plugin must
+default-export a class that implements `UltimateParserVisitor`; the CLI passes `{ sourceLocation }` to its
+constructor. See [Plugins](/core-features/architecture/plugins).
+
+## Related
+
+- [CLI in Core features](/core-features/cli)
+- [Get started](/guide/get-started)
+- [Output layout](/core-features/openapi/output-layout)
+- [Exploration tools](/core-features/playground/exploration-tools)
+- [AJV validators plugin](/guide/plugins/ajv-validators)

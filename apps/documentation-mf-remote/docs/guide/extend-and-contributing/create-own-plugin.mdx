@@ -1,0 +1,77 @@
+---
+title: Create own plugin
+---
+
+import { DocsTabs } from '@codegena/ui-unified/docs';
+
+import CodeExampleWriteTheVisitorTypescript from './code-examples/create-own-plugin-write-the-visitor-typescript.md';
+import CodeExampleGenerateExampleTypescript from './code-examples/create-own-plugin-generate-example-typescript.md';
+import CodeExampleCliCommandBash from './code-examples/create-own-plugin-cli-command-bash.md';
+import CodeExampleUseItTypescript from './code-examples/create-own-plugin-use-it-typescript.md';
+
+A plugin is one of the visitors that Codegena runs in a chain, one after another. Plugins that work with
+TypeScript run after the built-in TypeScript visitor, so each one starts with the files that visitor has already
+generated and can change them or add new files of its own.
+
+This page builds the simplest one, `CopyrightParserVisitor`:
+it adds a copyright TSDoc comment to every generated file.
+
+## How a plugin works
+
+The [`jsonSchemaToTypescript`](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-typescript/src/json-schema-to-typescript.ts#L21) function takes
+plugins as its second argument. It runs the TypeScript visitor first and then each plugin. Before a plugin renders, it passes the
+TypeScript files to the plugin's [`setPrimaryGroups`](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-core/ultimate-parser/ultimate-parser-visitor.ts#L140). The files the plugin returns from
+`groupInSeparatedFiles` are added to the result.
+
+A plugin implements [`UltimateParserVisitor`](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-core/ultimate-parser/ultimate-parser-visitor.ts#L93). `CopyrightParserVisitor` changes the TypeScript files in
+`setPrimaryGroups` and adds no files, so the methods that render schema nodes return empty results.
+
+## Write the visitor
+
+The copyright text comes from the `copyrightText` constructor option. Without it, the visitor uses
+`defaultCopyrightText`:
+
+<CodeExampleWriteTheVisitorTypescript />
+
+The `setPrimaryGroups` method replaces each file's `sourceFile` with a copy that has the comment, and `toString()` prints that
+copy. The `@packageDocumentation` tag makes the comment describe the file, not the first declaration under it.
+
+In `singleFile` mode, every visitor has to return a file of its own, so this visitor throws there.
+
+## Use it
+
+Pass the visitor to `jsonSchemaToTypescript`, or pass the file to the CLI's `--plugins` option:
+
+<DocsTabs
+  ariaLabel="Use the plugin"
+  items={[
+    {
+      label: 'Library',
+      value: 'library',
+      content: <CodeExampleGenerateExampleTypescript />,
+    },
+    {
+      label: 'CLI',
+      value: 'cli',
+      content: <CodeExampleCliCommandBash />,
+    },
+  ]}
+/>
+
+The CLI creates the default-exported class with `{ sourceLocation }` only, so it uses `defaultCopyrightText`. Node 24
+runs the `.ts` file directly.
+
+Every generated file now starts with the comment. For the pet-store specification, `pets/_common/pet.ts` becomes:
+
+<CodeExampleUseItTypescript />
+
+The formatter rewraps the text to fit the line width.
+
+For a larger plugin that adds files of its own, see the source of the
+[AJV validators plugin](https://github.com/koshevy/codegena/tree/codegena-4.x/packages/oas3-typescript-plugin-ajv/src).
+
+## Related
+
+- [Learn the API](/guide/typescript-library/learn-the-api)
+- [Practical cases](/guide/typescript-library/practical-cases)
+- [Contribute to the Codegena](./contribute.mdx)

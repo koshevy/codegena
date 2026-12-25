@@ -1,0 +1,33 @@
+{
+  "$defs": {
+    "Entity": {
+      "type": "object",
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    }
+  },
+  "type": "object",
+  "required": [
+    "createdAt"
+  ],
+  "properties": {
+    "title": {
+      "type": "string"
+    }
+  },
+  "allOf": [
+    {
+      "$ref": "#/$defs/Entity"
+    }
+  ]
+}

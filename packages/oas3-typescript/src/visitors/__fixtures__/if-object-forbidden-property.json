@@ -1,0 +1,39 @@
+{
+  "$id": "if-object-forbidden-property",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "paymentMethod": {
+      "enum": [
+        "card",
+        "cash"
+      ]
+    },
+    "cardNumber": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "paymentMethod"
+  ],
+  "if": {
+    "properties": {
+      "paymentMethod": {
+        "const": "card"
+      }
+    },
+    "required": [
+      "paymentMethod"
+    ]
+  },
+  "then": {
+    "required": [
+      "cardNumber"
+    ]
+  },
+  "else": {
+    "properties": {
+      "cardNumber": false
+    }
+  }
+}

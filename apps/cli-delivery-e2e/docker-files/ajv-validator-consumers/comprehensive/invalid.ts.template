@@ -1,0 +1,4 @@
+import type { AnotherSimpleObjectWithProperties } from './generated/another-simple-object-with-properties';
+
+export const wrongTitle: AnotherSimpleObjectWithProperties = { title: 3, content: {} };
+export const wrongContent: AnotherSimpleObjectWithProperties = { content: false };

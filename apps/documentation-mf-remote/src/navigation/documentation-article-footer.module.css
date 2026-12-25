@@ -1,0 +1,3 @@
+.contours::before {
+  mask-image: url('@codegena/ui-unified/assets/hero-contours.svg');
+}

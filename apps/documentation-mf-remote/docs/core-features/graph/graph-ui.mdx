@@ -1,0 +1,83 @@
+---
+title: Graph UI
+slug: /core-features/graph/graph-ui
+---
+
+import CodeExampleThemingTsx from './code-examples/graph-ui-theming-tsx.md';
+import CodeExampleCodegenaGraphSearchUiTsx from './code-examples/graph-ui-codegena-graph-search-ui-tsx.md';
+
+Codegena is meant to be [a groundwork for tooling](/overview/why#two-abilities-one-architecture): every feature,
+from a declaration to a warning, can be shown in a UI. That only helps if such UI is easy to build and keep up, so
+the graph UI is conventional on purpose. It is built on well-known libraries, with MUI as the base, and themed
+the standard MUI way. Any React developer can read it, reuse it and restyle it.
+
+It ships as two React packages: `@codegena/graph-ui` draws the graph, and `@codegena/graph-search-ui` searches it.
+
+## Built on well-known libraries
+
+| Library | What it does here |
+| --- | --- |
+| [MUI](https://mui.com/material-ui/) | The base: components such as Autocomplete, Drawer, Paper and Tooltip, and the theme |
+| [Emotion](https://emotion.sh/) | Styles, through MUI's `styled()` and `sx` |
+| [React Flow](https://reactflow.dev/) | The graph canvas: nodes, edges, zoom and panning |
+| [ELK](https://eclipse.dev/elk/) | Graph layout, through [elkjs](https://github.com/kieler/elkjs) |
+| [Lucide](https://lucide.dev/) | Icons |
+| [TanStack Virtual](https://tanstack.com/virtual) | Long lists of search suggestions |
+
+Every component also has Storybook stories that show its states.
+
+## One shared set of libraries
+
+All Codegena UI packages choose from one list of external libraries:
+[.unified-ui-packages.json](https://github.com/koshevy/codegena/blob/codegena-4.x/.unified-ui-packages.json) in the repository root. It names React, MUI, Emotion, React Flow,
+TanStack and the other libraries the UI may use. A new UI library first has to be added to this list, so all
+packages stay on the same small, familiar toolkit instead of each picking its own.
+
+The list also decides how these libraries are shipped:
+
+- A package that uses a library from the list declares it as a peer dependency with a major version only, such as
+  `"19.x"` for React. Your app supplies the actual copy, so there is one React and one MUI theme for everything.
+- The build leaves these libraries out of the package bundles, so your app never gets a second copy of them.
+
+See [the UI toolkit decision record](https://github.com/koshevy/codegena/blob/codegena-4.x/adr/005-standardize-react-ui-toolkit.md) for the full rules.
+
+## Theming
+
+The components take colors from the MUI theme, such as `palette.primary`, `palette.background.paper` and
+`palette.divider`, and set no colors of their own. Put them inside a `ThemeProvider`, and they follow your theme
+in light and dark mode:
+
+<CodeExampleThemingTsx />
+
+To get the same look as the Playground, use the Codegena light and dark themes from `@codegena/ui-theme`. See
+[Appearance](/core-features/playground/appearance).
+
+## `@codegena/graph-ui`
+
+`CodegenaGraphView` is a React Flow view of the graph:
+
+- Generated files are containers, and their declarations are child nodes in source order.
+- The `import` and `reference` relations are separate edges.
+- ELK places the containers from their import relations and measured heights, asynchronously.
+
+The payload carries no coordinates; layout belongs to the view. Props such as `onSelectChange`,
+`onNodeContextMenu` and `onWarningClick` report what the user does, and the host decides what happens next.
+
+## `@codegena/graph-search-ui`
+
+A floating search field with a suggestion drawer. Each result kind has its own presentation, including numbered
+code excerpts with the match highlighted.
+
+<CodeExampleCodegenaGraphSearchUiTsx />
+
+The component reports the chosen item; the host decides how to navigate to it. Any function that returns
+suggestions can be the source, so the UI works with the local index, the background search or your own data.
+
+## Related
+
+- [Graph payload](/core-features/graph/graph-payload)
+- [Search](/core-features/graph/search)
+- [Reusable parts](/core-features/playground/reusable-parts)
+- [Appearance](/core-features/playground/appearance)
+- [MUI theming](https://mui.com/material-ui/customization/theming/)
+- [React Flow](https://reactflow.dev/)

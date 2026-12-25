@@ -1,0 +1,59 @@
+---
+title: Conditionals (if, then, else)
+sidebar_label: Conditionals
+slug: /core-features/json-schema/conditionals
+---
+
+import { DocsAlert } from '@codegena/ui-unified/docs';
+
+import CodeExampleOverviewJson from './code-examples/conditionals-overview-json.md';
+import CodeExampleOverviewTypescript from './code-examples/conditionals-overview-typescript.md';
+import CodeExampleASelectableGenericJson from './code-examples/conditionals-a-selectable-generic-json.md';
+import CodeExampleASelectableGenericTypescript from './code-examples/conditionals-a-selectable-generic-typescript.md';
+import CodeExampleASelectableGenericTypescript2 from './code-examples/conditionals-a-selectable-generic-typescript-2.md';
+import { SchemaOutputTabs } from '../../../src/schema-output-tabs';
+
+The [if](https://json-schema.org/understanding-json-schema/reference/conditionals#ifthenelse), [then](https://json-schema.org/understanding-json-schema/reference/conditionals#ifthenelse) and [else](https://json-schema.org/understanding-json-schema/reference/conditionals#ifthenelse) keywords make part of a schema depend on a value.
+Codegena turns them into a union of two variants: one where the condition holds and `then` applies,
+and one where it does not and `else` applies.
+
+<SchemaOutputTabs>
+  <CodeExampleOverviewJson />
+  <CodeExampleOverviewTypescript />
+</SchemaOutputTabs>
+
+The condition narrows the first variant to `method: 'courier'`. The second variant gets what is left after
+the condition is subtracted: `method: 'pickup'`. TypeScript can now narrow a `Delivery` by checking
+`method`, and it knows `address` exists for couriers.
+
+Parts shared by both variants are written once, outside the union.
+
+## A selectable generic
+
+The option `useConditionalIfThenElseDeclaration` emits a generic declaration instead, with separate
+`base`, `if`, `then`, `else` and `result` parts and a helper type `ConditionalResultType`.
+
+<DocsAlert severity="warning">
+  The generic form is experimental. When another declaration references it, the reference is currently
+  generated without type arguments and does not compile. Prefer the default union form.
+
+  The selectable generic is most useful together with native type guards. They will be provided later
+  as a plugin. See [Roadmap and status](/roadmap-and-status) to track its progress.
+</DocsAlert>
+
+<SchemaOutputTabs>
+  <CodeExampleASelectableGenericJson />
+  <CodeExampleASelectableGenericTypescript />
+</SchemaOutputTabs>
+
+The first argument selects a part. With `result`, the second argument is the actual shape of the value, and
+the matching branch is added to it:
+
+<CodeExampleASelectableGenericTypescript2 />
+
+## Related
+
+- [Negation](/core-features/json-schema/negation)
+- [Unions](/core-features/json-schema/unions)
+- [Fidelity options](/core-features/output/fidelity-options)
+- [Conditional schema validation](https://json-schema.org/understanding-json-schema/reference/conditionals)

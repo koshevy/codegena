@@ -1,0 +1,108 @@
+---
+title: Output layout
+slug: /core-features/openapi/output-layout
+---
+
+import CodeExampleExampleText from './code-examples/output-layout-example-text.md';
+import CodeExampleNavigatingFromTheRootTypescript from './code-examples/output-layout-navigating-from-the-root-typescript.md';
+import CodeExampleChangingFilePathsTypescript from './code-examples/output-layout-changing-file-paths-typescript.md';
+import CodeExampleWhatPluginsAddSh from './code-examples/output-layout-what-plugins-add-sh.md';
+import CodeExampleWhatPluginsAddText from './code-examples/output-layout-what-plugins-add-text.md';
+import CodeExampleWhatPluginsAddTypescript from './code-examples/output-layout-what-plugins-add-typescript.md';
+
+A large API produces hundreds of declarations. Dumping them into one directory makes the output hard to read
+and review. In separate-file output, Codegena arranges files by the structure of the API itself: [tags](https://spec.openapis.org/oas/v3.1.2.html#operation-tags),
+[operation IDs](https://spec.openapis.org/oas/v3.1.2.html#operation-id) and how [components](https://spec.openapis.org/oas/v3.1.2.html#components-object) are shared.
+
+## How directories are chosen
+
+1. The first tag of an operation is the first directory level.
+2. The parts of the `operationId` become the next levels. A word repeated from the parent directory is
+   dropped, so `getCatalog` under the tag `Catalog` lands in `catalog/get/`.
+3. Without an `operationId`, the normalised HTTP [path](https://spec.openapis.org/oas/v3.1.2.html#paths-object) supplies the directories.
+4. A directory that would hold only one entry is collapsed into its parent.
+
+## Where components go
+
+- A component used by one operation stays beside it.
+- A component shared by several operations moves to `_common` in their nearest shared directory.
+- A component shared across tags moves to the root `_common`.
+
+Components never get an extra directory just because of their consumer's name, and recursive references never
+create circular directories.
+
+## Example
+
+A "Commerce API" with operations tagged `Catalog` and `Analytics`, and one untagged health check:
+
+<CodeExampleExampleText />
+
+`Item` and `Address` are shared inside the catalog, so they sit in `catalog/_common`. `ItemError` is used only
+by `getItem` and stays next to it.
+
+## Navigating from the root
+
+The root `index.ts` exposes a namespace that mirrors the directories, plus a flat `Lib` namespace with every
+component:
+
+<CodeExampleNavigatingFromTheRootTypescript />
+
+If a tag is itself called `Lib`, the library namespace becomes `LibApi`, then `LibApi1`. Each directory also
+has a barrel `index.ts` with named type exports, so you can import from any level.
+
+## Changing file paths
+
+If the default names or directories do not suit your project, pass `transformFilePath`. It receives the path of each
+generated file and returns the path you want. For example, this adds `.types` to every file except `index.ts`:
+
+<CodeExampleChangingFilePathsTypescript />
+
+| Default path | New path |
+| --- | --- |
+| `catalog/_common/item.ts` | `catalog/_common/item.types.ts` |
+| `catalog/get-item/response-get-item.ts` | `catalog/get-item/response-get-item.types.ts` |
+| `catalog/get-item/index.ts` | `catalog/get-item/index.ts` |
+
+Codegena changes the paths first and writes the imports after that, so the imports between the files stay correct.
+
+This option works only in the TypeScript library. The CLI has no flag for it. If you only want another name for
+`_common`, use `getCommonDirectoryName`. See [Fidelity options](/core-features/output/fidelity-options) for both.
+
+## What plugins add
+
+[Plugins](/core-features/architecture/plugins) put their own files next to the types. For example, run the same
+"Commerce API" with the [AJV validators plugin](/guide/plugins/ajv-validators):
+
+<CodeExampleWhatPluginsAddSh />
+
+The files from the example above stay exactly the same. The plugin adds one new directory, `_ajv-validators`:
+
+<CodeExampleWhatPluginsAddText />
+
+Inside, the plugin repeats the directories of the types. Each type gets a file with its type guard, and the name starts
+with `is-`. So if you know where a type is, you know where its guard is:
+
+| Type | Guard |
+| --- | --- |
+| `catalog/_common/item.ts` | `_ajv-validators/catalog/_common/is-item.ts` |
+| `catalog/get-item/response-get-item.ts` | `_ajv-validators/catalog/get-item/is-response-get-item.ts` |
+
+There are no `index.ts` files in `_ajv-validators`, and the root namespace does not include the guards. Import each guard
+from its own file:
+
+<CodeExampleWhatPluginsAddTypescript />
+
+In single-file output, you get two files: `types.ts` and `_ajv-validators/is-types.ts`.
+
+This layout is the choice of the AJV validators plugin. Another plugin can name and arrange its files in its own way.
+
+## Related
+
+- [Output modes](/core-features/output/output-modes)
+- [Operations and naming](/core-features/openapi/operations-and-naming)
+- [Fidelity options](/core-features/output/fidelity-options): `transformFilePath` and `getCommonDirectoryName`.
+- [Graph payload](/core-features/graph/graph-payload): directories and placement in the graph.
+- [AJV validators plugin](/guide/plugins/ajv-validators)
+- [Operation Object](https://spec.openapis.org/oas/v3.1.2.html#operation-object)
+- [Paths Object](https://spec.openapis.org/oas/v3.1.2.html#paths-object)
+- [Components Object](https://spec.openapis.org/oas/v3.1.2.html#components-object)

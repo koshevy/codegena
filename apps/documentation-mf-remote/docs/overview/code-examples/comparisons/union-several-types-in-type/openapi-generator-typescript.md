@@ -1,0 +1,4 @@
+```typescript
+export interface Id {
+}
+```

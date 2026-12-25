@@ -1,0 +1,150 @@
+---
+title: Learn the API
+---
+
+import { DocsAlert, DocsTabs } from '@codegena/ui-unified/docs';
+
+import CodeExampleFromFileExampleTypescript from './code-examples/learn-the-api-from-file-example-typescript.md';
+import CodeExampleFromTextExampleTypescript from './code-examples/learn-the-api-from-text-example-typescript.md';
+import CodeExampleWithPluginsExampleTypescript from './code-examples/learn-the-api-with-plugins-example-typescript.md';
+import CodeExampleUseUltimateparserDirectlyTypescript from './code-examples/learn-the-api-use-ultimateparser-directly-typescript.md';
+import CodeExampleTraverseTheResultTypescript from './code-examples/learn-the-api-traverse-the-result-typescript.md';
+import CodeExampleGraphViewTypescript from './code-examples/learn-the-api-graph-view-typescript.md';
+import CodeExampleSearchApiTypescript from './code-examples/learn-the-api-search-api-typescript.md';
+import CodeExampleRenameExampleTypescript from './code-examples/learn-the-api-rename-example-typescript.md';
+import CodeExampleTransformExampleTypescript from './code-examples/learn-the-api-transform-example-typescript.md';
+import CodeExamplePluginExampleTypescript from './code-examples/learn-the-api-plugin-example-typescript.md';
+
+Codegena's TypeScript libraries give you an API to build your own code generation logic. The generated result
+comes as objects, not text, so you decide how to work with it, whether your logic deals with a real or virtual
+file system, a graph analyzer or an AI agent.
+
+The packages work as layers:
+
+- The [`@codegena/oas3-core`](https://www.npmjs.com/package/@codegena/oas3-core) package reads OpenAPI and JSON Schema documents and resolves references and compositions.
+- The [`@codegena/oas3-typescript`](https://www.npmjs.com/package/@codegena/oas3-typescript) package renders the result as TypeScript.
+- The [`@codegena/graph-core`](https://www.npmjs.com/package/@codegena/graph-core) package turns the result into a graph of files, declarations and their relations.
+- The [`@codegena/graph-search-core`](https://www.npmjs.com/package/@codegena/graph-search-core) package searches that graph.
+
+## Generate and write files
+
+The [`jsonSchemaToTypescript`](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-typescript/src/json-schema-to-typescript.ts#L21) function is the simplest way to get generated code: a couple of lines turn a specification into
+TypeScript files, ready to be written to disk. It does what `npx oas3ts convert` does under the hood, but inside your
+own script:
+
+<DocsTabs
+  ariaLabel="Generation examples"
+  items={[
+    {
+      label: 'From a file',
+      value: 'file',
+      content: <CodeExampleFromFileExampleTypescript />,
+    },
+    {
+      label: 'From URL',
+      value: 'url',
+      content: <CodeExampleFromTextExampleTypescript />,
+    },
+    {
+      label: 'With plugins',
+      value: 'plugins',
+      content: <CodeExampleWithPluginsExampleTypescript />,
+    },
+  ]}
+/>
+
+| Option | What it does |
+| --- | --- |
+| `mode` | `'separateFiles'` spreads declarations over folders. `'singleFile'` puts them in one `types.ts` |
+| `srcFilePath` | Reads the specification from disk |
+| `jsoncTextData` | Takes the specification as text instead of a path |
+| `srcFileId` | Names the specification in warnings, such as `api.json:18:23`, when you pass `jsoncTextData` |
+
+## Use UltimateParser directly
+
+The `jsonSchemaToTypescript` function is a wrapper. You can call [`UltimateParser`](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-core/ultimate-parser/ultimate-parser.ts#L32) from `@codegena/oas3-core` with
+[`TypescriptParserVisitor`](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-typescript/src/typescript-parser-visitor.ts#L40) yourself and get the same groups:
+
+<CodeExampleUseUltimateparserDirectlyTypescript />
+
+You can traverse these groups the same way as the generation result, with no extra logic.
+
+## Traverse the result
+
+Every [`UltimateParserVisitorResultGroup`](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-core/ultimate-parser/ultimate-parser-visitor.ts#L46) represents a file and groups a set of declarations, each
+one an [`UltimateParserVisitorResult`](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-core/ultimate-parser/ultimate-parser-visitor.ts#L20). The array of result groups lets you traverse it the way your
+task needs.
+
+For example, in the pet-store specification, find the files that import `Pet` and list their declarations:
+
+<CodeExampleTraverseTheResultTypescript />
+
+### Graph view
+
+You can traverse the graph to analyse the design. For example, measure how tags (which represent domains) depend
+on each other, and check that dependencies between domains go in one direction only. This shows when a
+[cohesive](https://en.wikipedia.org/wiki/Cohesion_(computer_science)) design starts becoming
+[coupled](https://en.wikipedia.org/wiki/Coupling_(computer_programming)). The check is predictable: clear criteria
+and thresholds, no AI improvisation.
+
+<CodeExampleGraphViewTypescript />
+
+## Search API
+
+In [Integrate into your web app](/guide/ui-playground/integrate-into-your-web-app), we talked about the
+developer portal case. There, it can be a good idea to combine a search UI such as Algolia with powerful search
+over your generated SDK. This is where our Search API is useful.
+
+To look things up by name, index the graph with [`GraphPayloadMiniSearch`](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/graph-search-core/src/lib/graph-payload-mini-search.ts#L22):
+
+<CodeExampleSearchApiTypescript />
+
+Suggestions cover files, directories, declarations, specification lines and warnings, the same results as
+the Playground search.
+
+For more about search, see [Search](/core-features/graph/search).
+
+## Update generation results
+
+Change the result in one of three ways: rename files before generation with
+[`transformFilePath`](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-core/ultimate-parser/ultimate-parser-visitor.ts#L79), edit each `group.sourceFile` after it, or add visitors that generate extra
+files.
+
+<DocsTabs
+  ariaLabel="Ways to update generation results"
+  items={[
+    {
+      label: 'Rename files',
+      value: 'rename',
+      content: <CodeExampleRenameExampleTypescript />,
+    },
+    {
+      label: 'Transform the AST',
+      value: 'transform',
+      content: <CodeExampleTransformExampleTypescript />,
+    },
+    {
+      label: 'Add a plugin',
+      value: 'plugin',
+      content: <CodeExamplePluginExampleTypescript />,
+    },
+  ]}
+/>
+
+To print a `SourceFile` you build yourself, use
+[`printTypescriptSourceFile`](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-typescript/src/ast-utils/print-typescript-source-file.ts#L9).
+To write your own visitor, see [Create own plugin](/guide/extend-and-contributing/create-own-plugin).
+
+<DocsAlert severity="info">
+  AST changes apply only to the files you write.
+  The [`convertSourceToGraph`](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/graph-core/conversion/convert-source-to-graph.ts#L24) function runs its own generation, so
+  the graph and the Playground show the original code.
+</DocsAlert>
+
+## Related
+
+- [Practical cases](./practical-cases.mdx)
+- [Browser and Node runtime](/core-features/architecture/browser-and-node-runtime)
+- [Create own plugin](/guide/extend-and-contributing/create-own-plugin)
+- [Integrate into your web app](/guide/ui-playground/integrate-into-your-web-app)
+- [Library README](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-typescript/README.md)

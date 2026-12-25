@@ -1,0 +1,13 @@
+import type { ACollectionOfRowObjects } from './generated/tables/_common/a-collection-of-row-objects';
+import type { RequestHeadersPatchTablesTableIdRowsRowId } from './generated/tables/by-table-id/rows/row/patch-tables-table-id-rows-row-id/request-headers-patch-tables-table-id-rows-row-id';
+import type { RequestPostTablesTableIdRows } from './generated/tables/by-table-id/rows/post-tables-table-id-rows/request-post-tables-table-id-rows';
+import type { ResponsePostTablesTableIdRows } from './generated/tables/by-table-id/rows/post-tables-table-id-rows/response-post-tables-table-id-rows';
+import type { QueryParametersPostTablesTableIdRows } from './generated/tables/by-table-id/rows/post-tables-table-id-rows/query-parameters-post-tables-table-id-rows';
+import { isRequestPostTablesTableIdRows } from './generated/_ajv-validators/tables/by-table-id/rows/post-tables-table-id-rows/is-request-post-tables-table-id-rows';
+
+export const rows: ACollectionOfRowObjects = [1];
+export const headers: RequestHeadersPatchTablesTableIdRowsRowId = { 'if-match': '123' };
+export const csv: RequestPostTablesTableIdRows<'text/csv'> = [{ fullName: 'Milo' }];
+export const created: ResponsePostTablesTableIdRows<201> = { data: { rowIDs: [1] } };
+export const query: QueryParametersPostTablesTableIdRows = { onSchemaError: 'ignore' };
+isRequestPostTablesTableIdRows('unsupported', 'text/plain');

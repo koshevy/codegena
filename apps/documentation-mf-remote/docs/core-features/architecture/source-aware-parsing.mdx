@@ -1,0 +1,63 @@
+---
+title: Source-aware parsing
+slug: /core-features/architecture/source-aware-parsing
+---
+
+import CodeExampleWhatAValueLooksLikeJson from './code-examples/source-aware-parsing-what-a-value-looks-like-json.md';
+import CodeExampleWhatItEnablesText from './code-examples/source-aware-parsing-what-it-enables-text.md';
+
+Most generators parse a specification with `JSON.parse` and lose everything except the data. Codegena keeps
+the syntax tree. Every value it reads remembers where it came from, so anything derived from it can point
+back to a line and column.
+
+## JSONC input
+
+Specifications are read as JSONC: JSON with comments and trailing commas is accepted. The source is parsed
+into a syntax tree once, and every value is reconstructed with:
+
+- Its JSON path, such as `$defs.User.properties.email`.
+- The syntax node with its offset and length.
+- The source file ID.
+
+The original text is available on demand without being copied into every value.
+
+### What a value looks like
+
+In the code, such a value has the type `ReconstructedJsoncValue`. It keeps the data and its origin together. Take the
+`email` schema from this `user.json`:
+
+<CodeExampleWhatAValueLooksLikeJson />
+
+Its `ReconstructedJsoncValue` has these main parts:
+
+| Field | What it holds | Example |
+| --- | --- | --- |
+| `value` | The plain data, ready to use | `{ type: 'string' }` |
+| `jsonPath` | The path to it | `['properties', 'email']` |
+| `node` | The syntax node | `{ type: 'object', offset: 53, length: 20, … }` |
+| `sourceFileId` | The source file | `'user.json'` |
+
+A JSON object also has `properties` with an entry for each key, and an array has `items`. Every entry is a
+`ReconstructedJsoncValue` too, so you can go down to any nested value and still know where it came from.
+
+See [the declaration of ReconstructedJsoncValue](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-core/transitive-parser/reconstruct-jsonc-value/reconstructed-jsonc-value.ts#L52)
+in the source code.
+
+## What it enables
+
+- **Warnings with code frames.** A dropped constraint or a fallback is reported at its exact position:
+
+  <CodeExampleWhatItEnablesText />
+
+- **Syntax errors before conversion.** Invalid JSON stops with a `JsonParseError` that points at the broken
+  character, even when no syntax node could be built.
+- **Declarations linked to the source.** Each generated declaration records the line and column of the schema
+  it came from. The Playground uses this to jump between code and specification.
+- **Local anchors.** The `$anchor` and `$dynamicAnchor` names are indexed before conversion. Values inside `const`,
+  `default`, `enum` and `examples` are never mistaken for anchors.
+
+## Related
+
+- [Diagnostics and logging](/core-features/architecture/diagnostics-and-logging)
+- [Transitive nodes](/core-features/architecture/transitive-nodes)
+- [Graph payload](/core-features/graph/graph-payload)

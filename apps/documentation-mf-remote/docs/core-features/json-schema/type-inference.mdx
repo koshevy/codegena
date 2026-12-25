@@ -1,0 +1,39 @@
+---
+title: Type inference
+slug: /core-features/json-schema/type-inference
+---
+
+import CodeExampleOverviewJson from './code-examples/type-inference-overview-json.md';
+import CodeExampleOverviewTypescript from './code-examples/type-inference-overview-typescript.md';
+import { SchemaOutputTabs } from '../../../src/schema-output-tabs';
+
+The [type](https://json-schema.org/understanding-json-schema/reference/type) keyword is optional in JSON Schema, and many real schemas leave it out. When a schema has no `type`,
+Codegena infers it from the keywords that only make sense for one type.
+
+<SchemaOutputTabs>
+  <CodeExampleOverviewJson />
+  <CodeExampleOverviewTypescript />
+</SchemaOutputTabs>
+
+| Keywords | Inferred type |
+| --- | --- |
+| [properties](https://json-schema.org/understanding-json-schema/reference/object#properties), [required](https://json-schema.org/understanding-json-schema/reference/object#required), [additionalProperties](https://json-schema.org/understanding-json-schema/reference/object#additionalproperties), [patternProperties](https://json-schema.org/understanding-json-schema/reference/object#patternProperties), [propertyNames](https://json-schema.org/understanding-json-schema/reference/object#propertyNames) | [type: object](https://json-schema.org/understanding-json-schema/reference/type) |
+| [items](https://json-schema.org/understanding-json-schema/reference/array#items), [prefixItems](https://json-schema.org/understanding-json-schema/reference/array#tupleValidation), [minItems](https://json-schema.org/understanding-json-schema/reference/array#length), [maxItems](https://json-schema.org/understanding-json-schema/reference/array#length) | [type: array](https://json-schema.org/understanding-json-schema/reference/type) |
+| [pattern](https://json-schema.org/understanding-json-schema/reference/string#regexp), [format](https://json-schema.org/understanding-json-schema/reference/type#format), [minLength](https://json-schema.org/understanding-json-schema/reference/string#length), [maxLength](https://json-schema.org/understanding-json-schema/reference/string#length) | [type: string](https://json-schema.org/understanding-json-schema/reference/type) |
+| [minimum](https://json-schema.org/understanding-json-schema/reference/numeric#range), [maximum](https://json-schema.org/understanding-json-schema/reference/numeric#range), [multipleOf](https://json-schema.org/understanding-json-schema/reference/numeric#multiples) | [type: number](https://json-schema.org/understanding-json-schema/reference/type) |
+| [const](https://json-schema.org/understanding-json-schema/reference/const#constant-values), [enum](https://json-schema.org/understanding-json-schema/reference/enum#enumerated-values) | The literal values |
+
+Without any of these keywords the schema accepts any value and becomes `unknown`.
+
+## Related
+
+- [Primitives](/core-features/json-schema/primitives)
+- [Literals](/core-features/json-schema/literals)
+- [Unions](/core-features/json-schema/unions): an array in [type](https://json-schema.org/understanding-json-schema/reference/type) for several types.
+- [Type-specific keywords](https://json-schema.org/understanding-json-schema/reference/type)
+- [JSON Schema object](https://json-schema.org/understanding-json-schema/reference/object)
+- [JSON Schema array](https://json-schema.org/understanding-json-schema/reference/array)
+- [JSON Schema string](https://json-schema.org/understanding-json-schema/reference/string)
+- [Numeric types](https://json-schema.org/understanding-json-schema/reference/numeric)
+- [Constant values](https://json-schema.org/understanding-json-schema/reference/const)
+- [Enumerated values](https://json-schema.org/understanding-json-schema/reference/enum)

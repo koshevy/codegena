@@ -1,0 +1,93 @@
+---
+title: Matrix types for requests and responses
+sidebar_label: Matrix types
+slug: /core-features/openapi/matrix-types
+---
+
+import { DocsAlert } from '@codegena/ui-unified/docs';
+
+import CodeExampleStartWithAGuardTypescript from './code-examples/matrix-types-start-with-a-guard-typescript.md';
+import CodeExampleNarrowStepByStepTypescript from './code-examples/matrix-types-narrow-step-by-step-typescript.md';
+import CodeExampleNarrowStepByStepTypescript2 from './code-examples/matrix-types-narrow-step-by-step-typescript-2.md';
+
+A matrix type holds every body an operation can return, and lets you narrow it to one. You can do it with type arguments,
+as [Responses and requests](/core-features/openapi/responses-and-requests#narrowing-the-response-type) shows. This page is
+about the other way: narrowing real data with type guards.
+
+The examples use the same `createPet` operation. It returns a `Pet` with the status `201`, or an error with `400`: either
+`{ message: string }` or plain text.
+
+## Start with a guard
+
+Data from the network is `unknown`. A type guard checks it and tells TypeScript what it is:
+
+<CodeExampleStartWithAGuardTypescript />
+
+The `isResponseCreatePet` guard comes from the [AJV validators plugin](/guide/plugins/ajv-validators). Like the type, it takes a
+[status code](https://spec.openapis.org/oas/v3.1.2.html#responses-code) and a
+[media type](https://spec.openapis.org/oas/v3.1.2.html#response-content), and you can leave out either one:
+
+| Check | Type of the body |
+| --- | --- |
+| `isResponseCreatePet(body)` | `Pet`, `{ message: string }` or `string` |
+| `isResponseCreatePet(body, 201)` | `Pet` |
+| `isResponseCreatePet(body, 400, 'text/plain')` | `string` |
+| `isResponseCreatePet(body, undefined, 'application/json')` | `Pet` or `{ message: string }` |
+
+## Narrow step by step
+
+You can also start with the whole response and remove one case at a time:
+
+<CodeExampleNarrowStepByStepTypescript />
+
+The first check matters most. After it, TypeScript knows all the possible bodies, so each failed check removes one of
+them. Without it, `body` is still `unknown`, and a failed check tells you nothing:
+
+<CodeExampleNarrowStepByStepTypescript2 />
+
+## How to read the type
+
+The name comes from a table: statuses are rows, media types are columns, and each cell is a body. This is the matrix of
+`ResponseCreatePet`:
+
+| | application/json | text/plain |
+| --- | --- | --- |
+| `201` | `Pet` | `never` |
+| `400` | `{ message: string }` | `string` |
+
+The [generated type](/core-features/openapi/responses-and-requests#source-and-result) is the same table written as
+conditions: `TCode` selects a row, then `TContentType` selects a column. If you leave one out, you get the whole row or the
+whole column.
+
+The document does not declare a plain text body for `201`, so that cell is `never`. It adds nothing to the result, and
+`ResponseCreatePet<201>` is just `Pet`. A status that is not in the document at all, such as `ResponseCreatePet<404>`, is
+a TypeScript error.
+
+## Where else it is used
+
+- **Requests** have no status, so their matrix has only columns. `RequestCreatePet<'application/json'>` is the JSON
+  body, `NewPet`.
+- **[Response headers](https://spec.openapis.org/oas/v3.1.2.html#response-headers)** do not depend on the media type, so
+  their matrix has only rows. `ResponseHeadersCreatePet<201>` is `{ Location?: string }`. See
+  [Parameters and headers](/core-features/openapi/parameters-and-headers).
+
+## When a failed check can mislead you
+
+<DocsAlert severity="warning">
+
+- **Similar bodies.** If every value of one body also fits another, a failed check removes both. For example, after a
+  failed check for `{ id: string }`, TypeScript also removes `{ id: string; state: string }`.
+- **Bodies without a schema.** Such a body is `unknown`, and it makes the whole union `unknown`.
+  There is nothing left to remove cases from.
+
+</DocsAlert>
+
+In both cases, check the status first and pass it to the guard, as `readPet` does.
+
+## Related
+
+- [Responses and requests](/core-features/openapi/responses-and-requests)
+- [Parameters and headers](/core-features/openapi/parameters-and-headers)
+- [AJV validators plugin](/guide/plugins/ajv-validators)
+- [Responses Object](https://spec.openapis.org/oas/v3.1.2.html#responses-object)
+- [Response Object](https://spec.openapis.org/oas/v3.1.2.html#response-object)

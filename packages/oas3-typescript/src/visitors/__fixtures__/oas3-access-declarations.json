@@ -1,0 +1,76 @@
+{
+  "openapi": "3.1.0",
+  "info": { "title": "Item access API", "version": "1.0" },
+  "paths": {
+    "/items/{id}": {
+      "post": {
+        "operationId": "saveItem",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "cursor", "in": "query", "schema": { "type": "string", "writeOnly": true } },
+          { "name": "serverCursor", "in": "query", "schema": { "type": "string", "readOnly": true } },
+          { "name": "X-Client", "in": "header", "schema": { "type": "string", "writeOnly": true } },
+          { "name": "X-Server", "in": "header", "schema": { "type": "string", "readOnly": true } }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/ItemRecord" } },
+            "application/vnd.item.preview+json": {
+              "schema": {
+                "type": "object",
+                "required": ["serverId", "token"],
+                "properties": {
+                  "serverId": { "type": "string", "readOnly": true },
+                  "token": { "type": "string", "writeOnly": true }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Saved",
+            "headers": {
+              "X-Result": { "schema": { "type": "string", "readOnly": true } },
+              "X-Internal": { "schema": { "type": "string", "writeOnly": true } },
+              "X-Trace": { "schema": { "$ref": "#/components/schemas/TraceId" } }
+            },
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ItemRecord" } },
+              "application/vnd.item.preview+json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["serverId", "token"],
+                  "properties": {
+                    "serverId": { "type": "string", "readOnly": true },
+                    "token": { "type": "string", "writeOnly": true }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ItemRecord": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "readOnly": true, "description": "The stable item identifier." },
+          "version": { "type": "integer", "readOnly": true },
+          "token": {
+            "type": "string",
+            "writeOnly": true,
+            "description": "A one-time token.",
+            "$comment": "Rotate this token after use."
+          },
+          "secret": { "type": "string", "writeOnly": true },
+          "trace": { "$ref": "#/components/schemas/TraceId" }
+        }
+      },
+      "TraceId": { "type": "string", "readOnly": true }
+    }
+  }
+}

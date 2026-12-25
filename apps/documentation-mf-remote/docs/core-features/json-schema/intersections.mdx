@@ -1,0 +1,86 @@
+---
+title: Intersections
+slug: /core-features/json-schema/intersections
+---
+
+import { DocsAlert } from '@codegena/ui-unified/docs';
+
+import CodeExampleInlineBranchesMergeIntoOneTypeTypescript from './code-examples/intersections-inline-branches-merge-into-one-type-typescript.md';
+import CodeExampleNamedBasesStayNamedJson from './code-examples/intersections-named-bases-stay-named-json.md';
+import CodeExampleNamedBasesStayNamedTypescript from './code-examples/intersections-named-bases-stay-named-typescript.md';
+import CodeExampleInterfacesVsIntersectionsText from './code-examples/intersections-interfaces-vs-intersections-text.md';
+import CodeExampleInlineBranchesJson from './code-examples/intersections-inline-branches-merge-into-one-type-json.md';
+import { inlineObjectCompositionExample } from '../../overview/code-examples';
+import { DocumentationCodeBlock } from '../../../src/code-block';
+import { SchemaOutputTabs } from '../../../src/schema-output-tabs';
+
+The [allOf](https://json-schema.org/understanding-json-schema/reference/combining#allOf) keyword requires a value to
+match every branch. Merging the branches naively loses information: which properties are required, which base type
+was referenced, which values were excluded. Codegena merges branches in its intermediate model, where those details
+are still visible.
+
+## Inline branches merge into one type
+
+<SchemaOutputTabs>
+  <CodeExampleInlineBranchesJson />
+  <CodeExampleInlineBranchesMergeIntoOneTypeTypescript />
+</SchemaOutputTabs>
+
+Property `a` comes from the first branch, but the second branch makes it required. The merged interface has both.
+
+## Named bases stay named
+
+<SchemaOutputTabs>
+  <CodeExampleNamedBasesStayNamedJson />
+  <CodeExampleNamedBasesStayNamedTypescript />
+</SchemaOutputTabs>
+
+`Entity` stays a reference, so the relation is visible in the code and in the graph. The second branch gives `createdAt`
+its own type, so the property is written next to the reference.
+
+Without its own `createdAt` in the second branch, the result is `interface Article extends Entity`, and `createdAt` is an
+optional date. See [Extending named objects](/core-features/json-schema/objects#extending-named-objects).
+
+### Interfaces vs intersections
+
+Why not an interface, like in [Extending named objects](/core-features/json-schema/objects#extending-named-objects)?
+In `Entity`, `createdAt` is a date string, but in the second branch it is a number, so TypeScript would reject
+`interface Article extends Entity`:
+
+<CodeExampleInterfacesVsIntersectionsText />
+
+With `&`, the same code compiles, and `createdAt` becomes an optional `never`: no value can be a string and a number at once.
+
+<DocsAlert severity="info">
+  Codegena handles real TypeScript errors like this one. Our [e2e tests](/quality/testing-and-quality-assurance) use it
+  the way you do: they install the package, generate code and compile it with TypeScript.
+</DocsAlert>
+
+## Hard cases with complex objects
+
+An intersection of many complex objects can drive a generator crazy: it has to combine every branch without losing any
+of them.
+
+For example, [InlineObjectCompositionPatterns](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-example-specs/specifications/comprehensive.jsonc#L233)
+from our comprehensive example joins eight `allOf` branches: rules for every key, rules for two key patterns, and
+exclusions with `not`. Codegena turns them into this type:
+
+<DocumentationCodeBlock language="typescript">{inlineObjectCompositionExample}</DocumentationCodeBlock>
+
+<DocsAlert severity="info">
+  Codegena also intersects value sets
+  ([enum](https://json-schema.org/understanding-json-schema/reference/enum#enumerated-values) in
+  two branches keeps the shared values),  array length limits and item types, and pushes properties shared by
+  [oneOf](https://json-schema.org/understanding-json-schema/reference/combining#oneOf) or
+  [anyOf](https://json-schema.org/understanding-json-schema/reference/combining#anyOf) into each branch.
+</DocsAlert>
+
+## Related
+
+- [Objects](/core-features/json-schema/objects)
+- [Negation](/core-features/json-schema/negation)
+- [Literals](/core-features/json-schema/literals)
+- [Transitive nodes](/core-features/architecture/transitive-nodes): where merging and subtraction happen.
+- [Boolean JSON Schema combination](https://json-schema.org/understanding-json-schema/reference/combining)
+- [Modular JSON Schema combination](https://json-schema.org/understanding-json-schema/structuring)
+- [Enumerated values](https://json-schema.org/understanding-json-schema/reference/enum)

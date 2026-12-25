@@ -1,0 +1,57 @@
+import type {
+  Pet,
+  QueryParametersSavePet,
+  RequestSavePet,
+  ResponseSavePet,
+} from './save-pet';
+
+const pet: Pet = { id: 'pet-1', name: 'Miso', secret: 'token' };
+export const originalId: string = pet.id;
+export const originalSecret: string = pet.secret;
+
+const request: RequestSavePet<'application/json'> = { name: 'Miso', secret: 'token' };
+
+const response: ResponseSavePet<200, 'application/json'> =
+  { id: 'pet-1', name: 'Miso' };
+
+export const requestSecret: string = request.secret;
+export const responseId: string = response.id;
+
+const previewRequest: RequestSavePet<'application/vnd.pets.preview+json'> =
+  { name: 'Miso', preview: true, secret: 'token' };
+
+const previewResponse: ResponseSavePet<201, 'application/json'> =
+  { id: 'pet-1', name: 'Miso', preview: true };
+
+export const previewRequestSecret: string = previewRequest.secret;
+export const previewResponseId: string = previewResponse.id;
+
+const readOnlyRequest: RequestSavePet<'application/vnd.pets.read-only+json'> =
+  { name: 'Miso' };
+
+const readOnlyResponse: ResponseSavePet<200, 'application/vnd.pets.read-only+json'> =
+  { id: 'pet-1', name: 'Miso' };
+
+export const readOnlyRequestName: string = readOnlyRequest.name;
+export const readOnlyResponseId: string = readOnlyResponse.id;
+
+const writeOnlyRequest: RequestSavePet<'application/vnd.pets.write-only+json'> =
+  { name: 'Miso', secret: 'token' };
+
+const writeOnlyResponse: ResponseSavePet<200, 'application/vnd.pets.write-only+json'> =
+  { name: 'Miso' };
+
+export const writeOnlyRequestSecret: string = writeOnlyRequest.secret;
+export const writeOnlyResponseName: string = writeOnlyResponse.name;
+
+const unmarkedRequest: RequestSavePet<'application/vnd.pets.unmarked+json'> = pet;
+const unmarkedResponse: ResponseSavePet<200, 'application/vnd.pets.unmarked+json'> = pet;
+
+export const unmarkedRequestId: string = unmarkedRequest.id;
+export const unmarkedRequestSecret: string = unmarkedRequest.secret;
+export const unmarkedResponseId: string = unmarkedResponse.id;
+export const unmarkedResponseSecret: string = unmarkedResponse.secret;
+
+const query: QueryParametersSavePet = { limit: 10, session: 'token' };
+export const limit: number | undefined = query.limit;
+export const session: string | undefined = query.session;

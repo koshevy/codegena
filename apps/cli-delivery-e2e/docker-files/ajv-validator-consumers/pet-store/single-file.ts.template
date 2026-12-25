@@ -1,0 +1,14 @@
+import { isRequestCreatePet } from './generated/_ajv-validators/is-types';
+
+function readName(value: unknown): string {
+  if (isRequestCreatePet(value)) {
+    return value.name;
+  }
+
+  throw new Error('Expected a valid Petstore request body');
+}
+
+if (readName({ id: 7, name: 'Milo' }) !== 'Milo'
+  || isRequestCreatePet({ id: '7', name: 'Milo' })) {
+  throw new Error('The single-file request validator did not validate Petstore input');
+}

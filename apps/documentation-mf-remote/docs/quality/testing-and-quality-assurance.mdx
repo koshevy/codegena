@@ -1,0 +1,78 @@
+---
+title: Testing and Quality Assurance
+---
+
+import { DocsAlert } from '@codegena/ui-unified/docs';
+
+import CodeExampleChecksInCiSh from './code-examples/testing-and-quality-assurance-checks-in-ci-sh.md';
+
+Codegena's testing policy is to
+[grow features through tests](https://github.com/koshevy/codegena/blob/codegena-4.x/CODE_STYLE.md#-grow-features-through-tests). Every feature starts with a failing
+test that describes the expected behavior, and the test stays as regression coverage. Every UI bug is reproduced by a
+failing browser test before it is fixed.
+
+The same policy applies to people and AI assistants. The
+[relevant-changes skill](https://github.com/koshevy/codegena/blob/codegena-4.x/.agents/skills/relevant-changes/SKILL.md) takes an assistant through finding, writing and
+running the right tests, and follows the [testing rules](https://github.com/koshevy/codegena/blob/codegena-4.x/CODE_STYLE.md#testing) of the code style.
+
+## Strict TypeScript and linting
+
+Quality starts before the first test runs. [Strict TypeScript](https://github.com/koshevy/codegena/blob/codegena-4.x/CODE_STYLE.md#-strict-typescript) is the base of the
+whole codebase, and a strict set of [shared ESLint rules](https://github.com/koshevy/codegena/tree/codegena-4.x/packages/infr-nx/eslint-config)
+builds on it. Together they catch many human mistakes while the code is still being written: a missing value, a
+forgotten `return`, or an `any` that hides a wrong type.
+
+Lint runs in every pull request for the affected projects, and turning a rule off requires
+[explicit approval](https://github.com/koshevy/codegena/blob/codegena-4.x/CODE_STYLE.md#rule-77).
+
+<DocsAlert severity="info">
+  We believe that strict type safety is an important first step toward robust services.
+</DocsAlert>
+
+## Checks in CI
+
+The [pull request workflow](https://github.com/koshevy/codegena/blob/codegena-4.x/.github/workflows/pull-request.yml) runs unit and E2E tests for every project that a
+change affects. A separate job tests the site in Safari on an iPhone 17 simulator in every pull request.
+
+Some checks are not part of this workflow and run on demand:
+
+<CodeExampleChecksInCiSh />
+
+## E2E applications
+
+| Application | What it tests | Technologies |
+| --- | --- | --- |
+| [cli-delivery-e2e](https://github.com/koshevy/codegena/tree/codegena-4.x/apps/cli-delivery-e2e) | The published CLI and plugins, from installation to compiled code | Jest, Docker Compose, Verdaccio; Wine for Windows |
+| [oas3-typescript-e2e](https://github.com/koshevy/codegena/tree/codegena-4.x/apps/oas3-typescript-e2e) | The library and CLI under the canonical and alternate npm names | Jest |
+| [ui-unified-e2e](https://github.com/koshevy/codegena/tree/codegena-4.x/apps/ui-unified-e2e) | Shared UI components | Playwright, Storybook |
+| [playground-ui-e2e](https://github.com/koshevy/codegena/tree/codegena-4.x/apps/playground-ui-e2e) | Playground workflows: editors, graph, file list and panels | Playwright, Storybook |
+| [playground-mf-remote-e2e](https://github.com/koshevy/codegena/tree/codegena-4.x/apps/playground-mf-remote-e2e) | The Playground app, also when opened from the CLI | Playwright on desktop and emulated iPhone 15 |
+| [documentation-mf-remote-e2e](https://github.com/koshevy/codegena/tree/codegena-4.x/apps/documentation-mf-remote-e2e) | This documentation, standalone and embedded in a host app | Playwright on desktop and emulated iPhone 15, Module Federation |
+| [landing-mf-host-e2e](https://github.com/koshevy/codegena/tree/codegena-4.x/apps/landing-mf-host-e2e) | The whole site, server rendering and page quality | Playwright, Docker Compose, Mobilewright for iPhone Safari, Lighthouse |
+
+## Test case catalogs
+
+A `TESTCASES.md` file lists a project's test cases, each with a priority from P0 to P2 and a status, so planned but
+missing coverage is visible too. The browser E2E apps use it for user journeys, and libraries can use it for any kind of test:
+the [PWA catalog](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/pwa/TESTCASES.md) covers routing and service workers with unit and browser tests. The
+TypeScript generator keeps its cases in [USECASES.md](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-typescript/USECASES.md).
+
+When behavior changes, the matching catalog must be updated with it.
+
+These architecture decision records explain the policy:
+
+- [Develop features test-first across the testing pyramid](https://github.com/koshevy/codegena/blob/codegena-4.x/adr/011-develop-features-test-first-across-the-testing-pyramid.md)
+- [Test composed browser UI through Storybook and Playwright](https://github.com/koshevy/codegena/blob/codegena-4.x/adr/008-test-composed-ui-through-storybook-and-playwright.md)
+- [Classify browser tests by schema scenario and workflow](https://github.com/koshevy/codegena/blob/codegena-4.x/apps/playground-ui-e2e/adr/001-classify-browser-tests-by-scenario-and-workflow.md)
+- [Audit generation with topology-based use cases](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-typescript/adr/005-audit-generation-with-topology-based-use-cases.md)
+
+## Report a bug
+
+Found something broken? [Open a bug issue](https://github.com/koshevy/codegena/issues/new?labels=bug) and attach the
+smallest specification that reproduces it. For a vulnerability, see
+[how to report it](/quality/security#reporting-a-vulnerability).
+
+## Related
+
+- [Security](/quality/security)
+- [Contribute to the Codegena](/guide/extend-and-contributing/contribute)

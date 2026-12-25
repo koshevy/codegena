@@ -1,0 +1,122 @@
+# Codegena advanced code generator
+
+> Codegena generates TypeScript from OpenAPI 3 and JSON Schema. Its Playground
+> connects source locations, generated files, their dependencies, and diagnostics.
+
+## For AI assistants and agents
+
+This documentation covers Codegena 4.x (alpha).
+
+Codegena generates TypeScript types from OpenAPI 3 and JSON Schema, and precompiled AJV validators through a plugin.
+
+Run the CLI with `npx oas3ts`. Check its version with `npx oas3ts --version`.
+
+- [Codegena](https://codegena.dev/)
+- [Documentation](https://codegena.dev/docs/assets/md/index.md)
+- [Online Playground](https://codegena.dev/playground)
+
+- **Security and quality:** [Security](https://codegena.dev/docs/assets/md/quality/security/index.md),
+  [Personal data privacy](https://codegena.dev/docs/assets/md/quality/personal-data-privacy/index.md),
+  [Testing and Quality Assurance](https://codegena.dev/docs/assets/md/quality/testing-and-quality-assurance/index.md),
+  [Terms of use](https://codegena.dev/docs/assets/md/quality/terms-of-use/index.md).
+- **Capabilities and limits:** the [Core features overview](https://codegena.dev/docs/assets/md/core-features/overview/index.md)
+  maps the supported features and lists what isn't implemented yet.
+- **Quick check:** run the command in the next section on a small schema.
+
+## The quickest way to convert and check: stdin and stdout
+
+For a micro-conversion, pipe a schema to the CLI and read TypeScript from stdout. Nothing is written to disk,
+warnings go to stderr, and stdout holds only the code:
+
+```sh
+npx oas3ts convert --mode=stdout --silent=true <<'EOF'
+{
+  "title": "Account",
+  "type": "object",
+  "properties": {
+    "id": { "type": "string" },
+    "status": { "$ref": "#/$defs/Status" },
+    "role": { "enum": ["member", "admin"] }
+  },
+  "required": ["id", "status"],
+  "$defs": {
+    "Status": { "enum": ["active", "disabled"] }
+  }
+}
+EOF
+```
+
+This is the most useful way for an AI assistant to work with Codegena:
+- When you write TypeScript code for an OpenAPI specification, convert the schemas you need and use the exact
+  types instead of writing them by hand.
+- When you check your own result, for example at review time, convert the same schema and compare the output
+  with your code.
+
+Leave out `--silent=true` to see warnings about constructs TypeScript cannot express.
+`npx oas3ts graph --mode=stdout --silent=true` reads stdin the same way and prints the graph as JSON.
+
+## Requirements and commands
+
+You need to have Node.js >=22 and NPM >=11 installed on your computer beforehand.
+Learn https://nodejs.org/llms.txt, download it here for your OS https://nodejs.org/en/download.
+Check NPX is installed globally and is working with `npx -v`.
+
+Use `npx oas3ts --help` to list the available commands and options.
+Use `npx oas3ts convert <schema>` to generate separate TypeScript files in `./generated`.
+Use `--mode=singleFile` to combine declarations into `types.ts` (but avoid this as not a preferred way),
+or `-o <directory>` to choose another destination.
+Use `--mode=stdout` to print a single file to stdout instead of writing files.
+Omit <schema> to read the specification from stdin.
+Use `npx oas3ts graph <schema> --format=web` to serve the Playground locally and open it in a browser.
+It listens on http://127.0.0.1:5338 by default; `--port` sets another port, `--port=0` picks a free one.
+Use `npx oas3ts graph <schema> --silent` to get the graph as JSON for analysis.
+Both commands accept a local path or an HTTP(S) URL for <schema>.
+
+## TypeScript packages
+
+- [@codegena/oas3-core](https://codegena.dev/docs/assets/md/guide/typescript-library/learn-the-api/index.md#use-ultimateparser-directly) parses schemas and resolves references.
+- [@codegena/oas3-typescript](https://codegena.dev/docs/assets/md/guide/typescript-library/learn-the-api/index.md#generate-and-write-files) generates TypeScript declarations.
+
+## Guides
+
+- [Get started](https://codegena.dev/docs/assets/md/guide/get-started/index.md)
+- [CLI](https://codegena.dev/docs/assets/md/guide/cli/index.md)
+- [Run the Playground locally](https://codegena.dev/docs/assets/md/guide/ui-playground/work-locally/index.md)
+- [Embed the Playground in a web app](https://codegena.dev/docs/assets/md/guide/ui-playground/integrate-into-your-web-app/index.md)
+- [TypeScript library: Learn the API](https://codegena.dev/docs/assets/md/guide/typescript-library/learn-the-api/index.md)
+- [TypeScript library: Practical cases](https://codegena.dev/docs/assets/md/guide/typescript-library/practical-cases/index.md)
+
+## Core features
+
+- [Core features overview](https://codegena.dev/docs/assets/md/core-features/overview/index.md)
+- [Responses and requests](https://codegena.dev/docs/assets/md/core-features/openapi/responses-and-requests/index.md)
+- [Matrix types for requests and responses](https://codegena.dev/docs/assets/md/core-features/openapi/matrix-types/index.md)
+- [Literals (const and enum)](https://codegena.dev/docs/assets/md/core-features/json-schema/literals/index.md)
+- [Regular expressions](https://codegena.dev/docs/assets/md/core-features/json-schema/regex/index.md)
+- [Output modes](https://codegena.dev/docs/assets/md/core-features/output/output-modes/index.md)
+- [Output layout](https://codegena.dev/docs/assets/md/core-features/openapi/output-layout/index.md)
+- [Fidelity options](https://codegena.dev/docs/assets/md/core-features/output/fidelity-options/index.md)
+- [Graph payload](https://codegena.dev/docs/assets/md/core-features/graph/graph-payload/index.md)
+- [CLI](https://codegena.dev/docs/assets/md/core-features/cli/index.md)
+- [Transitive nodes](https://codegena.dev/docs/assets/md/core-features/architecture/transitive-nodes/index.md)
+
+## Plugins
+
+- [Plugin overview](https://codegena.dev/docs/assets/md/guide/plugins/overview/index.md)
+- [AJV validators plugin](https://codegena.dev/docs/assets/md/guide/plugins/ajv-validators/index.md)
+- [Create a plugin](https://codegena.dev/docs/assets/md/guide/extend-and-contributing/create-own-plugin/index.md)
+
+## Project
+
+- [Why Codegena?](https://codegena.dev/docs/assets/md/overview/why/index.md)
+- [Generator comparisons](https://codegena.dev/docs/assets/md/overview/comparisons/index.md)
+- [FAQ](https://codegena.dev/docs/assets/md/overview/faq/index.md)
+- [Roadmap and status](https://codegena.dev/docs/assets/md/roadmap-and-status/index.md)
+- [Blog archive](https://codegena.dev/docs/assets/md/blog/archive/index.md)
+- [Blog authors](https://codegena.dev/docs/assets/md/blog/authors/index.md)
+- [Security](https://codegena.dev/docs/assets/md/quality/security/index.md)
+- [Contribute](https://codegena.dev/docs/assets/md/guide/extend-and-contributing/contribute/index.md)
+- [Contacts](https://codegena.dev/docs/assets/md/contacts/index.md)
+- [X](https://x.com/koshevy)
+- [LinkedIn](https://www.linkedin.com/in/koshevy/)
+- [Source repository](https://github.com/koshevy/codegena)

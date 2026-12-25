@@ -1,0 +1,56 @@
+---
+title: Overview
+---
+
+import { DocsAlert } from '@codegena/ui-unified/docs';
+import { DocsArticleCards } from '../../../src/home';
+
+The [core](/core-features/overview) concentrates on extracting the most efficient data types and metadata from OpenAPI.
+But developers work with concrete functions and services that interact with the API. Data types have a secondary role
+here: they keep the contract of this interaction and make it type-safe. Validators are another way to keep it.
+
+In our ideology, plugins should provide both: the functions and services, and the validators. Plugins are easy to create
+and maintain, because they mostly rely on templates. We recommend [EJS](https://ejs.co).
+
+We chose a short list of really essential plugins to support out of the box, and you can
+[create your own](/guide/extend-and-contributing/create-own-plugin). If you decide to contribute a plugin to the
+community, see [Contribute to Codegena](/guide/extend-and-contributing/contribute).
+
+## Concerns
+
+Choosing a validation technology is a concern: no existing validator supports every JSON Schema feature. Even
+recursion is a problem for AJV: it
+[doesn't support circular references](https://ajv.js.org/security.html#circular-references-in-javascript-objects)
+in schemas and validated data.
+Recursion is a problem for Zod too, but the problems with Zod go deeper. [Zod is built around another concept](/guide/plugins/zod), code
+first, while OpenAPI 3 and JSON Schema are spec first.
+
+<DocsAlert severity="secondary">
+  We will continue research and development on validators until we provide a solution that covers all JSON Schema and
+  OpenAPI 3 features.
+</DocsAlert>
+
+## Current status
+
+Most plugins are in progress. Track them in [Roadmap and status](/roadmap-and-status#essential-plugins).
+
+## Validators
+
+<DocsArticleCards articles={['guide/plugins/ajv-validators', 'guide/plugins/zod']} />
+
+## HTTP Clients
+
+<DocsArticleCards
+  articles={[
+    'guide/plugins/tanstack-query',
+    'guide/plugins/ky',
+    'guide/plugins/undici',
+    'guide/plugins/axios',
+  ]}
+/>
+
+## Other
+
+<DocsArticleCards
+  articles={['guide/plugins/mocks-extractor', 'guide/plugins/hono-proxy', 'guide/plugins/nx']}
+/>

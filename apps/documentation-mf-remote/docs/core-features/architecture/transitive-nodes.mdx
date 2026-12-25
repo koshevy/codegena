@@ -1,0 +1,78 @@
+---
+title: Transitive nodes
+slug: /core-features/architecture/transitive-nodes
+---
+
+import { DocsAlert } from '@codegena/ui-unified/docs';
+
+import CodeExampleOverviewText from './code-examples/transitive-nodes-overview-text.md';
+import CodeExampleConvertorsJson from './code-examples/transitive-nodes-convertors-json.md';
+
+A generator that maps schema keywords straight to code has to solve every combination of keywords in the
+target language. Codegena splits the work in two. The `@codegena/oas3-core` package interprets the schema into a
+language-neutral model of **transitive nodes**. A language visitor then renders those nodes as code.
+
+<CodeExampleOverviewText />
+
+## What a transitive node is
+
+A transitive node is the meaning of one schema, already resolved: requiredness, references, value sets,
+exclusions and mixins are explicit fields rather than keywords to re-read.
+
+| Node type | Represents |
+| --- | --- |
+| `scalar` | `string`, `number`, `integer`, `boolean`, `null`, with string and number options |
+| `structure` | Objects: properties, additional properties, key patterns, recursion |
+| `array` | Common items, tuple items, rest items, length limits |
+| `union`, `intersection` | `anyOf`, `oneOf`, `allOf` and array-valued `type`, with exclusivity |
+| `conditional` | `if`, `then`, `else` |
+| `reference` | A link to a named node |
+| `unknown` | A schema without constraints, or a fallback |
+| `openApiDocument`, `entrypointRecord` | An OpenAPI document and its operations |
+| `requestRecord`, `responseRecord`, `contentTypeRecord`, `responseContentRecord`, `responseHeadersRecord` | Request and response matrices and headers |
+
+Every node keeps its `source`: the reconstructed JSON value with its path, syntax node and file ID. That is
+what lets a warning, a declaration or a search result point back to the exact line of the specification.
+
+## Composition happens here
+
+Merging `allOf`, subtracting `not`, pushing a shared mixin into `oneOf` branches and intersecting value sets
+are operations on transitive nodes, implemented once in `oas3-core`. Visitors receive the result and only
+decide how to write it.
+
+<DocsAlert severity="info">
+  This is why the same schema produces consistent types, guards and graph data: every visitor reads one
+  interpretation instead of parsing the specification again.
+</DocsAlert>
+
+## Convertors
+
+The parser runs an ordered list of convertors over each schema: annotations, references, anchors,
+variative types, `oneOf`/`anyOf`/`allOf`, `if`, `not`, `const`/`enum`, arrays, scalars, objects and the
+OpenAPI document, operations, responses and content. The first convertor that recognises the schema returns a node, and
+the rest are skipped.
+
+A convertor does not have to do everything itself. It can call `processNestedSchema` to hand a part of the work over to
+the other convertors, and then build its own result from what they return. The same list runs again for that part, so
+this works recursively at any depth. Take this schema:
+
+<CodeExampleConvertorsJson />
+
+1. The annotations convertor reads `title`. It knows nothing about arrays, so it passes the same schema to the other
+   convertors, leaving itself out.
+2. The array convertor recognises the array and passes `items` on.
+3. The string convertor returns a `scalar` node for `items`.
+4. The array convertor puts this node into its own `array` node, as `itemsInCommon`.
+5. The annotations convertor gets the `array` node back and adds the title to it.
+
+The result is one `array` node with everything inside. You can find all the convertors in the
+[schema-convertors directory](https://github.com/koshevy/codegena/tree/codegena-4.x/packages/oas3-core/transitive-parser/schema-convertors) on GitHub.
+
+Caches and recursion guards live for one generation only.
+
+## Related
+
+- [Source-aware parsing](/core-features/architecture/source-aware-parsing)
+- [Language visitors](/core-features/architecture/language-visitors)
+- [Intersections](/core-features/json-schema/intersections) and [Negation](/core-features/json-schema/negation)
+- [Graph payload](/core-features/graph/graph-payload)

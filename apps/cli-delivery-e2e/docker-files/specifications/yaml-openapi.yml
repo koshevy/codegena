@@ -1,0 +1,26 @@
+openapi: 3.0.3
+info:
+  title: Inventory
+  version: '1.0'
+paths:
+  /items/{itemId}:
+    get:
+      tags: [Inventory]
+      operationId: listItems
+      parameters:
+        - name: itemId
+          in: path
+          required: true
+          schema: { type: string }
+        - name: limit
+          in: query
+          required: true
+          schema: { type: integer, minimum: 1 }
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { type: string }

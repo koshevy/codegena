@@ -1,0 +1,49 @@
+---
+title: CLI
+slug: /core-features/cli
+---
+
+The `oas3ts` CLI is a thin wrapper around the [language visitors](/core-features/architecture/language-visitors).
+It reads a specification, runs the built-in TypeScript visitor and any [plugins](/core-features/architecture/plugins),
+and hands you the result:
+
+- The `convert` command calls [jsonSchemaToTypescript](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-typescript/src/json-schema-to-typescript.ts#L21)
+  and writes the generated files.
+- The `graph` command calls [convertSourceToGraph](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/graph-core/conversion/convert-source-to-graph.ts#L24) with the same
+  visitors and prints the
+  [graph payload](/core-features/graph/graph-payload), or opens it in the Playground.
+
+So the CLI produces exactly what the library produces, with no extra logic of its own.
+
+## The main way to work with AI assistants
+
+An AI assistant doesn't need to import a library or write setup code. It runs a command and reads the result:
+
+1. It generates types from your specification with `npx oas3ts convert`.
+2. It writes code against these types, so a type check catches its mistakes.
+3. It reads the warnings. Each one points at a line in the specification, as `file:line:col`, so the assistant
+   knows where a constraint was lost and why.
+4. It checks the result with `npx oas3ts graph`, which describes files, declarations and their relations as JSON.
+
+This loop is why the CLI matters for Claude, Codex and other coding assistants: the model writes the code, and
+Codegena gives it a quick, exact way to check it. Give your assistant
+[llms.txt](https://codegena.dev/llms.txt) and it can find the right commands by itself.
+
+## What the CLI gives access to
+
+| Feature | Command |
+| --- | --- |
+| [TypeScript types](/core-features/overview) | `npx oas3ts convert <schema>` |
+| [Output modes](/core-features/output/output-modes) | `--mode=separateFiles` or `--mode=singleFile` |
+| [Plugins](/core-features/architecture/plugins) | `--plugins=<packages or files>` |
+| [Diagnostics](/core-features/architecture/diagnostics-and-logging) | Warnings with code frames on stdout |
+| [Graph payload](/core-features/graph/graph-payload) | `npx oas3ts graph <schema>` |
+| [Exploration tools](/core-features/playground/exploration-tools) | `npx oas3ts graph <schema> --format=web` |
+
+For every option, with examples, see the [CLI guide](/guide/cli).
+
+## Related
+
+- [CLI guide](/guide/cli)
+- [Language visitors](/core-features/architecture/language-visitors)
+- [Get started](/guide/get-started)

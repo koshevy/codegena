@@ -1,0 +1,13 @@
+import type { GeneratorRecipe } from './generated/items/_common/generator-recipe';
+import type { RequestItemsCreateNewItem } from './generated/items/create-new-item/request-items-create-new-item';
+import type { ResponseActivityGetApiRequests } from './generated/activity/response-activity-get-api-requests';
+import type { ResponseHeadersActivityGetApiRequests } from './generated/activity/response-headers-activity-get-api-requests';
+import type { QueryParametersActivityGetApiRequests } from './generated/activity/query-parameters-activity-get-api-requests';
+import { isResponseActivityGetApiRequests } from './generated/_ajv-validators/activity/is-response-activity-get-api-requests';
+
+export const recipe: GeneratorRecipe = { length: '64' };
+export const request: RequestItemsCreateNewItem = { category: 'LOGIN', vault: { id: 3 } };
+export const response: ResponseActivityGetApiRequests<200> = [{ action: 'MISSING' }];
+export const headers: ResponseHeadersActivityGetApiRequests<200> = { 'Content-Range': 10 };
+export const query: QueryParametersActivityGetApiRequests = { offset: '10' };
+isResponseActivityGetApiRequests({}, 500);

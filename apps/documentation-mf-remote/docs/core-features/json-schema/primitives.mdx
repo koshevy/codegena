@@ -1,0 +1,46 @@
+---
+title: Primitive types
+sidebar_label: Primitives
+slug: /core-features/json-schema/primitives
+---
+
+import { DocsAlert, DocsInlineCode } from '@codegena/ui-unified/docs';
+
+import CodeExampleOverviewJson from './code-examples/primitives-overview-json.md';
+import CodeExampleOverviewTypescript from './code-examples/primitives-overview-typescript.md';
+import { SchemaOutputTabs } from '../../../src/schema-output-tabs';
+
+The five JSON Schema scalar types map directly to TypeScript:
+  - The [type: string](https://json-schema.org/understanding-json-schema/reference/type), [type: boolean](https://json-schema.org/understanding-json-schema/reference/type) and [type: null](https://json-schema.org/understanding-json-schema/reference/type) types keep their names.
+  - Both [type: number](https://json-schema.org/understanding-json-schema/reference/type) and [type: integer](https://json-schema.org/understanding-json-schema/reference/type) become `number`, because TypeScript has no separate integer type.
+
+<SchemaOutputTabs>
+  <CodeExampleOverviewJson />
+  <CodeExampleOverviewTypescript />
+</SchemaOutputTabs>
+
+## Unconstrained schemas
+
+An empty schema `{}` and the boolean schema `true` accept any value, so they become `unknown`.
+Codegena logs a warning with the source location for each such property, so you can tell an intentional
+`unknown` from a forgotten type.
+
+<DocsAlert severity="warning">
+  The boolean schema <DocsInlineCode>false</DocsInlineCode> accepts no value. Codegena currently renders it as
+  <DocsInlineCode>unknown</DocsInlineCode> too.
+</DocsAlert>
+
+To forbid a property, use [not](https://json-schema.org/understanding-json-schema/reference/combining#not) with [required](https://json-schema.org/understanding-json-schema/reference/object#required): it becomes an optional `never` field.
+See [Negation](/core-features/json-schema/negation).
+
+## Related
+
+- [Literals](/core-features/json-schema/literals): [const](https://json-schema.org/understanding-json-schema/reference/const#constant-values) and [enum](https://json-schema.org/understanding-json-schema/reference/enum#enumerated-values) take precedence over the scalar type.
+- [Strings](/core-features/json-schema/strings) and [Numbers](/core-features/json-schema/numbers): what
+  happens to formats and bounds.
+- [Type inference](/core-features/json-schema/type-inference): schemas without [type](https://json-schema.org/understanding-json-schema/reference/type).
+- [Boolean JSON Schema combination](https://json-schema.org/understanding-json-schema/reference/combining)
+- [JSON Schema object](https://json-schema.org/understanding-json-schema/reference/object)
+- [Constant values](https://json-schema.org/understanding-json-schema/reference/const)
+- [Enumerated values](https://json-schema.org/understanding-json-schema/reference/enum)
+- [Type-specific keywords](https://json-schema.org/understanding-json-schema/reference/type)

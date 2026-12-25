@@ -1,0 +1,17 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "types": ["node"]
+  },
+  "include": [
+    "src/**/*.ts",
+    "iphone-safari/**/*.ts",
+    "iphone-safari/**/*.mts",
+    "ssr/**/*.ts",
+    "quality/**/*.ts",
+    "*.mts"
+  ]
+}

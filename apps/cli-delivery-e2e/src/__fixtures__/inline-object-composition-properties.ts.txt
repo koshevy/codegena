@@ -1,0 +1,24 @@
+import type { SimpleObjectWithPattern } from './simple-object-with-pattern';
+import type { SimpleObjectWithProperties } from './simple-object-with-properties';
+import type { UserRoleEnum } from './user-role-enum';
+
+/**
+ * An allOf-composition of object type aspects has to be merged into one and
+ * rendered as a TypeScript interface.
+ *
+ * @privateRemarks
+ * Required `type` and `unknownProperty` MUST NOT be unknown in the resulting
+ * schema!
+ *
+ * ###### allOf.1
+ *
+ * Enum type of the `type` extended by `'inherited'`
+ */
+export interface InlineObjectCompositionProperties {
+  type: ['inherited', 'hasOnlyProperties', 'emptyObject'];
+  unknownProperty: unknown;
+  payload: SimpleObjectWithPattern | SimpleObjectWithProperties;
+  group?: ['CoreProperty', 'BusinessProperty', 'TechnicalProperty'];
+  tags?: ('Application' | 'Component' | 'Extension' | 'Legacy')[];
+  role: UserRoleEnum | null;
+}

@@ -1,0 +1,103 @@
+---
+title: Objects
+slug: /core-features/json-schema/objects
+---
+
+import { DocsAlert, DocsInlineCode } from '@codegena/ui-unified/docs';
+
+import CodeExamplePropertiesAndRequirednessJson from './code-examples/objects-properties-and-requiredness-json.md';
+import CodeExamplePropertiesAndRequirednessTypescript from './code-examples/objects-properties-and-requiredness-typescript.md';
+import CodeExampleExtraAndPatternedKeysJson from './code-examples/objects-extra-and-patterned-keys-json.md';
+import CodeExampleExtraAndPatternedKeysTypescript from './code-examples/objects-extra-and-patterned-keys-typescript.md';
+import CodeExampleExtendingNamedObjectsJson from './code-examples/objects-extending-named-objects-json.md';
+import CodeExampleExtendingNamedObjectsTypescript from './code-examples/objects-extending-named-objects-typescript.md';
+import CodeExampleDependentPropertiesJson from './code-examples/objects-dependent-properties-json.md';
+import CodeExampleDependentPropertiesTypescript from './code-examples/objects-dependent-properties-typescript.md';
+import { SchemaOutputTabs } from '../../../src/schema-output-tabs';
+
+Objects are where most of a schema's meaning lives. For [type: object](https://json-schema.org/understanding-json-schema/reference/type), Codegena keeps named properties,
+requiredness, annotations, extra keys, patterned keys and property dependencies, and decides between an `interface`
+and a `type` alias for you.
+
+## Properties and requiredness
+
+<SchemaOutputTabs>
+  <CodeExamplePropertiesAndRequirednessJson />
+  <CodeExamplePropertiesAndRequirednessTypescript />
+</SchemaOutputTabs>
+
+Properties listed in [required](https://json-schema.org/understanding-json-schema/reference/object#required) lose their `?`. Annotations move to the member they describe; see
+[Documentation comments](/core-features/output/documentation-comments). A plain object becomes an
+`interface`; an object combined with other types becomes a `type` alias.
+
+## Extra and patterned keys
+
+The [additionalProperties](https://json-schema.org/understanding-json-schema/reference/object#additionalproperties) keyword describes values of keys not listed in [properties](https://json-schema.org/understanding-json-schema/reference/object#properties).
+The [patternProperties](https://json-schema.org/understanding-json-schema/reference/object#patternProperties) and
+[propertyNames](https://json-schema.org/understanding-json-schema/reference/object#propertyNames) keywords describe the keys themselves.
+
+<SchemaOutputTabs>
+  <CodeExampleExtraAndPatternedKeysJson />
+  <CodeExampleExtraAndPatternedKeysTypescript />
+</SchemaOutputTabs>
+
+Key and value constraints are kept independently, and named properties coexist with patterned ones.
+When a key pattern has fixed text, the record key keeps it as a template, such as `` `title-${string}` `` above.
+A pattern without fixed text, such as `^[a-z]{2}$`, leaves the key as `string`.
+See [Regular expressions](/core-features/json-schema/regex).
+
+## Extending named objects
+
+When an object schema sits next to a [$ref](https://json-schema.org/understanding-json-schema/structuring#dollarref), or next to an [allOf](https://json-schema.org/understanding-json-schema/reference/combining#allOf) made only of references, the result is an
+`interface` that extends the named types. The object's own properties become the interface body.
+
+<SchemaOutputTabs>
+  <CodeExampleExtendingNamedObjectsJson />
+  <CodeExampleExtendingNamedObjectsTypescript />
+</SchemaOutputTabs>
+
+A property that the base declares as optional can be made required in the derived schema by listing it in
+`required`. Codegena copies its type from the base, so `createdAt` keeps its date-time shape.
+
+If any `allOf` member is an inline schema, there is nothing to extend, and the result is an intersection
+instead: see [Intersections](/core-features/json-schema/intersections#named-bases-stay-named). For how
+references themselves are resolved, see
+[References and recursion](/core-features/json-schema/references-and-recursion).
+
+## Dependent properties
+
+The [dependentRequired](https://json-schema.org/understanding-json-schema/reference/conditionals#dependentRequired) keyword says that one property requires others. Codegena produces one variant that
+forbids the property and one where all the dependent properties are required.
+
+<SchemaOutputTabs>
+  <CodeExampleDependentPropertiesJson />
+  <CodeExampleDependentPropertiesTypescript />
+</SchemaOutputTabs>
+
+TypeScript now rejects a `cardNumber` without a `billingAddress`. With several independent
+dependencies, Codegena keeps the object and intersects it with one such pair of variants for each of them, so every
+dependency is checked on its own.
+
+<DocsAlert severity="warning">
+  The [readOnly](https://json-schema.org/understanding-json-schema/reference/annotations) and
+  [writeOnly](https://json-schema.org/understanding-json-schema/reference/annotations)
+  keywords are read but not rendered yet: properties do not become <DocsInlineCode>readonly</DocsInlineCode>,
+  and request and response shapes are not split.
+  See [Roadmap and status](/roadmap-and-status) to track when these features are ready.
+</DocsAlert>
+
+## Related
+
+- [Intersections](/core-features/json-schema/intersections): merging objects with [allOf](https://json-schema.org/understanding-json-schema/reference/combining#allOf).
+- [Negation](/core-features/json-schema/negation): forbidding properties.
+- [Conditionals](/core-features/json-schema/conditionals): properties that depend on other values.
+- [Regular expressions](/core-features/json-schema/regex): patterned keys.
+- [Literals](/core-features/json-schema/literals): object [const](https://json-schema.org/understanding-json-schema/reference/const#constant-values) and [enum](https://json-schema.org/understanding-json-schema/reference/enum#enumerated-values).
+- [Roadmap and status](/roadmap-and-status)
+- [JSON Schema object](https://json-schema.org/understanding-json-schema/reference/object)
+- [Modular JSON Schema combination](https://json-schema.org/understanding-json-schema/structuring)
+- [Boolean JSON Schema combination](https://json-schema.org/understanding-json-schema/reference/combining)
+- [Conditional schema validation](https://json-schema.org/understanding-json-schema/reference/conditionals)
+- [Annotations](https://json-schema.org/understanding-json-schema/reference/annotations)
+- [Constant values](https://json-schema.org/understanding-json-schema/reference/const)
+- [Enumerated values](https://json-schema.org/understanding-json-schema/reference/enum)

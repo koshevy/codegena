@@ -1,0 +1,57 @@
+---
+title: Parameters and headers
+slug: /core-features/openapi/parameters-and-headers
+---
+
+import CodeExamplePathAndQueryParametersTypescript from './code-examples/parameters-and-headers-path-and-query-parameters-typescript.md';
+import CodeExampleRequestHeadersTypescript from './code-examples/parameters-and-headers-request-headers-typescript.md';
+import CodeExampleResponseHeadersTypescript from './code-examples/parameters-and-headers-response-headers-typescript.md';
+import CodeExampleWhereToFindThemTypescript from './code-examples/parameters-and-headers-where-to-find-them-typescript.md';
+
+[Parameters](https://spec.openapis.org/oas/v3.1.2.html#parameter-object) in OpenAPI are a flat list, each with a [location](https://spec.openapis.org/oas/v3.1.2.html#parameter-locations): `path`, `query` or `header`. Codegena groups
+them by location into one object type per group, so a client can build or check a whole group at once.
+
+## Path and query parameters
+
+<CodeExamplePathAndQueryParametersTypescript />
+
+[Required](https://spec.openapis.org/oas/v3.1.2.html#parameter-required) parameters are required members. Parameter [schemas](https://spec.openapis.org/oas/v3.1.2.html#parameter-schema) go through the same conversion as any other
+schema, including [references](https://spec.openapis.org/oas/v3.1.2.html#reference-object) to [components](https://spec.openapis.org/oas/v3.1.2.html#components-object).
+
+## Request headers
+
+Header parameters and directly declared request headers are combined into one type. Header names keep their
+original spelling.
+
+<CodeExampleRequestHeadersTypescript />
+
+## Response headers
+
+[Response headers](https://spec.openapis.org/oas/v3.1.2.html#response-headers) belong to a specific status. Codegena never merges headers from different responses.
+They get their own declaration and file, selected by status like a [matrix type](/core-features/openapi/matrix-types):
+
+<CodeExampleResponseHeadersTypescript />
+
+A status without declared headers resolves to `unknown`. An operation that only has headers and no body still
+gets its header types.
+
+## Where to find them
+
+Every operation namespace aliases its groups:
+
+<CodeExampleWhereToFindThemTypescript />
+
+The [AJV validators plugin](/guide/plugins/ajv-validators) generates a guard for each group, such as
+`isQueryParametersGetMixed` and `isRequestHeadersGetMixed`. Pass decoded values with the field names from
+the generated types.
+
+## Related
+
+- [Matrix types](/core-features/openapi/matrix-types)
+- [Operations and naming](/core-features/openapi/operations-and-naming)
+- [Objects](/core-features/json-schema/objects)
+- [Parameter Object](https://spec.openapis.org/oas/v3.1.2.html#parameter-object)
+- [Response Object](https://spec.openapis.org/oas/v3.1.2.html#response-object)
+- [Header Object](https://spec.openapis.org/oas/v3.1.2.html#header-object)
+- [Reference Object](https://spec.openapis.org/oas/v3.1.2.html#reference-object)
+- [Components Object](https://spec.openapis.org/oas/v3.1.2.html#components-object)

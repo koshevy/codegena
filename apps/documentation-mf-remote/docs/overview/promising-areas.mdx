@@ -1,0 +1,50 @@
+---
+title: Promising areas
+---
+
+import ReviewHero from './assets/review-hero.svg';
+
+**AI has changed how code gets written.** People write much less of it by hand and rely on what AI generates. That makes
+review the new bottleneck, and review itself has changed too: AI produces far more code than people used to write, and
+all of it has to be checked.
+
+## Review for the AI era
+
+<ReviewHero
+  aria-label="Classic code tools compared with code exploration tools: a stack of diff windows next to a schema linked to a graph of declarations."
+  style={{ display: 'block', width: '100%', height: 'auto', marginBottom: '1.5rem' }}
+/>
+
+Classic tools like GitHub code review and IDEs were built for reading and writing code and leaving feedback. Generated
+code is large and regenerated often. So relations, navigation and search usually matter more, along with patches,
+exclusions and comments that persist between iterations.
+
+| Aspect | Classic IDEs and review tools | AI-era review tools |
+| --- | --- | --- |
+| Main goal | Read the code and dive into details | Understand a large amount of generated code as a whole |
+| Focus | Files and changed lines | Relations between files, declarations and their source |
+| Navigation | From file to file and from symbol to symbol | Along a graph of relations |
+| Search | Mostly the code itself | Code, its source and metadata together |
+| Result of a review | Feedback for the author | Patches and exclusions |
+| Comments | Tied to a version of the code, often outdated once it changes | Persistent, kept for future iterations |
+
+Some of this already exists as a concept in Codegena's [Playground](/core-features/playground/exploration-tools): the
+relation graph, navigation and full search. The rest is still ahead, see [Roadmap and status](/roadmap-and-status).
+
+## Automation
+
+Another important need is end-to-end coding tools that bring together:
+
+- Predictable code generation.
+- Checks, patching and control.
+- Different programming languages.
+
+## Where Codegena fits in
+
+Both directions come from the requirements we describe in [Why Codegena?](/overview/why), so this is where our focus is,
+and our [core features](/core-features/overview) are steps along the way.
+
+If you're on the same wavelength, let's get in touch:
+
+- [For contributors and allies](/guide/extend-and-contributing/contribute)
+- [For sponsors and potential investors](/for-investors-and-sponsors)

@@ -1,0 +1,34 @@
+import { readFile, readdir, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+
+const version = process.argv[2];
+const packagesDirectory = '/opt/packages';
+
+function pinLocalDependencies(dependencies) {
+  if (!dependencies) {
+    return;
+  }
+
+  return Object.fromEntries(Object.entries(dependencies).map(([name, range]) => [
+    name, name.startsWith('@codegena/') ? version : range,
+  ]));
+}
+
+if (version) {
+  const packages = await readdir(packagesDirectory);
+
+  await Promise.all(packages.map(async (name) => {
+    const file = join(packagesDirectory, name, 'package.json');
+    const manifest = JSON.parse(await readFile(file, 'utf8'));
+    const staged = {
+      ...manifest,
+      version,
+      dependencies: pinLocalDependencies(manifest.dependencies),
+      devDependencies: pinLocalDependencies(manifest.devDependencies),
+      optionalDependencies: pinLocalDependencies(manifest.optionalDependencies),
+      peerDependencies: pinLocalDependencies(manifest.peerDependencies),
+    };
+
+    await writeFile(file, JSON.stringify(staged, null, 2) + '\n');
+  }));
+}

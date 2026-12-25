@@ -1,0 +1,435 @@
+---
+title: Work locally
+toc_max_heading_level: 4
+---
+
+import { DocsAlert, DocsIllustration, DocsTerminal } from '@codegena/ui-unified/docs';
+import { DeclarationTypeIcon } from '@codegena/ui-unified/icons';
+
+import CodeExampleOpenASpecificationBash from './code-examples/work-locally-open-a-specification-bash.md';
+import { webModeOutput } from '../../../src/cli-examples';
+
+import playgroundDark from '../assets/playground-dark.png';
+import playgroundDirCollapsed from '../assets/playground-dir-collapsed.png';
+import playgroundDirDetails from '../assets/playground-dir-details.png';
+import playgroundDirExpanded from '../assets/playground-dir-expanded.png';
+import playgroundDirReveal from '../assets/playground-dir-reveal.png';
+import playgroundFilesAll from '../assets/playground-files-all.png';
+import playgroundFilesDeclaration from '../assets/playground-files-declaration.png';
+import playgroundFilesHidden from '../assets/playground-files-hidden.png';
+import playgroundFilesImport from '../assets/playground-files-import.png';
+import playgroundFilesRelated from '../assets/playground-files-related.png';
+import playgroundFilesSelected from '../assets/playground-files-selected.png';
+import playgroundGraphBarrel from '../assets/playground-graph-barrel.png';
+import playgroundGraphDirectory from '../assets/playground-graph-directory.png';
+import playgroundGraphMulti from '../assets/playground-graph-multi.png';
+import playgroundGraphOne from '../assets/playground-graph-one.png';
+import playgroundGraphTwo from '../assets/playground-graph-two.png';
+import playgroundLayout from '../assets/playground-layout.png';
+import playgroundList from '../assets/playground-list.png';
+import playgroundModeExplorer from '../assets/playground-mode-explorer.png';
+import playgroundModeRelations from '../assets/playground-mode-relations.png';
+import playgroundSpecEditor from '../assets/playground-spec-editor.png';
+import playgroundSearch from '../assets/playground-search.png';
+import playgroundSort from '../assets/playground-sort.png';
+import playgroundWarningsList from '../assets/playground-warnings-list.png';
+import playgroundWarningsSchema from '../assets/playground-warnings-schema.png';
+import playgroundWarnings from '../assets/playground-warnings.png';
+
+The Playground keeps everything in one place: the specification, the generated code, the file structure and the
+graph of relations. Every element is active and cross-linked. Schemas, declarations, imports, files and warnings
+all point to each other, so any of them is a way to reach the rest.
+
+Everything runs in the browser, you can run it locally.
+
+<DocsAlert severity="secondary">
+  The Playground will soon do more:
+
+  - **Real-time reconversion.** Edit the specification and see the generated code update as you type.
+  - **Result patching.** Adjust the output with patches bound to a declaration, a line, a whole file or a directory.
+  - **Collaboration.** Explore and review a specification together with your team.
+  - **Diff with the previous state.** Compare the result with the previous version of the specification. This
+    needs a local backend part.
+
+  Follow the [roadmap](/roadmap-and-status) to see what comes next.
+</DocsAlert>
+
+## Open a specification
+
+Run the CLI in [web mode](/guide/cli#web-mode). It converts the specification on your machine and opens the result
+in a local Playground.
+
+<CodeExampleOpenASpecificationBash />
+
+Replace the URL with a path to your own file, such as `api.json`. More specifications to try are in
+[oas3-example-specs](https://github.com/koshevy/codegena/tree/codegena-4.x/packages/oas3-example-specs/specifications).
+
+The CLI prints a short notice with the local address and opens it in your default browser:
+
+<DocsTerminal
+  caption="The port is 5338 by default. Pass --port to use another one."
+  command="npx oas3ts graph https://raw.githubusercontent.com/koshevy/codegena/codegena-4.x/packages/oas3-example-specs/specifications/oas3-onepassword-connect.json --format=web"
+  output={webModeOutput}
+/>
+
+Keep the terminal open while you work in the Playground, and press Ctrl+C to stop it. If you pass plugins with
+`--plugins`, their files appear in the Playground too.
+
+## Get to know the interface
+
+The Playground interface is built to make a specification easy to explore and the result easy to use. This part
+walks through its columns, views and tools.
+
+### Configure layout
+
+The Playground has three columns:
+
+- **Source schema** on the left: the specification, with every line that produced code marked in the gutter.
+- **The graph or the file tree** in the middle: every generated directory, file and declaration.
+- **Generated file details** on the right: the code of the selected files, with their warnings.
+
+The left and right columns can be hidden when you don't need them. Most components have a context menu with
+quick actions.
+
+<DocsIllustration
+  ariaLabel="Playground layouts"
+  items={[
+    {
+      alt: 'Playground with the source schema hidden: a narrow file list on the left and the code of item.ts filling the rest.',
+      description: 'File explorer: the file tree and the generated code.',
+      src: playgroundModeExplorer,
+    },
+    {
+      alt: 'Playground with only the graph on screen, showing directories, files and their relations.',
+      description: 'Deep relations explorer: the graph alone.',
+      src: playgroundModeRelations,
+    },
+  ]}
+  overlayBorderRadius="18px"
+/>
+
+## Explore the result
+
+The middle column always stays on screen: it is where you explore the result and navigate through it. It has
+two views, **Graph** and **File tree**, and the buttons above the column switch between them. The selection stays
+the same in both.
+
+<DocsIllustration
+  ariaLabel="Playground layout"
+  items={[
+    {
+      alt: 'Playground with the source schema on the left, the graph in the middle and the generated FullItem type on the right.',
+      description: 'The selected FullItem type: its schema on the left, its place in the graph, and its code on the right.',
+      src: playgroundLayout,
+    },
+    {
+      alt: 'Playground with the source schema on the left, the file tree in the middle with full-item.ts selected, and the generated FullItem type on the right.',
+      description: 'The same selection with the file tree in place of the graph.',
+      src: playgroundList,
+    },
+  ]}
+  overlayBorderRadius="18px"
+/>
+
+### Graph viewer
+
+The graph shows every generated directory, file and declaration, and the relations between them. Each relation
+type has its own color, and a legend above the graph names the types present in the current view:
+
+- **Import** connects a file to the files it imports.
+- **Placement** connects a directory to the files and directories inside it.
+- **Reference** connects a declaration to the declarations it depends on.
+
+Selection decides which relations stand out. Click a node to select it, and Shift-click to add more nodes to the
+selection. A node can be selected
+explicitly, by your click, or implicitly, when the selection pulls it in to show the context. Implicitly selected
+nodes get a dashed border.
+
+<DocsIllustration
+  ariaLabel="Graph selection"
+  items={[
+    {
+      alt: 'Graph with FullItem selected: its import connections are highlighted and the other relations are muted.',
+      description: 'One file or declaration selected: only its own connections stay highlighted, and all other relations are muted.',
+      src: playgroundGraphOne,
+    },
+    {
+      alt: 'Graph with FullItem and GeneratorRecipe selected, and Field between them marked with a dashed border.',
+      description: 'Two or more selected: only the connections between them stay highlighted, including paths through other nodes. Here the path from FullItem to GeneratorRecipe runs through Field, which becomes implicitly selected.',
+      src: playgroundGraphTwo,
+    },
+    {
+      alt: 'Graph with the items/_common directory selected and the files inside it marked with dashed borders.',
+      description: 'A directory selected: the files and directories directly inside it become implicitly selected.',
+      src: playgroundGraphDirectory,
+    },
+  ]}
+  overlayBorderRadius="18px"
+/>
+
+#### File node types
+
+A file node is one of three types:
+
+- **Single-declaration file.** The file and its only declaration act as one node. Selecting the file selects the
+  declaration, and the other way round.
+- **Multi-declaration file.** Each declaration has its own connections, so you can select and trace one
+  declaration on its own. In the `comprehensive` example spec, `first-level.ts` holds `FirstLevel` and the
+  levels it nests, each with its own references.
+- **Barrel file.** An `index.ts` that only re-exports other files. It has no declarations and is marked
+  **Barrel file**.
+
+<DocsIllustration
+  ariaLabel="File node types"
+  items={[
+    {
+      alt: 'first-level.ts in the graph with seven declarations, FirstLevel selected and reference edges leading from individual declarations.',
+      description: 'A multi-declaration file: each declaration has its own reference edges.',
+      src: playgroundGraphMulti,
+    },
+    {
+      alt: 'The items/_common/index.ts barrel file selected, with import edges to every file it re-exports.',
+      description: 'A barrel file: no declarations, only imports of the files it re-exports.',
+      src: playgroundGraphBarrel,
+    },
+  ]}
+  overlayBorderRadius="18px"
+/>
+
+#### Declaration types
+
+Each declaration is marked with an icon for its type, in the graph, the file list, search results and the
+editor gutters.
+
+| Icon | Type | Generated as |
+| --- | --- | --- |
+| <DeclarationTypeIcon asButton={false} declarationType="Interface" /> | Interface | `export interface Pet { … }` |
+| <DeclarationTypeIcon asButton={false} declarationType="Record" /> | Record | An object type literal, a mapped type or `Record<…>` |
+| <DeclarationTypeIcon asButton={false} declarationType="Array" /> | Array | An array or a tuple, such as `Pet[]` |
+| <DeclarationTypeIcon asButton={false} declarationType="Union" /> | Union | `'available' \| 'sold'` |
+| <DeclarationTypeIcon asButton={false} declarationType="Intersection" /> | Intersection | `Item & { … }` |
+| <DeclarationTypeIcon asButton={false} declarationType="Literal" /> | Literal | A literal or a template literal type |
+| <DeclarationTypeIcon asButton={false} declarationType="Scalar" /> | Scalar | `string`, `number`, `boolean` or `null` |
+| <DeclarationTypeIcon asButton={false} declarationType="Alias" /> | Alias | Another named type, such as `type Owner = User` |
+| <DeclarationTypeIcon asButton={false} declarationType="Namespace" /> | Namespace | `export namespace Api { … }` |
+| <DeclarationTypeIcon asButton={false} declarationType="Function" /> | Function | A function from a plugin, such as an AJV type guard |
+
+#### Directory nodes
+
+Directory nodes are technical nodes (they have no real counterpart in the generated result) that represent the directories the files are placed in. They make huge
+specifications manageable and help you stay focused. The trade-off: while a directory is collapsed, the relations its
+files have with the rest of the graph are not shown.
+
+<DocsIllustration
+  ariaLabel="Directory nodes"
+  items={[
+    {
+      alt: 'The graph with only the root directory expanded and every nested directory collapsed.',
+      description: 'Every directory starts collapsed, except the root, which is always expanded and cannot be collapsed. Everything inside a collapsed directory is hidden from the graph. Expand or collapse a directory with its chevron or a double click.',
+      src: playgroundDirCollapsed,
+    },
+    {
+      alt: 'The items directory expanded, with its nested directories still collapsed.',
+      description: 'Expanding a directory shows its content, but the directories nested in it stay collapsed.',
+      src: playgroundDirExpanded,
+    },
+    {
+      alt: 'The collapsed apps directory selected, with its nested directory and files listed in the details column.',
+      description: 'Selecting a directory, even a collapsed one, lists its files and nested directories in the details column.',
+      src: playgroundDirDetails,
+    },
+    {
+      alt: 'FullItem found with search: the items and items/_common directories expanded to show its file.',
+      description: 'When you reveal a file from search, from the specification or from an import in another file, every directory on its path expands, so the file comes into view.',
+      src: playgroundDirReveal,
+    },
+  ]}
+/>
+
+### File tree view
+
+The file tree view shows the same result as the graph, laid out as a tree. It is easier to traverse and better
+suited to checking the file structure, but it does not show the relations between files and declarations. Every
+node of the graph has its counterpart in the tree.
+
+The exception is the **By source file and line** sort mode. It hides directories and lists all files flat, with
+their full paths. Files follow the order of the specification, which makes this mode handy for reviewing the source
+schema.
+
+<DocsIllustration
+  ariaLabel="File tree view"
+  items={[
+    {
+      alt: 'The file tree with nested directories, files and declarations, and GeneratorRecipe selected.',
+      description: 'By filename: directories, files and declarations as a tree.',
+      src: playgroundWarningsList,
+    },
+    {
+      alt: 'The file tree sorted by source file and line: a flat list of files with full paths.',
+      description: 'By source file and line: a flat list of files, in the order of the specification.',
+      src: playgroundSort,
+    },
+  ]}
+  overlayBorderRadius="18px"
+/>
+
+## Check files
+
+The right column is a detailed viewer of the generated code. Hide or show it with **Hide details** and
+**Show details** in the toolbar. The two buttons at its top right choose what it shows:
+
+- **Show selected** shows only the files selected in the graph or the file tree. A selected directory shows its
+  content, nested directories included. A single file takes the full height of the column.
+- **Show all** shows every generated file, one after another.
+
+Every editor has active elements: a button with the number of related files, links on imports and exports, and a
+mark next to each declaration. The slides show what each of them does.
+
+<DocsAlert severity="info">
+  The column handles large results without slowing down, even though every file gets a full code editor. The list
+  is virtualized with [TanStack Virtual](https://tanstack.com/virtual), so only the files on screen are rendered.
+  It scrolls smoothly through about 10,000 files. Larger results have not been tested.
+</DocsAlert>
+
+<DocsIllustration
+  ariaLabel="Check files"
+  items={[
+    {
+      alt: 'FullItem selected: the details column shows items/_common/full-item.ts at full height.',
+      description: 'Show selected with one file: the file takes the full height of the column.',
+      src: playgroundFilesSelected,
+    },
+    {
+      alt: 'The details column hidden: the graph takes its place, and the Show details button sits at the right of the toolbar.',
+      description: 'The details column hidden: Show details in the toolbar brings it back.',
+      src: playgroundFilesHidden,
+    },
+    {
+      alt: 'The collapsed apps directory selected, with its nested directory and files listed in the details column.',
+      description: 'Show selected with a directory: its nested directories and files.',
+      src: playgroundDirDetails,
+    },
+    {
+      alt: 'Show all mode with items/_common/item.ts outlined after Item was selected in the graph.',
+      description: 'Show all: when the selection changes, the list scrolls to the selected file, outlines it and highlights it. Show selected has no outline.',
+      src: playgroundFilesAll,
+    },
+    {
+      alt: 'The files related to full-item.ts listed in the details column and highlighted in the graph.',
+      description: 'The related files button selects the file together with every file it imports or is imported by. The graph and the file tree reveal them, and the column switches to Show selected. When a file has both kinds of relations, the button opens a menu to pick all, referred or imported files.',
+      src: playgroundFilesRelated,
+    },
+    {
+      alt: 'The import of Field clicked in full-item.ts: field.ts opens above it and is selected in the graph.',
+      description: 'Imports and exports are links: click one to open the file on the other side.',
+      src: playgroundFilesImport,
+    },
+    {
+      alt: 'The mark next to Field clicked: the specification opens at the Field schema and the graph selects Field.',
+      description: 'The mark next to a declaration reveals it in the graph, the file tree and the specification. A hidden specification column opens.',
+      src: playgroundFilesDeclaration,
+    },
+  ]}
+  overlayBorderRadius="18px"
+/>
+
+### Warnings
+
+A conversion often comes with warnings about what TypeScript cannot express, such as ignored numeric constraints.
+Each warning points to its line in the specification, where the schema is underlined. When the files in the right
+column have warnings, the column lists them under the code.
+
+A warning sign opens them from the source schema gutter, the file tree or a graph node.
+See [Diagnostics and logging](/core-features/architecture/diagnostics-and-logging) for what the warnings mean.
+
+<DocsIllustration
+  ariaLabel="Playground warnings"
+  items={[
+    {
+      alt: 'Warning sign in the source schema gutter at line 1526, with the warnings for that line in the details column.',
+      description: 'From the source schema gutter.',
+      src: playgroundWarningsSchema,
+    },
+    {
+      alt: 'File list with generator-recipe.ts and its warning sign, and the warnings under its code.',
+      description: 'From the file tree.',
+      src: playgroundWarningsList,
+    },
+    {
+      alt: 'GeneratorRecipe node in the graph with its warning sign, and two warnings about ignored minimum and maximum.',
+      description: 'From a graph node.',
+      src: playgroundWarnings,
+    },
+  ]}
+  overlayBorderRadius="18px"
+/>
+
+## Specification editor
+
+The left column shows the specification as indented JSON or JSONC, and it is linked to the result:
+
+- **Gutter marks.** Every line that produced a declaration has a mark with the declaration type icon. Click it to
+  reveal the declaration in the graph, the file tree and the right column. A line with several declarations or
+  with warnings opens a menu to pick one.
+- **Warnings.** The schemas behind warnings are underlined, and a warning sign in the gutter opens them.
+- **References.** <kbd>Ctrl</kbd>-click (<kbd>Cmd</kbd>-click on macOS) a `$ref` to jump to the schema it points
+  to.
+- **Context.** The path of the enclosing keys stays pinned at the top while you scroll, and blocks can be folded.
+
+<DocsIllustration
+  ariaLabel="Specification editor"
+  items={[{
+    alt: 'The specification at GeneratorRecipe: a declaration mark at line 1522, a warning sign at 1526 with underlined properties, and the pinned path of enclosing keys at the top.',
+    description: 'GeneratorRecipe in the specification: its declaration mark, the warning on its length property and the pinned path above.',
+    src: playgroundSpecEditor,
+  }]}
+  overlayBorderRadius="18px"
+/>
+
+## Find the file you need
+
+To find a file, a declaration, a line of the specification or a warning:
+
+1. Click the search field in the header, or press <kbd>Shift</kbd> twice.
+2. Type part of a name or of the specification text. Results are grouped by kind, and each one has a short
+   preview.
+3. Pick the result you need with a click, or move to it with the arrow keys and press <kbd>Enter</kbd>.
+
+The Playground then reveals what you picked, wherever it is. Collapsed directories on its path expand, and hidden
+columns come back: a specification line opens the left column even if you hid it.
+
+See [Search](/core-features/graph/search) for how results are ranked.
+
+<DocsIllustration
+  ariaLabel="Playground search"
+  items={[{
+    alt: 'Search popup with results for FullItem: the declaration, its validator and the files that use it.',
+    description: 'Searching for FullItem finds the type, its validator and every file that refers to it.',
+    src: playgroundSearch,
+  }]}
+  overlayBorderRadius="18px"
+/>
+
+## Dark and light theme modes
+
+Open **Appearance preferences** in the header and choose **Light**, **Dark** or **System**. System follows the
+theme of your operating system. The editors and the graph switch together with the rest of the interface.
+
+<DocsIllustration
+  ariaLabel="Playground dark theme"
+  items={[{
+    alt: 'Playground in dark theme with the Appearance menu open and Dark selected.',
+    description: 'The dark theme, chosen in Appearance preferences.',
+    src: playgroundDark,
+  }]}
+  overlayBorderRadius="18px"
+/>
+
+See [Appearance](/core-features/playground/appearance) for details.
+
+## Related
+
+- [Exploration tools](/core-features/playground/exploration-tools)
+- [Graph payload](/core-features/graph/graph-payload)
+- [CLI web mode](/guide/cli#web-mode)
+- [Embedding](/core-features/playground/embedding)

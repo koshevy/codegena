@@ -1,0 +1,97 @@
+{
+  "openapi": "3.0.3",
+  "info": { "title": "Response matrices", "version": "1.0.0" },
+  "paths": {
+    "/json": {
+      "get": {
+        "operationId": "getJson",
+        "tags": ["Matrix"],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "headers": { "X-Count": { "schema": { "type": "integer" } } },
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Success" } }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Failure" } }
+            }
+          }
+        }
+      }
+    },
+    "/mixed": {
+      "parameters": [
+        { "in": "query", "name": "limit", "schema": { "type": "string" } },
+        {
+          "in": "query",
+          "name": "includeDetails",
+          "schema": { "type": "boolean" }
+        },
+        {
+          "in": "header",
+          "name": "x-client",
+          "schema": { "type": "string", "minLength": 1 }
+        }
+      ],
+      "get": {
+        "operationId": "getMixed",
+        "tags": ["Matrix"],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": true,
+            "schema": { "type": "integer", "minimum": 1 }
+          },
+          { "$ref": "#/components/parameters/RequestId" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Success" } },
+              "text/plain": { "schema": { "type": "string", "minLength": 1 } }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Failure" } },
+              "application/octet-stream": {}
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "RequestId": {
+        "in": "header",
+        "name": "x-request-id",
+        "required": true,
+        "schema": { "$ref": "#/components/schemas/RequestId" }
+      }
+    },
+    "schemas": {
+      "RequestId": {
+        "type": "string",
+        "pattern": "^req-[0-9]+$"
+      },
+      "Success": {
+        "type": "object",
+        "required": ["count"],
+        "properties": { "count": { "type": "integer" } }
+      },
+      "Failure": {
+        "type": "object",
+        "required": ["reason"],
+        "properties": { "reason": { "type": "string" } }
+      }
+    }
+  }
+}

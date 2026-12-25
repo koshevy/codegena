@@ -1,0 +1,3 @@
+&root
+type: array
+items: *root

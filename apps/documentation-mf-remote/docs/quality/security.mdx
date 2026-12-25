@@ -1,0 +1,52 @@
+---
+title: Security
+---
+
+import CodeExampleSecurityChecksSh from './code-examples/security-security-checks-sh.md';
+
+Codegena follows a zero-vulnerability policy: no change may add a package or version with a known vulnerability, at
+any severity. The full rules, including temporary exceptions for dependencies with no patch yet, are in the
+[security policy](https://github.com/koshevy/codegena/blob/codegena-4.x/CODE_STYLE.md#security).
+
+## Avoiding security issues during development
+
+Most security issues are introduced by developers early on, and they get much harder to fix once the solution has
+grown. That's why a strict set of
+[security linter rules](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/infr-nx/eslint-config/rule-sets/security-rules.mjs) highlights problems from the
+start, where possible, while the code is still being written. The reasoning is in our
+[decision record](https://github.com/koshevy/codegena/blob/codegena-4.x/adr/012-check-source-security-in-shared-eslint-policy.md).
+
+## Security checks
+
+| Type | Tool | What it checks | Fails the pull request |
+| --- | --- | --- | --- |
+| SAST | CodeQL | JavaScript, TypeScript and GitHub Actions code; findings go to GitHub code scanning | No |
+| SAST | Semgrep, `auto` rules | Common vulnerability patterns in the source, without tests and fixtures | Yes |
+| SAST | Semgrep, Codegena rules | Package scripts, Git hooks and standalone shell scripts, which the repository forbids | Yes |
+| SAST | ESLint security rules | Browser, JWT and secure-coding mistakes, checked by each project's `lint` target | Yes |
+| SCA | `npm audit` | Every npm advisory, including development dependencies and low severity | Yes |
+| SCA | OSV Scanner, CycloneDX SBOM | Reports for review, saved as workflow artifacts | No |
+| IaC | Caddy, Trivy | Validates the landing site's Caddyfile and scans its server configuration | Caddy only |
+
+The [pull request workflow](https://github.com/koshevy/codegena/blob/codegena-4.x/.github/workflows/pull-request.yml) runs these checks on every pull request. Builds,
+tests and lint start only after the security job passes.
+
+Run the dependency audit and the Codegena Semgrep rules locally before you push:
+
+<CodeExampleSecurityChecksSh />
+
+## Fix deadline
+
+We fix every vulnerability within 7 calendar days after a patched version becomes available.
+
+## Reporting a vulnerability
+
+[Open an issue](https://github.com/koshevy/codegena/issues/new?labels=security) with the `security` label, which
+the link adds for you. Issues are public, so describe the problem without credentials, private specifications or
+exploit details.
+
+## Related
+
+- [Testing and quality assurance](/quality/testing-and-quality-assurance)
+- [Personal data privacy](/quality/personal-data-privacy)
+- [Contribute to the Codegena](/guide/extend-and-contributing/contribute)

@@ -1,0 +1,44 @@
+---
+title: Arrays and tuples
+slug: /core-features/json-schema/arrays-and-tuples
+---
+
+import CodeExampleOverviewJson from './code-examples/arrays-and-tuples-overview-json.md';
+import CodeExampleOverviewTypescript from './code-examples/arrays-and-tuples-overview-typescript.md';
+import CodeExampleLengthLimitsJson from './code-examples/arrays-and-tuples-length-limits-json.md';
+import CodeExampleLengthLimitsTypescript from './code-examples/arrays-and-tuples-length-limits-typescript.md';
+import { SchemaOutputTabs } from '../../../src/schema-output-tabs';
+
+A plain [type: array](https://json-schema.org/understanding-json-schema/reference/type) becomes `T[]`. Tuples, rest items and length limits become TypeScript tuple types, so the compiler
+checks positions and lengths too.
+
+<SchemaOutputTabs>
+  <CodeExampleOverviewJson />
+  <CodeExampleOverviewTypescript />
+</SchemaOutputTabs>
+
+Items in [prefixItems](https://json-schema.org/understanding-json-schema/reference/array#tupleValidation) keep their order, and [items](https://json-schema.org/understanding-json-schema/reference/array#items) describes the rest. Setting `items: false` closes the tuple.
+The older tuple form (`items` as an array with [additionalItems](https://json-schema.org/understanding-json-schema/reference/array#additionalitems)) and [unevaluatedItems](https://json-schema.org/understanding-json-schema/reference/array#unevaluateditems) are supported too.
+
+## Length limits
+
+The [minItems](https://json-schema.org/understanding-json-schema/reference/array#length) and [maxItems](https://json-schema.org/understanding-json-schema/reference/array#length) limits are expanded into tuples when the numbers are small:
+
+<SchemaOutputTabs>
+  <CodeExampleLengthLimitsJson />
+  <CodeExampleLengthLimitsTypescript />
+</SchemaOutputTabs>
+
+By default `maxItems` below 10 and `minItems` below 20 are expanded. Above that the type stays `T[]`.
+Both thresholds are configurable, and `0` turns the expansion off; see
+[Fidelity options](/core-features/output/fidelity-options).
+
+## Related
+
+- [Literals](/core-features/json-schema/literals): array values in [const](https://json-schema.org/understanding-json-schema/reference/const#constant-values) and [enum](https://json-schema.org/understanding-json-schema/reference/enum#enumerated-values) become tuple literals.
+- [Intersections](/core-features/json-schema/intersections): [allOf](https://json-schema.org/understanding-json-schema/reference/combining#allOf) applies length limits and item types together.
+- [Fidelity options](/core-features/output/fidelity-options)
+- [JSON Schema array](https://json-schema.org/understanding-json-schema/reference/array)
+- [Constant values](https://json-schema.org/understanding-json-schema/reference/const)
+- [Enumerated values](https://json-schema.org/understanding-json-schema/reference/enum)
+- [Boolean JSON Schema combination](https://json-schema.org/understanding-json-schema/reference/combining)

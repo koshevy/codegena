@@ -1,0 +1,108 @@
+---
+title: Practical cases
+---
+
+import { DocsTabs } from '@codegena/ui-unified/docs';
+
+import CodeExampleMastraToolsTypescript from './code-examples/practical-cases-mastra-tools-typescript.md';
+import CodeExampleMastraAgentTypescript from './code-examples/practical-cases-mastra-agent-typescript.md';
+import CodeExampleNxGeneratorTypescript from './code-examples/practical-cases-nx-generator-typescript.md';
+import CodeExampleNxCommandsBash from './code-examples/practical-cases-nx-commands-bash.md';
+import CodeExamplePlopFileJavascript from './code-examples/practical-cases-plop-file-javascript.md';
+import CodeExamplePlopCommandsBash from './code-examples/practical-cases-plop-commands-bash.md';
+
+[Learn the API](./learn-the-api.mdx) shows what the libraries return and how to change it. This page puts that
+into the tools you already use: code generators and AI agents.
+
+## Use in AI agents (with Mastra)
+
+An AI agent that writes the HTTP client layer needs the API's types. Give it the whole specification, and it
+burns tokens on text it mostly doesn't need. The GitHub REST API specification in Codegena's examples is
+13 MB, far more than fits in a model's context. The agent also ends up writing types that already exist.
+
+With [Mastra](https://mastra.ai/), give the agent two tools built on Codegena instead. One searches the API,
+and the other returns the exact generated type with the types it uses. The agent reads only those few
+declarations, imports them from your generated files in `src/generated`, and spends its tokens only on the code
+that can't be generated from templates.
+
+<DocsTabs
+  ariaLabel="Mastra"
+  items={[
+    {
+      label: 'codegena-tools.ts',
+      value: 'mastraTools',
+      content: <CodeExampleMastraToolsTypescript />,
+    },
+    {
+      label: 'http-client-agent.ts',
+      value: 'mastraAgent',
+      content: <CodeExampleMastraAgentTypescript />,
+    },
+  ]}
+/>
+
+For the pet-store specification, `find-api-types` with the query `show pet` finds `ResponseShowPetById`,
+`PathParametersShowPetById` and the `SwaggerPetstore` namespace. The `get-api-type` tool then returns `ResponseShowPetById` from
+`pets/show-pet-by-id/response-show-pet-by-id.ts`, together with `Pet` and `Error`, which it uses. That is about
+ten lines for the agent to read.
+
+## Use with Nx generators
+
+In an Nx workspace, wrap generation in a local generator. It writes through the Nx `Tree`, so you get
+`--dry-run` and a list of changed files without extra code, and `formatFiles` formats the output.
+Use a dedicated output directory and review it for stale files when the specification drops a type.
+
+Register the generator in a [local Nx plugin](https://nx.dev/docs/kb/local-generators), then run it.
+
+<DocsTabs
+  ariaLabel="Nx generator"
+  items={[
+    {
+      label: 'generator.ts',
+      value: 'nxGenerator',
+      content: <CodeExampleNxGeneratorTypescript />,
+    },
+    {
+      label: 'Commands',
+      value: 'nxCommands',
+      content: <CodeExampleNxCommandsBash />,
+    },
+  ]}
+/>
+
+In CI, run the generator from a clean checkout. Fail if
+`git status --porcelain -- libs/api/src/generated` lists any files.
+This also catches newly generated files missing from the commit.
+
+## Use with Plop
+
+[Plop](https://www.npmjs.com/package/plop) runs small generators from a `plopfile`. Register a custom action
+type that calls
+[`jsonSchemaToTypescript`](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-typescript/src/json-schema-to-typescript.ts#L21), then use it in a generator that asks for the specification and the
+output folder. Run it and answer the prompts, or pass the answers right away.
+
+<DocsTabs
+  ariaLabel="Plop"
+  items={[
+    {
+      label: 'plopfile.mjs',
+      value: 'plopFile',
+      content: <CodeExamplePlopFileJavascript />,
+    },
+    {
+      label: 'Commands',
+      value: 'plopCommands',
+      content: <CodeExamplePlopCommandsBash />,
+    },
+  ]}
+/>
+
+A custom action receives the prompt answers as its first argument, and the string it returns is printed as the
+action's result. Unlike the Nx generator, it writes straight to disk, so files that the specification no longer
+produces stay in the output folder until you remove them.
+
+## Related
+
+- [Learn the API](./learn-the-api.mdx)
+- [Search](/core-features/graph/search)
+- [Create own plugin](/guide/extend-and-contributing/create-own-plugin)

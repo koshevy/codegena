@@ -1,0 +1,14 @@
+import type { ResponseGetPet } from './generated/get-pet';
+
+type Pet = ResponseGetPet<200, 'application/json'>;
+
+export const cat: Pet = { kind: 'cat', name: 'Misty' };
+export const dog: Pet = { kind: 'dog', barks: true };
+
+export function describePet(pet: Pet): string {
+  if (pet.kind === 'cat') {
+    return pet.name;
+  }
+
+  return pet.barks ? 'Barks' : 'Quiet';
+}
