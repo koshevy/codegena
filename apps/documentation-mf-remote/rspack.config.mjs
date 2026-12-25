@@ -7,6 +7,7 @@ import { merge } from 'webpack-merge';
 import { documentationFontFiles } from './documentation-font.mjs';
 import federationConfig from './module-federation.config.js';
 
+export const documentationFaviconAsset = 'assets/codegena-favicon.svg';
 export const documentationStartupAsset = 'assets/js/startup.docs.js';
 
 const require = createRequire(import.meta.url);
@@ -108,7 +109,15 @@ export function createDocumentationRspackConfig(
   };
 
   const plugins = [
-    new currentBundler.instance.CopyRspackPlugin({ patterns: documentationFontFiles }),
+    new currentBundler.instance.CopyRspackPlugin({
+      patterns: [
+        ...documentationFontFiles,
+        {
+          from: require.resolve('@codegena/ui-unified/assets/codegena-favicon.svg'),
+          to: documentationFaviconAsset,
+        },
+      ],
+    }),
     startup,
   ];
 

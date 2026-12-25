@@ -3,7 +3,6 @@ on:
   push:
     branches:
       - master
-      - codegena-4.x
   workflow_dispatch:
 permissions:
   contents: read
@@ -15,7 +14,7 @@ jobs:
     name: Alpha release
     if: >-
       github.event.deleted != true &&
-      (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/codegena-4.x')
+      github.ref == 'refs/heads/master'
     permissions:
       contents: write
     concurrency:
@@ -132,59 +131,25 @@ jobs:
         env:
           RELEASE_VERSION: ${{ steps.prepare.outputs.version }}
         run: git push --atomic origin "HEAD:$GITHUB_REF" "refs/tags/v$RELEASE_VERSION"
-      - name: Resolve UAT registry
-        if: &deploy-uat ${{ !env.ACT || env.UAT_DEPLOY == 'true' }}
-        id: registry
-        env: &uat-compose-environment
+      - name: Push versioned site images
+        if: &deploy-production ${{ !env.ACT || env.UAT_DEPLOY == 'true' }}
+        env:
           CADDY_IP_ADDRESS: ${{ secrets.UAT_IP_ADDRESS }}
           LANDING_CADDY_IMAGE: ${{ secrets.UAT_CADDY_IMAGE }}
           LANDING_SSR_IMAGE: ${{ secrets.UAT_SSR_IMAGE }}
-        run: |
-          : "${LANDING_SSR_IMAGE:?Set UAT_SSR_IMAGE}" "${LANDING_CADDY_IMAGE:?Set UAT_CADDY_IMAGE}"
-          : "${CADDY_IP_ADDRESS:?Set UAT_IP_ADDRESS}"
-          registry="${LANDING_SSR_IMAGE%%/*}"
-          if [[ "$LANDING_SSR_IMAGE" != "$registry/"* || "$LANDING_CADDY_IMAGE" != "$registry/"* ]]; then
-            echo "Use the same explicit registry in both UAT image references." >&2
-            exit 1
-          fi
-          if [[ "$registry" != localhost && "$registry" != *.* && "$registry" != *:* ]]; then
-            echo "Set UAT image references with a registry hostname." >&2
-            exit 1
-          fi
-          printf 'host=%s\n' "$registry" >> "$GITHUB_OUTPUT"
-      - name: Log in to the UAT registry
-        if: *deploy-uat
-        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-        with:
-          registry: ${{ steps.registry.outputs.host }}
-          username: ${{ secrets.UAT_REGISTRY_USERNAME }}
-          password: ${{ secrets.UAT_REGISTRY_TOKEN }}
-      - name: Clean UAT registry
-        if: *deploy-uat
-        timeout-minutes: 45
-        env:
-          CLEAR_REGISTRY_SNIPPET_LANDING: ${{ secrets.CLEAR_REGISTRY_SNIPPET_LANDING }}
+          UAT_REGISTRY_USERNAME: ${{ secrets.UAT_REGISTRY_USERNAME }}
           UAT_REGISTRY_TOKEN: ${{ secrets.UAT_REGISTRY_TOKEN }}
-          UAT_SSR_IMAGE: ${{ secrets.UAT_SSR_IMAGE }}
-          UAT_CADDY_IMAGE: ${{ secrets.UAT_CADDY_IMAGE }}
-          UAT_SSH_HOST: ${{ secrets.UAT_SSH_HOST || env.UAT_SSH_HOST }}
-          UAT_SSH_PRIVATE_KEY: ${{ secrets.UAT_SSH_PRIVATE_KEY }}
-          UAT_SSH_KNOWN_HOSTS: ${{ secrets.UAT_SSH_KNOWN_HOSTS }}
-        run: |
-          : "${CLEAR_REGISTRY_SNIPPET_LANDING:?Set CLEAR_REGISTRY_SNIPPET_LANDING}"
-          if ! env -u CLEAR_REGISTRY_SNIPPET_LANDING bash -euo pipefail -s \
-            <<< "$CLEAR_REGISTRY_SNIPPET_LANDING" >/dev/null 2>&1; then
-            echo "::error::UAT registry cleanup failed"
-            exit 1
-          fi
-      - name: Publish UAT images
-        if: *deploy-uat
-        env: *uat-compose-environment
         run: |
           umask 077
-          npm exec -- nx run landing-mf-host-ssr:docker-compose-push:uat --excludeTaskDependencies
-      - name: Deploy UAT
-        if: *deploy-uat
+          printf '%s\n' "$UAT_REGISTRY_TOKEN" |
+            docker login "${LANDING_SSR_IMAGE%%/*}" --username "$UAT_REGISTRY_USERNAME" --password-stdin
+          core_version=$(node -p 'require("./packages/oas3-core/package.json").version')
+          image_tag="site-v${core_version}-$(git rev-parse --short=7 HEAD)"
+          LANDING_SSR_IMAGE="${LANDING_SSR_IMAGE%:*}:$image_tag" \
+            LANDING_CADDY_IMAGE="${LANDING_CADDY_IMAGE%:*}:$image_tag" \
+            npm exec -- nx run landing-mf-host-ssr:docker-compose-push:uat --excludeTaskDependencies
+      - name: Deploy to codegena.dev
+        if: *deploy-production
         env:
           DEPLOY_SNIPPET_LANDING: ${{ secrets.DEPLOY_SNIPPET_LANDING }}
           UAT_SSH_HOST: ${{ secrets.UAT_SSH_HOST || env.UAT_SSH_HOST }}
@@ -197,9 +162,7 @@ jobs:
           env -u DEPLOY_SNIPPET_LANDING bash -c 'source /dev/stdin' /dev/fd/3 dist/docker-compose \
             3< <(printf '%s' "$DEPLOY_SNIPPET_LANDING") \
             < <(printf '%s' "$DEPLOY_SNIPPET_LANDING")
-      - name: Verify codegena.dev over HTTPS
-        if: *deploy-uat
-        run: |
+
           curl --fail --silent --show-error --compressed --retry 3 \
-            "https://codegena.dev/bundle-warmup.json" --output "$RUNNER_TEMP/uat-bundle-warmup.json"
-          cmp dist/apps/landing-mf-host/bundle-warmup.json "$RUNNER_TEMP/uat-bundle-warmup.json"
+            "https://codegena.dev/bundle-warmup.json" --output "$RUNNER_TEMP/production-bundle-warmup.json"
+          cmp dist/apps/landing-mf-host/bundle-warmup.json "$RUNNER_TEMP/production-bundle-warmup.json"

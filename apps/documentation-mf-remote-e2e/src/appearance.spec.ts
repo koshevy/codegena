@@ -3,6 +3,19 @@ import { testWithBrowserDiagnostics as test } from '@codegena/util-e2e';
 import { expect, type Locator, type Page } from '@playwright/test';
 import assert from 'node:assert/strict';
 
+test('serves the favicon on the Docs roadmap', async ({ page }) => {
+  await page.goto('/roadmap-and-status');
+
+  const favicon = page.locator('head link[rel="icon"]');
+
+  await expect(favicon).toHaveAttribute('href', '/assets/codegena-favicon.svg');
+
+  const icon = await page.request.get('/assets/codegena-favicon.svg');
+
+  await expect(icon).toBeOK();
+  expect(icon.headers()['content-type']).toContain('image/svg+xml');
+});
+
 test('paints the Comparisons background and preloads Golos before mounting', async ({
   page,
 }) => {

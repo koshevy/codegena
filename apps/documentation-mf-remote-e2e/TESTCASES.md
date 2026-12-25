@@ -81,6 +81,8 @@ Use headless desktop Chrome and iPhone 15 with isolated contexts and no retries.
 - **Implemented · P1 — Article footer:** See the feedback panel and core version inside
   the article column. Check the contour artwork and docs issue link. Follow Contribute and
   Get support to their articles.
+- **Implemented · P2 — Favicon:** Open Roadmap and status. Check that the Docs
+  page declares the shared Codegena SVG and the icon URL serves it.
 - **Implemented · P0 — Shared appearance:** Switch between light and dark themes.
   The page, shared code editor, logo, and footer follow the selected mode.
 - **Implemented · P0 — Local code editor:** Open a code example and verify readable,

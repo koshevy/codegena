@@ -43,20 +43,24 @@ Allow crawlers to fetch these URLs so they can read the header.
 - Pass `--detached` to leave the stack running in the background. Stop it with
   `docker compose --env-file apps/landing-mf-host-ssr/.env.local -f apps/landing-mf-host-ssr/docker-compose.yml down`.
 
-## Deploy to UAT
+## Deploy to codegena.dev
 
 The [alpha workflow](../../.github/workflows/release-alpha.yml) runs on pushes to
-`master` and can also be started manually for `master`. One job prepares the release, builds the apps and
-libraries, and uploads the build artifacts. When Nx creates a release commit,
-the job stages the versioned packages and their aliases from the same checkout.
+`master` and can also be started manually for `master`. It prepares alpha
+releases, builds the apps and libraries, and uploads the build artifacts.
+When Nx creates a release commit, the job stages the versioned packages and
+their aliases from the same checkout.
 The alpha version includes the workflow run number. A retry checks the contents
-of any tarballs already in the staging queue. The job then deploys to UAT
-and compares its public HTTPS build manifest with the local build.
-The workflow updates the two private UAT image tags and pulls them over SSH
-as `codegena-deploy`. The VM runs rootless Docker Compose and keeps its Caddy
-certificates across deployments. The executor resolves the references in the
-[UAT profile](.env.uat) using values GitHub Actions supplies. Local development
-uses the [local profile](.env.local).
+of any tarballs already in the staging queue.
+
+The job pushes both images in one Compose command with a tag such as
+`site-v4.0.0-alpha.6.0-5282757`, using the core package version and build
+commit. It deploys that tag to codegena.dev and verifies the public HTTPS
+build manifest against the local build. The VM pulls the images as `codegena-deploy`.
+It runs rootless Docker Compose and keeps its Caddy certificates across
+deployments. The executor resolves its references through the existing
+[`uat` Compose profile](.env.uat) using values GitHub Actions supplies. Local
+development uses the [local profile](.env.local).
 
 Add these GitHub Actions secrets before running the workflow.
 
@@ -64,13 +68,12 @@ Add these GitHub Actions secrets before running the workflow.
 | --- | --- |
 | `NPM_REGISTRY` | npm registry URL for staged alpha packages |
 | `NPM_TOKEN` | Token permitted to list staged packages and stage new versions |
-| `UAT_IP_ADDRESS` | Public UAT IP address |
-| `UAT_SSR_IMAGE` | Fully qualified SSR image reference with the UAT tag |
-| `UAT_CADDY_IMAGE` | Fully qualified Caddy image reference with the UAT tag |
+| `UAT_IP_ADDRESS` | Public IP address of the deployment VM |
+| `UAT_SSR_IMAGE` | Fully qualified tagged image reference for the production SSR repository |
+| `UAT_CADDY_IMAGE` | Fully qualified tagged image reference for the production Caddy repository |
 | `UAT_REGISTRY_USERNAME` | Username with push access to the registry for both images |
-| `UAT_REGISTRY_TOKEN` | Token with push access to that registry |
+| `UAT_REGISTRY_TOKEN` | Token with push access to the registry |
 | `UAT_REGISTRY_PULL_CONFIG` | Docker `config.json` with read-only access |
-| `CLEAR_REGISTRY_SNIPPET_LANDING` | Private Bash hook for UAT registry cleanup on the release runner |
 | `DEPLOY_SNIPPET_LANDING` | Full Bash deployment script, including its line breaks |
 | `UAT_SSH_HOST` | SSH hostname or IP address for the deployment VM |
 | `UAT_SSH_PRIVATE_KEY` | Dedicated Ed25519 private key for `codegena-deploy` |
@@ -86,15 +89,11 @@ The workflow reads the deployment script from `DEPLOY_SNIPPET_LANDING`.
 Use the private copy at `~/.config/codegena/deploy-snippet-landing.sh` to
 set that GitHub secret.
 
-Immediately before each UAT image push, the release job runs
-`CLEAR_REGISTRY_SNIPPET_LANDING` to verify the running images and reclaim
-unused storage. If cleanup fails, the job stops before pushing either image.
-
-For an intentional UAT deployment through act, keep the matching secrets in
+For an intentional production deployment through act, keep the matching secrets in
 `~/.config/codegena/.env.uat.secrets` and follow the
 [act guide](../../.agents/skills/gh-act/SKILL.md).
 
-Caddy obtains a short-lived Let's Encrypt certificate for the UAT IP address.
+Caddy obtains a short-lived Let's Encrypt certificate for the deployment IP address.
 The [UAT profile](.env.uat) serves `codegena.dev`. Point its DNS to the VM so
 Caddy can obtain a public certificate for the domain.
 After deployment, check `/manifest.webmanifest` over HTTPS on both addresses.

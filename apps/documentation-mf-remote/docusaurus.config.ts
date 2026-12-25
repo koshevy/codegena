@@ -7,7 +7,10 @@ import { join, relative, sep } from 'node:path';
 
 import { documentationThemePlugin } from './documentation-theme-plugin';
 import { legacyArticlePaths } from './legacy-article-paths';
-import { configureDocumentationRspack } from './rspack.config.mjs';
+import {
+  configureDocumentationRspack,
+  documentationFaviconAsset,
+} from './rspack.config.mjs';
 import { scopeDocumentationCss } from './scope-documentation-css.mjs';
 
 const isHosted = process.env['CODEGENA_HOSTED_DOCS'] === 'true';
@@ -29,6 +32,7 @@ const config: Config = {
     ? 'https://codegena.dev'
     : 'https://codegena.org',
   baseUrl,
+  favicon: documentationFaviconAsset,
   // Only federation hosts need the container. Docusaurus includes all entrypoints
   // in the static template, independently of the dev server's excludeChunks.
   ssrTemplate: `<% it.scripts = it.scripts.filter(src => src !== 'remoteEntry.js') %>
