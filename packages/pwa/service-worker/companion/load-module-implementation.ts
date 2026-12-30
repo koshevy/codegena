@@ -1,7 +1,7 @@
 import type {
   CompanionImplementation,
   CompanionImplementationModule,
-} from '@codegena/pwa/common';
+} from '@codegena/pwa/companion-execution';
 
 function isCompanionImplementationModule(
   value: unknown,

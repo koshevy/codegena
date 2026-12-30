@@ -1,4 +1,4 @@
-import { defineServiceWorkerRoute } from '@codegena/pwa/common';
+import { defineServiceWorkerRoute } from '@codegena/pwa/route-execution';
 
 const journal = { visits: 0 };
 

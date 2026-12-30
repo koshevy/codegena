@@ -1,5 +1,5 @@
-import type { CompanionConnectionPorts } from '@codegena/pwa/common';
-import { companionConnectionRequestSchema } from '@codegena/pwa/common';
+import type { CompanionConnectionPorts } from '@codegena/pwa/companion-connection';
+import { companionConnectionRequestSchema } from '@codegena/pwa/companion-connection';
 
 export function readCompanionConnectionRequest(
   data: unknown,

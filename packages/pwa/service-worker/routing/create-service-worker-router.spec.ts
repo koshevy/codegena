@@ -1,4 +1,6 @@
-import type { ServiceWorkerCompanionConnection } from '@codegena/pwa/common';
+import type {
+  ServiceWorkerCompanionConnection,
+} from '@codegena/pwa/companion-connection';
 import type { Hono } from 'hono';
 
 import { createServiceWorkerRouter } from './create-service-worker-router';

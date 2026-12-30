@@ -1,4 +1,4 @@
-import { serviceWorkerRegistrationPath } from '@codegena/pwa/common';
+import { serviceWorkerRegistrationPath } from '@codegena/pwa/route-registration';
 import type { MiddlewareHandler } from 'hono';
 
 import { isSameOriginServiceRequest } from './is-same-origin-service-request';

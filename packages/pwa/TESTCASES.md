@@ -42,7 +42,7 @@ Source: [service-worker.spec.ts](e2e/service-worker.spec.ts).
   Initialize the supplied worker entries with the application helper, register
   a feature route, and fetch it without retaining a worker handle. The separate
   module uses native Request/Response logic. Unrelated resources use the network.
-  Client mocks exercise root re-exports; routes use the `common` entrypoint.
+  Client mocks exercise root re-exports; routes use the `route-execution` entrypoint.
   Fetch remains available after garbage collection of page-side worker handles.
 - **PWA-06 — Reconnect after a Service Worker restart.**
   **Status:** ✅ Covered. **Priority:** 🟡 P1.
@@ -91,7 +91,7 @@ Source: [read-companion-connection-request.spec.ts](service-worker/read-companio
 
 ## Feature HTTP handlers
 
-Source: [define-service-worker-route.spec.ts](common/route-execution/define-service-worker-route.spec.ts).
+Source: [define-service-worker-route.spec.ts](route-execution/define-service-worker-route.spec.ts).
 
 - **PWA-14 — Define native HTTP logic without transport conversions.**
   **Status:** ✅ Covered. **Priority:** 🔴 P0.

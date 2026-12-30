@@ -1,4 +1,4 @@
-import { clientShellFilesSchema } from '@codegena/pwa/common';
+import { clientShellFilesSchema } from '@codegena/pwa/bundle-warmup-protocol';
 
 const clientShellCachePath = '/_client-shell-assets';
 

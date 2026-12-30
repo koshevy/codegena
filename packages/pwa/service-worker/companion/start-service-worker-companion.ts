@@ -1,4 +1,4 @@
-import type { CompanionExecutionResponse } from '@codegena/pwa/common';
+import type { CompanionExecutionResponse } from '@codegena/pwa/companion-execution';
 
 import { handleCompanionRequest } from './handle-companion-request';
 

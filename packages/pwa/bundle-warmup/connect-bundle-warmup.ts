@@ -1,8 +1,10 @@
 import type { BundleWarmupRuntime } from '@codegena/pwa/bundle-warmup-context';
-import type { BundleWarmupRequest } from '@codegena/pwa/common';
+import type { BundleWarmupRequest } from '@codegena/pwa/bundle-warmup-protocol';
 import { registerServiceWorker } from '@codegena/pwa/service-worker-client';
 
-import { bundleWarmupGroupLimit } from '../common/bundle-warmup-group-limit';
+import {
+  bundleWarmupGroupLimit,
+} from '../bundle-warmup-protocol/bundle-warmup-group-limit';
 
 export type BundleWarmupSender = (groups: readonly string[]) => void;
 

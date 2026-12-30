@@ -1,12 +1,13 @@
-import type { ServiceWorkerRouteProps } from '@codegena/pwa/common';
-import {
-  createRouteRegistrationSchema,
-  serviceWorkerRegistrationPath,
-} from '@codegena/pwa/common';
+import type { ServiceWorkerRouteProps } from '@codegena/pwa/route-registration';
 
 export async function registerServiceWorkerRoute(
   registration: ServiceWorkerRouteProps,
 ): Promise<void> {
+  const {
+    createRouteRegistrationSchema,
+    serviceWorkerRegistrationPath,
+  } = await import('@codegena/pwa/route-registration');
+
   if (!navigator.serviceWorker.controller) {
     throw new Error('The page must be controlled by the PWA Service Worker.');
   }

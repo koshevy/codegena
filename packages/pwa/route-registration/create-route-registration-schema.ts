@@ -1,6 +1,6 @@
+import { createSameOriginUrlSchema } from '@codegena/pwa/url-validation';
 import { z } from 'zod';
 
-import { createSameOriginUrlSchema } from './create-same-origin-url-schema';
 import type { ServiceWorkerRouteProps } from './service-worker-route-props';
 import {
   serviceWorkerRegistrationPath,

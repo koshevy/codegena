@@ -1,12 +1,12 @@
 import type {
   CompanionConnectionResponse,
   ServiceWorkerCompanionConnection,
-  ServiceWorkerRouterOptions,
-} from '@codegena/pwa/common';
+} from '@codegena/pwa/companion-connection';
 import { fire } from '@hono/service-worker';
 
 import { readCompanionConnectionRequest } from './read-companion-connection-request';
 import { createServiceWorkerRouter } from './routing';
+import type { ServiceWorkerRouterOptions } from './routing/service-worker-router-options';
 
 /**
  * Install the HTTP router and connection listener inside the Service Worker.

@@ -41,9 +41,25 @@
       "types": "./bundle-warmup-context/index.ts",
       "default": "./bundle-warmup-context/index.ts"
     },
-    "./common": {
-      "types": "./common/index.ts",
-      "default": "./common/index.ts"
+    "./bundle-warmup-protocol": {
+      "types": "./bundle-warmup-protocol/index.ts",
+      "default": "./bundle-warmup-protocol/index.ts"
+    },
+    "./companion-connection": {
+      "types": "./companion-connection/index.ts",
+      "default": "./companion-connection/index.ts"
+    },
+    "./companion-execution": {
+      "types": "./companion-execution/index.ts",
+      "default": "./companion-execution/index.ts"
+    },
+    "./route-execution": {
+      "types": "./route-execution/index.ts",
+      "default": "./route-execution/index.ts"
+    },
+    "./route-registration": {
+      "types": "./route-registration/index.ts",
+      "default": "./route-registration/index.ts"
     },
     "./rspack": {
       "types": "./rspack/index.ts",
@@ -56,6 +72,14 @@
     "./service-worker-client": {
       "types": "./service-worker-client.d.ts",
       "default": "./service-worker-client.esm.js"
+    },
+    "./url-validation": {
+      "types": "./url-validation/index.ts",
+      "default": "./url-validation/index.ts"
+    },
+    "./worker-messaging": {
+      "types": "./worker-messaging/index.ts",
+      "default": "./worker-messaging/index.ts"
     },
     "./assets/service-worker.esm.js": {
       "default": "./service-worker/worker.ts"
