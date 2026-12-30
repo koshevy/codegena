@@ -6,8 +6,16 @@
   "additionalProperties": false,
   "properties": {
     "composeFile": {
-      "type": "string",
-      "default": "docker-compose.yml"
+      "description": "Compose file or ordered list of Compose files for each project.",
+      "default": "docker-compose.yml",
+      "anyOf": [
+        { "type": "string", "minLength": 1 },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      ]
     },
     "environment": {
       "type": "string",
@@ -42,6 +50,16 @@
     "exitCodeFrom": {
       "type": "string",
       "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+    },
+    "env": {
+      "description": "Set a Compose environment variable. Repeat for multiple values.",
+      "anyOf": [
+        { "type": "string", "pattern": "^[a-zA-Z_][a-zA-Z0-9_]*=" },
+        {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^[a-zA-Z_][a-zA-Z0-9_]*=" }
+        }
+      ]
     },
     "services": {
       "type": "array",

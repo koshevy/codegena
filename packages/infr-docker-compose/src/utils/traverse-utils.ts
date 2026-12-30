@@ -33,9 +33,10 @@ export function findDockerComposeConfigs({
     return resolve(root, project.root);
   });
   const workspaceRoot = projectRoots[1] ? root : projectRoots[0];
-  const dockerComposeFiles = projectRoots.map(
-    (projectRoot) => resolve(projectRoot, composeFile),
-  );
+  const composeFiles = [composeFile].flat();
+  const dockerComposeFiles = projectRoots.flatMap((projectRoot) => (
+    composeFiles.map((file) => resolve(projectRoot, file))
+  ));
   const envFiles = environment
     ? projectRoots.map((projectRoot) => resolve(projectRoot, `.env.${environment}`))
     : [];
