@@ -1,0 +1,8 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "moduleResolution": "bundler",
+    "types": ["jest", "node"]
+  },
+  "include": ["jest.config.cts", "src/**/*.spec.tsx", "use-consent/**/*.spec.ts"]
+}

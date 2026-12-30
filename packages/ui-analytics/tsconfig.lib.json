@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "moduleResolution": "bundler",
+    "jsxImportSource": "react",
+    "types": ["node"]
+  },
+  "include": ["src/**/*.ts", "src/**/*.tsx", "use-consent/**/*.ts"],
+  "exclude": ["src/**/*.spec.tsx", "use-consent/**/*.spec.ts"],
+  "nx": {
+    "sync": {
+      "ignoredDependencies": ["@codegena/infr-nx"]
+    }
+  }
+}
