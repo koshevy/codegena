@@ -1,9 +1,14 @@
 import { expect, test } from '@mobilewright/test';
 import type { Page, Screen } from 'mobilewright';
+import { expect as playwrightExpect } from 'playwright/test';
 
-import { attachSafariScreenshot } from './attach-safari-screenshot';
 import { openReturningSafariLanding, tapSafariPoint } from './landing-safari';
-import { tapHeroPlayground } from './safari-native-surface';
+import {
+  tapHeroPlayground,
+  tapSafariControl,
+  waitForFullSafariKeyboard,
+} from './safari-native-surface';
+import { waitForMonacoEditor, withScreenShotMasks } from './with-screenshot-masks';
 
 const openMenu = 'Open navigation menu';
 const closeMenu = 'Close navigation menu';
@@ -72,8 +77,11 @@ function readPosition(page: Page): Promise<PlaygroundPosition> {
   });
 }
 
-async function observePlaygroundMotion(page: Page): Promise<() => Promise<number>> {
-  await page.evaluate(() => {
+async function observePlaygroundMotion(
+  page: Page,
+  mode: 'layout' | 'visual-header' = 'layout',
+): Promise<() => Promise<number>> {
+  await page.evaluate((measurementMode) => {
     const toolbar = document.querySelector<HTMLElement>(
       '[aria-label="Playground toolbar"]',
     );
@@ -83,12 +91,15 @@ async function observePlaygroundMotion(page: Page): Promise<() => Promise<number
       throw new Error('Playground chrome is missing.');
     }
 
-    const read = (): readonly number[] => [
-      toolbar.getBoundingClientRect().top,
-      wordmark.getBoundingClientRect().bottom,
-      window.visualViewport?.offsetTop ?? 0,
-      window.scrollY,
-    ];
+    const read = (): readonly number[] => {
+      const viewportTop = window.visualViewport?.offsetTop ?? 0;
+      const toolbarTop = toolbar.getBoundingClientRect().top;
+      const wordmarkBottom = wordmark.getBoundingClientRect().bottom;
+
+      return measurementMode === 'visual-header'
+        ? [toolbarTop - viewportTop, wordmarkBottom - viewportTop]
+        : [toolbarTop, wordmarkBottom, viewportTop, window.scrollY];
+    };
     const initial = read();
     let maximum = 0;
     let frame = 0;
@@ -121,7 +132,7 @@ async function observePlaygroundMotion(page: Page): Promise<() => Promise<number
 
     window.addEventListener('measure-playground-motion', stop, { once: true });
     sample();
-  });
+  }, mode);
 
   return () => page.evaluate(() => {
     const toolbar = document.querySelector<HTMLElement>(
@@ -217,8 +228,18 @@ test('Safari keeps the Playground frame anchored as the document scrolls', async
   device, request, screen,
 }, info) => {
   const page = await openReturningSafariLanding(device, request, 'light');
+  const graphButton = page
+    .getByRole('group', { name: 'Generated output view', exact: true })
+    .getByRole('button', { name: 'Graph', exact: true });
 
   await openPlayground(page, screen);
+  await graphButton.waitFor({ state: 'visible' });
+
+  if (await graphButton.getAttribute('aria-pressed') !== 'true') {
+    await tapSafariControl(page, screen, graphButton);
+  }
+
+  await expect.poll(() => graphButton.getAttribute('aria-pressed')).toBe('true');
 
   const positions = await page.evaluate(() => {
     const surface = document.querySelector('[data-playground-surface]');
@@ -268,12 +289,16 @@ test('Safari keeps the Playground frame anchored as the document scrolls', async
     expect(surfaceTop).toBeCloseTo(0, 0);
     expect(toolbarTop).toBeCloseTo(0, 0);
   }
-  await attachSafariScreenshot(info, screen, 'Anchored Playground after scrolling');
+  playwrightExpect(
+    await withScreenShotMasks(await screen.screenshot(), screen, page),
+  ).toMatchSnapshot(
+    'anchored-playground-after-scroll.png',
+  );
 });
 
 test('Safari opens Playground navigation from the right edge without shifting', async ({
   device, request, screen,
-}, info) => {
+}) => {
   const page = await openReturningSafariLanding(device, request, 'light');
 
   await openFileTree(page, screen);
@@ -298,18 +323,22 @@ test('Safari opens Playground navigation from the right edge without shifting', 
 
     return left !== undefined && Math.abs(left) <= 1;
   })).toBe(true);
-  await info.attach('Playground after the right edge swipe', {
-    body: await screen.screenshot(), contentType: 'image/png',
-  });
+  playwrightExpect(
+    await withScreenShotMasks(await screen.screenshot(), screen, page),
+  ).toMatchSnapshot(
+    'playground-after-right-edge-swipe.png',
+  );
   expectAnchored(before, await readPosition(page));
   await screen.getByRole('button', { name: closeMenu }).tap();
   await drawer.waitFor({ state: 'hidden' });
   expectAnchored(before, await readPosition(page));
   expect(await measureMotion()).toBeLessThanOrEqual(1);
 
-  await info.attach('Playground after closing navigation', {
-    body: await screen.screenshot(), contentType: 'image/png',
-  });
+  playwrightExpect(
+    await withScreenShotMasks(await screen.screenshot(), screen, page),
+  ).toMatchSnapshot(
+    'playground-after-closing-navigation.png',
+  );
 });
 
 test('Safari keeps the Playground header visible when the JSON keyboard opens', async ({
@@ -323,7 +352,7 @@ test('Safari keeps the Playground header visible when the JSON keyboard opens', 
     .waitFor({ state: 'attached' });
 
   const before = await readPosition(page);
-  const measureMotion = await observePlaygroundMotion(page);
+  const measureMotion = await observePlaygroundMotion(page, 'visual-header');
   const readHeight = async (): Promise<number> => {
     const { viewportHeight } = await readPosition(page);
 
@@ -359,14 +388,24 @@ test('Safari keeps the Playground header visible when the JSON keyboard opens', 
       && bottom <= viewportHeight + 1 && height > viewportHeight / 2;
   })).toBe(true);
 
+  await waitForFullSafariKeyboard(page, screen);
+  await new Promise<void>((resolve) => setTimeout(resolve, 2_000));
+
   const focused = await readPosition(page);
 
-  await info.attach('Playground JSON editor with the native keyboard', {
-    body: await screen.screenshot(), contentType: 'image/png',
-  });
   await info.attach('JSON editor viewport measurements', {
     body: JSON.stringify({ before, focused }), contentType: 'application/json',
   });
+
+  await waitForMonacoEditor(page);
+
+  playwrightExpect(
+    await withScreenShotMasks(
+      await screen.screenshot(), screen, page, { monacoScrollbars: true },
+    ),
+  ).toMatchSnapshot(
+    'json-editor-with-native-keyboard.png',
+  );
   expectAnchored(before, focused);
 
   await screen.getByRole('button', { name: /^(done|hide keyboard)$/i }).tap();
@@ -374,10 +413,16 @@ test('Safari keeps the Playground header visible when the JSON keyboard opens', 
   await expect.poll(readHeight).toBeCloseTo(before.viewportHeight, 0);
   expectAnchored(before, await readPosition(page));
   expect(await measureMotion()).toBeLessThanOrEqual(1);
-  await info.attach('Playground JSON editor after dismissing the keyboard', {
-    body: await screen.screenshot(), contentType: 'image/png',
-  });
+  playwrightExpect(
+    await withScreenShotMasks(
+      await screen.screenshot(), screen, page, { monacoScrollbars: true },
+    ),
+  ).toMatchSnapshot(
+    'json-editor-after-dismissing-keyboard.png',
+  );
+
   await tapButton(page, screen, 'Navigate');
+  await tapButton(page, screen, 'List');
   await page.getByRole('tree', { name: detailsTree, exact: true })
     .waitFor({ state: 'visible' });
 });
@@ -396,22 +441,32 @@ test('Safari keeps Playground fixed while expanding two levels of the file tree'
 
   expect(topLevelCount).toBeGreaterThanOrEqual(8);
   expect(secondLevelCount).toBe(24);
-  await info.attach('Playground with both levels of the file tree expanded', {
-    body: await screen.screenshot(), contentType: 'image/png',
-  });
   await info.attach('File tree viewport measurements', {
     body: JSON.stringify({ before, expanded, topLevelCount, secondLevelCount }),
     contentType: 'application/json',
   });
+
+  playwrightExpect(
+    await withScreenShotMasks(await screen.screenshot(), screen, page),
+  ).toMatchSnapshot(
+    'expanded-file-tree.png',
+  );
   await screen.getByRole('button', { name: openMenu }).tap();
 
   const drawer = page.getByRole('region', { name: 'Navigation overlay', exact: true });
 
   await drawer.getByRole('link', { name: 'Return to landing', exact: true })
     .waitFor({ state: 'visible' });
-  await info.attach('Navigation opened over the expanded file tree', {
-    body: await screen.screenshot(), contentType: 'image/png',
-  });
+
+  await page.locator(
+    '[data-playground-menu-open] .MuiDrawer-paper[data-transition-state="entered"]',
+  ).waitFor({ state: 'visible' });
+
+  playwrightExpect(
+    await withScreenShotMasks(await screen.screenshot(), screen, page),
+  ).toMatchSnapshot(
+    'navigation-over-file-tree.png',
+  );
   expectAnchored(before, expanded);
   expectAnchored(before, await readPosition(page));
 });

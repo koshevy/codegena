@@ -4,6 +4,7 @@ sidebar_label: Primitives
 slug: /core-features/json-schema/primitives
 ---
 
+import { SectionReached } from '@codegena/ui-analytics';
 import { DocsAlert, DocsInlineCode } from '@codegena/ui-unified/docs';
 
 import CodeExampleOverviewJson from './code-examples/primitives-overview-json.md';
@@ -21,6 +22,8 @@ The five JSON Schema scalar types map directly to TypeScript:
 
 ## Unconstrained schemas
 
+<SectionReached sectionName="unconstrained-schemas" />
+
 An empty schema `{}` and the boolean schema `true` accept any value, so they become `unknown`.
 Codegena logs a warning with the source location for each such property, so you can tell an intentional
 `unknown` from a forgotten type.
@@ -34,6 +37,8 @@ To forbid a property, use [not](https://json-schema.org/understanding-json-schem
 See [Negation](/core-features/json-schema/negation).
 
 ## Related
+
+<SectionReached sectionName="related" />
 
 - [Literals](/core-features/json-schema/literals): [const](https://json-schema.org/understanding-json-schema/reference/const#constant-values) and [enum](https://json-schema.org/understanding-json-schema/reference/enum#enumerated-values) take precedence over the scalar type.
 - [Strings](/core-features/json-schema/strings) and [Numbers](/core-features/json-schema/numbers): what

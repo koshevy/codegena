@@ -5,8 +5,8 @@ import {
 import { expect, test } from '@mobilewright/test';
 import type { Page, Screen } from 'mobilewright';
 import assert from 'node:assert/strict';
+import { expect as playwrightExpect } from 'playwright/test';
 
-import { attachSafariScreenshot } from './attach-safari-screenshot';
 import {
   nativeSafariPoint,
   openReturningSafariLanding,
@@ -23,6 +23,11 @@ import {
   tapHeroPlayground,
   typeSafariSearchQuery,
 } from './safari-native-surface';
+import {
+  editorScrollbarMask,
+  waitForMonacoEditor,
+  withScreenShotMasks,
+} from './with-screenshot-masks';
 
 async function tapButton(
   page: Page,
@@ -63,7 +68,7 @@ async function openHeroPlayground(page: Page, screen: Screen): Promise<void> {
 
 test('one tap on Has warnings jumps to the first warning on iPhone Safari', async ({
   device, request, screen,
-}, info) => {
+}) => {
   const page = await openReturningSafariLanding(device, request);
 
   await openHeroPlayground(page, screen);
@@ -107,14 +112,16 @@ test('one tap on Has warnings jumps to the first warning on iPhone Safari', asyn
       && top < viewport.offsetTop + viewport.height * 0.8;
   }), { timeout: 1_500 }).toBe(true);
 
-  await info.attach('Warnings after a single tap', {
-    body: await screen.screenshot(), contentType: 'image/png',
-  });
+  playwrightExpect(
+    await withScreenShotMasks(await screen.screenshot(), screen, page),
+  ).toMatchSnapshot(
+    'warnings-after-single-tap.png',
+  );
 });
 
 test('iPhone Safari shows and hides a warning source in one step', async ({
   device, request, screen,
-}, info) => {
+}) => {
   const page = await openReturningSafariLanding(device, request);
 
   await openHeroPlayground(page, screen);
@@ -170,9 +177,11 @@ test('iPhone Safari shows and hides a warning source in one step', async ({
   await source.waitFor({ state: 'hidden' });
   await tapButton(page, screen, 'Show source', warning);
   await source.waitFor({ state: 'visible' });
-  await info.attach('Warning source shown on iPhone Safari', {
-    body: await screen.screenshot(), contentType: 'image/png',
-  });
+  playwrightExpect(
+    await withScreenShotMasks(await screen.screenshot(), screen, page),
+  ).toMatchSnapshot(
+    'warning-source.png',
+  );
 
   const expandedBounds = await warning.boundingBox();
   const expanded = Math.round(expandedBounds?.height ?? 0);
@@ -215,8 +224,8 @@ async function openGitHubPlayground(page: Page, screen: Screen): Promise<void> {
 }
 
 const fileScrollFixtures = [
-  { name: '1Password', open: openHeroPlayground },
-  { name: 'GitHub', open: openGitHubPlayground },
+  { name: '1Password', open: openHeroPlayground, screenshotScrollTop: 2_846 },
+  { name: 'GitHub', open: openGitHubPlayground, screenshotScrollTop: 2_729 },
 ];
 
 for (const fixture of fileScrollFixtures) {
@@ -256,12 +265,28 @@ for (const fixture of fileScrollFixtures) {
 
     const measurements = await readFileScrollMeasurements(page);
 
-    await info.attach('TypeScript cards after the mixed swipes', {
-      body: await screen.screenshot(), contentType: 'image/png',
-    });
     await info.attach('TypeScript file scroll measurements', {
       body: JSON.stringify(measurements), contentType: 'application/json',
     });
+
+    await page.evaluate((scrollTop) => {
+      const list = document.querySelector('[aria-label="Generated file details"]');
+
+      if (!list) {
+        throw new Error('Generated file details is missing.');
+      }
+
+      list.scrollTo({ top: scrollTop, behavior: 'instant' });
+    }, fixture.screenshotScrollTop);
+    await expect.poll(() => page.evaluate(() => (
+      document.querySelector('[aria-label="Generated file details"]')?.scrollTop
+    ))).toBe(fixture.screenshotScrollTop);
+
+    playwrightExpect(
+      await withScreenShotMasks(
+        await screen.screenshot(), screen, page, [editorScrollbarMask(522)],
+      ),
+    ).toMatchSnapshot(`typescript-cards-${fixture.name.toLowerCase()}.png`);
     expect(measurements.fileCount).toBeGreaterThanOrEqual(8);
     expect(measurements.fileHeightRange).toBeGreaterThan(20);
     expect(measurements.forwardDistance).toBeGreaterThan(300);
@@ -273,7 +298,7 @@ for (const fixture of fileScrollFixtures) {
 
 test('typing Eve keeps the landing search above the iPhone Safari keyboard', async ({
   device, request, screen,
-}, info) => {
+}) => {
   const page = await openReturningSafariLanding(device, request, 'light');
 
   try {
@@ -299,7 +324,7 @@ test('typing Eve keeps the landing search above the iPhone Safari keyboard', asy
     });
 
     await dialog.getByRole('combobox').waitFor({ state: 'visible' });
-    await focusSafariSearchInput(screen, 'Try something like "PublicEvent"');
+    await focusSafariSearchInput(page, screen, 'Try something like "PublicEvent"');
     await typeSafariSearchQuery(screen, 'Eve');
     await expect.poll(() => screen.keyboard.isVisible()).toBe(true);
     await dialog.getByRole('option', { name: /Event/i }).first()
@@ -349,9 +374,9 @@ test('typing Eve keeps the landing search above the iPhone Safari keyboard', asy
       areSurfacesOpaque: true,
     });
 
-    await info.attach('Light theme search results with the native keyboard', {
-      body: await screen.screenshot(), contentType: 'image/png',
-    });
+    playwrightExpect(
+      await withScreenShotMasks(await screen.screenshot(), screen, page),
+    ).toMatchSnapshot('light-search-with-native-keyboard.png');
   }
   finally {
     await page.evaluate(resetStoredThemeMode, themeModeStorageKeys);
@@ -360,7 +385,7 @@ test('typing Eve keeps the landing search above the iPhone Safari keyboard', asy
 
 test('light Playground menu fits iPhone Safari and restores the wordmark', async ({
   device, request, screen,
-}, info) => {
+}) => {
   const page = await openReturningSafariLanding(device, request, 'light');
 
   try {
@@ -400,9 +425,9 @@ test('light Playground menu fits iPhone Safari and restores the wordmark', async
       footerFits: true,
     });
 
-    await info.attach('Light Playground menu above the address bar', {
-      body: await screen.screenshot(), contentType: 'image/png',
-    });
+    playwrightExpect(
+      await withScreenShotMasks(await screen.screenshot(), screen, page),
+    ).toMatchSnapshot('light-menu-above-address-bar.png');
 
     await closer.tap();
     await menu.waitFor({ state: 'hidden' });
@@ -420,9 +445,9 @@ test('light Playground menu fits iPhone Safari and restores the wordmark', async
         && Math.abs(toolbar.getBoundingClientRect().top - viewport.offsetTop) <= 1;
     })).toBe(true);
 
-    await info.attach('Wordmark restored behind the Safari status bar', {
-      body: await screen.screenshot(), contentType: 'image/png',
-    });
+    playwrightExpect(
+      await withScreenShotMasks(await screen.screenshot(), screen, page),
+    ).toMatchSnapshot('wordmark-behind-status-bar.png');
   }
   finally {
     await page.evaluate(resetStoredThemeMode, themeModeStorageKeys);
@@ -431,7 +456,7 @@ test('light Playground menu fits iPhone Safari and restores the wordmark', async
 
 test('Pet store conversion from Unified UI fills behind both Safari bars', async ({
   device, request, screen,
-}, info) => {
+}) => {
   const page = await openReturningSafariLanding(device, request);
 
   // Safari can defer Web Inspector calls while the native swipe is coasting.
@@ -472,11 +497,12 @@ test('Pet store conversion from Unified UI fills behind both Safari bars', async
       .waitFor({ state: 'visible' });
 
     const frame = await captureSafariFrame(page, screen, 'Cancel conversion');
-    const chrome = await sampleSafariChrome(page, frame);
 
-    await info.attach('Pet store conversion from Unified UI', {
-      body: frame.body, contentType: 'image/png',
-    });
+    playwrightExpect(await withScreenShotMasks(frame.body, screen, page)).toMatchSnapshot(
+      'pet-store-conversion.png',
+    );
+
+    const chrome = await sampleSafariChrome(page, frame);
 
     expect(chrome.topSeam).toBeLessThan(5);
     expect(chrome.bottomSeam).toBeLessThan(5);
@@ -490,7 +516,7 @@ test('Pet store conversion from Unified UI fills behind both Safari bars', async
 
 test('iPhone Safari defaults to System appearance for a fresh visit', async ({
   device, request, screen,
-}, testInfo) => {
+}) => {
   const page = await openReturningSafariLanding(device, request);
 
   await page.evaluate(resetStoredThemeMode, themeModeStorageKeys);
@@ -503,12 +529,16 @@ test('iPhone Safari defaults to System appearance for a fresh visit', async ({
   const system = theme.getByRole('button', { name: 'System', exact: true });
 
   await expect.poll(() => system.getAttribute('aria-pressed')).toBe('true');
-  await attachSafariScreenshot(testInfo, screen, 'System appearance on a fresh visit');
+  playwrightExpect(
+    await withScreenShotMasks(await screen.screenshot(), screen, page),
+  ).toMatchSnapshot(
+    'system-appearance.png',
+  );
 });
 
 test('the Safari JSON editor scrolls sideways without a floating scrollbar', async ({
   device, request, screen,
-}, info) => {
+}) => {
   const page = await openReturningSafariLanding(device, request, 'light');
 
   await openHeroPlayground(page, screen);
@@ -551,14 +581,20 @@ test('the Safari JSON editor scrolls sideways without a floating scrollbar', asy
 
   expect(current.showsTrack).toBe(false);
 
-  await info.attach('JSON editor after horizontal scrolling', {
-    body: await screen.screenshot(), contentType: 'image/png',
-  });
+  await waitForMonacoEditor(page);
+
+  playwrightExpect(
+    await withScreenShotMasks(
+      await screen.screenshot(), screen, page, { monacoScrollbars: true },
+    ),
+  ).toMatchSnapshot(
+    'json-editor-after-horizontal-scroll.png',
+  );
 });
 
 test('Safari aligns GitHub declaration icons with their generated lines', async ({
   device, request, screen,
-}, info) => {
+}) => {
   const page = await openReturningSafariLanding(device, request, 'light');
 
   await openGitHubPlayground(page, screen);
@@ -593,14 +629,18 @@ test('Safari aligns GitHub declaration icons with their generated lines', async 
     return false;
   }), { timeout: 35_000 }).toBe(true);
 
-  const checkIcons = async (caption: string): Promise<void> => {
+  const checkIcons = async (caption: string, snapshot: string): Promise<void> => {
     const frame = await captureSafariFrame(page, screen);
+
+    playwrightExpect(
+      await withScreenShotMasks(frame.body, screen, page),
+    ).toMatchSnapshot(snapshot);
+
     const icons = await measureDeclarationIcons(page, frame);
     const chrome = await sampleSafariChrome(page, frame, true);
 
     expect(paintedPixelFraction(chrome.wordmark, original.wordmark), caption)
       .toBeLessThan(0.15);
-    await info.attach(caption, { body: frame.body, contentType: 'image/png' });
 
     for (const icon of icons) {
       expect(icon.offset, icon.name).toBeLessThanOrEqual(1);
@@ -608,7 +648,10 @@ test('Safari aligns GitHub declaration icons with their generated lines', async 
     }
   };
 
-  await checkIcons('GitHub declaration icons beside their export lines');
+  await checkIcons(
+    'GitHub declaration icons beside their export lines',
+    'github-declaration-icons.png',
+  );
 
   const editorName = 'Generated code editor for _common/alert-updated-at.ts';
   const editor = await page.getByRole('region', { name: editorName }).boundingBox();
@@ -641,5 +684,8 @@ test('Safari aligns GitHub declaration icons with their generated lines', async 
   assert(after, 'The declaration button must still be visible after the swipe.');
 
   expect(Math.abs(after.x - before.x)).toBeLessThanOrEqual(1);
-  await checkIcons('GitHub declaration icons after horizontal scrolling');
+  await checkIcons(
+    'GitHub declaration icons after horizontal scrolling',
+    'github-declaration-icons-after-scroll.png',
+  );
 });

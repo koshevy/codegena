@@ -28,7 +28,11 @@
       "defaultConfiguration": "hosted",
       "parallelism": false,
       "outputs": ["{options.outputPath}"],
-      "inputs": ["default", "^default"],
+      "inputs": [
+        "default",
+        "^default",
+        { "env": "GA_MEASUREMENT_ID" }
+      ],
       "options": {
         "cwd": "apps/documentation-mf-remote",
         "command": "docusaurus build --out-dir ../../{args.outputPath}"

@@ -1,9 +1,27 @@
 import { expect, test } from '@mobilewright/test';
 import type { Page, Screen } from 'mobilewright';
 import assert from 'node:assert/strict';
+import { expect as playwrightExpect } from 'playwright/test';
 
 import { openReturningSafariLanding, tapSafariPoint } from './landing-safari';
-import { tapHeroPlayground } from './safari-native-surface';
+import {
+  captureSettledKeyboard,
+  tapHeroPlayground,
+  waitForFullSafariKeyboard,
+} from './safari-native-surface';
+import {
+  type RectMask,
+  waitForMonacoEditor,
+  withScreenShotMasks,
+} from './with-screenshot-masks';
+
+const jsonEditorKeyboardMasks: readonly RectMask[] = [
+  {
+    left: 42,
+    top: 1584,
+    input: { create: { width: 1122, height: 188, channels: 4, background: '#000000' } },
+  },
+];
 
 async function tapButton(page: Page, screen: Screen, name: string): Promise<void> {
   const button = page.getByRole('button', { name, exact: true });
@@ -30,7 +48,7 @@ async function openHeroPlayground(page: Page, screen: Screen): Promise<void> {
 
 test('Safari retains the initial scale when the JSON editor receives focus', async ({
   device, request, screen,
-}, info) => {
+}) => {
   const page = await openReturningSafariLanding(device, request, 'light');
 
   await openHeroPlayground(page, screen);
@@ -51,16 +69,26 @@ test('Safari retains the initial scale when the JSON editor receives focus', asy
   await expect.poll(() => page.evaluate(() => (
     !!document.activeElement?.closest('.Playground__source .monaco-editor')
   ))).toBe(true);
-  expect(await page.evaluate(() => window.visualViewport?.scale)).toBe(before.scale);
+  await waitForFullSafariKeyboard(page, screen);
 
-  await info.attach('06 - JSON editing at the initial scale', {
-    body: await screen.screenshot(), contentType: 'image/png',
-  });
+  await waitForMonacoEditor(page);
+
+  const keyboardScreenshot = await captureSettledKeyboard(screen);
+
+  expect(await page.evaluate(() => window.visualViewport?.scale)).toBe(before.scale);
+  playwrightExpect(
+    await withScreenShotMasks(keyboardScreenshot, screen, page, {
+      monacoScrollbars: true,
+      rectMasks: jsonEditorKeyboardMasks,
+    }),
+  ).toMatchSnapshot(
+    'json-editing-at-initial-scale.png',
+  );
 });
 
 test('Safari keeps Playground controls stationary and usable through swipes', async ({
   device, request, screen,
-}, info) => {
+}) => {
   const page = await openReturningSafariLanding(device, request, 'light');
 
   await page.getByRole('region', { name: 'Welcome', exact: true })
@@ -133,9 +161,11 @@ test('Safari keeps Playground controls stationary and usable through swipes', as
 
   expect(Math.abs((afterPan?.y ?? Infinity) - menu.y)).toBeLessThanOrEqual(1);
 
-  await info.attach('07 - Playground after pans from the toolbar and file list', {
-    body: await screen.screenshot(), contentType: 'image/png',
-  });
+  playwrightExpect(
+    await withScreenShotMasks(await screen.screenshot(), screen, page),
+  ).toMatchSnapshot(
+    'playground-after-pans.png',
+  );
 
   await tapButton(page, screen, 'JSON Schema');
   await page.getByRole('textbox', { name: 'Source schema code editor' })
@@ -173,9 +203,11 @@ test('Safari keeps Playground controls stationary and usable through swipes', as
   });
 
   expect(alignment).toBeLessThanOrEqual(1);
-  await info.attach('Suggested header aligned to the search rows', {
-    body: await screen.screenshot(), contentType: 'image/png',
-  });
+  playwrightExpect(
+    await withScreenShotMasks(await screen.screenshot(), screen, page),
+  ).toMatchSnapshot(
+    'suggested-header-with-search-rows.png',
+  );
 });
 
 const indexEditorLabel = 'Generated code editor for index.ts';
@@ -223,7 +255,7 @@ function readPositions(page: Page): Promise<FilePositions> {
 
 test('Safari chains generated code scrolling into the file list', async ({
   device, request, screen,
-}, info) => {
+}) => {
   const page = await openReturningSafariLanding(device, request, 'light');
 
   await openAllFilesAtIndex(page, screen);
@@ -260,9 +292,11 @@ test('Safari chains generated code scrolling into the file list', async ({
   await expect.poll(fileScroll).toBeGreaterThan(start.file);
   expect(await listScroll()).toBe(start.list);
 
-  await info.attach('08 - Scrolling within generated TypeScript', {
-    body: await screen.screenshot(), contentType: 'image/png',
-  });
+  playwrightExpect(
+    await withScreenShotMasks(await screen.screenshot(), screen, page),
+  ).toMatchSnapshot(
+    'scrolling-generated-typescript.png',
+  );
 
   // Position this file at EOF, then cross the boundary with a native gesture.
   await page.evaluate((name) => {
@@ -278,7 +312,7 @@ test('Safari chains generated code scrolling into the file list', async ({
 
 test('Safari file details stay steady and highlighted between short swipes', async ({
   device, request, screen,
-}, info) => {
+}) => {
   const page = await openReturningSafariLanding(device, request, 'light');
 
   await openAllFilesAtIndex(page, screen);
@@ -380,14 +414,16 @@ test('Safari file details stay steady and highlighted between short swipes', asy
     });
   })).toBe(true);
 
-  await info.attach('09 - Scrolled file list retains its syntax colors', {
-    body: await screen.screenshot(), contentType: 'image/png',
-  });
+  playwrightExpect(
+    await withScreenShotMasks(await screen.screenshot(), screen, page),
+  ).toMatchSnapshot(
+    'scrolled-file-list-syntax-colors.png',
+  );
 });
 
 test('Safari opens index.ts diagnostics in Generated file details', async ({
   device, request, screen,
-}, info) => {
+}) => {
   const page = await openReturningSafariLanding(device, request, 'light');
 
   await openHeroPlayground(page, screen);
@@ -415,9 +451,11 @@ test('Safari opens index.ts diagnostics in Generated file details', async ({
 
   expect(await legacyAlert.count()).toBe(0);
 
-  await info.attach('10 - Selected file warning in Generated file details', {
-    body: await screen.screenshot(), contentType: 'image/png',
-  });
+  playwrightExpect(
+    await withScreenShotMasks(await screen.screenshot(), screen, page),
+  ).toMatchSnapshot(
+    'selected-file-warning.png',
+  );
   await tapButton(page, screen, 'Navigate');
 
   const selected = page.getByRole('tree', { name: 'Generated files' })

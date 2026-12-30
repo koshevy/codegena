@@ -3,6 +3,8 @@ title: Reusable parts
 slug: /core-features/playground/reusable-parts
 ---
 
+import { SectionReached } from '@codegena/ui-analytics';
+
 The Playground is assembled from features that can be used on their own. Each feature has its own
 entrypoint, so importing one does not pull in the rest.
 
@@ -27,11 +29,15 @@ The graph view and search UI come from separate packages, [`@codegena/graph-ui` 
 
 ## Resolving imports in generated code
 
+<SectionReached sectionName="resolving-imports-in-generated-code" />
+
 Generated code contains imports. To make them clickable, the Playground resolves each import to a generated
 file. Configure the rules with `FileReferenceResolutionContext`: start from `defaultFileReferenceResolution` and
 override `extensions`, `extensionAliases` or `directoryEntryName`.
 
 ## Related
+
+<SectionReached sectionName="related" />
 
 - [Embedding](/core-features/playground/embedding)
 - [Exploration tools](/core-features/playground/exploration-tools)

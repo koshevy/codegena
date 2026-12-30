@@ -2,6 +2,7 @@
 title: Comparisons
 ---
 
+import { SectionReached } from '@codegena/ui-analytics';
 import { ComparisonStatus, DocsAlert, DocsInlineCode } from '@codegena/ui-unified/docs';
 
 import CodeExampleTextPatternsAsLiteralTypesSourceSchemaJson from './code-examples/comparisons/text-patterns-as-literal-types/source-schema-json.md';
@@ -261,6 +262,8 @@ The [source schemas and generated examples](https://github.com/koshevy/codegena/
 
 ## JSON Schema features summarised
 
+<SectionReached sectionName="json-schema-features-summarised" />
+
 JSON Schema is the most important part. All the complexity of data types comes from it, and it takes compiler-like
 parsing to handle it.
 
@@ -300,6 +303,8 @@ You can't really extend or patch this part with plugins, so a missing JSON Schem
 
 ## OpenAPI3 Schema features summarised
 
+<SectionReached sectionName="openapi3-schema-features-summarised" />
+
 OpenAPI3 wraps JSON Schemas into parameters, requests and responses with status codes and content types.
 A generator should keep all this data, including the type of each status code and content type.
 
@@ -332,6 +337,8 @@ because they don't read OpenAPI documents.
 </ComparisonTableStyles>
 
 ## API features summarised
+
+<SectionReached sectionName="api-features-summarised" />
 
 An API allows building custom code generation logic: traversing the generated result, searching it, changing it and
 adding extra files.
@@ -368,6 +375,8 @@ and [Learn the API](/guide/typescript-library/learn-the-api).
 </div>
 
 ## Stress test
+
+<SectionReached sectionName="stress-test" />
 
 We took the
 [GitHub REST API](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-example-specs/specifications/oas3-api-github-com.json):
@@ -423,6 +432,8 @@ couple of seconds.
 </DocsAlert>
 
 ## JSON Schema features in detail
+
+<SectionReached sectionName="json-schema-features-in-detail" />
 
 Each example runs one schema through several tools. The results are real output, cut down to the generated types.
 
@@ -1615,6 +1626,8 @@ It was converted completely, but only the levels from `FirstLevel` to `SeventhLe
 
 ## OpenAPI3 features in detail
 
+<SectionReached sectionName="openapi3-features-in-detail" />
+
 Each example runs one OpenAPI document through the tools that can read it. Only the parts
 that describe requests and responses are shown.
 
@@ -2176,6 +2189,8 @@ to the nearest `_common`.
 
 ## API features in detail
 
+<SectionReached sectionName="api-features-in-detail" />
+
 Each example calls the tool from code instead of the command line. The results are what it really printed.
 Sections without an example rely on the API docs and types of each tool.
 
@@ -2578,6 +2593,8 @@ We tried to build the other JavaScript tools with Vite, without any polyfills, a
   Generator needs Java.
 
 ## Conclusion
+
+<SectionReached sectionName="conclusion" />
 
 As you can see, Codegena gives you much more complete functionality, and its code is more elegant and predictable.
 

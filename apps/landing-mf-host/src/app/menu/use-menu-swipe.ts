@@ -166,7 +166,7 @@ export function useMenuSwipe(
         return;
       }
 
-      const { isDragging, lastTime, velocity, width } = swipe;
+      const { isDragging, lastX, lastTime, velocity, width } = swipe;
 
       resetSwipe();
 
@@ -174,9 +174,17 @@ export function useMenuSwipe(
         return;
       }
 
-      const hasFlicked = event.timeStamp - lastTime <= flickTimeout
-        && Math.abs(velocity) >= flickVelocity;
-      const shouldOpen = hasFlicked ? velocity < 0 : touch.clientX <= width / 2;
+      const releaseElapsed = event.timeStamp - lastTime;
+      const releaseDistance = touch.clientX - lastX;
+
+      // Safari can report the final movement only when the finger lifts.
+      const releaseVelocity = releaseDistance !== 0 && releaseElapsed > 0
+        ? 0.4 * velocity + 0.6 * (releaseDistance / releaseElapsed)
+        : velocity;
+      const hasFlicked = releaseElapsed <= flickTimeout
+        && Math.abs(releaseVelocity) >= flickVelocity;
+
+      const shouldOpen = hasFlicked ? releaseVelocity < 0 : touch.clientX <= width / 2;
 
       if (isOpen === shouldOpen) {
         return;

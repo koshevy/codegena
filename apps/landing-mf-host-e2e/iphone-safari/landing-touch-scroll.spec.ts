@@ -1,8 +1,9 @@
 import { expect, test } from '@mobilewright/test';
 import type { Page, Screen } from 'mobilewright';
+import { expect as playwrightExpect } from 'playwright/test';
 
-import { attachSafariScreenshot } from './attach-safari-screenshot';
 import { openReturningSafariLanding } from './landing-safari';
+import { withScreenShotMasks } from './with-screenshot-masks';
 
 async function swipeHero(
   page: Page,
@@ -29,7 +30,7 @@ async function swipeHero(
 
 test('Safari scrolls landing natively before and after visiting Playground', async ({
   device, request, screen,
-}, testInfo) => {
+}) => {
   const page = await openReturningSafariLanding(device, request);
   const hero = page.getByRole('region', { name: 'Welcome', exact: true });
 
@@ -44,5 +45,9 @@ test('Safari scrolls landing natively before and after visiting Playground', asy
   await screen.getByRole('link', { name: /^Return to landing$/ }).tap();
   await hero.waitFor({ state: 'visible' });
   expect(await swipeHero(page, screen)).toBe('false');
-  await attachSafariScreenshot(testInfo, screen, 'Landing scrolls on return');
+  playwrightExpect(
+    await withScreenShotMasks(await screen.screenshot(), screen, page),
+  ).toMatchSnapshot(
+    'landing-scroll-on-return.png',
+  );
 });

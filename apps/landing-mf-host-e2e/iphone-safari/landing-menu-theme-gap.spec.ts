@@ -1,13 +1,15 @@
 import { expect, test } from '@mobilewright/test';
 import assert from 'node:assert/strict';
+import { expect as playwrightExpect } from 'playwright/test';
 
 import { openReturningSafariLanding } from './landing-safari';
+import { withScreenShotMasks } from './with-screenshot-masks';
 
 test('iPhone Safari leaves a 3.5rem gap above the landing theme controls', async ({
   device,
   request,
   screen,
-}, info) => {
+}) => {
   const page = await openReturningSafariLanding(device, request);
 
   await screen.getByRole('button', { name: 'Open navigation menu' }).tap();
@@ -27,9 +29,11 @@ test('iPhone Safari leaves a 3.5rem gap above the landing theme controls', async
 
   assert(lastLink && themeGroup, 'The landing menu is missing its controls.');
 
-  await info.attach('Landing menu and theme controls', {
-    body: await screen.screenshot(), contentType: 'image/png',
-  });
+  playwrightExpect(
+    await withScreenShotMasks(await screen.screenshot(), screen, page),
+  ).toMatchSnapshot(
+    'landing-menu-and-theme-controls.png',
+  );
   expect((themeGroup.y - lastLink.y - lastLink.height) / rootFontSize)
     .toBeCloseTo(3.5, 1);
 });

@@ -3,6 +3,7 @@ title: Operations and naming
 slug: /core-features/openapi/operations-and-naming
 ---
 
+import { SectionReached } from '@codegena/ui-analytics';
 import { DocsAlert } from '@codegena/ui-unified/docs';
 
 import CodeExampleOperationsWithoutAnIdText from './code-examples/operations-and-naming-operations-without-an-id-text.md';
@@ -17,6 +18,8 @@ entry point with its method, [path](https://spec.openapis.org/oas/v3.1.2.html#pa
 stable name derived from the operation.
 
 ## Names come from `operationId`
+
+<SectionReached sectionName="names-come-from-operationid" />
 
 The [operationId](https://spec.openapis.org/oas/v3.1.2.html#operation-id) gives an operation its name in types and its
 directory in [separate-file output](/core-features/openapi/output-layout):
@@ -39,11 +42,15 @@ the ID also has capital letters, as in `getOrder-byId`, or a digit next to a let
 
 ## Operations without an ID
 
+<SectionReached sectionName="operations-without-an-id" />
+
 Without an `operationId`, the name comes from the method and path, and Codegena tells you:
 
 <CodeExampleOperationsWithoutAnIdText />
 
 ## Requests and responses
+
+<SectionReached sectionName="requests-and-responses" />
 
 Codegena turns each part of an operation into its own data type: the request, the responses, the parameters and the
 headers. The response type is always there; the others appear when the operation has that part. The operation name is
@@ -67,6 +74,8 @@ See [Responses and requests](/core-features/openapi/responses-and-requests) for 
 
 ## One namespace for the whole API
 
+<SectionReached sectionName="one-namespace-for-the-whole-api" />
+
 Codegena wraps the types of the whole document in one TypeScript namespace. Its name comes from [info.title](https://spec.openapis.org/oas/v3.1.2.html#info-title):
 "Artifacts API" becomes `ArtifactsApi`. In separate-file output, you will find it in the root `index.ts`, shortened
 here:
@@ -81,6 +90,8 @@ In single-file output, the same namespace is a named export: `import type { Arti
 `info.title`, the name comes from the source file: `pet-store.json` gives `PetStore`.
 
 ## Original information is kept
+
+<SectionReached sectionName="original-information-is-kept" />
 
 Every operation namespace carries a TSDoc block with the source details, so you can find the operation in
 the specification from your editor:
@@ -97,6 +108,8 @@ the [component schemas](https://spec.openapis.org/oas/v3.1.2.html#components-sch
 </DocsAlert>
 
 ## Related
+
+<SectionReached sectionName="related" />
 
 - [Responses and requests](/core-features/openapi/responses-and-requests)
 - [Matrix types](/core-features/openapi/matrix-types)

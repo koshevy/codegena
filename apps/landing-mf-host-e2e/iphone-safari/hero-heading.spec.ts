@@ -1,14 +1,15 @@
 import { expect, test } from '@mobilewright/test';
+import { expect as playwrightExpect } from 'playwright/test';
 
-import { attachSafariScreenshot } from './attach-safari-screenshot';
 import { openReturningSafariLanding } from './landing-safari';
+import { withScreenShotMasks } from './with-screenshot-masks';
 
 const finalHeading = 'You don\'t need expensive models. You need deterministic tools.';
 
 test.use({ video: 'on' });
 
 test('iPhone Safari eases the install command into place as the hero scrolls',
-  async ({ device, request, screen }, testInfo) => {
+  async ({ device, request, screen }) => {
     const page = await openReturningSafariLanding(device, request);
 
     await page.getByRole('button', { name: 'How to install' })
@@ -56,24 +57,27 @@ test('iPhone Safari eases the install command into place as the hero scrolls',
     expect(settling - end).toBeGreaterThan(0);
     expect(settling - end).toBeLessThan(middleStep / 2);
     expect(reversing).toBeCloseTo(settling);
-    await attachSafariScreenshot(testInfo, screen, 'Install command settling into place');
+    playwrightExpect(
+      await withScreenShotMasks(await screen.screenshot(), screen, page),
+    ).toMatchSnapshot('settling-install-command.png');
   });
 
 test('iPhone Safari shows the closing hero headline as the next section enters', async ({
   device,
   request,
   screen,
-}, testInfo) => {
+}) => {
   const page = await openReturningSafariLanding(device, request);
 
   await page.getByRole('button', { name: 'How to install' }).click();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(900);
   await page.getByRole('heading', { name: finalHeading }).waitFor({ state: 'visible' });
 
-  await testInfo.attach('Closing hero headline', {
-    body: await screen.screenshot(),
-    contentType: 'image/png',
-  });
+  playwrightExpect(
+    await withScreenShotMasks(await screen.screenshot(), screen, page),
+  ).toMatchSnapshot(
+    'closing-hero-headline.png',
+  );
 
   const frames = await page.evaluate(async () => {
     const heading = document.querySelector('.Hero__heading');

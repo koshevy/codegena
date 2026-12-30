@@ -4,6 +4,7 @@ sidebar_label: Conditionals
 slug: /core-features/json-schema/conditionals
 ---
 
+import { SectionReached } from '@codegena/ui-analytics';
 import { DocsAlert } from '@codegena/ui-unified/docs';
 
 import CodeExampleOverviewJson from './code-examples/conditionals-overview-json.md';
@@ -30,6 +31,8 @@ Parts shared by both variants are written once, outside the union.
 
 ## A selectable generic
 
+<SectionReached sectionName="a-selectable-generic" />
+
 The option `useConditionalIfThenElseDeclaration` emits a generic declaration instead, with separate
 `base`, `if`, `then`, `else` and `result` parts and a helper type `ConditionalResultType`.
 
@@ -52,6 +55,8 @@ the matching branch is added to it:
 <CodeExampleASelectableGenericTypescript2 />
 
 ## Related
+
+<SectionReached sectionName="related" />
 
 - [Negation](/core-features/json-schema/negation)
 - [Unions](/core-features/json-schema/unions)

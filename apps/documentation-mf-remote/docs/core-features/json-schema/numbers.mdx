@@ -3,6 +3,7 @@ title: Numbers
 slug: /core-features/json-schema/numbers
 ---
 
+import { SectionReached } from '@codegena/ui-analytics';
 import CodeExampleOverviewJson from './code-examples/numbers-overview-json.md';
 import CodeExampleOverviewTypescript from './code-examples/numbers-overview-typescript.md';
 import CodeExampleWhatYouAreToldText from './code-examples/numbers-what-you-are-told-text.md';
@@ -18,6 +19,8 @@ Both [type: number](https://json-schema.org/understanding-json-schema/reference/
 
 ## What you are told
 
+<SectionReached sectionName="what-you-are-told" />
+
 Codegena reports each dropped keyword ([minimum](https://json-schema.org/understanding-json-schema/reference/numeric#range), [maximum](https://json-schema.org/understanding-json-schema/reference/numeric#range), [exclusiveMinimum](https://json-schema.org/understanding-json-schema/reference/numeric#range), [exclusiveMaximum](https://json-schema.org/understanding-json-schema/reference/numeric#range),
 [multipleOf](https://json-schema.org/understanding-json-schema/reference/numeric#multiples)) with its location, so a lost constraint never goes unnoticed:
 
@@ -25,12 +28,16 @@ Codegena reports each dropped keyword ([minimum](https://json-schema.org/underst
 
 ## Enforcing bounds
 
+<SectionReached sectionName="enforcing-bounds" />
+
 Numeric literals in [enum](https://json-schema.org/understanding-json-schema/reference/enum#enumerated-values) do survive: `{ "enum": [1, 2, 3] }` becomes `1 | 2 | 3`
 (see [Literals](/core-features/json-schema/literals)). For ranges, generate runtime checks with the
 [AJV validators plugin](/guide/plugins/ajv-validators). It validates the same schema, bounds included,
 and narrows the value to the generated type.
 
 ## Related
+
+<SectionReached sectionName="related" />
 
 - [Primitives](/core-features/json-schema/primitives)
 - [Strings](/core-features/json-schema/strings)

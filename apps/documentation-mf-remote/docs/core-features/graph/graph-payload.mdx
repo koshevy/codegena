@@ -3,6 +3,7 @@ title: Graph payload
 slug: /core-features/graph/graph-payload
 ---
 
+import { SectionReached } from '@codegena/ui-analytics';
 import { DocsAlert } from '@codegena/ui-unified/docs';
 
 import CodeExampleShapeTypescript from './code-examples/graph-payload-shape-typescript.md';
@@ -15,6 +16,8 @@ connects generated files, their declarations, the relations between them, the sc
 from, and every warning. It is the base for the Playground, search and other tools.
 
 ## Shape
+
+<SectionReached sectionName="shape" />
 
 <CodeExampleShapeTypescript />
 
@@ -34,6 +37,8 @@ Declaration IDs are stable and readable: `person.ts::Company`.
 
 ## Example
 
+<SectionReached sectionName="example" />
+
 The command `npx oas3ts graph schema.json` writes the payload to stdout. A declaration node from a schema where `Person`
 and `Company` refer to each other:
 
@@ -42,6 +47,8 @@ and `Company` refer to each other:
 <CodeExampleExampleJson2 />
 
 ## Design choices
+
+<SectionReached sectionName="design-choices" />
 
 - **Ready for visualization tools.** The payload uses the same shape as common graph UI libraries, so a view can
   show it with little or no conversion. This keeps UI tools simple to build and support. The base is the
@@ -63,9 +70,13 @@ and `Company` refer to each other:
 
 ## Building a graph in code
 
+<SectionReached sectionName="building-a-graph-in-code" />
+
 <CodeExampleBuildingAGraphInCodeTypescript />
 
 ## Related
+
+<SectionReached sectionName="related" />
 
 - [Search](/core-features/graph/search)
 - [Graph UI](/core-features/graph/graph-ui)

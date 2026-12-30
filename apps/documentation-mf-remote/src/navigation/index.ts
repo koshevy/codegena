@@ -1,4 +1,5 @@
 export { DocumentationArticleFooter } from './documentation-article-footer';
+export { DocsBreadcrumbsStructuredData } from './docs-breadcrumbs-structured-data';
 export { DocumentationFooter } from './documentation-footer';
 export { HomeBreadcrumb } from './home-breadcrumb';
 export { HostLink } from './host-link';

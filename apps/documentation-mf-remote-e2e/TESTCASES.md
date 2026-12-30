@@ -102,6 +102,8 @@ Use headless desktop Chrome and iPhone 15 with isolated contexts and no retries.
 - **Implemented · P0 — Article metadata:** Open the docs home in standalone
   and embedded mode. Follow the Overview card and verify that the article title,
   description, canonical URL and Markdown alternate update and survive a reload.
+  The docs home has no breadcrumb JSON-LD. The article has a two-entry
+  structured trail from Docs to the article's canonical URL.
 - **Implemented · P0 — Federation entry:** A separately built Rspack host loads
   the public App export, opens documentation, and navigates with normal browser
   article URLs. Both host and remote keep the browser console free of warnings

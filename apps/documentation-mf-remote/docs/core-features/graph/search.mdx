@@ -3,6 +3,7 @@ title: Search
 slug: /core-features/graph/search
 ---
 
+import { SectionReached } from '@codegena/ui-analytics';
 import CodeExampleLocalOrInTheBackgroundTypescript from './code-examples/search-local-or-in-the-background-typescript.md';
 
 The `@codegena/graph-search-core` package indexes a graph payload together with its source specification and answers
@@ -10,6 +11,8 @@ queries in the browser. It finds files, directories, declarations, warnings and 
 itself.
 
 ## What is indexed
+
+<SectionReached sectionName="what-is-indexed" />
 
 | Result kind | Shows |
 | --- | --- |
@@ -23,6 +26,8 @@ Recently visited items rank higher. Visit history is scoped to one specification
 
 ## Local or in the background
 
+<SectionReached sectionName="local-or-in-the-background" />
+
 - **Local index.** `GraphPayloadMiniSearch` builds a MiniSearch index in the page. The React hook
   `useGraphPayloadMiniSearch` memoizes it.
 - **Background search.** For large graphs, a search handler runs behind the PWA service worker and is called
@@ -34,6 +39,8 @@ The engine only returns suggestions. What happens when one is chosen is up to th
 outside the Playground.
 
 ## Related
+
+<SectionReached sectionName="related" />
 
 - [Graph payload](/core-features/graph/graph-payload)
 - [Graph UI](/core-features/graph/graph-ui)

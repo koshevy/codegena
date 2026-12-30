@@ -2,6 +2,7 @@
 title: Testing and Quality Assurance
 ---
 
+import { SectionReached } from '@codegena/ui-analytics';
 import { DocsAlert } from '@codegena/ui-unified/docs';
 
 import CodeExampleChecksInCiSh from './code-examples/testing-and-quality-assurance-checks-in-ci-sh.md';
@@ -17,6 +18,8 @@ running the right tests, and follows the [testing rules](https://github.com/kosh
 
 ## Strict TypeScript and linting
 
+<SectionReached sectionName="strict-typescript-and-linting" />
+
 Quality starts before the first test runs. [Strict TypeScript](https://github.com/koshevy/codegena/blob/codegena-4.x/CODE_STYLE.md#-strict-typescript) is the base of the
 whole codebase, and a strict set of [shared ESLint rules](https://github.com/koshevy/codegena/tree/codegena-4.x/packages/infr-nx/eslint-config)
 builds on it. Together they catch many human mistakes while the code is still being written: a missing value, a
@@ -31,6 +34,8 @@ Lint runs in every pull request for the affected projects, and turning a rule of
 
 ## Checks in CI
 
+<SectionReached sectionName="checks-in-ci" />
+
 The [pull request workflow](https://github.com/koshevy/codegena/blob/codegena-4.x/.github/workflows/pull-request.yml) runs unit and E2E tests for every project that a
 change affects. A separate job tests the site in Safari on an iPhone 17 simulator in every pull request.
 
@@ -39,6 +44,8 @@ Some checks are not part of this workflow and run on demand:
 <CodeExampleChecksInCiSh />
 
 ## E2E applications
+
+<SectionReached sectionName="e2e-applications" />
 
 | Application | What it tests | Technologies |
 | --- | --- | --- |
@@ -51,6 +58,8 @@ Some checks are not part of this workflow and run on demand:
 | [landing-mf-host-e2e](https://github.com/koshevy/codegena/tree/codegena-4.x/apps/landing-mf-host-e2e) | The whole site, server rendering and page quality | Playwright, Docker Compose, Mobilewright for iPhone Safari, Lighthouse |
 
 ## Test case catalogs
+
+<SectionReached sectionName="test-case-catalogs" />
 
 A `TESTCASES.md` file lists a project's test cases, each with a priority from P0 to P2 and a status, so planned but
 missing coverage is visible too. The browser E2E apps use it for user journeys, and libraries can use it for any kind of test:
@@ -68,11 +77,15 @@ These architecture decision records explain the policy:
 
 ## Report a bug
 
+<SectionReached sectionName="report-a-bug" />
+
 Found something broken? [Open a bug issue](https://github.com/koshevy/codegena/issues/new?labels=bug) and attach the
 smallest specification that reproduces it. For a vulnerability, see
 [how to report it](/quality/security#reporting-a-vulnerability).
 
 ## Related
+
+<SectionReached sectionName="related" />
 
 - [Security](/quality/security)
 - [Contribute to the Codegena](/guide/extend-and-contributing/contribute)

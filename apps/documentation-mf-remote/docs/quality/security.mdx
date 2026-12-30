@@ -2,6 +2,7 @@
 title: Security
 ---
 
+import { SectionReached } from '@codegena/ui-analytics';
 import CodeExampleSecurityChecksSh from './code-examples/security-security-checks-sh.md';
 
 Codegena follows a zero-vulnerability policy: no change may add a package or version with a known vulnerability, at
@@ -10,6 +11,8 @@ any severity. The full rules, including temporary exceptions for dependencies wi
 
 ## Avoiding security issues during development
 
+<SectionReached sectionName="avoiding-security-issues-during-development" />
+
 Most security issues are introduced by developers early on, and they get much harder to fix once the solution has
 grown. That's why a strict set of
 [security linter rules](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/infr-nx/eslint-config/rule-sets/security-rules.mjs) highlights problems from the
@@ -17,6 +20,8 @@ start, where possible, while the code is still being written. The reasoning is i
 [decision record](https://github.com/koshevy/codegena/blob/codegena-4.x/adr/012-check-source-security-in-shared-eslint-policy.md).
 
 ## Security checks
+
+<SectionReached sectionName="security-checks" />
 
 | Type | Tool | What it checks | Fails the pull request |
 | --- | --- | --- | --- |
@@ -37,15 +42,21 @@ Run the dependency audit and the Codegena Semgrep rules locally before you push:
 
 ## Fix deadline
 
+<SectionReached sectionName="fix-deadline" />
+
 We fix every vulnerability within 7 calendar days after a patched version becomes available.
 
 ## Reporting a vulnerability
+
+<SectionReached sectionName="reporting-a-vulnerability" />
 
 [Open an issue](https://github.com/koshevy/codegena/issues/new?labels=security) with the `security` label, which
 the link adds for you. Issues are public, so describe the problem without credentials, private specifications or
 exploit details.
 
 ## Related
+
+<SectionReached sectionName="related" />
 
 - [Testing and quality assurance](/quality/testing-and-quality-assurance)
 - [Personal data privacy](/quality/personal-data-privacy)

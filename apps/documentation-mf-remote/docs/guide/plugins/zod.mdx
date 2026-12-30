@@ -3,6 +3,7 @@ title: Zod
 description: Runtime Zod schemas from JSON Schema or OpenAPI types.
 ---
 
+import { SectionReached } from '@codegena/ui-analytics';
 import { DocsAlert } from '@codegena/ui-unified/docs';
 
 [Zod](https://zod.dev) is the most powerful validation tool for TypeScript today. It's also the most wanted one: many
@@ -24,6 +25,8 @@ But we won't support a plugin for it, for three reasons:
 </DocsAlert>
 
 ## What we suggest instead
+
+<SectionReached sectionName="what-we-suggest-instead" />
 
 - Use [precompiled AJV validators](/guide/plugins/ajv-validators). They're a much closer fit.
 - We're still looking for a better validator. Soon we'll share a manifest of what a modern JSON Schema validator should

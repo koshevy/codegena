@@ -3,6 +3,7 @@ title: Diagnostics and logging
 slug: /core-features/architecture/diagnostics-and-logging
 ---
 
+import { SectionReached } from '@codegena/ui-analytics';
 import { DocsAlert } from '@codegena/ui-unified/docs';
 
 import CodeExampleWhereYouSeeItText from './code-examples/diagnostics-and-logging-where-you-see-it-text.md';
@@ -13,6 +14,8 @@ caused it.
 
 ## What gets reported
 
+<SectionReached sectionName="what-gets-reported" />
+
 | Level | Examples |
 | --- | --- |
 | Warning | A constraint TypeScript cannot express (`minLength`, `minimum`); a property processed as `unknown`; an unsafe regular expression; an operation without `operationId`; an unresolved anchor |
@@ -22,6 +25,8 @@ Each recoverable case is logged once, by the part of the system that made the de
 of the schema.
 
 ## Where you see it
+
+<SectionReached sectionName="where-you-see-it" />
 
 - **Terminal.** The CLI prints each event with its level, message and a code frame:
 
@@ -36,6 +41,8 @@ of the schema.
 
 ## How it works
 
+<SectionReached sectionName="how-it-works" />
+
 Logging is built on [Pino](https://getpino.io/) and is injectable at every layer. A [CollectingLogger](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-core/logger/collecting-logger.ts#L22) gives each conversion its own
 log store, so parallel conversions never mix their events. The same formatter serves the terminal, tests and
 the browser console, without Node-only dependencies in the browser. Tests capture events with
@@ -47,6 +54,8 @@ the browser console, without Node-only dependencies in the browser. Tests captur
 </DocsAlert>
 
 ## Related
+
+<SectionReached sectionName="related" />
 
 - [Source-aware parsing](/core-features/architecture/source-aware-parsing)
 - [Graph payload](/core-features/graph/graph-payload)

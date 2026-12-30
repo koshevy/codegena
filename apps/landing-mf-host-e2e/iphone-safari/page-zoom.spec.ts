@@ -1,9 +1,10 @@
 import { expect, test } from '@mobilewright/test';
 import type { Device, Page, Screen } from 'mobilewright';
+import { expect as playwrightExpect } from 'playwright/test';
 
-import { attachSafariScreenshot } from './attach-safari-screenshot';
 import { openReturningSafariLanding, tapSafariPoint } from './landing-safari';
 import { tapHeroPlayground } from './safari-native-surface';
+import { withScreenShotMasks } from './with-screenshot-masks';
 
 async function spreadTwoFingers(device: Device): Promise<void> {
   const endpoint = process.env['MOBILECLI_RPC_URL'];
@@ -62,14 +63,18 @@ async function pinchAndMeasurePageScale(page: Page, device: Device): Promise<num
 
 test('Safari keeps the landing at its initial scale during a two-finger pinch', async ({
   device, request, screen,
-}, testInfo) => {
+}) => {
   const page = await openReturningSafariLanding(device, request, 'light');
 
   await page.getByRole('region', { name: 'Welcome', exact: true })
     .waitFor({ state: 'visible' });
 
   expect(await pinchAndMeasurePageScale(page, device)).toBe(1);
-  await attachSafariScreenshot(testInfo, screen, 'Landing after a pinch');
+  playwrightExpect(
+    await withScreenShotMasks(await screen.screenshot(), screen, page),
+  ).toMatchSnapshot(
+    'landing-after-pinch.png',
+  );
 });
 
 async function openGraph(page: Page, screen: Screen): Promise<void> {
@@ -92,7 +97,7 @@ async function openGraph(page: Page, screen: Screen): Promise<void> {
 
 test('Safari pinches the Playground graph without zooming the page', async ({
   device, request, screen,
-}, testInfo) => {
+}) => {
   const page = await openReturningSafariLanding(device, request, 'light');
 
   await tapHeroPlayground(page, screen);
@@ -118,5 +123,9 @@ test('Safari pinches the Playground graph without zooming the page', async ({
 
   await expect.poll(readGraphScale).toBeGreaterThan(initialScale);
   expect(peakPageScale).toBe(1);
-  await attachSafariScreenshot(testInfo, screen, 'Graph after a pinch');
+  playwrightExpect(
+    await withScreenShotMasks(await screen.screenshot(), screen, page),
+  ).toMatchSnapshot(
+    'graph-after-pinch.png',
+  );
 });

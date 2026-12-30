@@ -1,8 +1,9 @@
 import { expect, test } from '@mobilewright/test';
 import type { Page } from 'mobilewright';
+import { expect as playwrightExpect } from 'playwright/test';
 
-import { attachSafariScreenshot } from './attach-safari-screenshot';
 import { openReturningSafariLanding } from './landing-safari';
+import { withScreenShotMasks } from './with-screenshot-masks';
 
 async function observeToggleDuringSwipe(page: Page): Promise<void> {
   await page.evaluate(() => {
@@ -26,9 +27,11 @@ async function observeToggleDuringSwipe(page: Page): Promise<void> {
       if (now < deadline) {
         frame = window.requestAnimationFrame(record);
       }
+
       if (window.getComputedStyle(paper).visibility !== 'visible') {
         return;
       }
+
       if (toggle.getAttribute('aria-expanded') === 'true') {
         return;
       }
@@ -66,6 +69,7 @@ async function observeToggleDuringSwipe(page: Page): Promise<void> {
       else {
         releaseCrossings += 1;
       }
+
       if (hasSurface) {
         protectedCrossings += 1;
       }
@@ -85,7 +89,7 @@ test.use({ video: 'on' });
 
 test('iPhone Safari shields the menu icon as navigation swipes in at the top', async ({
   device, request, screen,
-}, testInfo) => {
+}) => {
   const page = await openReturningSafariLanding(device, request);
   const paper = page.locator('.SwipeOverlay__paper');
   const drawer = page.getByRole('navigation', { name: 'Navigation drawer' });
@@ -135,5 +139,9 @@ test('iPhone Safari shields the menu icon as navigation swipes in at the top', a
   await screen.swipe('left', { ...swipe, distance: 268 });
   await drawer.getByRole('link', { name: 'Docs', exact: true })
     .waitFor({ state: 'visible' });
-  await attachSafariScreenshot(testInfo, screen, 'Menu open after the edge swipe');
+  playwrightExpect(
+    await withScreenShotMasks(await screen.screenshot(), screen, page),
+  ).toMatchSnapshot(
+    'menu-after-edge-swipe.png',
+  );
 });

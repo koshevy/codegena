@@ -1,3 +1,4 @@
+import { SectionReached } from '@codegena/ui-analytics';
 import Typography from '@mui/material/Typography';
 import { motion } from 'motion/react';
 import type { ReactElement } from 'react';
@@ -82,6 +83,7 @@ export function Infographics(): ReactElement {
       component="section"
       ref={sectionRef}
     >
+      <SectionReached sectionName="ideology" />
       <motion.div
         aria-hidden
         className={infographicsClasses.halo}
@@ -122,7 +124,9 @@ export function Infographics(): ReactElement {
           </Typography>
         </div>
       </div>
-      <ol className={infographicsClasses.capabilities}>
+      <ol
+        className={infographicsClasses.capabilities}
+      >
         {renderedCapabilities}
       </ol>
     </InfographicsStyles>

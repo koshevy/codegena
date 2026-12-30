@@ -3,6 +3,7 @@ title: Strings
 slug: /core-features/json-schema/strings
 ---
 
+import { SectionReached } from '@codegena/ui-analytics';
 import { DocsAlert } from '@codegena/ui-unified/docs';
 
 import CodeExampleFormatsJson from './code-examples/strings-formats-json.md';
@@ -15,6 +16,8 @@ Length limits cannot be expressed in TypeScript and are reported instead.
 
 ## Patterns
 
+<SectionReached sectionName="patterns" />
+
 The `pattern` keyword turns into a template literal type when the regular expression can be expressed that way. For example,
 `^req-[0-9a-f]+$` becomes `` `req-${string}` ``. Converting regular expressions to literal types is a unique
 feature of Codegena.
@@ -22,6 +25,8 @@ feature of Codegena.
 See [Regular expressions](/core-features/json-schema/regex) for the conversion rules and limits.
 
 ## Formats
+
+<SectionReached sectionName="formats" />
 
 Built-in JSON Schema formats become template literal types that describe the general shape of the value.
 
@@ -54,12 +59,16 @@ Unknown and custom formats stay `string`.
 
 ## Length limits
 
+<SectionReached sectionName="length-limits" />
+
 The [minLength](https://json-schema.org/understanding-json-schema/reference/string#length) and [maxLength](https://json-schema.org/understanding-json-schema/reference/string#length) keywords have no TypeScript equivalent. The property stays `string`, and Codegena logs
 a warning that points at the schema:
 
 <CodeExampleLengthLimitsText />
 
 ## Related
+
+<SectionReached sectionName="related" />
 
 - [Regular expressions](/core-features/json-schema/regex)
 - [Numbers](/core-features/json-schema/numbers)

@@ -1,14 +1,91 @@
 import { expect, test } from '@mobilewright/test';
+import type { Page, Screen } from 'mobilewright';
+import { expect as playwrightExpect } from 'playwright/test';
+import sharp from 'sharp';
 
 import {
   attachSafariTab,
+  expectFeatureProgress,
   openFreshSafariLanding,
+  openReturningSafariLanding,
   scrollToFeatureProgress,
+  waitForCodePreview,
+  waitForUnifiedUiHeading,
 } from './landing-safari';
+import {
+  createPlaygroundClickCueMask,
+  type RectMask,
+  withScreenShotMasks,
+} from './with-screenshot-masks';
+
+const playgroundPreviewProgress = 0.94;
+
+// Covers the animated click cue with 1rem (48 screenshot pixels) of padding.
+const playgroundClickCueMask: RectMask = {
+  left: 942,
+  top: 1819,
+  input: {
+    create: {
+      width: 264,
+      height: 287,
+      channels: 4,
+      background: '#000000',
+    },
+  },
+};
+
+async function scrollToPlaygroundPreview(page: Page): Promise<void> {
+  await scrollToFeatureProgress(page, playgroundPreviewProgress);
+  await page.getByRole('button', {
+    name: /Edge case for GitHub/i,
+  }).waitFor({ state: 'visible' });
+
+  await waitForUnifiedUiHeading(page);
+}
+
+function readViewportHeight(page: Page): Promise<number> {
+  return page.evaluate(() => window.visualViewport?.height ?? 0);
+}
+
+async function collapseFeatureToolbar(page: Page, screen: Screen): Promise<number> {
+  await scrollToFeatureProgress(page, 0.06);
+  await page.getByRole('heading', { name: 'Most detailed JSON Schema support' })
+    .waitFor({ state: 'visible' });
+
+  const expandedHeight = await readViewportHeight(page);
+
+  await screen.swipe('up', { distance: 110, startX: 18, startY: 250 });
+  await expect.poll(() => readViewportHeight(page)).toBeGreaterThan(expandedHeight);
+
+  return expandedHeight;
+}
+
+async function expectPreviewBehindToolbar(
+  page: Page,
+  frameSelector: string,
+): Promise<void> {
+  await expect.poll(() => page.evaluate((selector) => {
+    const preview = document.querySelector(selector);
+    const viewport = window.visualViewport;
+
+    if (!preview || !viewport) {
+      return false;
+    }
+
+    const { bottom, left, right } = preview.getBoundingClientRect();
+    const visibleBottom = viewport.offsetTop + viewport.height;
+    const centerX = (left + right) / 2;
+    const bottomContent = document.elementFromPoint(centerX, visibleBottom - 1);
+
+    return bottom > visibleBottom && preview.contains(bottomContent);
+  }, frameSelector), {
+    message: 'The preview reaches behind Safari’s toolbar',
+  }).toBe(true);
+}
 
 test.use({ video: 'on' });
 
-test('iOS Safari first view', async ({ device, request, screen }, testInfo) => {
+test('iOS Safari first view', async ({ device, request, screen }) => {
   const { landingUrl, page } = await openFreshSafariLanding(device, request);
 
   const cookieLayout = (): Promise<boolean> => page.evaluate(() => {
@@ -36,6 +113,7 @@ test('iOS Safari first view', async ({ device, request, screen }, testInfo) => {
         rect.top + rect.height / 2,
       ))
     );
+
     const areAligned = (left: number, right: number): boolean => (
       Math.abs(left - right) < 1
     );
@@ -63,6 +141,7 @@ test('iOS Safari first view', async ({ device, request, screen }, testInfo) => {
 
   await page.getByRole('progressbar', { name: 'Loading landing content' })
     .waitFor({ state: 'hidden' });
+
   await expect.poll(() => page.evaluate(() => {
     const content = document.querySelector('.Hero__content > div');
     const artwork = document.querySelector('.Artwork__logo');
@@ -72,14 +151,16 @@ test('iOS Safari first view', async ({ device, request, screen }, testInfo) => {
       && artwork !== null
       && getComputedStyle(content).opacity === '1'
       && getComputedStyle(artwork).opacity === '1';
-  }), { message: 'The hero finishes its entrance before capturing the cookie controls' })
-    .toBe(true);
+  }), {
+    message: 'The hero finishes its entrance before capturing the cookie controls',
+  }).toBe(true);
 
   await expect.poll(cookieLayout, {
     message: 'Cookie actions fit in two rows',
   }).toBe(true);
 
   const card = page.getByRole('region', { name: 'Cookies and privacy' });
+
   const cookieBottomClearance = await page.evaluate(() => {
     const actions = document.querySelector('.WeUseCookies__actions');
     const region = actions?.closest('[role="region"]');
@@ -121,10 +202,9 @@ test('iOS Safari first view', async ({ device, request, screen }, testInfo) => {
   expect(firstView?.topGap, 'The hero starts at the visible top').toBeCloseTo(0);
   expect(firstView?.paddingBottom, 'The hero has no bottom padding').toBe('0px');
 
-  await testInfo.attach('Cookie controls', {
-    body: await screen.screenshot(),
-    contentType: 'image/png',
-  });
+  playwrightExpect(
+    await withScreenShotMasks(await screen.screenshot(), screen, page),
+  ).toMatchSnapshot('cookie-controls.png');
 
   await screen.getByRole('button', { name: /^disable analytics$/i }).tap();
   await card.waitFor({ state: 'hidden' });
@@ -155,20 +235,22 @@ test('iOS Safari first view', async ({ device, request, screen }, testInfo) => {
       && Math.abs(first.width - second.width) < 1
       && Math.min(...gaps) >= 8
       && Math.max(...gaps) - Math.min(...gaps) < 1;
-  }), { message: 'The hero buttons share a row with equal horizontal spacing' })
-    .toBe(true);
-  await testInfo.attach('Hero actions after dismissing cookies', {
-    body: await screen.screenshot(),
-    contentType: 'image/png',
-  });
+  }), {
+    message: 'The hero buttons share a row with equal horizontal spacing',
+  }).toBe(true);
+
+  playwrightExpect(
+    await withScreenShotMasks(await screen.screenshot(), screen, page),
+  ).toMatchSnapshot('hero-actions-after-dismissing-cookies.png');
 
   await page.evaluate(() => window.scrollTo({ top: 210, behavior: 'instant' }));
   await expect.poll(() => page.evaluate(() => {
     const lines = document.querySelectorAll('.HeroIntro__copyFade > span');
 
     return [...lines].map((line) => Number(getComputedStyle(line).opacity));
-  }), { message: 'Both complete paragraphs cross-fade at the midpoint' })
-    .toEqual([0.5, 0.5]);
+  }), {
+    message: 'Both complete paragraphs cross-fade at the midpoint',
+  }).toEqual([0.5, 0.5]);
 
   const introHeights = await page.evaluate(async () => {
     const copy = document.querySelector<HTMLElement>('.HeroIntro__copy p');
@@ -208,6 +290,7 @@ test('iOS Safari first view', async ({ device, request, screen }, testInfo) => {
       (top) => window.scrollTo({ top, behavior: 'instant' }),
       scrollTop,
     );
+
     await expect.poll(() => page.evaluate(() => {
       const story = document.querySelector('[aria-label="Landing feature sections"]');
       const stage = story?.querySelector('.FeatureSections__stage');
@@ -246,6 +329,7 @@ test('iOS Safari first view', async ({ device, request, screen }, testInfo) => {
   await expect.poll(() => featurePage.evaluate(() => (
     window.visualViewport?.height ?? 0
   ))).toBeGreaterThan(expandedViewportHeight);
+
   await expect.poll(() => featurePage.evaluate(() => {
     const stage = document.querySelector('.FeatureSections__stage');
     const viewport = window.visualViewport;
@@ -262,10 +346,15 @@ test('iOS Safari first view', async ({ device, request, screen }, testInfo) => {
     message: 'The feature surface covers the viewport with the toolbar collapsed',
   }).toBe(true);
 
-  await testInfo.attach('Feature story with Safari toolbar', {
-    body: await screen.screenshot(),
-    contentType: 'image/png',
-  });
+  const featureStoryProgress = 0.1174141;
+
+  await scrollToFeatureProgress(featurePage, featureStoryProgress);
+  await waitForCodePreview(featurePage, 'activity/api-request.ts');
+  await expectFeatureProgress(featurePage, featureStoryProgress);
+
+  playwrightExpect(
+    await withScreenShotMasks(await screen.screenshot(), screen, featurePage),
+  ).toMatchSnapshot('feature-story-with-toolbar.png');
 
   const measurePreview = (): Promise<{ top: number; bottom: number } | null> => (
     featurePage.evaluate(() => {
@@ -285,8 +374,13 @@ test('iOS Safari first view', async ({ device, request, screen }, testInfo) => {
   await featurePage.getByRole('button', {
     name: 'Expand code example activity/api-request.ts',
   }).click();
-  await featurePage.getByRole('dialog', { name: 'code example: activity/api-request.ts' })
-    .waitFor({ state: 'visible' });
+
+  const expandedCode = featurePage.getByRole('dialog', {
+    name: 'code example: activity/api-request.ts',
+  });
+
+  await expandedCode.waitFor({ state: 'visible' });
+
   await expect.poll(() => featurePage.evaluate(() => {
     const editor = document.querySelector('[role="dialog"] .SlideWindow__viewport');
     const viewport = window.visualViewport;
@@ -300,10 +394,13 @@ test('iOS Safari first view', async ({ device, request, screen }, testInfo) => {
     message: 'Expanded code continues behind Safari’s toolbar',
   }).toBe(true);
 
-  await testInfo.attach('Expanded code peel', {
-    body: await screen.screenshot(),
-    contentType: 'image/png',
-  });
+  await featurePage.locator(
+    '[data-peel-drawer] [role="dialog"][data-transition-state="entered"]',
+  ).waitFor({ state: 'visible' });
+
+  playwrightExpect(
+    await withScreenShotMasks(await screen.screenshot(), screen, featurePage),
+  ).toMatchSnapshot('expanded-code-peel.png');
 
   await expect.poll(() => featurePage.evaluate(() => {
     const editor = document.querySelector(
@@ -357,80 +454,47 @@ test('iOS Safari first view', async ({ device, request, screen }, testInfo) => {
 
     return Math.abs(slideTop - viewportTop);
   })).toBeLessThanOrEqual(1);
+
   await expect.poll(measurePreview, {
     message: 'The shorter last caption keeps the code preview in the same position',
   }).toEqual(earlierPreview);
 
-  await testInfo.attach('Array minimum scalar with Safari toolbar', {
-    body: await screen.screenshot(),
-    contentType: 'image/png',
-  });
+  playwrightExpect(
+    await withScreenShotMasks(await screen.screenshot(), screen, featurePage),
+  ).toMatchSnapshot('array-minimum-scalar.png');
 
-  const laterPeels = [
-    {
-      progress: 0.32,
-      name: 'Expand CLI terminal',
-      frame: '.TerminalImitator__window',
-      capture: 'CLI terminal with Safari toolbar',
-    },
-    {
-      progress: 0.52,
-      name: 'Expand foldering example oas3-onepassword-connect.json',
-      frame: '.SlideWindow__window',
-      capture: 'Foldering preview with Safari toolbar',
-    },
-  ];
+  const folderingPreviewProgress = 0.52;
 
-  for (const { progress, name, frame, capture } of laterPeels) {
-    await scrollToFeatureProgress(featurePage, progress);
-    await featurePage.getByRole('button', { name }).waitFor({ state: 'visible' });
-    await expect.poll(() => featurePage.evaluate((selector) => {
-      const preview = document.querySelector(selector);
-      const viewport = window.visualViewport;
-
-      if (!preview || !viewport) {
-        return false;
-      }
-
-      const { bottom, left, right } = preview.getBoundingClientRect();
-      const visibleBottom = viewport.offsetTop + viewport.height;
-      const centerX = (left + right) / 2;
-      const bottomContent = document.elementFromPoint(centerX, visibleBottom - 1);
-
-      return bottom > visibleBottom && preview.contains(bottomContent);
-    }, frame), {
-      message: 'The preview reaches behind Safari’s toolbar',
-    }).toBe(true);
-
-    await testInfo.attach(capture, {
-      body: await screen.screenshot(),
-      contentType: 'image/png',
-    });
-  }
-
-  await scrollToFeatureProgress(featurePage, 0.94);
+  await scrollToFeatureProgress(featurePage, folderingPreviewProgress);
   await featurePage.getByRole('button', {
-    name: /Edge case for GitHub/i,
+    name: 'Expand foldering example oas3-onepassword-connect.json',
   }).waitFor({ state: 'visible' });
-
-  await featurePage.getByRole('heading', { name: 'Try the playground right here' })
-    .waitFor({ state: 'visible' });
+  await expectPreviewBehindToolbar(featurePage, '.SlideWindow__window');
   await expect.poll(() => featurePage.evaluate(() => {
-    const traits = document.querySelector(
-      '[data-unified-ui="true"][data-blob-covering]',
+    const heading = document.querySelector(
+      '.FeatureSections__stage .FeatureTraits__heading',
     );
+    const traits = heading?.parentElement;
 
-    return traits ? Number(getComputedStyle(traits).opacity) : 0;
-  }), { message: 'The Playground heading finishes entering before capture' }).toBe(1);
+    if (!traits || !heading?.textContent?.includes('Files organised')) {
+      return false;
+    }
+
+    const { opacity, transform } = getComputedStyle(traits);
+
+    return opacity === '1' && transform === 'none';
+  }), { message: 'The Foldering heading has finished entering' }).toBe(true);
+  await expectFeatureProgress(featurePage, folderingPreviewProgress);
+
+  playwrightExpect(
+    await withScreenShotMasks(await screen.screenshot(), screen, featurePage),
+  ).toMatchSnapshot('foldering-preview-with-toolbar.png');
+
+  await scrollToPlaygroundPreview(featurePage);
 
   const compactHeight = await featurePage.evaluate(() => (
     window.visualViewport?.height ?? 0
   ));
-
-  await testInfo.attach('Playground with compact Safari toolbar', {
-    body: await screen.screenshot(),
-    contentType: 'image/png',
-  });
 
   await screen.swipe('down', { distance: 150, startX: 12, startY: 280 });
 
@@ -438,6 +502,7 @@ test('iOS Safari first view', async ({ device, request, screen }, testInfo) => {
 
   await expect.poll(() => reversePage.evaluate(() => window.visualViewport?.height ?? 0))
     .toBeLessThan(compactHeight);
+
   await expect.poll(() => reversePage.evaluate(() => {
     const stage = document.querySelector('.FeatureSections__stage');
 
@@ -450,8 +515,85 @@ test('iOS Safari first view', async ({ device, request, screen }, testInfo) => {
     message: 'The feature stage content stays pinned as the toolbar returns',
   }).toBeLessThanOrEqual(1);
 
-  await testInfo.attach('Playground with expanded Safari toolbar', {
-    body: await screen.screenshot(),
-    contentType: 'image/png',
+  await expect.poll(() => readViewportHeight(reversePage))
+    .toBeCloseTo(expandedViewportHeight, 0);
+
+  await scrollToPlaygroundPreview(reversePage);
+
+  await expectFeatureProgress(reversePage, playgroundPreviewProgress);
+
+  await expect.poll(() => readViewportHeight(reversePage))
+    .toBeCloseTo(expandedViewportHeight, 0);
+
+  const screenshot = await screen.screenshot();
+  const { width: imageWidth } = await sharp(screenshot).metadata();
+  const cueMask = createPlaygroundClickCueMask({ left: 1106, top: 1984, bottom: 2089 });
+
+  const masks: readonly RectMask[] = [
+    cueMask,
+    {
+      left: 816,
+      top: 57,
+      input: { create: { width: 330, height: 87, channels: 4, background: '#000000' } },
+    },
+    {
+      left: 0,
+      top: 1157,
+      input: {
+        create: { width: imageWidth, height: 64, channels: 4, background: '#000000' },
+      },
+    },
+    {
+      left: 0,
+      top: 1463,
+      input: {
+        create: { width: imageWidth, height: 35, channels: 4, background: '#000000' },
+      },
+    },
+  ];
+
+  playwrightExpect(
+    await withScreenShotMasks(screenshot, screen, reversePage, masks),
+  ).toMatchSnapshot('playground-with-expanded-toolbar.png');
+});
+
+test('iPhone Safari shows the Playground with the compact toolbar', async ({
+  device, request, screen,
+}) => {
+  const page = await openReturningSafariLanding(device, request);
+  const expandedHeight = await collapseFeatureToolbar(page, screen);
+
+  await scrollToPlaygroundPreview(page);
+  await expect.poll(() => readViewportHeight(page)).toBeGreaterThan(expandedHeight);
+
+  const screenshot = await screen.screenshot();
+
+  playwrightExpect(
+    await withScreenShotMasks(screenshot, screen, page, [playgroundClickCueMask]),
+  ).toMatchSnapshot('playground-with-compact-toolbar.png');
+});
+
+test('iPhone Safari shows the CLI terminal with the compact toolbar', async ({
+  device, request, screen,
+}) => {
+  const page = await openReturningSafariLanding(device, request);
+  const expandedHeight = await collapseFeatureToolbar(page, screen);
+
+  await scrollToFeatureProgress(page, 0.32);
+  await page.locator('[data-blob-covering][style*="opacity: 1;"]')
+    .getByText('02 / CLI', { exact: true })
+    .waitFor({ state: 'visible' });
+  await page.getByRole('region', { name: 'Simulated CLI output' })
+    .waitFor({ state: 'visible' });
+  await expect.poll(() => readViewportHeight(page)).toBeGreaterThan(expandedHeight);
+  await expectPreviewBehindToolbar(page, '.TerminalImitator__window');
+  await page.evaluate(async () => {
+    await document.fonts.ready;
   });
+  await scrollToFeatureProgress(page, 0.32);
+  await expectFeatureProgress(page, 0.32);
+
+  playwrightExpect(
+    await withScreenShotMasks(await screen.screenshot(), screen, page),
+  ).toMatchSnapshot('cli-terminal-with-toolbar.png');
 });

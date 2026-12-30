@@ -1,11 +1,12 @@
 import { expect, test } from '@mobilewright/test';
+import { expect as playwrightExpect } from 'playwright/test';
 
-import { attachSafariScreenshot } from './attach-safari-screenshot';
 import {
   openReturningSafariLanding,
   scrollToFeatureProgress,
 } from './landing-safari';
 import { tapSafariControl as tapControl } from './safari-native-surface';
+import { waitForMonacoEditor, withScreenShotMasks } from './with-screenshot-masks';
 
 const onePassword = '1Password small API set (67 declarations)';
 
@@ -13,7 +14,7 @@ test('iPhone Safari switches between the three Playground panels', async ({
   device,
   request,
   screen,
-}, testInfo) => {
+}) => {
   const page = await openReturningSafariLanding(device, request, 'light');
 
   await scrollToFeatureProgress(page, 16 / 17);
@@ -110,10 +111,15 @@ test('iPhone Safari switches between the three Playground panels', async ({
       && editorBottom > viewport.offsetTop + viewport.height;
   })).toBe(true);
 
-  await testInfo.attach('iPhone Safari full-height source editor', {
-    body: await screen.screenshot(),
-    contentType: 'image/png',
-  });
+  await waitForMonacoEditor(page);
+
+  playwrightExpect(
+    await withScreenShotMasks(
+      await screen.screenshot(), screen, page, { monacoScrollbars: true },
+    ),
+  ).toMatchSnapshot(
+    'full-height-source-editor.png',
+  );
 
   await page.evaluate(() => {
     const observer = new MutationObserver(() => {
@@ -139,7 +145,13 @@ test('iPhone Safari switches between the three Playground panels', async ({
   const dismiss = screen.getByRole('button', { name: /^Dismiss notification$/ });
 
   await dismiss.waitFor({ state: 'visible' });
-  await attachSafariScreenshot(testInfo, screen, 'Schema copy notification');
+  playwrightExpect(
+    await withScreenShotMasks(
+      await screen.screenshot(), screen, page, { monacoScrollbars: true },
+    ),
+  ).toMatchSnapshot(
+    'schema-copy-notification.png',
+  );
   await dismiss.tap();
   await tapControl(page, screen, typeScript);
   await expect.poll(() => typeScript.getAttribute('aria-pressed')).toBe('true');
@@ -155,10 +167,15 @@ test('iPhone Safari switches between the three Playground panels', async ({
   await details.getByText(/\binterface\s+ErrorResponse\b/).first()
     .waitFor({ state: 'visible' });
 
-  await testInfo.attach('iPhone Safari Playground panel switcher', {
-    body: await screen.screenshot(),
-    contentType: 'image/png',
-  });
+  await waitForMonacoEditor(page);
+
+  playwrightExpect(
+    await withScreenShotMasks(
+      await screen.screenshot(), screen, page, { monacoScrollbars: true },
+    ),
+  ).toMatchSnapshot(
+    'panel-switcher.png',
+  );
 
   await tapControl(page, screen, playground.getByRole('button', { name: 'Show all' }));
   await expect.poll(() => page.evaluate(() => {
@@ -205,14 +222,30 @@ test('iPhone Safari switches between the three Playground panels', async ({
   await expect.poll(() => schema.getAttribute('aria-pressed')).toBe('true');
   await source.waitFor({ state: 'visible' });
   await details.waitFor({ state: 'hidden' });
-  await attachSafariScreenshot(testInfo, screen, 'Schema after revealing ErrorResponse');
+
+  const sourceEditor = playground.locator('.Playground__source .monaco-editor');
+  const activeLine = sourceEditor.locator('.line-numbers.active-line-number');
+
+  await expect.poll(() => activeLine.textContent()).toBe('1420');
+  await sourceEditor.locator('.sticky-widget-line-numbers')
+    .getByText('1396', { exact: true }).waitFor({ state: 'visible' });
+
+  await waitForMonacoEditor(page);
+
+  playwrightExpect(
+    await withScreenShotMasks(
+      await screen.screenshot(), screen, page, { monacoScrollbars: true },
+    ),
+  ).toMatchSnapshot(
+    'schema-after-revealing-error-response.png',
+  );
 });
 
 test('iPhone Safari keeps the Playground loading controls above its toolbar', async ({
   device,
   request,
   screen,
-}, testInfo) => {
+}) => {
   const page = await openReturningSafariLanding(device, request);
 
   await page.evaluate(() => {
@@ -260,10 +293,9 @@ test('iPhone Safari keeps the Playground loading controls above its toolbar', as
         && padding >= 64
         && cancel.getBoundingClientRect().bottom < viewportBottom;
     })).toBe(true);
-    await testInfo.attach('iPhone Safari Playground loading screen', {
-      body: await screen.screenshot(),
-      contentType: 'image/png',
-    });
+    playwrightExpect(
+      await withScreenShotMasks(await screen.screenshot(), screen, page),
+    ).toMatchSnapshot('playground-loading-screen.png');
   }
   finally {
     await page.evaluate(() => {
@@ -279,7 +311,7 @@ test('iPhone Safari fills Generated file details with one warning-free file', as
   device,
   request,
   screen,
-}, info) => {
+}) => {
   const page = await openReturningSafariLanding(device, request, 'light');
 
   await scrollToFeatureProgress(page, 16 / 17);
@@ -342,7 +374,15 @@ test('iPhone Safari fills Generated file details with one warning-free file', as
       && monaco.getBoundingClientRect().bottom === bounds.bottom;
   })).toBe(true);
 
-  await attachSafariScreenshot(info, screen, 'Full-height selected file');
+  await waitForMonacoEditor(page);
+
+  playwrightExpect(
+    await withScreenShotMasks(
+      await screen.screenshot(), screen, page, { monacoScrollbars: true },
+    ),
+  ).toMatchSnapshot(
+    'full-height-selected-file.png',
+  );
 
   // The access annotations add enough lines to require a second swipe.
   const swipe = { distance: 365, duration: 590, startX: 175, startY: 645 };

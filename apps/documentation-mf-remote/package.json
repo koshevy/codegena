@@ -36,6 +36,7 @@
     "webpack-merge": "^6.0.1"
   },
   "peerDependencies": {
+    "@codegena/ui-analytics": "4.0.0-alpha.6.0",
     "@codegena/ui-theme": "4.0.0-alpha.6.0",
     "@codegena/ui-unified": "4.0.0-alpha.6.0",
     "@codegena/util-dev-mode": "4.0.0-alpha.6.0",

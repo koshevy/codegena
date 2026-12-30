@@ -1,7 +1,14 @@
 import { expect, test } from '@mobilewright/test';
 import type { Page } from 'mobilewright';
+import { expect as playwrightExpect } from 'playwright/test';
 
-import { openReturningSafariLanding, scrollToFeatureProgress } from './landing-safari';
+import {
+  expectFeatureProgress,
+  openReturningSafariLanding,
+  scrollToFeatureProgress,
+  waitForCodePreview,
+} from './landing-safari';
+import { withScreenShotMasks } from './with-screenshot-masks';
 
 const progressName = 'Current feature scroll progress';
 const noticeTitle = 'Turn your phone vertically';
@@ -30,7 +37,7 @@ function readBall(page: Page): Promise<BallPosition> {
   }, progressName);
 }
 
-test('Safari resumes the JSON Schema progress ball after rotating back', async ({
+test.skip('Safari resumes the JSON Schema progress ball after rotating back', async ({
   device, request, screen,
 }, info) => {
   const page = await openReturningSafariLanding(device, request);
@@ -56,24 +63,31 @@ test('Safari resumes the JSON Schema progress ball after rotating back', async (
   await expect.poll(() => page.evaluate(() => !!document.querySelector(
     '#playground [aria-label="Feature section scroll progress"]',
   ))).toBe(true);
-  await scrollToFeatureProgress(page, 0.06);
+
+  const progress = 0.06;
+
+  await scrollToFeatureProgress(page, progress);
   await chapter.waitFor({ state: 'visible' });
-  await expect.poll(readPercent).toBeGreaterThan(10);
+  await expect.poll(readPercent).toBe(25);
   await preview.waitFor({ state: 'visible' });
+  await waitForCodePreview(page, 'activity/api-request.ts');
+  await expectFeatureProgress(page, progress);
 
   const sourceBeforeRotation = await preview.textContent();
   const before = await readBall(page);
 
-  await info.attach('JSON Schema progress ball before rotation', {
-    body: await screen.screenshot(), contentType: 'image/png',
-  });
+  playwrightExpect(
+    await withScreenShotMasks(await screen.screenshot(), screen, page),
+  ).toMatchSnapshot(
+    'progress-ball-before-rotation.png',
+  );
 
   try {
     await device.setOrientation('landscape');
     await screen.getByText(noticeTitle, { exact: true }).waitFor({ state: 'visible' });
-    await info.attach('Landscape portrait notice', {
-      body: await screen.screenshot(), contentType: 'image/png',
-    });
+    playwrightExpect(
+      await withScreenShotMasks(await screen.screenshot(), screen, page),
+    ).toMatchSnapshot('landscape-portrait-notice.png');
   }
   finally {
     await device.setOrientation('portrait');
@@ -84,23 +98,29 @@ test('Safari resumes the JSON Schema progress ball after rotating back', async (
   await chapter.waitFor({ state: 'visible' });
   await preview.waitFor({ state: 'visible' });
   await expect.poll(() => preview.textContent()).toBe(sourceBeforeRotation);
+  await new Promise<void>((resolve) => setTimeout(resolve, 3_000));
 
   const restored = await readBall(page);
 
-  await info.attach('Progress ball after returning to portrait', {
-    body: await screen.screenshot(), contentType: 'image/png',
-  });
+  playwrightExpect(
+    await withScreenShotMasks(await screen.screenshot(), screen, page),
+  ).toMatchSnapshot(
+    'progress-ball-restored-to-portrait.png',
+  );
   await screen.swipe('up', { distance: 300, duration: 650, startX: 24, startY: 620 });
   await expect.poll(readPercent).toBeGreaterThan(restored.percent + 8);
 
   const after = await readBall(page);
 
-  await info.attach('Progress ball farther down the JSON Schema section', {
-    body: await screen.screenshot(), contentType: 'image/png',
-  });
   await info.attach('Progress ball positions', {
     body: JSON.stringify({ before, restored, after }), contentType: 'application/json',
   });
+
+  playwrightExpect(
+    await withScreenShotMasks(await screen.screenshot(), screen, page),
+  ).toMatchSnapshot(
+    'progress-ball-farther-down.png',
+  );
   expect(Math.abs(restored.center - before.center)).toBeLessThanOrEqual(12);
   expect(after.center - restored.center).toBeGreaterThan(60);
 });

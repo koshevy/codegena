@@ -2,6 +2,7 @@
 title: Create own plugin
 ---
 
+import { SectionReached } from '@codegena/ui-analytics';
 import { DocsTabs } from '@codegena/ui-unified/docs';
 
 import CodeExampleWriteTheVisitorTypescript from './code-examples/create-own-plugin-write-the-visitor-typescript.md';
@@ -18,6 +19,8 @@ it adds a copyright TSDoc comment to every generated file.
 
 ## How a plugin works
 
+<SectionReached sectionName="how-a-plugin-works" />
+
 The [`jsonSchemaToTypescript`](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-typescript/src/json-schema-to-typescript.ts#L21) function takes
 plugins as its second argument. It runs the TypeScript visitor first and then each plugin. Before a plugin renders, it passes the
 TypeScript files to the plugin's [`setPrimaryGroups`](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-core/ultimate-parser/ultimate-parser-visitor.ts#L140). The files the plugin returns from
@@ -27,6 +30,8 @@ A plugin implements [`UltimateParserVisitor`](https://github.com/koshevy/codegen
 `setPrimaryGroups` and adds no files, so the methods that render schema nodes return empty results.
 
 ## Write the visitor
+
+<SectionReached sectionName="write-the-visitor" />
 
 The copyright text comes from the `copyrightText` constructor option. Without it, the visitor uses
 `defaultCopyrightText`:
@@ -39,6 +44,8 @@ copy. The `@packageDocumentation` tag makes the comment describe the file, not t
 In `singleFile` mode, every visitor has to return a file of its own, so this visitor throws there.
 
 ## Use it
+
+<SectionReached sectionName="use-it" />
 
 Pass the visitor to `jsonSchemaToTypescript`, or pass the file to the CLI's `--plugins` option:
 
@@ -71,6 +78,8 @@ For a larger plugin that adds files of its own, see the source of the
 [AJV validators plugin](https://github.com/koshevy/codegena/tree/codegena-4.x/packages/oas3-typescript-plugin-ajv/src).
 
 ## Related
+
+<SectionReached sectionName="related" />
 
 - [Learn the API](/guide/typescript-library/learn-the-api)
 - [Practical cases](/guide/typescript-library/practical-cases)

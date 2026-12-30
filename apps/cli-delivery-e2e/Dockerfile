@@ -41,6 +41,7 @@ COPY dist/graph-search-ui/ /opt/packages/graph-search-ui/
 COPY dist/graph-ui/ /opt/packages/graph-ui/
 COPY dist/notification-ui-core/ /opt/packages/notification-ui-core/
 COPY dist/pwa/ /opt/packages/pwa/
+COPY dist/ui-analytics/ /opt/packages/ui-analytics/
 COPY dist/ui-theme/ /opt/packages/ui-theme/
 COPY dist/ui-unified/ /opt/packages/ui-unified/
 WORKDIR /opt/e2e

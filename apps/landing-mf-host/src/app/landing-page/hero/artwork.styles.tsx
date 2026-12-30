@@ -8,6 +8,9 @@ export const artworkClasses = {
 // language=postcss
 export const ArtworkStyles = styled(MotionDiv)(({ theme }) => `
   & {
+    --hero-logo-width: min(40vw, 400px);
+    --hero-logo-header-height: 76px;
+
     align-items: center;
     display: flex;
     height: min(25vw, 360px);
@@ -23,20 +26,35 @@ export const ArtworkStyles = styled(MotionDiv)(({ theme }) => `
     filter: drop-shadow(0 0 55px ${alpha(theme.palette.secondary.main, 0.32)});
     height: 100%;
     max-height: 100%;
-    max-width: min(40vw, 400px);
+    max-width: var(--hero-logo-width);
     position: relative;
-    width: min(40vw, 400px);
+    width: var(--hero-logo-width);
+  }
+
+  @supports (bottom: anchor(--hero-copy top))
+    and (height: anchor-size(--hero-logo-slot height)) {
+    &[data-initial-logo] {
+      anchor-name: --hero-logo-slot;
+      position: static;
+      width: var(--hero-logo-width);
+    }
+
+    &[data-initial-logo] .${artworkClasses.logo} {
+      height: anchor-size(--hero-logo-slot height);
+      inset: var(--hero-logo-header-height) 0 anchor(--hero-copy top);
+      margin: auto;
+      max-height: none;
+      position: absolute;
+    }
   }
 
   @media (max-width: 900px) {
     & {
+      --hero-logo-width: min(58vw, 400px);
+      --hero-logo-header-height: 68px;
+
       height: min(38vw, 330px);
       min-height: 210px;
-    }
-
-    .${artworkClasses.logo} {
-      max-width: min(58vw, 400px);
-      width: min(58vw, 400px);
     }
   }
 
@@ -55,13 +73,10 @@ export const ArtworkStyles = styled(MotionDiv)(({ theme }) => `
 
   @media (max-width: 520px) {
     & {
+      --hero-logo-width: 68vw;
+
       height: 50vw;
       min-height: 140px;
-    }
-
-    .${artworkClasses.logo} {
-      max-width: 68vw;
-      width: 68vw;
     }
   }
 

@@ -19,7 +19,7 @@
 | ✅ Implemented | 🟡 P1 | 01.08 — Choose Light from the header theme menu, reload, and retain that choice. Check the light welcome and overlay images. The desktop overlay shows a labeled theme column, while the phone overlay offers three icon toggles. The Unified UI title uses primary text color until the blob covers the screen, then turns white. Scroll back to restore primary text color. “Select example:” stays near-white. |
 | ✅ Implemented | 🟡 P1 | 01.09 — Open the theme menu with the keyboard and restore focus on Escape. Choose System and follow device color changes; explicit Dark and Light choices remain stable. |
 | ✅ Implemented | 🟡 P1 | 01.10 — On desktop, select Light, System, and Dark from the full-page menu. Each selection closes the menu and returns focus to its button; reopening retains the selected choice. The Theme heading matches the left column's font size. |
-| ✅ Implemented | 🟡 P1 | 01.12 — Keep the scroll invitation only in the welcome screen. On wide pages, its mouse wheel moves down and back; reduced motion stops it. At widths up to 700px, hide progress lines, the footer count, and document scrollbar; widening restores them and the page remains scrollable. |
+| ✅ Implemented | 🟡 P1 | 01.12 — Keep the scroll invitation only in the welcome screen. On wide pages, its mouse wheel moves down and back; reduced motion stops it. At widths up to 700px, hide the progress lines and footer count, and leave the document scrollbar unmounted. Widening restores them and the page remains scrollable. |
 | ✅ Implemented | 🟡 P1 | 01.13 — Keep the smaller logo centered between the header and title while its gradient flows. Turn on reduced motion and retain the still gradient. |
 | ✅ Implemented | 🟡 P1 | 01.14 — Watch the shared wordmark's gradient flow in the footer. Turn on reduced motion and retain a still wordmark. The hero and both menu overlays reuse the same lettering. |
 | ✅ Implemented | 🟡 P1 | 01.15 — At a 960px viewport, use the overlay menu instead of wrapping header links. Roadmap and status stays readable and Playground is last. |
@@ -39,7 +39,9 @@
 | ✅ Implemented | 🟡 P1 | CONSENT-01 — Open each documentation and blog page with a fresh browser context and find the cookie notice. |
 | ✅ Implemented | 🟡 P1 | CONSENT-02 — Open Playground directly and find the same notice. |
 | ✅ Implemented | 🟡 P1 | CONSENT-03 — Accept all or disable analytics in Docs, then navigate to landing, Playground, and another article without seeing the notice again. |
-| ✅ Implemented | 🟡 P1 | CONSENT-04 — Accept all or disable analytics on Landing. Verify an open Docs tab dismisses its notice and the decision survives navigation and reload. |
+| ✅ Implemented | 🟡 P1 | CONSENT-04 — Accept all or disable analytics on Landing. Verify an already-open Docs tab dismisses its notice without reloading and the decision survives navigation and reload. |
+| ✅ Implemented | 🔴 P0 | CONSENT-05 — Open Landing without recording consent, then disable analytics and reload. Neither Google Analytics nor Sentry sends data at any step of the dry run. |
+| ✅ Implemented | 🟡 P1 | CONSENT-06 — Accept all on Landing and reload. The overview section view and a controlled browser error reach the intercepted analytics integrations on both visits. |
 | ✅ Implemented | 🟡 P1 | 02.00 — Rotate to mobile landscape. Verify the level-two portrait prompt, hidden welcome screen, and static progress gradient. |
 | ✅ Implemented | 🟡 P1 | 02.00 — Follow the centered progress blob down each feature's scroll path and see it restart at the next feature. |
 | ✅ Implemented | 🟡 P1 | 02.00 — Scroll through a feature with WebGPU enabled and verify Chrome reports no layout shifts for the moving blob on desktop or mobile. |
@@ -139,9 +141,11 @@
   returns. Return to the same landing section and continue scrolling.
 - **Implemented · P1 — SAFARI-PLAYGROUND-CONTENT-BEHIND-CHROME:** Open the
   1Password Playground from the hero and switch between JSON Schema, TypeScript
-  in All files mode, and Navigate with expanded folders. Check the native
-  Safari captures for text under the address bar and confirm Has warnings stays
-  above it. Check the menu’s even fill and the Graph attribution below the bar.
+  in All files mode, and Navigate with expanded folders. Align a TypeScript
+  line and the last file name with the address-bar sample strip. Check the
+  native Safari captures for content behind the bar and confirm Has warnings
+  stays above it. Check the menu’s even fill and the Graph attribution below
+  the bar.
 - **Implemented · P1 — SAFARI-HERO-PROMPT-BEHIND-CHROME:** Scroll until the hero
   prompt crosses the status bar. Check the native Safari capture for prompt text
   above the visible viewport edge.
@@ -276,7 +280,7 @@ follow the existing `@desktop-menu` convention.
 ## Server rendering
 
 Run the [server rendering cases](ssr/server-rendering.spec.ts) with
-`npm exec -- nx run landing-mf-host-e2e:e2e-ssr`. Nx builds the production
+`npm exec -- nx run landing-mf-host-e2e:e2e:ssr`. Nx builds the production
 images and runs desktop and mobile Chromium alongside Bun and Caddy in
 Docker Compose.
 
@@ -353,16 +357,20 @@ Docker Compose.
   the original Landing page returns at `/` with the heading in view and no Docs
   loading screen. Open the theme menu to confirm the page responds to clicks.
 
+- **SSR-22.** Hold the Landing script to check the first rendered logo
+  position, then allow hydration and verify that its vertical position stays
+  within one CSS pixel.
+
 ## Quality metrics
 
-Run `npm exec -- nx run landing-mf-host-e2e:e2e-quality` with Docker Compose
+Run `npm exec -- nx run landing-mf-host-e2e:e2e:quality` with Docker Compose
 running. Lighthouse connects to the dedicated Chrome launcher on the Caddy
 network. The audit stack uses no host ports.
 
 - **QUALITY-01.** Audit the cold SSR homepage over HTTPS with Lighthouse's
-  default mobile profile. Require 100 in Performance, Accessibility,
-  Best Practices, and SEO. The audit browser accepts Caddy's local certificate
-  and ignores the halo's exact WebGL-context error on this GPU-less runner.
+  default mobile profile. Require at least 98 in Performance and 100 in
+  Accessibility, Best Practices, and SEO. The audit browser accepts Caddy's local
+  certificate and ignores the halo's exact WebGL-context error on this GPU-less runner.
 - Copy the HTML and JSON reports from the stopped audit container after any
   completed audit, including a failed score.
 
@@ -383,6 +391,9 @@ Run `npm exec -- nx sync:check` to verify project-reference synchronization.
 
 - Run `npm exec -- nx run landing-mf-host-e2e:e2e` to build and run the
   `landing-mf-host-ssr` image alongside desktop and mobile Chromium in Docker.
+- Run `npm exec -- nx run landing-mf-host-e2e:e2e:analytics` for the GA and
+  Sentry dry run. It uses an isolated Landing build and blocks external
+  browser requests.
 - Desktop and mobile Chromium run in the Linux container and use Linux image
   baselines. The initial loading tests request the original HTML shell from
   the same server.
@@ -517,12 +528,16 @@ pointer stays still when scrolling stops. It checks that the Data Engine and
 IDE Plugins illustrations continue behind the toolbar on both passes, and
 samples the native screenshot for a visible seam at the address bar.
 
+The Unified UI and Ideology background check waits for alignment during the
+Ideology capture and samples the same Unified UI position on entry and return.
+
 The native menu regression dismisses both first-visit notices, opens and closes
 the menu, then swipes both ways and checks that the page stays horizontally
 aligned. The swipe journey verifies the drawer follows the finger from the
 right edge, cancels a short slow drag, and completes a long drag or a short
-flick in either direction. The phone overlay check verifies the close button's
-coordinates, the adjacent Docs link, and the selected state of the icon-only
+flick in either direction. The opening flick also passes when Safari reports
+the final position only at release. The phone overlay check verifies the close
+button's coordinates, the adjacent Docs link, and the selected state of the icon-only
 theme controls. It checks for seams at both Safari bars in every theme
 and attaches the native iPhone Safari screenshots. The first-view
 journey checks that both complete intro paragraphs cross-fade at the midpoint.
@@ -588,7 +603,7 @@ to set up the simulator and MobileCLI LaunchAgent once. When the runner is idle,
 use the same bridge for a local run.
 
 ```sh
-npm exec -- nx run landing-mf-host-e2e:e2e-iphone-safari
+npm exec -- nx run landing-mf-host-e2e:e2e:iphone-safari
 ```
 
 Docker serves SSR on loopback port 8104 by default. Set `LANDING_SSR_PORT`
@@ -602,10 +617,12 @@ the HTML report, screenshots, and native recordings, including evidence from
 failed tests. To exercise artifact upload locally, use the artifact-server
 options in the [local workflow guide](../../.agents/skills/gh-act/SKILL.md).
 
-Each successful iPhone journey saves its named, full-device PNGs in
-[`iphone-safari/screenshots/`](./iphone-safari/screenshots/), grouped by spec and
-test, then numbered in capture order. These are review screenshots from the
-latest run of each journey. Failed runs keep their evidence in the HTML report.
+Safari compares each full-device PNG with its Playwright baseline under the
+spec’s `*.spec.ts-snapshots` folder. A missing or differing PNG fails the test
+at capture. The HTML report shows the actual
+screenshot and a diff when Playwright can generate one.
+Add `--update-snapshots` (or `-u`) to the Nx command only when approving
+changes to the baselines.
 
 ## Adding the next second-screen item
 

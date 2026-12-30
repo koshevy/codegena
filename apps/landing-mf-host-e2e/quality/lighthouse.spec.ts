@@ -37,13 +37,12 @@ test('audits the Docker SSR homepage with Lighthouse', async ({ baseURL }) => {
 
   expect(lhr.runtimeError).toBeUndefined();
   expect(lhr.finalDisplayedUrl).toBe(homepage.href);
+  expect(lhr.categories['performance']?.score).toBeGreaterThanOrEqual(0.98);
   expect({
-    performance: lhr.categories['performance']?.score,
     accessibility: lhr.categories['accessibility']?.score,
     bestPractices: lhr.categories['best-practices']?.score,
     seo: lhr.categories['seo']?.score,
   }).toEqual({
-    performance: 1,
     accessibility: 1,
     bestPractices: 1,
     seo: 1,

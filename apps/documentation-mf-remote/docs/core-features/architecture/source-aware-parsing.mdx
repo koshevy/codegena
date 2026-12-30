@@ -3,6 +3,7 @@ title: Source-aware parsing
 slug: /core-features/architecture/source-aware-parsing
 ---
 
+import { SectionReached } from '@codegena/ui-analytics';
 import CodeExampleWhatAValueLooksLikeJson from './code-examples/source-aware-parsing-what-a-value-looks-like-json.md';
 import CodeExampleWhatItEnablesText from './code-examples/source-aware-parsing-what-it-enables-text.md';
 
@@ -11,6 +12,8 @@ the syntax tree. Every value it reads remembers where it came from, so anything 
 back to a line and column.
 
 ## JSONC input
+
+<SectionReached sectionName="jsonc-input" />
 
 Specifications are read as JSONC: JSON with comments and trailing commas is accepted. The source is parsed
 into a syntax tree once, and every value is reconstructed with:
@@ -45,6 +48,8 @@ in the source code.
 
 ## What it enables
 
+<SectionReached sectionName="what-it-enables" />
+
 - **Warnings with code frames.** A dropped constraint or a fallback is reported at its exact position:
 
   <CodeExampleWhatItEnablesText />
@@ -57,6 +62,8 @@ in the source code.
   `default`, `enum` and `examples` are never mistaken for anchors.
 
 ## Related
+
+<SectionReached sectionName="related" />
 
 - [Diagnostics and logging](/core-features/architecture/diagnostics-and-logging)
 - [Transitive nodes](/core-features/architecture/transitive-nodes)

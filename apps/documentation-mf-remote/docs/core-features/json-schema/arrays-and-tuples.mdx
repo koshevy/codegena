@@ -3,6 +3,7 @@ title: Arrays and tuples
 slug: /core-features/json-schema/arrays-and-tuples
 ---
 
+import { SectionReached } from '@codegena/ui-analytics';
 import CodeExampleOverviewJson from './code-examples/arrays-and-tuples-overview-json.md';
 import CodeExampleOverviewTypescript from './code-examples/arrays-and-tuples-overview-typescript.md';
 import CodeExampleLengthLimitsJson from './code-examples/arrays-and-tuples-length-limits-json.md';
@@ -22,6 +23,8 @@ The older tuple form (`items` as an array with [additionalItems](https://json-sc
 
 ## Length limits
 
+<SectionReached sectionName="length-limits" />
+
 The [minItems](https://json-schema.org/understanding-json-schema/reference/array#length) and [maxItems](https://json-schema.org/understanding-json-schema/reference/array#length) limits are expanded into tuples when the numbers are small:
 
 <SchemaOutputTabs>
@@ -34,6 +37,8 @@ Both thresholds are configurable, and `0` turns the expansion off; see
 [Fidelity options](/core-features/output/fidelity-options).
 
 ## Related
+
+<SectionReached sectionName="related" />
 
 - [Literals](/core-features/json-schema/literals): array values in [const](https://json-schema.org/understanding-json-schema/reference/const#constant-values) and [enum](https://json-schema.org/understanding-json-schema/reference/enum#enumerated-values) become tuple literals.
 - [Intersections](/core-features/json-schema/intersections): [allOf](https://json-schema.org/understanding-json-schema/reference/combining#allOf) applies length limits and item types together.

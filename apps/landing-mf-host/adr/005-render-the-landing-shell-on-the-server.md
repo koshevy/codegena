@@ -52,7 +52,7 @@ JavaScript.
 ## Verification
 
 Run `npm exec -- nx serve landing-mf-host-ssr` to serve the app at
-`127.0.0.1:8104`. Run `npm exec -- nx run landing-mf-host-e2e:e2e-ssr` to
+`127.0.0.1:8104`. Run `npm exec -- nx run landing-mf-host-e2e:e2e:ssr` to
 verify the full page with JavaScript disabled, keep the feature bundle pending
 during hydration, verify Caddy cache hits and reloads with warm browser assets,
 and open static Docs and the federated Playground. The desktop and mobile Chromium checks use Linux

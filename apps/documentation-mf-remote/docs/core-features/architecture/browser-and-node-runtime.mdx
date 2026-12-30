@@ -3,6 +3,7 @@ title: Browser and Node runtime
 slug: /core-features/architecture/browser-and-node-runtime
 ---
 
+import { SectionReached } from '@codegena/ui-analytics';
 import { DocsTabs } from '@codegena/ui-unified/docs';
 
 import CodeExampleWorkerExampleTypescript from './code-examples/browser-and-node-runtime-worker-example-typescript.md';
@@ -12,6 +13,8 @@ The generator is not tied to a server. The same conversion API runs in Node.js a
 how the Playground converts specifications locally, without uploading them anywhere.
 
 ## One API, two inputs
+
+<SectionReached sectionName="one-api-two-inputs" />
 
 Both `jsonSchemaToTypescript` and `convertSourceToGraph` accept either loaded text with a source ID or a file path.
 
@@ -23,6 +26,8 @@ Shared code avoids Node-only modules: paths use `pathe`, formatting uses Prettie
 logging has no terminal dependencies.
 
 ## Conversion in a worker
+
+<SectionReached sectionName="conversion-in-a-worker" />
 
 Converting a large specification takes time. The `@codegena/graph-core/conversion` module can run it in a
 Web Worker so the page stays responsive:
@@ -47,6 +52,8 @@ Only the input text crosses the worker boundary. The worker is terminated when t
 the `signal` aborts, so leaving a specification cancels unfinished work.
 
 ## Related
+
+<SectionReached sectionName="related" />
 
 - [Graph payload](/core-features/graph/graph-payload)
 - [Playground embedding](/core-features/playground/embedding)

@@ -1,13 +1,19 @@
 import { expect, test } from '@mobilewright/test';
+import { expect as playwrightExpect } from 'playwright/test';
 
-import { attachSafariScreenshot } from './attach-safari-screenshot';
-import { openReturningSafariLanding, scrollToFeatureProgress } from './landing-safari';
+import {
+  expectFeatureProgress,
+  openReturningSafariLanding,
+  scrollToFeatureProgress,
+  waitForCodePreview,
+} from './landing-safari';
+import { withScreenShotMasks } from './with-screenshot-masks';
 
 test('iPhone Safari keeps one code surface including the gutter', async ({
   device,
   request,
   screen,
-}, testInfo) => {
+}) => {
   const page = await openReturningSafariLanding(device, request, 'light');
   const dialogName = 'code example: activity/api-request.ts';
 
@@ -46,8 +52,11 @@ test('iPhone Safari keeps one code surface including the gutter', async ({
   const editorSelector = '[role="dialog"] [role="group"][aria-hidden="false"] pre';
 
   await editor.waitFor({ state: 'visible' });
+  await page.locator(
+    '[data-peel-drawer] [role="dialog"][data-transition-state="entered"]',
+  ).waitFor({ state: 'visible' });
 
-  const scrollLeft = await page.evaluate((selector) => {
+  const scrollLeft = await page.evaluate(async (selector) => {
     const viewport = document.querySelector(selector);
 
     if (!viewport) {
@@ -55,17 +64,20 @@ test('iPhone Safari keeps one code surface including the gutter', async ({
     }
 
     viewport.scrollLeft = 210;
+    await new Promise<void>((resolve) => requestAnimationFrame(() => {
+      requestAnimationFrame(() => resolve());
+    }));
 
     return viewport.scrollLeft;
   }, editorSelector);
 
-  expect(scrollLeft, 'The example has scrolled past the line number gutter')
-    .toBeGreaterThan(50);
+  expect(scrollLeft, 'The example stays at the horizontal scroll checkpoint').toBe(210);
 
-  await testInfo.attach('Code after a horizontal swipe', {
-    body: await screen.screenshot(),
-    contentType: 'image/png',
-  });
+  playwrightExpect(
+    await withScreenShotMasks(await screen.screenshot(), screen, page),
+  ).toMatchSnapshot(
+    'code-after-horizontal-swipe.png',
+  );
 
   const gutter = await page.evaluate((selector) => {
     const row = document.querySelector(`${selector} [data-line="2"]`);
@@ -96,7 +108,7 @@ test('iPhone Safari keeps the code inset and title color when opening a peel', a
   device,
   request,
   screen,
-}, testInfo) => {
+}) => {
   const page = await openReturningSafariLanding(device, request, 'light');
   const file = 'inline-object-composition-patterns.ts';
   const expand = screen.getByRole('button', { name: `Expand code example ${file}` });
@@ -122,7 +134,9 @@ test('iPhone Safari keeps the code inset and title color when opening a peel', a
     };
   });
 
-  await scrollToFeatureProgress(page, 0.035);
+  const progress = 0.035;
+
+  await scrollToFeatureProgress(page, progress);
   await page.getByRole('region', { name: editorLabel }).waitFor({ state: 'visible' });
   await expect.poll(async () => {
     const appearance = await readAppearance();
@@ -130,9 +144,16 @@ test('iPhone Safari keeps the code inset and title color when opening a peel', a
     return appearance.topPadding;
   }).toBeLessThan(1);
 
+  await waitForCodePreview(page, file);
+  await expectFeatureProgress(page, progress);
+
   const preview = await readAppearance();
 
-  await attachSafariScreenshot(testInfo, screen, 'Code preview before opening');
+  playwrightExpect(
+    await withScreenShotMasks(await screen.screenshot(), screen, page),
+  ).toMatchSnapshot(
+    'code-preview-before-opening.png',
+  );
 
   await expand.tap();
 
@@ -145,14 +166,18 @@ test('iPhone Safari keeps the code inset and title color when opening a peel', a
   expect(drawer.headerColor).toBe(preview.headerColor);
   expect(drawer.inlinePadding).toBe(preview.inlinePadding);
   expect(drawer.topPadding).toBeCloseTo(preview.topPadding, 0);
-  await attachSafariScreenshot(testInfo, screen, 'Expanded code with its header');
+  playwrightExpect(
+    await withScreenShotMasks(await screen.screenshot(), screen, page),
+  ).toMatchSnapshot(
+    'expanded-code-with-header.png',
+  );
 });
 
 test('iPhone Safari keeps the same tinted header for each peel', async ({
   device,
   request,
   screen,
-}, testInfo) => {
+}) => {
   const page = await openReturningSafariLanding(device, request, 'light');
   const tree = 'oas3-onepassword-connect.json';
   const file = 'items/update-subset-attributes/index.ts';
@@ -186,11 +211,20 @@ test('iPhone Safari keeps the same tinted header for each peel', async ({
 
   expect(await readHeader()).toEqual(treeHeader);
 
-  for (const [progress, name] of [
-    [0.61, `foldering example ${file}`],
-    [0.55, `foldering example ${tree}`],
-    [0.46, 'CLI terminal'],
-    [0.09, 'code example activity/api-request.ts'],
+  for (const [progress, name, snapshot, kicker] of [
+    [
+      0.61, `foldering example ${file}`, 'foldering-file-header.png', '03 / FOLDERING',
+    ],
+    [
+      0.55, `foldering example ${tree}`, 'foldering-tree-header.png', '03 / FOLDERING',
+    ],
+    [0.46, 'CLI terminal', 'cli-header.png', '02 / CLI'],
+    [
+      0.09,
+      'code example activity/api-request.ts',
+      'json-schema-header.png',
+      '01 / JSON SCHEMA',
+    ],
   ] as const) {
     await scrollToFeatureProgress(page, progress);
 
@@ -209,7 +243,27 @@ test('iPhone Safari keeps the same tinted header for each peel', async ({
     await collapse.waitFor({ state: 'visible' });
 
     expect(await readHeader()).toEqual(treeHeader);
-    await attachSafariScreenshot(testInfo, screen, name);
+
+    await page.locator(
+      '[data-peel-drawer] [role="dialog"][data-transition-state="entered"]',
+    ).waitFor({ state: 'visible' });
+
+    await expect.poll(() => page.evaluate((expectedKicker) => {
+      const traits = document.querySelector('[data-blob-covering]');
+      const sectionKicker = traits?.querySelector('.FeatureTraits__kicker');
+
+      if (!traits || sectionKicker?.textContent !== expectedKicker) {
+        return false;
+      }
+
+      const { opacity, transform } = getComputedStyle(traits);
+
+      return opacity === '1' && transform === 'none';
+    }, kicker)).toBe(true);
+
+    playwrightExpect(
+      await withScreenShotMasks(await screen.screenshot(), screen, page),
+    ).toMatchSnapshot(snapshot);
     await collapse.click();
     await drawer.waitFor({ state: 'hidden' });
   }

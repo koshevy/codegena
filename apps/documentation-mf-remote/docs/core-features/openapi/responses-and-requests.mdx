@@ -3,6 +3,7 @@ title: Responses and requests
 slug: /core-features/openapi/responses-and-requests
 ---
 
+import { SectionReached } from '@codegena/ui-analytics';
 import { DocsAlert, DocsInlineCode } from '@codegena/ui-unified/docs';
 
 import CodeExampleHowItLooksInUseTypescript from './code-examples/responses-and-requests-how-it-looks-in-use-typescript.md';
@@ -22,6 +23,8 @@ the one you need.
 
 ## How it looks in use
 
+<SectionReached sectionName="how-it-looks-in-use" />
+
 Take an operation `createPet`. It accepts a new pet and returns either the created pet or an error:
 
 <CodeExampleHowItLooksInUseTypescript />
@@ -39,6 +42,8 @@ The example trusts the server and skips the status check to stay short.
 
 ## By the way: guard, narrow, return early
 
+<SectionReached sectionName="by-the-way-guard-narrow-return-early" />
+
 The whole idea of TypeScript is writing type-safe code. It rests on three important concepts:
 
 - **[Type guards](https://www.typescriptlang.org/docs/handbook/2/narrowing.html#using-type-predicates)** check a value and
@@ -54,6 +59,8 @@ Here are all three together:
 Codegena's response types are made for this style: they start with every possible body and let you narrow from there.
 
 ## Source and result
+
+<SectionReached sectionName="source-and-result" />
 
 Remember `ResponseCreatePet<201>` from the example above? `ResponseCreatePet` is a generic type that packs every
 possible status code, and even every content type, into a single type. Here's the source spec and what Codegena
@@ -87,6 +94,8 @@ The `CreatePet` part is the [operation name](/core-features/openapi/operations-a
 
 ## What is inside
 
+<SectionReached sectionName="what-is-inside" />
+
 Codegena looks at the [schema](https://spec.openapis.org/oas/v3.1.2.html#media-type-schema) of each body:
 
 - **A reference to a component** stays a reference. The `201` response points to `Pet`, so `ResponseCreatePet` uses the
@@ -101,6 +110,8 @@ A whole request body or response can be a reference too, for example to `#/compo
 it as if it were written in the operation. It creates no separate `NotFound` type.
 
 ## Narrowing the response type
+
+<SectionReached sectionName="narrowing-the-response-type" />
 
 If you already know the [status code](https://spec.openapis.org/oas/v3.1.2.html#responses-code) or the
 [media type](https://spec.openapis.org/oas/v3.1.2.html#response-content), pass it as a type argument. The more you pass,
@@ -124,6 +135,8 @@ such as JSON and a form.
 See [Matrix types](/core-features/openapi/matrix-types) for narrowing step by step and for how to read the generated type.
 
 ## One response for many statuses
+
+<SectionReached sectionName="one-response-for-many-statuses" />
 
 An API document does not have to list every status separately. Take an operation `getPet` with three responses:
 
@@ -149,6 +162,8 @@ Guards work the same way. The server sends a real number, such as `404`, so chec
 
 ## Less common cases
 
+<SectionReached sectionName="less-common-cases" />
+
 | In the document | In the types |
 | --- | --- |
 | A response without a body, such as `204`, next to responses with one | The status is left out of `ResponseCreatePet` |
@@ -164,6 +179,8 @@ Guards work the same way. The server sends a real number, such as `404`, so chec
 </DocsAlert>
 
 ## Related
+
+<SectionReached sectionName="related" />
 
 - [Operations and naming](/core-features/openapi/operations-and-naming)
 - [Matrix types](/core-features/openapi/matrix-types)

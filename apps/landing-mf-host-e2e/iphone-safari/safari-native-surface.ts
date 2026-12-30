@@ -1,5 +1,6 @@
 import { expect } from '@mobilewright/test';
 import type { Locator, Page, Screen } from 'mobilewright';
+import sharp from 'sharp';
 
 import { tapSafariPoint } from './landing-safari';
 
@@ -41,10 +42,15 @@ export async function typeSafariSearchQuery(screen: Screen, text: string): Promi
 }
 
 export async function focusSafariSearchInput(
+  page: Page,
   screen: Screen,
   placeholder: string,
 ): Promise<void> {
-  if (!await screen.keyboard.isVisible()) {
+  const readKeyboardHeight = (): Promise<number> => page.evaluate(() => (
+    window.innerHeight - (window.visualViewport?.height ?? window.innerHeight)
+  ));
+
+  if (await readKeyboardHeight() <= 100) {
     await screen.getByPlaceholder(placeholder).tap();
   }
 
@@ -55,6 +61,62 @@ export async function focusSafariSearchInput(
   if (await keyboardIntroduction.isVisible()) {
     await screen.getByRole('button', { name: /^Continue$/ }).tap();
   }
+
+  await expect.poll(readKeyboardHeight, {
+    message: 'The full Safari software keyboard is visible',
+  }).toBeGreaterThan(100);
+}
+
+export async function waitForFullSafariKeyboard(
+  page: Page,
+  screen: Screen,
+): Promise<void> {
+  await expect.poll(() => screen.keyboard.isVisible()).toBe(true);
+
+  await expect.poll(() => page.evaluate(async () => {
+    const viewport = window.visualViewport;
+
+    if (!viewport || window.innerHeight - viewport.height <= 100) {
+      return false;
+    }
+
+    const { height, offsetTop } = viewport;
+
+    await new Promise<void>((resolve) => requestAnimationFrame(() => {
+      requestAnimationFrame(() => resolve());
+    }));
+
+    return viewport.height === height && viewport.offsetTop === offsetTop;
+  }), {
+    message: 'The full Safari software keyboard has settled',
+  }).toBe(true);
+}
+
+function keyboardKeyPixels(screenshot: Buffer): Promise<Buffer> {
+  return sharp(screenshot)
+    .extract({ left: 24, top: 1812, width: 1158, height: 720 })
+    .greyscale()
+    .threshold(190)
+    .raw()
+    .toBuffer();
+}
+
+export async function captureSettledKeyboard(screen: Screen): Promise<Buffer> {
+  let screenshot = await screen.screenshot();
+  let keys = await keyboardKeyPixels(screenshot);
+
+  await expect.poll(async () => {
+    screenshot = await screen.screenshot();
+
+    const nextKeys = await keyboardKeyPixels(screenshot);
+    const isStable = nextKeys.equals(keys);
+
+    keys = nextKeys;
+
+    return isStable;
+  }, { message: 'Safari finishes drawing the native keyboard' }).toBe(true);
+
+  return screenshot;
 }
 
 export async function tapHeroPlayground(page: Page, screen: Screen): Promise<void> {

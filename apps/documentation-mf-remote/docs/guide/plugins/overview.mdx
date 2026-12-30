@@ -2,6 +2,7 @@
 title: Overview
 ---
 
+import { SectionReached } from '@codegena/ui-analytics';
 import { DocsAlert } from '@codegena/ui-unified/docs';
 import { DocsArticleCards } from '../../../src/home';
 
@@ -18,6 +19,8 @@ community, see [Contribute to Codegena](/guide/extend-and-contributing/contribut
 
 ## Concerns
 
+<SectionReached sectionName="concerns" />
+
 Choosing a validation technology is a concern: no existing validator supports every JSON Schema feature. Even
 recursion is a problem for AJV: it
 [doesn't support circular references](https://ajv.js.org/security.html#circular-references-in-javascript-objects)
@@ -32,13 +35,19 @@ first, while OpenAPI 3 and JSON Schema are spec first.
 
 ## Current status
 
+<SectionReached sectionName="current-status" />
+
 Most plugins are in progress. Track them in [Roadmap and status](/roadmap-and-status#essential-plugins).
 
 ## Validators
 
+<SectionReached sectionName="validators" />
+
 <DocsArticleCards articles={['guide/plugins/ajv-validators', 'guide/plugins/zod']} />
 
 ## HTTP Clients
+
+<SectionReached sectionName="http-clients" />
 
 <DocsArticleCards
   articles={[
@@ -50,6 +59,8 @@ Most plugins are in progress. Track them in [Roadmap and status](/roadmap-and-st
 />
 
 ## Other
+
+<SectionReached sectionName="other" />
 
 <DocsArticleCards
   articles={['guide/plugins/mocks-extractor', 'guide/plugins/hono-proxy', 'guide/plugins/nx']}

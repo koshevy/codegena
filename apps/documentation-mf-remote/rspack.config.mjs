@@ -73,8 +73,15 @@ export function createDocumentationRspackConfig(
     tsConfig: { configFile: resolve(siteDir, 'tsconfig.app.json') },
   };
 
+  const analyticsEnvironment = new currentBundler.instance.DefinePlugin({
+    CODEGENA_GA_MEASUREMENT_ID: JSON.stringify(process.env['GA_MEASUREMENT_ID'] ?? ''),
+  });
+
   if (isServer) {
-    return { resolve: resolveOptions };
+    return {
+      resolve: resolveOptions,
+      plugins: [analyticsEnvironment],
+    };
   }
 
   // The parser-blocking startup script must run before the federation runtime.
@@ -109,6 +116,7 @@ export function createDocumentationRspackConfig(
   };
 
   const plugins = [
+    analyticsEnvironment,
     new currentBundler.instance.CopyRspackPlugin({
       patterns: [
         ...documentationFontFiles,
@@ -152,6 +160,7 @@ export function createDocumentationRspackConfig(
         library: { type: 'window', name: 'documentation_mf_remote' },
         filename: 'remoteEntry.js',
         shared: {
+          '@codegena/ui-analytics': { singleton: true },
           '@codegena/util-dev-mode': { singleton: true },
           // A chart helper lists its test React in devDependencies only.
           'react': { singleton: true, requiredVersion: peerDependencies.react },

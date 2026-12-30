@@ -1,9 +1,12 @@
 import type { BundleWarmupRuntime } from '@codegena/pwa/bundle-warmup-context';
+import type { AnalyticsConfig } from '@codegena/ui-analytics';
 import type { DevModeEnv } from '@codegena/util-dev-mode';
 
 import bundleWarmupConfig, { csrExtrasGroups, ssrExtrasGroups } from '../bundle-warmup';
 
 declare const CODEGENA_BUILD_ID: string;
+declare const CODEGENA_SENTRY_DSN: string;
+declare const CODEGENA_GA_MEASUREMENT_ID: string;
 
 export const appBuildId = process.env['NODE_ENV'] === 'production'
   ? CODEGENA_BUILD_ID
@@ -17,6 +20,13 @@ export const devModeEnv: DevModeEnv = {
   isTestingMode: process.env['NODE_ENV'] === 'test'
     || searchParams.get('testingMode') === 'true',
 };
+
+export const analyticsConfig: AnalyticsConfig | undefined = devModeEnv.isTestingMode
+  ? undefined
+  : {
+      errorReportingDsn: CODEGENA_SENTRY_DSN.trim() || undefined,
+      sectionTrackingId: CODEGENA_GA_MEASUREMENT_ID.trim() || undefined,
+    };
 
 export const { warmAfterPaintedGroups } = bundleWarmupConfig.warmupGroups;
 

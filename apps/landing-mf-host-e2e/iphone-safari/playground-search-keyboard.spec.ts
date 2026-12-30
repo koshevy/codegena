@@ -1,18 +1,62 @@
 import { expect, test } from '@mobilewright/test';
 import type { Page, Screen } from 'mobilewright';
+import { expect as playwrightExpect } from 'playwright/test';
 
 import { openReturningSafariLanding, tapSafariPoint } from './landing-safari';
 import {
   captureSafariFrame,
+  captureSettledKeyboard,
   focusSafariSearchInput,
   encodeSafariFrame,
   tapHeroPlayground,
   typeSafariSearchQuery,
+  waitForFullSafariKeyboard,
 } from './safari-native-surface';
+import {
+  type RectMask,
+  waitForMonacoEditor,
+  withScreenShotMasks,
+} from './with-screenshot-masks';
 
 const searchName = 'Search in files and directories';
 const filePath = '_common/error-response.ts';
 const searchDialog = 'Search generated files and directories';
+
+const dropdownScrollbarMask: RectMask = {
+  left: 1106,
+  top: 410,
+  input: { create: { width: 28, height: 880, channels: 4, background: '#000000' } },
+};
+
+const searchKeyboardMasks: readonly RectMask[] = [
+  // The Paste / AutoFill menu and its shadow with four pixels of padding.
+  {
+    left: 37,
+    top: 363,
+    input: { create: { width: 507, height: 174, channels: 4, background: '#000000' } },
+  },
+  {
+    left: 450,
+    top: 1315,
+    input: { create: { width: 308, height: 150, channels: 4, background: '#000000' } },
+  },
+  dropdownScrollbarMask,
+  {
+    left: 0,
+    top: 1458,
+    input: { create: { width: 1206, height: 312, channels: 4, background: '#000000' } },
+  },
+];
+
+const keyboardPredictionRowMasks: readonly RectMask[] = [
+  {
+    left: 0,
+    top: 1638,
+    input: { create: { width: 1206, height: 146, channels: 4, background: '#000000' } },
+  },
+];
+
+const listKeyboardMasks = [...searchKeyboardMasks, ...keyboardPredictionRowMasks];
 
 interface FieldBounds {
   height: number;
@@ -232,10 +276,15 @@ async function tapSearchResult(
   );
 }
 
-for (const view of ['List', 'Graph']) {
+for (const view of ['List', 'Graph'] as const) {
+  const keyboardMasks = view === 'List' ? listKeyboardMasks : searchKeyboardMasks;
+  const typedMasks = view === 'List'
+    ? [...keyboardPredictionRowMasks, dropdownScrollbarMask]
+    : keyboardPredictionRowMasks;
+
   test(`Safari keeps Playground search steady with the keyboard open in ${view}`, async ({
     device, request, screen,
-  }, info) => {
+  }) => {
     const page = await openReturningSafariLanding(device, request, 'light');
 
     await tapHeroPlayground(page, screen);
@@ -250,28 +299,41 @@ for (const view of ['List', 'Graph']) {
 
     const initialScroll = await page.evaluate(() => window.scrollY);
     const before = await captureSafariFrame(page, screen);
+
+    playwrightExpect(
+      await withScreenShotMasks(before.body, screen, page),
+    ).toMatchSnapshot(
+      `${view.toLowerCase()}-before-search.png`,
+    );
+
     const measureShift = await observePlaygroundLayout(page);
     const dialog = page.getByRole('dialog', { name: searchDialog });
 
-    await info.attach(`Playground ${view} before search`, {
-      body: before.body, contentType: 'image/png',
-    });
+    const input = dialog.getByRole('combobox');
+    const placeholder = 'Search files, directories…';
 
     await tapButton(page, screen, searchName);
-    await dialog.getByRole('combobox').waitFor({ state: 'visible' });
+    await input.waitFor({ state: 'visible' });
+    await focusSafariSearchInput(page, screen, placeholder);
+
+    if (await input.getAttribute('aria-expanded') === 'false') {
+      await device.driver.pressKeys(['down']);
+    }
+
     await dialog.getByRole('option').first().waitFor({ state: 'visible' });
-    await focusSafariSearchInput(screen, 'Search files, directories…');
-    await expect.poll(() => screen.keyboard.isVisible()).toBe(true);
     await expect.poll(() => readSearchLayout(page)).toMatchObject({
       inputHasFocus: true,
       inputIsVisible: true,
+      resultsFit: true,
     });
+    await waitForFullSafariKeyboard(page, screen);
 
     const focused = await readSearchLayout(page);
+    const keyboardScreenshot = await captureSettledKeyboard(screen);
 
-    await info.attach('Playground search with the native keyboard', {
-      body: await screen.screenshot(), contentType: 'image/png',
-    });
+    playwrightExpect(
+      await withScreenShotMasks(keyboardScreenshot, screen, page, keyboardMasks, 3),
+    ).toMatchSnapshot(`${view.toLowerCase()}-search-with-keyboard.png`);
 
     await typeSafariSearchQuery(screen, 'error');
     await expect.poll(() => readSearchLayout(page)).toMatchObject({
@@ -304,9 +366,11 @@ for (const view of ['List', 'Graph']) {
     }, {
       message: 'Safari paints the insertion caret inside the search field',
     }).toBe(true);
-    await info.attach('Typed query, caret, and results above Safari’s keyboard', {
-      body: typedFrame.body, contentType: 'image/png',
-    });
+    playwrightExpect(
+      await withScreenShotMasks(typedFrame.body, screen, page, typedMasks),
+    ).toMatchSnapshot(
+      `${view.toLowerCase()}-typed-query-and-results.png`,
+    );
     expect(typed.scale).toBe(1);
     expect(typed.viewportHeight).toBeLessThan(before.bounds.height - 100);
     expect(typed.field.y).toBeCloseTo(focused.field.y, 0);
@@ -323,9 +387,13 @@ for (const view of ['List', 'Graph']) {
     await page.getByRole('region', { name: `Generated code editor for ${filePath}` })
       .waitFor({ state: 'visible' });
 
-    await info.attach('Matched file opened after dismissing search', {
-      body: await screen.screenshot(), contentType: 'image/png',
-    });
+    await waitForMonacoEditor(page);
+
+    playwrightExpect(
+      await withScreenShotMasks(
+        await screen.screenshot(), screen, page, { monacoScrollbars: true },
+      ),
+    ).toMatchSnapshot(`${view.toLowerCase()}-matched-file.png`);
 
     // The simulator shares Playground preferences with the other Safari tests.
     await tapButton(page, screen, 'Navigate');

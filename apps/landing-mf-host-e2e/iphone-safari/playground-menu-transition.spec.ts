@@ -1,7 +1,9 @@
 import { expect, test } from '@mobilewright/test';
+import { expect as playwrightExpect } from 'playwright/test';
 
 import { openReturningSafariLanding } from './landing-safari';
 import { tapHeroPlayground } from './safari-native-surface';
+import { withScreenShotMasks } from './with-screenshot-masks';
 
 interface MenuFrames {
   settled: boolean;
@@ -55,12 +57,15 @@ test('Safari opens the Playground navigation without a detached close button', a
 
         samples.toolbarShift = Math.max(samples.toolbarShift, shift);
       }
+
       if (closeControl && (!paper || !link)) {
         samples.detachedCloseButton = true;
       }
+
       if (!menu && wordmark && getComputedStyle(wordmark).visibility === 'hidden') {
         samples.prematureWordmarkHide = true;
       }
+
       if (paper) {
         samples.slide.push(paper.left);
       }
@@ -68,6 +73,7 @@ test('Safari opens the Playground navigation without a detached close button', a
       if (paper && Math.abs(paper.left) <= 1) {
         samples.settled = true;
       }
+
       if (samples.settled || window.performance.now() >= deadline) {
         document.documentElement.dataset['menuFrames'] = JSON.stringify(samples);
 
@@ -96,10 +102,13 @@ test('Safari opens the Playground navigation without a detached close button', a
   expect(frames.slide.some((left) => left > 8 && left < 394)).toBe(true);
   expect(await close.boundingBox()).toEqual(opener);
 
-  await info.attach('11 - Playground navigation after its slide', {
-    body: await screen.screenshot(), contentType: 'image/png',
-  });
   await info.attach('Embedded menu frame measurements', {
     body: Buffer.from(JSON.stringify(frames)), contentType: 'application/json',
   });
+
+  playwrightExpect(
+    await withScreenShotMasks(await screen.screenshot(), screen, page),
+  ).toMatchSnapshot(
+    'playground-navigation-after-slide.png',
+  );
 });

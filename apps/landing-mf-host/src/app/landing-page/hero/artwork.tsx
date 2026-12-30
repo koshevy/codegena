@@ -31,6 +31,7 @@ export function Artwork({
 
   return (
     <ArtworkStyles
+      data-initial-logo={logoY === undefined || undefined}
       ref={artworkRef}
       style={motionStyle}
     >

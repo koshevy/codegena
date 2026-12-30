@@ -3,6 +3,7 @@ title: Output layout
 slug: /core-features/openapi/output-layout
 ---
 
+import { SectionReached } from '@codegena/ui-analytics';
 import CodeExampleExampleText from './code-examples/output-layout-example-text.md';
 import CodeExampleNavigatingFromTheRootTypescript from './code-examples/output-layout-navigating-from-the-root-typescript.md';
 import CodeExampleChangingFilePathsTypescript from './code-examples/output-layout-changing-file-paths-typescript.md';
@@ -16,6 +17,8 @@ and review. In separate-file output, Codegena arranges files by the structure of
 
 ## How directories are chosen
 
+<SectionReached sectionName="how-directories-are-chosen" />
+
 1. The first tag of an operation is the first directory level.
 2. The parts of the `operationId` become the next levels. A word repeated from the parent directory is
    dropped, so `getCatalog` under the tag `Catalog` lands in `catalog/get/`.
@@ -23,6 +26,8 @@ and review. In separate-file output, Codegena arranges files by the structure of
 4. A directory that would hold only one entry is collapsed into its parent.
 
 ## Where components go
+
+<SectionReached sectionName="where-components-go" />
 
 - A component used by one operation stays beside it.
 - A component shared by several operations moves to `_common` in their nearest shared directory.
@@ -33,6 +38,8 @@ create circular directories.
 
 ## Example
 
+<SectionReached sectionName="example" />
+
 A "Commerce API" with operations tagged `Catalog` and `Analytics`, and one untagged health check:
 
 <CodeExampleExampleText />
@@ -41,6 +48,8 @@ A "Commerce API" with operations tagged `Catalog` and `Analytics`, and one untag
 by `getItem` and stays next to it.
 
 ## Navigating from the root
+
+<SectionReached sectionName="navigating-from-the-root" />
 
 The root `index.ts` exposes a namespace that mirrors the directories, plus a flat `Lib` namespace with every
 component:
@@ -51,6 +60,8 @@ If a tag is itself called `Lib`, the library namespace becomes `LibApi`, then `L
 has a barrel `index.ts` with named type exports, so you can import from any level.
 
 ## Changing file paths
+
+<SectionReached sectionName="changing-file-paths" />
 
 If the default names or directories do not suit your project, pass `transformFilePath`. It receives the path of each
 generated file and returns the path you want. For example, this adds `.types` to every file except `index.ts`:
@@ -69,6 +80,8 @@ This option works only in the TypeScript library. The CLI has no flag for it. If
 `_common`, use `getCommonDirectoryName`. See [Fidelity options](/core-features/output/fidelity-options) for both.
 
 ## What plugins add
+
+<SectionReached sectionName="what-plugins-add" />
 
 [Plugins](/core-features/architecture/plugins) put their own files next to the types. For example, run the same
 "Commerce API" with the [AJV validators plugin](/guide/plugins/ajv-validators):
@@ -97,6 +110,8 @@ In single-file output, you get two files: `types.ts` and `_ajv-validators/is-typ
 This layout is the choice of the AJV validators plugin. Another plugin can name and arrange its files in its own way.
 
 ## Related
+
+<SectionReached sectionName="related" />
 
 - [Output modes](/core-features/output/output-modes)
 - [Operations and naming](/core-features/openapi/operations-and-naming)

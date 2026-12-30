@@ -1,4 +1,4 @@
-import { createSameOriginUrlSchema } from '@codegena/pwa/common';
+import { createSameOriginUrlSchema } from '@codegena/pwa/url-validation';
 
 import { requestHostConversion } from './request-host-conversion';
 import type {

@@ -1,11 +1,13 @@
 import { expect, test } from '@mobilewright/test';
+import { expect as playwrightExpect } from 'playwright/test';
 
 import { openReturningSafariLanding } from './landing-safari';
 import { tapHeroPlayground } from './safari-native-surface';
+import { withScreenShotMasks } from './with-screenshot-masks';
 
 test('Safari centers the React Flow link below the address bar', async ({
   device, request, screen,
-}, info) => {
+}) => {
   const page = await openReturningSafariLanding(device, request, 'light');
 
   await tapHeroPlayground(page, screen);
@@ -45,7 +47,9 @@ test('Safari centers the React Flow link below the address bar', async ({
     translucent: true,
   });
 
-  await info.attach('12 - React Flow attribution below the address bar', {
-    body: await screen.screenshot(), contentType: 'image/png',
-  });
+  playwrightExpect(
+    await withScreenShotMasks(await screen.screenshot(), screen, page),
+  ).toMatchSnapshot(
+    'react-flow-attribution-under-address-bar.png',
+  );
 });

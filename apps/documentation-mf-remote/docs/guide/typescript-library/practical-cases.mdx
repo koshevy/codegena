@@ -2,6 +2,7 @@
 title: Practical cases
 ---
 
+import { SectionReached } from '@codegena/ui-analytics';
 import { DocsTabs } from '@codegena/ui-unified/docs';
 
 import CodeExampleMastraToolsTypescript from './code-examples/practical-cases-mastra-tools-typescript.md';
@@ -15,6 +16,8 @@ import CodeExamplePlopCommandsBash from './code-examples/practical-cases-plop-co
 into the tools you already use: code generators and AI agents.
 
 ## Use in AI agents (with Mastra)
+
+<SectionReached sectionName="use-in-ai-agents-with-mastra" />
 
 An AI agent that writes the HTTP client layer needs the API's types. Give it the whole specification, and it
 burns tokens on text it mostly doesn't need. The GitHub REST API specification in Codegena's examples is
@@ -48,6 +51,8 @@ ten lines for the agent to read.
 
 ## Use with Nx generators
 
+<SectionReached sectionName="use-with-nx-generators" />
+
 In an Nx workspace, wrap generation in a local generator. It writes through the Nx `Tree`, so you get
 `--dry-run` and a list of changed files without extra code, and `formatFiles` formats the output.
 Use a dedicated output directory and review it for stale files when the specification drops a type.
@@ -76,6 +81,8 @@ This also catches newly generated files missing from the commit.
 
 ## Use with Plop
 
+<SectionReached sectionName="use-with-plop" />
+
 [Plop](https://www.npmjs.com/package/plop) runs small generators from a `plopfile`. Register a custom action
 type that calls
 [`jsonSchemaToTypescript`](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-typescript/src/json-schema-to-typescript.ts#L21), then use it in a generator that asks for the specification and the
@@ -102,6 +109,8 @@ action's result. Unlike the Nx generator, it writes straight to disk, so files t
 produces stay in the output folder until you remove them.
 
 ## Related
+
+<SectionReached sectionName="related" />
 
 - [Learn the API](./learn-the-api.mdx)
 - [Search](/core-features/graph/search)

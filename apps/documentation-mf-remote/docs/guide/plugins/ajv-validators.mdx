@@ -4,6 +4,7 @@ sidebar_label: AJV validators plugin
 description: Type guards that validate values at runtime against JSON Schema.
 ---
 
+import { SectionReached } from '@codegena/ui-analytics';
 import { DocsAlert, DocsTabs } from '@codegena/ui-unified/docs';
 
 import CodeExampleCliCommandBash from './code-examples/ajv-validators-cli-command-bash.md';
@@ -36,6 +37,8 @@ precompiles AJV validators for them and adds advanced types.
 
 ## Generate code
 
+<SectionReached sectionName="generate-code" />
+
 Run the plugin from the [CLI](/guide/cli#plugins) or from code with the [TypeScript library](/guide/typescript-library/learn-the-api).
 
 <DocsTabs
@@ -55,6 +58,8 @@ Run the plugin from the [CLI](/guide/cli#plugins) or from code with the [TypeScr
 />
 
 ## Check requests before sending
+
+<SectionReached sectionName="check-requests-before-sending" />
 
 You can check the data before sending it. Each request guard works both as a validator and as a type guard: it checks
 the value at runtime, and if the value is valid, TypeScript narrows it to the request type. Guards exist for request
@@ -76,6 +81,8 @@ If the request body has several content types, pass the one you send as the seco
 <CodeExampleAddressAnyContentTypeTypescript />
 
 ## Guard responses
+
+<SectionReached sectionName="guard-responses" />
 
 You can check a response before using it. Each response guard works both as a validator and as a type guard: it checks
 the value at runtime, and if the value is valid, TypeScript narrows it with the same
@@ -101,6 +108,8 @@ media type.
 
 ## Validate any reusable model
 
+<SectionReached sectionName="validate-any-reusable-model" />
+
 The plugin also adds a guard for each reusable model from `components.schemas`. Use it for data that doesn't come with
 a request or a response, such as a cached value or a message from another window. For example, `isPet` checks a `Pet`:
 
@@ -108,12 +117,16 @@ a request or a response, such as a cached value or a message from another window
 
 ## TypeScript forbids unsupported content types and codes
 
+<SectionReached sectionName="typescript-forbids-unsupported-content-types-and-codes" />
+
 The guard accepts only the content types that the document declares for the response. Any other literal is a compile
 error, so TypeScript catches a mistyped or undocumented content type before the code runs:
 
 <CodeExampleTypescriptForbidsUnsupportedContentTypesAndCodesTypescript />
 
 ## Validation errors
+
+<SectionReached sectionName="validation-errors" />
 
 When a check fails, `.errors` on the guard holds the AJV errors. Read it right after the call, because the next call
 replaces it:

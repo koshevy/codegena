@@ -3,6 +3,7 @@ title: Fidelity options
 slug: /core-features/output/fidelity-options
 ---
 
+import { SectionReached } from '@codegena/ui-analytics';
 import { DocsAlert, DocsInlineCode } from '@codegena/ui-unified/docs';
 
 import CodeExampleOverviewTypescript from './code-examples/fidelity-options-overview-typescript.md';
@@ -30,11 +31,15 @@ fixed and lets you choose how it is represented.
 
 ## Constraints that never fit
 
+<SectionReached sectionName="constraints-that-never-fit" />
+
 Some constraints have no TypeScript form under any option, such as string lengths and numeric bounds.
 Codegena keeps a useful type and logs each lost constraint. These are not
 validators; use the [AJV validators plugin](/guide/plugins/ajv-validators) to enforce them at runtime.
 
 ## Related
+
+<SectionReached sectionName="related" />
 
 - [Unions](/core-features/json-schema/unions)
 - [Arrays and tuples](/core-features/json-schema/arrays-and-tuples)

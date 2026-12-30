@@ -30,6 +30,9 @@ export default async function createLandingConfig(
   const isProduction = !env['RSPACK_SERVE'];
   const mode = isProduction ? 'production' : 'development';
   const pageTemplate = './src/index.html';
+  const landingBrowserOutput = process.env['LANDING_BROWSER_OUTPUT'] ?? 'landing-mf-host';
+  const landingOutputPath = join(__dirname, '../../dist/apps', landingBrowserOutput);
+  const servicesOutputPath = `${landingOutputPath}-services`;
 
   const playgroundMetadata = {
     title: 'Codegena Playground — Explore OpenAPI and TypeScript',
@@ -48,6 +51,7 @@ export default async function createLandingConfig(
   const contoursPath = configRequire.resolve(
     '@codegena/ui-unified/assets/hero-contours.svg',
   );
+
   const resetStylesPath = configRequire.resolve('@codegena/ui-theme/assets/reset.css');
 
   // Hono serves hosted Docs directly. Only the standalone SPA loads the remote.
@@ -80,7 +84,7 @@ export default async function createLandingConfig(
     // rspack-cli dev mode defaults this on; it breaks module federation.
     lazyCompilation: false,
     output: {
-      path: join(__dirname, '../../dist/apps/landing-mf-host'),
+      path: landingOutputPath,
       publicPath: '/',
     },
     devServer: {
@@ -97,6 +101,10 @@ export default async function createLandingConfig(
     plugins: [
       new DefinePlugin({
         CODEGENA_BUILD_ID: JSON.stringify(buildId),
+        CODEGENA_SENTRY_DSN: JSON.stringify(process.env['SENTRY_DSN'] ?? ''),
+        CODEGENA_GA_MEASUREMENT_ID: JSON.stringify(
+          process.env['GA_MEASUREMENT_ID'] ?? '',
+        ),
       }),
       new NxAppRspackPlugin({
         cache: false,
@@ -149,13 +157,14 @@ export default async function createLandingConfig(
           },
           { from: './src/manifest.webmanifest', to: 'manifest.webmanifest' },
           { from: './src/robots.txt', to: 'robots.txt' },
+          { from: './src/BingSiteAuth.xml', to: 'BingSiteAuth.xml' },
           // Standalone Landing serves this file directly. Hono redirects to Docs.
           {
             from: join(__dirname, '../documentation-mf-remote/docs/assets/llms.txt'),
             to: 'llms.txt',
           },
           {
-            from: join(__dirname, '../../dist/apps/landing-mf-host-services'),
+            from: servicesOutputPath,
             to: '.',
             info: { minimized: true },
           },
@@ -202,5 +211,12 @@ export default async function createLandingConfig(
     ],
   };
 
-  return [landingConfig, { ...browserServicesConfig, mode }];
+  return [
+    landingConfig,
+    {
+      ...browserServicesConfig,
+      mode,
+      output: { ...browserServicesConfig.output, path: servicesOutputPath },
+    },
+  ];
 }

@@ -10,7 +10,20 @@ if (!reports || !mobilecliUrl) {
   throw new Error('Run iPhone Safari through the project’s Docker target.');
 }
 
-export default defineConfig({
+const [, , command, ...args] = process.argv;
+
+// Compose always passes --grep=, with an empty value for the full suite.
+const isFullSuite = command === 'test' && args.every((argument) => (
+  argument.startsWith('--config=')
+  || argument === '--grep='
+  || argument === '--update-snapshots'
+  || argument.startsWith('--update-snapshots=')
+));
+
+const config = defineConfig({
+  ...(isFullSuite && {
+    globalTeardown: join(import.meta.dirname, 'iphone-safari/close-safari-tabs.mts'),
+  }),
   testDir: './iphone-safari',
   driver: new MacSimulatorDriver({
     mobilecliPath: join(import.meta.dirname, 'iphone-safari/remote-mobilecli.mts'),
@@ -20,7 +33,6 @@ export default defineConfig({
   outputDir: `${reports}/test-output`,
   reporter: [
     ['list'],
-    [join(import.meta.dirname, 'iphone-safari/screenshot-reporter.mts')],
     ['html', { open: 'never', outputFolder: `${reports}/mobilewright-report` }],
   ],
   platform: 'ios',
@@ -32,3 +44,11 @@ export default defineConfig({
   retries: 0,
   timeout: 90_000,
 });
+
+export default {
+  ...config,
+  expect: {
+    toMatchSnapshot: { maxDiffPixelRatio: 0.0002, threshold: 0.25 },
+  },
+  updateSnapshots: 'none',
+};

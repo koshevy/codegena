@@ -1,6 +1,8 @@
 import { expect, test } from '@mobilewright/test';
+import { expect as playwrightExpect } from 'playwright/test';
 
 import { openReturningSafariLanding, scrollToFeatureProgress } from './landing-safari';
+import { withScreenShotMasks } from './with-screenshot-masks';
 
 test.use({ video: 'on' });
 
@@ -8,7 +10,7 @@ test('iPhone Safari reaches and immediately scrolls back from the site footer', 
   device,
   request,
   screen,
-}, testInfo) => {
+}) => {
   const page = await openReturningSafariLanding(device, request);
   const footerHomeIsOnScreen = (): Promise<boolean> => page.evaluate(() => {
     const link = document.querySelector(
@@ -96,10 +98,48 @@ test('iPhone Safari reaches and immediately scrolls back from the site footer', 
   }), { message: 'The covered stage releases the enlarged blob layer' }).toBe(true);
   await blob.waitFor({ state: 'visible' });
 
-  await testInfo.attach('Landing after reversing from the footer', {
-    body: await screen.screenshot(),
-    contentType: 'image/png',
+  const previousOverflowAnchor = await page.evaluate(() => {
+    const { style } = document.documentElement;
+    const value = style.getPropertyValue('overflow-anchor');
+    const priority = style.getPropertyPriority('overflow-anchor');
+
+    style.setProperty('overflow-anchor', 'none', 'important');
+
+    return { value, priority };
   });
+
+  let screenshot: Buffer;
+
+  try {
+    const captureScrollTop = await page.evaluate(() => {
+      const headings = document.querySelectorAll('.Infographics__capabilities h3');
+      const heading = [...headings].find((element) => element.textContent === 'Generate');
+
+      if (!heading) {
+        throw new Error('The Generate heading is missing.');
+      }
+
+      const viewportTop = 228;
+      const documentTop = window.scrollY + heading.getBoundingClientRect().top;
+      const top = Math.round(documentTop - viewportTop);
+
+      window.scrollTo({ top, behavior: 'instant' });
+
+      return top;
+    });
+
+    await expect.poll(readScrollTop).toBe(captureScrollTop);
+    screenshot = await screen.screenshot();
+    expect(await readScrollTop()).toBe(captureScrollTop);
+  }
+  finally {
+    await page.evaluate(({ value, priority }) => {
+      document.documentElement.style.setProperty('overflow-anchor', value, priority);
+    }, previousOverflowAnchor);
+  }
+
+  playwrightExpect(await withScreenShotMasks(screenshot, screen, page))
+    .toMatchSnapshot('landing-after-reversing-from-footer.png');
 
   await scrollToFeatureProgress(page, 0.86);
   await page.getByText('05 / IDE PLUGINS', { exact: true }).waitFor({ state: 'visible' });

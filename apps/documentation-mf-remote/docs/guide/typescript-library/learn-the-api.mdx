@@ -2,6 +2,7 @@
 title: Learn the API
 ---
 
+import { SectionReached } from '@codegena/ui-analytics';
 import { DocsAlert, DocsTabs } from '@codegena/ui-unified/docs';
 
 import CodeExampleFromFileExampleTypescript from './code-examples/learn-the-api-from-file-example-typescript.md';
@@ -27,6 +28,8 @@ The packages work as layers:
 - The [`@codegena/graph-search-core`](https://www.npmjs.com/package/@codegena/graph-search-core) package searches that graph.
 
 ## Generate and write files
+
+<SectionReached sectionName="generate-and-write-files" />
 
 The [`jsonSchemaToTypescript`](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-typescript/src/json-schema-to-typescript.ts#L21) function is the simplest way to get generated code: a couple of lines turn a specification into
 TypeScript files, ready to be written to disk. It does what `npx oas3ts convert` does under the hood, but inside your
@@ -62,6 +65,8 @@ own script:
 
 ## Use UltimateParser directly
 
+<SectionReached sectionName="use-ultimateparser-directly" />
+
 The `jsonSchemaToTypescript` function is a wrapper. You can call [`UltimateParser`](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-core/ultimate-parser/ultimate-parser.ts#L32) from `@codegena/oas3-core` with
 [`TypescriptParserVisitor`](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-typescript/src/typescript-parser-visitor.ts#L40) yourself and get the same groups:
 
@@ -70,6 +75,8 @@ The `jsonSchemaToTypescript` function is a wrapper. You can call [`UltimateParse
 You can traverse these groups the same way as the generation result, with no extra logic.
 
 ## Traverse the result
+
+<SectionReached sectionName="traverse-the-result" />
 
 Every [`UltimateParserVisitorResultGroup`](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-core/ultimate-parser/ultimate-parser-visitor.ts#L46) represents a file and groups a set of declarations, each
 one an [`UltimateParserVisitorResult`](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-core/ultimate-parser/ultimate-parser-visitor.ts#L20). The array of result groups lets you traverse it the way your
@@ -91,6 +98,8 @@ and thresholds, no AI improvisation.
 
 ## Search API
 
+<SectionReached sectionName="search-api" />
+
 In [Integrate into your web app](/guide/ui-playground/integrate-into-your-web-app), we talked about the
 developer portal case. There, it can be a good idea to combine a search UI such as Algolia with powerful search
 over your generated SDK. This is where our Search API is useful.
@@ -105,6 +114,8 @@ the Playground search.
 For more about search, see [Search](/core-features/graph/search).
 
 ## Update generation results
+
+<SectionReached sectionName="update-generation-results" />
 
 Change the result in one of three ways: rename files before generation with
 [`transformFilePath`](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-core/ultimate-parser/ultimate-parser-visitor.ts#L79), edit each `group.sourceFile` after it, or add visitors that generate extra
@@ -142,6 +153,8 @@ To write your own visitor, see [Create own plugin](/guide/extend-and-contributin
 </DocsAlert>
 
 ## Related
+
+<SectionReached sectionName="related" />
 
 - [Practical cases](./practical-cases.mdx)
 - [Browser and Node runtime](/core-features/architecture/browser-and-node-runtime)

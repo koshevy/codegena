@@ -4,6 +4,7 @@ import { createRoot, hydrateRoot } from 'react-dom/client';
 
 import { App, createAppRouter, loadHydratableLanding } from './app';
 import {
+  analyticsConfig,
   appBuildId,
   bundleWarmupRuntime,
   csrExtrasGroups,
@@ -42,6 +43,7 @@ async function startLanding(): Promise<void> {
     <StrictMode>
       <BundleWarmupContext.Provider value={bundleWarmupRuntime}>
         <App
+          analyticsConfig={analyticsConfig}
           router={router}
           devModeEnv={devModeEnv}
         />

@@ -89,7 +89,7 @@ features such as the Playground keep their original destinations.
    and answer, code indentation, links and inactive tabs.
 2. Run `npm exec -- nx test @codegena/util-agentic-ready-docs` to check path
    preservation and conversion against [the fixtures](../../../packages/util-agentic-ready-docs/src/convert-docs.spec.mjs).
-3. Run `npm exec -- nx run landing-mf-host-e2e:e2e-ssr`. The
+3. Run `npm exec -- nx run landing-mf-host-e2e:e2e:ssr`. The
    [SSR-19 check](../../landing-mf-host-e2e/TESTCASES.md) reads the home
    page and a nested article without JavaScript and checks that a missing
    Markdown asset returns HTTP 404.

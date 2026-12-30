@@ -51,12 +51,134 @@ export async function scrollToFeatureProgress(
   }, getMobileFeatureProgress(progress));
 }
 
+export async function expectFeatureProgress(page: Page, progress: number): Promise<void> {
+  const fraction = getMobileFeatureProgress(progress);
+
+  await expect.poll(() => page.evaluate((target) => {
+    const story = document.querySelector('[aria-label="Landing feature sections"]');
+
+    if (!story) {
+      return Infinity;
+    }
+
+    const { top, height } = story.getBoundingClientRect();
+    const targetOffset = (height - window.innerHeight) * target;
+
+    return Math.abs(top + targetOffset);
+  }, fraction), {
+    message: 'The landing story is at the requested scroll checkpoint',
+  }).toBeLessThanOrEqual(1);
+}
+
+export async function holdPreloaderSymbol(
+  page: Page,
+  symbol: string,
+): Promise<() => Promise<void>> {
+  const didShowSymbol = await page.evaluate((letter) => {
+    const glyph = document.querySelector(
+      `[data-playground-pending] .CodegenaPreloader__frame[aria-label="${letter}"]`,
+    );
+
+    if (!glyph?.parentElement) {
+      return false;
+    }
+
+    const frames = [...glyph.parentElement.querySelectorAll('.CodegenaPreloader__frame')];
+    const animations = glyph.parentElement.getAnimations({ subtree: true });
+    const deadline = performance.now() + 1000;
+
+    // The default glyph cycle takes 3.2 seconds. Sample one cycle within the deadline.
+    animations.forEach((animation) => animation.updatePlaybackRate(4));
+
+    return new Promise<boolean>((resolve) => {
+      const waitForSymbol = (): void => {
+        const isOnlySymbolVisible = frames.every((frame) => (
+          getComputedStyle(frame).opacity === (frame === glyph ? '1' : '0')
+        ));
+
+        if (isOnlySymbolVisible) {
+          animations.forEach((animation) => animation.pause());
+          resolve(true);
+
+          return;
+        }
+
+        if (performance.now() >= deadline) {
+          resolve(false);
+
+          return;
+        }
+
+        requestAnimationFrame(waitForSymbol);
+      };
+
+      waitForSymbol();
+    });
+  }, symbol);
+
+  expect(didShowSymbol, `Only ${symbol} is visible within one second`).toBe(true);
+
+  return () => page.evaluate(() => {
+    const artwork = document.querySelector(
+      '[data-playground-pending] [role="status"] svg',
+    );
+    const animations = artwork?.getAnimations({ subtree: true }) ?? [];
+
+    animations.forEach((animation) => {
+      animation.updatePlaybackRate(1);
+      animation.play();
+    });
+  });
+}
+
+export async function waitForUnifiedUiHeading(page: Page): Promise<void> {
+  await page.getByRole('heading', { name: 'Try the playground right here' })
+    .waitFor({ state: 'visible' });
+
+  await expect.poll(() => page.evaluate(() => {
+    const traits = document.querySelector('[data-unified-ui="true"][data-blob-covering]');
+
+    if (!traits) {
+      return false;
+    }
+
+    const { opacity, transform } = getComputedStyle(traits);
+
+    return opacity === '1' && transform === 'none';
+  }), {
+    message: 'The Playground heading finishes entering before capture',
+  }).toBe(true);
+}
+
+export async function waitForCodePreview(page: Page, fileName: string): Promise<void> {
+  await expect.poll(() => page.evaluate((file) => {
+    const illustration = document.querySelector('[data-illustration="code"]');
+    const viewport = illustration?.querySelector('.SlideWindow__viewport');
+    const slide = viewport?.querySelector('[role="group"][aria-hidden="false"]');
+    const scene = illustration?.querySelector('.FeatureIllustration__scene:not([inert])');
+
+    if (!scene || !viewport || !slide) {
+      return false;
+    }
+
+    const slideTop = slide.getBoundingClientRect().top;
+    const viewportTop = viewport.getBoundingClientRect().top;
+
+    return slide.getAttribute('aria-label')?.endsWith(`: ${file}`) === true
+      && Math.abs(slideTop - viewportTop) <= 1;
+  }, fileName), {
+    message: `The ${fileName} preview is active and aligned`,
+  }).toBe(true);
+}
+
 async function openSafariLanding(
   device: Device,
   request: { get: (url: string) => Promise<Pick<Response, 'text'>> },
   theme: 'dark' | 'light' = 'dark',
+  { testingMode = true }: { testingMode?: boolean } = {},
 ): Promise<{ landingUrl: string; page: Page }> {
-  const landingUrl = `${landingOrigin}/?safariE2e=${randomUUID()}`;
+  const testingModeQuery = testingMode ? '&testingMode=true' : '';
+  const landingUrl = `${landingOrigin}/?safariE2e=${randomUUID()}${testingModeQuery}`;
 
   await expect.poll(async () => {
     let html: string;
@@ -73,7 +195,10 @@ async function openSafariLanding(
     return html.includes('data-server-rendered="true"');
   }).toBe(true);
 
-  await device.openUrl(landingUrl);
+  const resetUrl = new URL(landingUrl);
+
+  resetUrl.pathname = '/__safari-e2e/reset';
+  await device.openUrl(resetUrl.href);
 
   const page = await attachSafariTab(device, landingUrl);
 
@@ -89,10 +214,6 @@ export async function openFreshSafariLanding(
   const [device] = args;
   const { landingUrl, page } = await openSafariLanding(...args);
 
-  // The simulator persists the origin's decisions and may reuse the active tab.
-  await page.evaluate((key) => {
-    localStorage.removeItem(key);
-  }, returningVisitorConsent.name);
   await page.reload();
 
   return { landingUrl, page: await attachSafariTab(device, landingUrl) };

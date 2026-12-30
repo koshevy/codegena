@@ -3,6 +3,7 @@ title: Parameters and headers
 slug: /core-features/openapi/parameters-and-headers
 ---
 
+import { SectionReached } from '@codegena/ui-analytics';
 import CodeExamplePathAndQueryParametersTypescript from './code-examples/parameters-and-headers-path-and-query-parameters-typescript.md';
 import CodeExampleRequestHeadersTypescript from './code-examples/parameters-and-headers-request-headers-typescript.md';
 import CodeExampleResponseHeadersTypescript from './code-examples/parameters-and-headers-response-headers-typescript.md';
@@ -13,6 +14,8 @@ them by location into one object type per group, so a client can build or check 
 
 ## Path and query parameters
 
+<SectionReached sectionName="path-and-query-parameters" />
+
 <CodeExamplePathAndQueryParametersTypescript />
 
 [Required](https://spec.openapis.org/oas/v3.1.2.html#parameter-required) parameters are required members. Parameter [schemas](https://spec.openapis.org/oas/v3.1.2.html#parameter-schema) go through the same conversion as any other
@@ -20,12 +23,16 @@ schema, including [references](https://spec.openapis.org/oas/v3.1.2.html#referen
 
 ## Request headers
 
+<SectionReached sectionName="request-headers" />
+
 Header parameters and directly declared request headers are combined into one type. Header names keep their
 original spelling.
 
 <CodeExampleRequestHeadersTypescript />
 
 ## Response headers
+
+<SectionReached sectionName="response-headers" />
 
 [Response headers](https://spec.openapis.org/oas/v3.1.2.html#response-headers) belong to a specific status. Codegena never merges headers from different responses.
 They get their own declaration and file, selected by status like a [matrix type](/core-features/openapi/matrix-types):
@@ -37,6 +44,8 @@ gets its header types.
 
 ## Where to find them
 
+<SectionReached sectionName="where-to-find-them" />
+
 Every operation namespace aliases its groups:
 
 <CodeExampleWhereToFindThemTypescript />
@@ -46,6 +55,8 @@ The [AJV validators plugin](/guide/plugins/ajv-validators) generates a guard for
 the generated types.
 
 ## Related
+
+<SectionReached sectionName="related" />
 
 - [Matrix types](/core-features/openapi/matrix-types)
 - [Operations and naming](/core-features/openapi/operations-and-naming)

@@ -3,6 +3,13 @@ import { expect, type Page } from '@playwright/test';
 
 const markdownLink = 'head link[rel="alternate"][type="text/markdown"]';
 
+function readBreadcrumbTrails(page: Page): Promise<unknown[]> {
+  return page.locator('head script[type="application/ld+json"]')
+    .evaluateAll((scripts) => scripts.flatMap(({ textContent: source }) => (
+      source?.includes('"BreadcrumbList"') ? [JSON.parse(source) as unknown] : []
+    )));
+}
+
 async function expectOverviewMetadata(page: Page): Promise<void> {
   await expect(page).toHaveTitle('Overview | Codegena');
   await expect(page.locator(markdownLink)).toHaveAttribute(
@@ -11,9 +18,31 @@ async function expectOverviewMetadata(page: Page): Promise<void> {
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
     'content', /^Codegena has unique features in several areas/,
   );
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+
+  const canonical = page.locator('link[rel="canonical"]');
+
+  await expect(canonical).toHaveAttribute(
     'href', /^https:\/\/codegena\.org\/core-features\/overview\/?$/,
   );
+
+  await expect.poll(() => readBreadcrumbTrails(page)).toEqual([{
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    'itemListElement': [
+      {
+        '@type': 'ListItem',
+        'position': 1,
+        'name': 'Docs',
+        'item': 'https://codegena.org/',
+      },
+      {
+        '@type': 'ListItem',
+        'position': 2,
+        'name': 'Overview',
+        'item': await canonical.getAttribute('href'),
+      },
+    ],
+  }]);
 }
 
 const modes = [
@@ -37,6 +66,7 @@ for (const { name, home } of modes) {
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href', 'https://codegena.org/',
     );
+    await expect.poll(() => readBreadcrumbTrails(page)).toEqual([]);
 
     const overviewUrl = new URL('/core-features/overview', page.url());
 

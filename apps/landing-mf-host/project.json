@@ -41,8 +41,22 @@
       }
     },
     "rspack:build": {
+      "options": {
+        "env": {
+          "LANDING_BROWSER_OUTPUT": "landing-mf-host",
+          "TS_NODE_COMPILER_OPTIONS": "{\"module\":\"CommonJS\",\"moduleResolution\":\"Node10\",\"customConditions\":null}"
+        }
+      },
       "configurations": {
-        "standalone": {}
+        "standalone": {},
+        "analytics": {
+          "env": {
+            "LANDING_BROWSER_OUTPUT": "landing-mf-host-analytics",
+            "GA_MEASUREMENT_ID": "G-LANDINGTEST",
+            "SENTRY_DSN": "https://public@sentry.example/1",
+            "TS_NODE_COMPILER_OPTIONS": "{\"module\":\"CommonJS\",\"moduleResolution\":\"Node10\",\"customConditions\":null}"
+          }
+        }
       },
       "dependsOn": [
         "@codegena/source:apply-dependency-patches",
@@ -50,14 +64,20 @@
         "documentation-mf-remote:build"
       ],
       "outputs": [
-        "{workspaceRoot}/dist/apps/landing-mf-host",
-        "{workspaceRoot}/dist/apps/landing-mf-host-services"
+        "{workspaceRoot}/dist/apps/{options.env.LANDING_BROWSER_OUTPUT}",
+        "{workspaceRoot}/dist/apps/{options.env.LANDING_BROWSER_OUTPUT}-services"
       ],
       "inputs": [
         "production",
         "^production",
         {
           "env": "CODEGENA_BUILD_ID"
+        },
+        {
+          "env": "SENTRY_DSN"
+        },
+        {
+          "env": "GA_MEASUREMENT_ID"
         }
       ]
     },

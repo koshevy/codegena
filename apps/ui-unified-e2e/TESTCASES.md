@@ -87,7 +87,7 @@ journey, then update its status after verification.
 
 | ID | User path | Status | Priority |
 | --- | --- | --- | --- |
-| COOKIES-01 | Choose Accept all or Disable analytics, observe the saved choice change, and reload with the notice closed. | ✅ Implemented | 🟡 P1 |
+| COOKIES-01 | Choose Accept all or Disable analytics, observe the current choice, and reload with the notice open and no choice recorded. | ✅ Implemented | 🟡 P1 |
 | COOKIES-02 | Follow the alternate destination without recording a choice. | ✅ Implemented | 🟡 P1 |
-| COOKIES-03 | Show the notice for an invalid stored choice and accept a new choice even if browser storage is blocked. | ✅ Implemented | 🟡 P1 |
+| COOKIES-03 | Open the story with an existing site choice and browser storage writes blocked, then accept without changing the site choice. | ✅ Implemented | 🟡 P1 |
 | COOKIES-04 | Hover and press the filled and outlined actions in both themes, then move away to release them without selecting a choice. | ✅ Implemented | 🟡 P1 |

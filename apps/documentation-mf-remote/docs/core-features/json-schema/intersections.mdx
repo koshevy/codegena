@@ -3,6 +3,7 @@ title: Intersections
 slug: /core-features/json-schema/intersections
 ---
 
+import { SectionReached } from '@codegena/ui-analytics';
 import { DocsAlert } from '@codegena/ui-unified/docs';
 
 import CodeExampleInlineBranchesMergeIntoOneTypeTypescript from './code-examples/intersections-inline-branches-merge-into-one-type-typescript.md';
@@ -21,6 +22,8 @@ are still visible.
 
 ## Inline branches merge into one type
 
+<SectionReached sectionName="inline-branches-merge-into-one-type" />
+
 <SchemaOutputTabs>
   <CodeExampleInlineBranchesJson />
   <CodeExampleInlineBranchesMergeIntoOneTypeTypescript />
@@ -29,6 +32,8 @@ are still visible.
 Property `a` comes from the first branch, but the second branch makes it required. The merged interface has both.
 
 ## Named bases stay named
+
+<SectionReached sectionName="named-bases-stay-named" />
 
 <SchemaOutputTabs>
   <CodeExampleNamedBasesStayNamedJson />
@@ -58,6 +63,8 @@ With `&`, the same code compiles, and `createdAt` becomes an optional `never`: n
 
 ## Hard cases with complex objects
 
+<SectionReached sectionName="hard-cases-with-complex-objects" />
+
 An intersection of many complex objects can drive a generator crazy: it has to combine every branch without losing any
 of them.
 
@@ -76,6 +83,8 @@ exclusions with `not`. Codegena turns them into this type:
 </DocsAlert>
 
 ## Related
+
+<SectionReached sectionName="related" />
 
 - [Objects](/core-features/json-schema/objects)
 - [Negation](/core-features/json-schema/negation)
