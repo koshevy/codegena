@@ -13,6 +13,7 @@ export interface CreateFlowEdgesProps {
   selectedNodeIds: ReadonlySet<string>;
   explicitlySelectedIds?: ReadonlySet<string>;
   directedPathEdgeIds?: ReadonlySet<string>;
+  shouldAnimate?: boolean;
   appearance: {
     relationColors: Record<GraphPayloadEdgeRelation, string>;
     mutedColor: string;
@@ -33,6 +34,7 @@ export function createFlowEdges({
   edges,
   selectedNodeIds,
   explicitlySelectedIds = selectedNodeIds,
+  shouldAnimate = true,
 }: CreateFlowEdgesProps): Edge[] {
   return edges.map((edge) => {
     const selectedEndpoints = Number(selectedNodeIds.has(edge.source))
@@ -55,7 +57,7 @@ export function createFlowEdges({
 
     return {
       ...edge,
-      animated: isActive,
+      animated: isActive && shouldAnimate,
       ariaLabel: `${edge.data.relation} edge from ${edge.source} to ${edge.target}`,
       label: '',
       labelBgBorderRadius: 4,
