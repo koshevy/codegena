@@ -14,7 +14,7 @@ import {
 
 interface ComposeInputs {
   source: DockerComposeConfigs;
-  dockerComposeFiles: string[];
+  env?: Record<string, string>;
   envFile?: string;
 }
 
@@ -24,49 +24,49 @@ export function getComposeInputs(
 ): ComposeInputs {
   const source = findDockerComposeConfigs(options, context);
   const { environment, outputPath } = options;
+  const assignments = [options.env ?? []].flat();
+  const env = assignments.length > 0
+    ? Object.fromEntries(assignments.map((assignment) => assignment.split(/=(.*)/s, 2)))
+    : undefined;
 
-  if (!environment) {
-    return {
-      source,
-      dockerComposeFiles: source.dockerComposeFiles,
-      envFile: source.envFiles[0],
-    };
-  }
+  const envFile = environment
+    ? resolve(context.root, getMergedEnvFilePath({
+        environment,
+        outputPath,
+        projects: source.projects,
+      }))
+    : source.envFiles[0];
 
-  const output = { environment, outputPath, projects: source.projects };
-  const composeFile = getMergedDockerComposeFilePath({
-    ...output,
-    workspaceRoot: context.root,
-  });
-
-  return {
-    source,
-    dockerComposeFiles: [composeFile],
-    envFile: resolve(context.root, getMergedEnvFilePath(output)),
-  };
+  return { source, env, envFile };
 }
 
 const runExecutor: PromiseExecutor<BuildExecutorSchema> = async (options, context) => {
-  const { source, dockerComposeFiles, envFile } = getComposeInputs(options, context);
+  const { source, env, envFile } = getComposeInputs(options, context);
 
-  if (envFile && options.environment) {
+  const { environment, outputPath, services = [] } = options;
+
+  if (envFile && environment) {
     await prepareEnvFile(source.envFiles, envFile);
 
-    const prepared = await mergeComposeFiles(
-      { ...source, envFile },
-      dockerComposeFiles[0],
-    );
+    if (!env) {
+      const manifest = getMergedDockerComposeFilePath({
+        environment,
+        outputPath,
+        projects: source.projects,
+        workspaceRoot: context.root,
+      });
+      const prepared = await mergeComposeFiles({ ...source, envFile }, manifest);
 
-    if (!prepared.success) {
-      return prepared;
+      if (!prepared.success) {
+        return prepared;
+      }
     }
   }
 
-  const { services = [] } = options;
-
   return runDockerComposeCommand(['build', ...services], {
-    dockerComposeFiles,
+    dockerComposeFiles: source.dockerComposeFiles,
     dryRun: options.dryRun,
+    env,
     envFile,
     workspaceRoot: source.workspaceRoot,
   });

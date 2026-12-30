@@ -6,6 +6,7 @@ import { parseEnv } from 'node:util';
 
 interface RunDockerComposeCommandOptions {
   dockerComposeFiles: string[];
+  env?: Record<string, string>;
   envFile?: string;
   dryRun?: boolean;
   workspaceRoot: string;
@@ -14,6 +15,7 @@ interface RunDockerComposeCommandOptions {
 export function runDockerComposeCommand(command: string[], {
   dockerComposeFiles,
   dryRun,
+  env,
   envFile,
   workspaceRoot,
 }: RunDockerComposeCommandOptions): Promise<{ success: boolean }> {
@@ -28,7 +30,12 @@ export function runDockerComposeCommand(command: string[], {
   ];
 
   return new Promise((resolve, reject) => {
-    const docker = spawn('docker', args, { cwd: workspaceRoot, stdio: 'inherit' });
+    const docker = spawn('docker', args, {
+      cwd: workspaceRoot,
+      // eslint-disable-next-line codegena/environment-boundary -- Inherit parent env.
+      env: env && { ...process.env, ...env },
+      stdio: 'inherit',
+    });
 
     docker.once('error', reject);
     docker.once('close', (code) => resolve({ success: code === 0 }));

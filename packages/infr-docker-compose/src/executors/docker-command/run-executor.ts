@@ -19,7 +19,10 @@ const runExecutor: PromiseExecutor<UpExecutorSchema> = async (options, context) 
     exitCodeFrom,
     services = [],
   } = options;
+
   const isUp = command === 'up';
+  const { source, env, envFile } = getComposeInputs(options, context);
+
   const shouldBuildFirst = build && (options.environment || !isUp);
 
   if (shouldBuildFirst) {
@@ -30,7 +33,6 @@ const runExecutor: PromiseExecutor<UpExecutorSchema> = async (options, context) 
     }
   }
 
-  const { source, dockerComposeFiles, envFile } = getComposeInputs(options, context);
   const args = isUp
     ? [
         'up',
@@ -42,8 +44,9 @@ const runExecutor: PromiseExecutor<UpExecutorSchema> = async (options, context) 
     : ['push'];
 
   return runDockerComposeCommand([...args, ...services], {
-    dockerComposeFiles,
+    dockerComposeFiles: source.dockerComposeFiles,
     dryRun,
+    env,
     envFile,
     workspaceRoot: source.workspaceRoot,
   });
