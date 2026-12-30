@@ -1,3 +1,8 @@
-export { useSavedUserAcception } from './use-saved-user-acception';
+export type { CookieConsent } from '@codegena/ui-analytics/use-consent';
+export {
+  getCookieConsent,
+  useGetCookieConsent,
+  waitForAcceptAll,
+} from '@codegena/ui-analytics/use-consent';
 export { WeUseCookies } from './we-use-cookies';
-export type { CookieConsent, WeUseCookiesProps } from './we-use-cookies.props';
+export type { WeUseCookiesProps } from './we-use-cookies.props';

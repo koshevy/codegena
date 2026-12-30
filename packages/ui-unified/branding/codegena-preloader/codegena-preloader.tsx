@@ -69,6 +69,7 @@ export function CodegenaPreloader({
       {renderedGradient}
       {preloaderFrames.map((frame) => (
         <g
+          aria-label={frame.letter}
           className={codegenaPreloaderClasses.frame}
           key={frame.index}
           style={{ animationDelay: `${frame.index * frameInterval}ms` }}
