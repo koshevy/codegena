@@ -94,6 +94,7 @@ so `npm ci` cannot remove it. On Intel Macs, replace `arm64` with `amd64`.
   install -m 700 "node_modules/@mobilenext/$binary/$binary" "$support/mobilecli"
 
   start='/usr/bin/xcrun simctl bootstatus "$1" -b
+/usr/bin/xcrun simctl spawn "$1" defaults write com.apple.keyboard.preferences AutomaticMinimizationEnabled -bool NO
 /usr/bin/xcrun simctl ui "$1" appearance light
 exec "$2" server start --listen 127.0.0.1:12000'
 

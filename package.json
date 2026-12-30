@@ -212,6 +212,7 @@
     "eslint-plugin-secure-coding": "^5.4.17",
     "eslint-plugin-unicorn": "^73.0.0",
     "fs-extra": "^11.4.0",
+    "html-minifier-terser": "npm:html-minifier@5.8.0",
     "jest": "~30.5.2",
     "jest-environment-jsdom": "~30.5.2",
     "jest-environment-node": "~30.5.2",
@@ -260,10 +261,11 @@
     "ansi-to-react": {
       "linkify-it": "^5.0.2"
     },
-    "css-what@6": "8.1.0",
+    "css-what@6 || 7": "8.1.0",
     "domutils@2 || 3": "4.1.2",
     "glob@>=9.0.0 <14.0.2": "^14.0.6",
-    "minimatch@>=7.0.0 <11.0.1": "^11.0.10",
+    "html-minifier-terser": "$html-minifier-terser",
+    "minimatch@>=7.0.0 <11.0.25": "^11.0.25",
     "parse5@7": "8.1.1",
     "semver@7.8.5": "7.8.6",
     "undici@7": "^7.30.1",

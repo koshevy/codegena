@@ -9,7 +9,7 @@ to Markdown with GitHub Flavored Markdown tables.
 Requires Node.js 22.2 or later.
 
 ```sh
-npx @codegena/util-agentic-ready-docs@v4-latest ./site ./markdown '**/index.html' \
+npx @codegena/util-agentic-ready-docs@latest ./site ./markdown '**/index.html' \
   --base-path /assets/md/
 ```
 

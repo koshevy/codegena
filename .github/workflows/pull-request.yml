@@ -202,21 +202,68 @@ jobs:
         # act rejects the v7 upload protocol (nektos/act#6114).
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
         with: *security-artifacts
-  nx-targets:
-    needs: [checkout, security-issues]
-    # Keep the running job eligible for teardown when GitHub cancels its work.
-    if: ${{ always() && needs.checkout.result == 'success' && needs.security-issues.result == 'success' }}
+
+  lighthouse:
+    name: Lighthouse
+    needs: security-issues
+    if: ${{ always() && needs.security-issues.result == 'success' }}
     runs-on: self-hosted
     outputs:
-      pages-artifact-name: >-
-        ${{ (steps.pages-artifact.outputs.artifact_id || steps.pages-artifact-local.outputs.artifact_id)
-            && env.PAGES_ARTIFACT_NAME || '' }}
-      playwright-report: ${{ steps.pages-report.outputs.playwright }}
-      jest-report: ${{ steps.pages-report.outputs.jest }}
+      report-artifact-id: ${{ steps.lighthouse-artifact.outputs.artifact-id || steps.lighthouse-artifact-local.outputs.artifact-id }}
+    env:
+      COMPOSE_PROJECT_NAME: codegena-pr-${{ github.run_id }}-${{ github.run_attempt }}-lighthouse
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        id: source
+        with:
+          persist-credentials: false
+      - *install-dependencies
+      - name: Run Landing Lighthouse
+        id: lighthouse
+        run: npm exec -- nx run landing-mf-host-e2e:e2e:quality --parallel=1
+      - name: Collect Lighthouse report
+        if: ${{ !cancelled() && steps.lighthouse.outcome != 'skipped' }}
+        working-directory: apps/landing-mf-host-e2e
+        env:
+          COMPOSE_ENV_FILES: ../landing-mf-host-ssr/.env.local
+        run: |
+          container="$(docker compose --profile quality ps --all --quiet quality)"
+          [[ -n "$container" ]] || exit 0
+
+          reports=dist/reports/landing-quality
+          mkdir -p "$GITHUB_WORKSPACE/$reports"
+          docker compose cp "quality:/workspace/$reports/." "$GITHUB_WORKSPACE/$reports/"
+      - &clean-landing-tests
+        name: Remove the landing test stack
+        if: ${{ always() && steps.source.outcome == 'success' }}
+        working-directory: apps/landing-mf-host-e2e
+        env:
+          COMPOSE_ENV_FILES: ../landing-mf-host-ssr/.env.local
+        run: docker compose --profile '*' down --remove-orphans --volumes
+      - name: Lighthouse report artifact
+        id: lighthouse-artifact
+        if: ${{ !cancelled() && !env.ACT }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with: &lighthouse-artifact
+          name: lighthouse-report
+          path: dist/reports/landing-quality
+          if-no-files-found: ignore
+          overwrite: true
+      - name: Lighthouse report artifact (act)
+        id: lighthouse-artifact-local
+        if: ${{ !cancelled() && env.ACT && env.ACTIONS_RESULTS_URL != '' }}
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        with: *lighthouse-artifact
+
+  nx-targets:
+    needs: [checkout, lighthouse]
+    # Keep the running job eligible for teardown when GitHub cancels its work.
+    if: ${{ always() && needs.checkout.result == 'success' && needs.lighthouse.result == 'success' }}
+    runs-on: self-hosted
+    outputs:
+      report-artifact-id: ${{ steps.pages-artifact.outputs.artifact-id || steps.pages-artifact-local.outputs.artifact-id }}
     env:
       COMPOSE_PROJECT_NAME: codegena-pr-${{ github.run_id }}-${{ github.run_attempt }}
-      # Earlier attempts can leave artifacts in the same workflow run.
-      PAGES_ARTIFACT_NAME: github-pages-${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         id: source
@@ -249,13 +296,7 @@ jobs:
           reports=dist/.playwright/apps/landing-mf-host-e2e
           mkdir -p "$GITHUB_WORKSPACE/$reports"
           docker compose cp "playwright:/workspace/$reports/." "$GITHUB_WORKSPACE/$reports/"
-      - &clean-landing-tests
-        name: Remove the landing test stack
-        if: ${{ always() && steps.source.outcome == 'success' }}
-        working-directory: apps/landing-mf-host-e2e
-        env:
-          COMPOSE_ENV_FILES: ../landing-mf-host-ssr/.env.local
-        run: docker compose --profile '*' down --remove-orphans --volumes
+      - *clean-landing-tests
       - name: E2E Artifacts
         if: ${{ !cancelled() && !env.ACT }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -282,35 +323,35 @@ jobs:
           playwright_report=dist/.playwright/apps/landing-mf-host-e2e/playwright-report
           if [[ -s "$playwright_report/index.html" ]]; then
             cp -R "$playwright_report" "$site/last-report"
-            printf 'playwright=true\n' >> "$GITHUB_OUTPUT"
           fi
           if [[ -s dist/reports/jest/index.html ]]; then
             mkdir -p "$site/last-jest-report"
             cp dist/reports/jest/index.html "$site/last-jest-report/"
-            printf 'jest=true\n' >> "$GITHUB_OUTPUT"
           fi
-      - name: Upload test reports for Pages
+      - name: Upload Nx reports for Pages
         id: pages-artifact
         if: ${{ !cancelled() && steps.pages-report.outcome == 'success' && !env.ACT }}
-        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
-        with: &pages-artifact
-          name: ${{ env.PAGES_ARTIFACT_NAME }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with: &nx-pages-artifact
+          name: nx-pages-reports
           path: ${{ steps.pages-report.outputs.path }}
-      - name: Upload test reports for Pages (act)
+          overwrite: true
+      - name: Upload Nx reports for Pages (act)
         id: pages-artifact-local
         if: ${{ !cancelled() && steps.pages-report.outcome == 'success' && env.ACT && env.ACTIONS_RESULTS_URL != '' }}
-        uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4.0.0
-        with: *pages-artifact
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        with: *nx-pages-artifact
 
   iphone-safari:
     name: iPhone Safari E2E
-    needs: [checkout, security-issues]
-    if: ${{ always() && needs.checkout.result == 'success' && needs.security-issues.result == 'success' }}
+    needs: lighthouse
+    if: ${{ always() && needs.lighthouse.result == 'success' }}
     runs-on: self-hosted
+    outputs:
+      report-artifact-id: ${{ steps.safari-artifact.outputs.artifact-id || steps.safari-artifact-local.outputs.artifact-id }}
     env:
       COMPOSE_PROJECT_NAME: codegena-pr-${{ github.run_id }}-${{ github.run_attempt }}-safari
       SAFARI_REPORT_DIR: /private/tmp/codegena-pr-${{ github.run_id }}-${{ github.run_attempt }}-safari
-      SAFARI_SCREENSHOT_DIR: /private/tmp/codegena-pr-${{ github.run_id }}-${{ github.run_attempt }}-safari/screenshots
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         id: source
@@ -319,7 +360,7 @@ jobs:
       - *install-dependencies
       - name: Run iPhone Safari E2E
         id: safari
-        run: npm exec -- nx run landing-mf-host-e2e:e2e-iphone-safari
+        run: npm exec -- nx run landing-mf-host-e2e:e2e:iphone-safari
       - name: Collect Safari reports
         id: collect-safari
         if: ${{ !cancelled() && steps.safari.outcome != 'skipped' }}
@@ -355,6 +396,7 @@ jobs:
           fi
       - *clean-landing-tests
       - name: iPhone Safari E2E Artifacts
+        id: safari-artifact
         if: ${{ !cancelled() && !env.ACT && steps.safari.outcome != 'skipped' }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with: &safari-artifacts
@@ -364,44 +406,99 @@ jobs:
           if-no-files-found: error
           overwrite: true
       - name: iPhone Safari E2E Artifacts (act)
+        id: safari-artifact-local
         if: ${{ !cancelled() && env.ACT && env.ACTIONS_RESULTS_URL != '' && steps.safari.outcome != 'skipped' }}
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
         with: *safari-artifacts
 
   publish-test-reports:
     name: Publish test reports
-    needs: nx-targets
+    needs: [lighthouse, nx-targets, iphone-safari]
     if: >-
-      ${{ !cancelled() && needs.nx-targets.outputs.pages-artifact-name != ''
-          && github.event.pull_request.head.repo.full_name == github.repository
-          && github.actor != 'dependabot[bot]' }}
+      ${{ !cancelled() && github.event.pull_request.head.repo.full_name == github.repository
+          && github.actor != 'dependabot[bot]'
+          && (needs.lighthouse.outputs.report-artifact-id != ''
+              || needs.nx-targets.outputs.report-artifact-id != ''
+              || needs.iphone-safari.outputs.report-artifact-id != '') }}
     runs-on: ubuntu-24.04
     permissions: *pages-permissions
     environment:
       name: github-pages
-      url: ${{ steps.report-links.outputs.playwright-url || steps.report-links.outputs.jest-url }}
+      url: ${{ steps.report-links.outputs.url }}
+    env:
+      # Earlier attempts can leave artifacts in the same workflow run.
+      PAGES_ARTIFACT_NAME: github-pages-${{ github.run_attempt }}
     steps:
+      - name: Select available report artifacts
+        id: report-artifacts
+        env:
+          LIGHTHOUSE_ARTIFACT: ${{ needs.lighthouse.outputs.report-artifact-id }}
+          NX_ARTIFACT: ${{ needs.nx-targets.outputs.report-artifact-id }}
+          SAFARI_ARTIFACT: ${{ needs.iphone-safari.outputs.report-artifact-id }}
+        run: |
+          artifacts=()
+          for artifact in "$NX_ARTIFACT" "$SAFARI_ARTIFACT" "$LIGHTHOUSE_ARTIFACT"; do
+            if [[ -n "$artifact" ]]; then
+              artifacts+=("$artifact")
+            fi
+          done
+          (IFS=,; printf 'ids=%s\n' "${artifacts[*]}") >> "$GITHUB_OUTPUT"
+      - name: Download test reports
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5.0.0
+        with:
+          artifact-ids: ${{ steps.report-artifacts.outputs.ids }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/test-report-artifacts
+      - name: Assemble test reports for Pages
+        run: |
+          input="$RUNNER_TEMP/test-report-artifacts"
+          site="$RUNNER_TEMP/report-site"
+          mkdir -p "$site"
+          for report in last-report last-jest-report; do
+            if [[ -s "$input/$report/index.html" ]]; then
+              cp -R "$input/$report" "$site/"
+            fi
+          done
+          if [[ -s "$input/mobilewright-report/index.html" ]]; then
+            cp -R "$input/mobilewright-report" "$site/last-safari-report"
+          fi
+          if [[ -s "$input/lighthouse.html" ]]; then
+            mkdir -p "$site/last-lighthouse-report"
+            cp "$input/lighthouse.html" "$site/last-lighthouse-report/index.html"
+          fi
+      - name: Upload test reports for Pages
+        if: ${{ !env.ACT }}
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with: &pages-artifact
+          name: ${{ env.PAGES_ARTIFACT_NAME }}
+          path: ${{ runner.temp }}/report-site
+      - name: Upload test reports for Pages (act)
+        if: ${{ env.ACT && env.ACTIONS_RESULTS_URL != '' }}
+        uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4.0.0
+        with: *pages-artifact
       - name: Deploy test reports to GitHub Pages
         id: deployment
         if: ${{ !env.ACT }}
         uses: actions/deploy-pages@cd2ce8fcbc39b97be8ca5fce6e763baed58fa128 # v5.0.0
         with:
-          artifact_name: ${{ needs.nx-targets.outputs.pages-artifact-name }}
+          artifact_name: ${{ env.PAGES_ARTIFACT_NAME }}
       - name: Link to the published test reports
         id: report-links
         if: ${{ steps.deployment.outcome == 'success' }}
         env:
           PAGES_URL: ${{ steps.deployment.outputs.page_url }}
-          HAS_PLAYWRIGHT: ${{ needs.nx-targets.outputs.playwright-report }}
-          HAS_JEST: ${{ needs.nx-targets.outputs.jest-report }}
         run: |
+          reports="$RUNNER_TEMP/report-site"
           pages_url="${PAGES_URL%/}"
-          if [[ "$HAS_PLAYWRIGHT" == true ]]; then
-            printf 'playwright-url=%s/last-report/\n' "$pages_url" >> "$GITHUB_OUTPUT"
-            printf '[Playwright report](%s/last-report/)\n\n' "$pages_url" >> "$GITHUB_STEP_SUMMARY"
-            printf '::notice title=Playwright report::Open the published report from the run summary.\n'
-          fi
-          if [[ "$HAS_JEST" == true ]]; then
-            printf 'jest-url=%s/last-jest-report/\n' "$pages_url" >> "$GITHUB_OUTPUT"
-            printf '[Jest report](%s/last-jest-report/)\n' "$pages_url" >> "$GITHUB_STEP_SUMMARY"
-          fi
+          first_url=''
+          for entry in 'last-report:Playwright report' 'last-jest-report:Jest report' \
+            'last-safari-report:iPhone Safari report' 'last-lighthouse-report:Lighthouse report'; do
+            folder="${entry%%:*}"
+            title="${entry#*:}"
+            if [[ -s "$reports/$folder/index.html" ]]; then
+              url="$pages_url/$folder/"
+              first_url="${first_url:-$url}"
+              printf '[%s](%s)\n\n' "$title" "$url" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done
+          printf 'url=%s\n' "$first_url" >> "$GITHUB_OUTPUT"
