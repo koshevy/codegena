@@ -10,4 +10,13 @@ export default [
     configs.rootConfig,
   ),
   playwright.configs['flat/recommended'],
+  {
+    files: ['iphone-safari/**/*.ts'],
+    rules: {
+      'unicorn/consistent-compound-words': [
+        'error',
+        { allowList: { withScreenShotMasks: true } },
+      ],
+    },
+  },
 ];

@@ -1,7 +1,5 @@
-import {
-  createSameOriginUrlSchema,
-  type ServiceWorkerHttpHandler,
-} from '@codegena/pwa/common';
+import type { ServiceWorkerHttpHandler } from '@codegena/pwa/route-execution';
+import { createSameOriginUrlSchema } from '@codegena/pwa/url-validation';
 
 import { readSpecificationInput } from './read-specification-input';
 import {

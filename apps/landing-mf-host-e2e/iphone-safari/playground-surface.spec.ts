@@ -1,8 +1,18 @@
 import { expect, test } from '@mobilewright/test';
 import type { Page } from 'mobilewright';
+import { expect as playwrightExpect } from 'playwright/test';
 
-import { openReturningSafariLanding, scrollToFeatureProgress } from './landing-safari';
+import {
+  expectFeatureProgress,
+  openReturningSafariLanding,
+  scrollToFeatureProgress,
+  waitForUnifiedUiHeading,
+} from './landing-safari';
 import { captureSafariFrame, sampleSafariChrome } from './safari-native-surface';
+import {
+  createPlaygroundClickCueMask,
+  withScreenShotMasks,
+} from './with-screenshot-masks';
 
 const openMenu = 'Open navigation menu';
 const closeMenu = 'Close navigation menu';
@@ -35,23 +45,38 @@ test('Safari paints Playground and its menu behind the browser bars', async ({
   device,
   request,
   screen,
-}, info) => {
+}) => {
   const page = await openReturningSafariLanding(device, request, 'light');
   const layout = page.getByRole('main', { name: 'Specification playground' });
 
-  await scrollToFeatureProgress(page, 16 / 17);
+  const progress = 16 / 17;
+
+  await scrollToFeatureProgress(page, progress);
   await expect.poll(() => page.evaluate(() => (
     document.querySelector<HTMLElement>('.FeatureSections__stage')
       ?.dataset['unifiedUiCovered']
   ))).toBe('true');
 
+  await waitForUnifiedUiHeading(page);
+  await expectFeatureProgress(page, progress);
+
   const unifiedUi = await captureSafariFrame(page, screen, openMenu);
+
+  const cueMask = createPlaygroundClickCueMask({ left: 1097, top: 1974, bottom: 2074 });
+
+  playwrightExpect(
+    await withScreenShotMasks(unifiedUi.body, screen, page, [cueMask]),
+  ).toMatchSnapshot('unified-ui-behind-status-bar.png');
 
   await screen.getByRole('button', { name: /^1Password small API set/ }).tap();
   await layout.getByRole('button', { name: openMenu }).waitFor({ state: 'visible' });
 
   const wordmark = page.locator(wordmarkSelector);
   const ready = await captureSafariFrame(page, screen, openMenu);
+
+  playwrightExpect(await withScreenShotMasks(ready.body, screen, page)).toMatchSnapshot(
+    'wordmark-behind-status-controls.png',
+  );
 
   await setWordmarkVisibility(page, 'hidden');
 
@@ -62,6 +87,12 @@ test('Safari paints Playground and its menu behind the browser bars', async ({
   await screen.swipe('down', { distance: 328, duration: 520, startX: 170, startY: 202 });
 
   const afterSwipes = await captureSafariFrame(page, screen, openMenu);
+
+  playwrightExpect(
+    await withScreenShotMasks(afterSwipes.body, screen, page),
+  ).toMatchSnapshot(
+    'wordmark-and-toolbar-after-swipes.png',
+  );
 
   await expect.poll(() => page.evaluate((selector) => {
     const logo = document.querySelector(selector);
@@ -83,14 +114,9 @@ test('Safari paints Playground and its menu behind the browser bars', async ({
 
   const drawer = await captureSafariFrame(page, screen, closeMenu);
 
-  for (const [name, frame] of [
-    ['Unified UI gradient behind the status bar', unifiedUi],
-    ['Playground wordmark behind the status controls', ready],
-    ['Wordmark and toolbar after fast and slow swipes', afterSwipes],
-    ['Playground menu behind both Safari bars', drawer],
-  ] as const) {
-    await info.attach(name, { body: frame.body, contentType: 'image/png' });
-  }
+  playwrightExpect(await withScreenShotMasks(drawer.body, screen, page)).toMatchSnapshot(
+    'playground-menu-behind-bars.png',
+  );
 
   const hidden = await sampleSafariChrome(page, unbranded, true);
 

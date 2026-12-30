@@ -2,6 +2,7 @@
 title: Contribute to the Codegena
 ---
 
+import { SectionReached } from '@codegena/ui-analytics';
 import CodeExamplePullRequestChecksSh from './code-examples/contribute-pull-request-checks-sh.md';
 
 Codegena is open to contributors of any experience level. To join, post a short message about yourself in
@@ -9,12 +10,16 @@ Codegena is open to contributors of any experience level. To join, post a short 
 
 ## Before you start
 
+<SectionReached sectionName="before-you-start" />
+
 - [CONTRIBUTING.md](https://github.com/koshevy/codegena/blob/codegena-4.x/CONTRIBUTING.md) shows where to start in the repository and sets the pull request rules. Agree on
   your idea with a maintainer before you start, and open your pull request as a draft early.
 - [CODE_STYLE.md](https://github.com/koshevy/codegena/blob/codegena-4.x/CODE_STYLE.md) is the required guide to code structure, TypeScript and React conventions,
   package boundaries, security and testing. It applies to people and AI assistants alike.
 
 ## Pull request checks
+
+<SectionReached sectionName="pull-request-checks" />
 
 Every pull request runs the [pull request workflow](https://github.com/koshevy/codegena/blob/codegena-4.x/.github/workflows/pull-request.yml): security scans with
 CodeQL, Semgrep and `npm audit`, then `build`, `lint`, `test` and `e2e` for the affected projects. A pull

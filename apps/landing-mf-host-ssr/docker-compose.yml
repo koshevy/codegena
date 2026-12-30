@@ -1,6 +1,6 @@
 services:
   ssr:
-    image: ${LANDING_SSR_IMAGE:?}
+    image: "${LANDING_SSR_IMAGE:?}${LANDING_BROWSER_BUILD_SUFFIX:-}"
     platform: ${LANDING_PLATFORM}
     restart: "${LANDING_RESTART_POLICY:?}"
     build:
@@ -9,6 +9,7 @@ services:
       target: ssr
       args:
         BUN_VERSION: "${BUN_VERSION:?}"
+        LANDING_BROWSER_ASSETS: "dist/apps/landing-mf-host${LANDING_BROWSER_BUILD_SUFFIX:-}"
     read_only: true
     cap_drop: [ALL]
     security_opt:
@@ -26,6 +27,7 @@ services:
       target: caddy
       args:
         CADDY_VERSION: "${CADDY_VERSION:?}"
+        SENTRY_INGEST_ORIGIN: "${SENTRY_INGEST_ORIGIN:-}"
     # Reap the TLS helpers spawned by the BusyBox HTTPS health check.
     init: true
     read_only: true

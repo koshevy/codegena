@@ -3,6 +3,7 @@ title: Language visitors
 slug: /core-features/architecture/language-visitors
 ---
 
+import { SectionReached } from '@codegena/ui-analytics';
 import CodeExampleSeveralVisitorsInOneRunTypescript from './code-examples/language-visitors-several-visitors-in-one-run-typescript.md';
 
 The part of Codegena that writes code is a **visitor**: an object that receives transitive nodes and returns
@@ -10,6 +11,8 @@ code for them. [UltimateParser](https://github.com/koshevy/codegena/blob/codegen
 visitor to render each one.
 
 ## The contract
+
+<SectionReached sectionName="the-contract" />
 
 The [UltimateParserVisitor](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-core/ultimate-parser/ultimate-parser-visitor.ts#L93) interface declares a small set of methods. Every visitor implements the required ones:
 
@@ -42,6 +45,8 @@ contract.
 
 ## Inside the TypeScript visitor
 
+<SectionReached sectionName="inside-the-typescript-visitor" />
+
 The TypeScript implementation, [TypescriptParserVisitor](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-typescript/src/typescript-parser-visitor.ts#L40), is itself a chain of small visitor functions,
 tried in order: OpenAPI document, operation, request, response, response headers, content, `not`, `const`/`enum`,
 `if`, multi-type, `oneOf`/`anyOf`/`allOf`, reference, array, boolean, number, null, string and object.
@@ -50,6 +55,8 @@ The first one that accepts a node renders it. Code is built as a TypeScript AST 
 The source of [these visitor functions](https://github.com/koshevy/codegena/tree/codegena-4.x/packages/oas3-typescript/src/visitors) is on GitHub.
 
 ## Several visitors in one run
+
+<SectionReached sectionName="several-visitors-in-one-run" />
 
 The main exported function of `@codegena/oas3-typescript` is
 [jsonSchemaToTypescript](https://github.com/koshevy/codegena/blob/codegena-4.x/packages/oas3-typescript/src/json-schema-to-typescript.ts#L21). It reads a schema and returns the generated files.
@@ -65,6 +72,8 @@ For a smaller implementation example, see
 from the AJV validators plugin. It implements the same contract and links its guards to the TypeScript results.
 
 ## Related
+
+<SectionReached sectionName="related" />
 
 - [Transitive nodes](/core-features/architecture/transitive-nodes)
 - [Plugins](/core-features/architecture/plugins)

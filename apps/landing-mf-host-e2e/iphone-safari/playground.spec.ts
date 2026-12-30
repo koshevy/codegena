@@ -1,7 +1,7 @@
 import { expect, test } from '@mobilewright/test';
 import type { Page } from 'mobilewright';
+import { expect as playwrightExpect } from 'playwright/test';
 
-import { attachSafariScreenshot } from './attach-safari-screenshot';
 import {
   attachSafariTab,
   openReturningSafariLanding,
@@ -12,6 +12,7 @@ import {
   paintedPixelFraction,
   sampleSafariChrome,
 } from './safari-native-surface';
+import { withScreenShotMasks } from './with-screenshot-masks';
 
 const onePassword = '1Password small API set (67 declarations)';
 
@@ -59,7 +60,7 @@ test('iPhone Safari fills the viewport and opens only the central panel', async 
   device,
   request,
   screen,
-}, testInfo) => {
+}) => {
   const page = await openReturningSafariLanding(device, request);
   const opener = page.getByRole('button', { name: 'Open navigation menu' });
 
@@ -174,10 +175,11 @@ test('iPhone Safari fills the viewport and opens only the central panel', async 
     await expect.poll(() => choice.getAttribute('aria-pressed')).toBe('true');
   }
 
-  await testInfo.attach('iPhone Safari Playground navigation', {
-    body: await screen.screenshot(),
-    contentType: 'image/png',
-  });
+  playwrightExpect(
+    await withScreenShotMasks(await screen.screenshot(), screen, page),
+  ).toMatchSnapshot(
+    'playground-navigation.png',
+  );
 
   await screen.getByRole('button', { name: 'Close navigation menu' }).tap();
   await menu.waitFor({ state: 'hidden' });
@@ -225,7 +227,7 @@ function readPlaygroundPanel(
 }
 
 test('iPhone Safari fills behind the toolbar and keeps Playground controls reachable',
-  async ({ device, request, screen }, testInfo) => {
+  async ({ device, request, screen }) => {
     const page = await openReturningSafariLanding(device, request);
 
     await scrollToFeatureProgress(page, 16 / 17);
@@ -255,10 +257,9 @@ test('iPhone Safari fills behind the toolbar and keeps Playground controls reach
     await expect.poll(() => graphViewport.getAttribute('style'))
       .not.toBe(initialTransform);
 
-    await testInfo.attach('iPhone Safari Playground graph at the toolbar', {
-      body: await screen.screenshot(),
-      contentType: 'image/png',
-    });
+    playwrightExpect(
+      await withScreenShotMasks(await screen.screenshot(), screen, page),
+    ).toMatchSnapshot('playground-graph-at-toolbar.png');
 
     await playground.getByRole('button', { name: 'List', exact: true }).click();
 
@@ -302,8 +303,10 @@ test('iPhone Safari fills behind the toolbar and keeps Playground controls reach
   });
 
 test('iPhone Safari keeps 1Password graph declarations and edges visible',
-  async ({ device, request, screen }, testInfo) => {
-    const page = await openReturningSafariLanding(device, request, 'light');
+  async ({ device, request, screen }) => {
+    const page = await openReturningSafariLanding(device, request, 'light', {
+      testingMode: true,
+    });
 
     await scrollToFeatureProgress(page, 16 / 17);
     await screen.getByRole('button', { name: onePassword }).tap();
@@ -363,6 +366,14 @@ test('iPhone Safari keeps 1Password graph declarations and edges visible',
     await graph.locator('.react-flow__edge[data-id="_common->_common/error-response.ts"]')
       .waitFor({ state: 'visible' });
     expect(await graph.getAttribute('data-interrupted')).toBeNull();
+    await expect.poll(() => page.evaluate(() => {
+      const edge = document.querySelector(
+        '[data-id="_common->_common/error-response.ts"]',
+      );
+      const path = edge?.querySelector('.react-flow__edge-path');
+
+      return path && getComputedStyle(path).animationName;
+    })).toBe('none');
 
     let frame = beforeSearch;
 
@@ -374,17 +385,16 @@ test('iPhone Safari keeps 1Password graph declarations and edges visible',
       return paintedPixelFraction(restored.wordmark, original.wordmark);
     }, { message: 'Safari restores the Playground wordmark after graph search' })
       .toBeLessThan(0.15);
-    await testInfo.attach('Graph after ErrorResponse search', {
-      body: frame.body,
-      contentType: 'image/png',
-    });
+    playwrightExpect(await withScreenShotMasks(frame.body, screen, page)).toMatchSnapshot(
+      'graph-after-error-response-search.png',
+    );
   });
 
 test('iPhone Safari bypasses a stale cached Playground entry', async ({
   device,
   request,
   screen,
-}, testInfo) => {
+}) => {
   const page = await openReturningSafariLanding(device, request, 'light');
 
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller))
@@ -426,7 +436,9 @@ test('iPhone Safari bypasses a stale cached Playground entry', async ({
     const playground = page.getByRole('main', { name: 'Specification playground' });
 
     await playground.waitFor({ state: 'visible', timeout: 30_000 });
-    await attachSafariScreenshot(testInfo, screen, 'Recovered Playground');
+    playwrightExpect(
+      await withScreenShotMasks(await screen.screenshot(), screen, page),
+    ).toMatchSnapshot('recovered-playground.png');
   }
   finally {
     await page.evaluate(async ({ entry, key }) => {
@@ -441,7 +453,7 @@ test('iPhone Safari offers a way back from an unavailable Playground', async ({
   device,
   request,
   screen,
-}, testInfo) => {
+}) => {
   const landing = await openReturningSafariLanding(device, request);
   const landingUrl = await landing.evaluate(() => window.location.href);
   const spec = encodeURIComponent('/specifications/missing.json');
@@ -457,16 +469,17 @@ test('iPhone Safari offers a way back from an unavailable Playground', async ({
   expect(await page.getByRole('button', { name: 'Reload page' }).count()).toBe(1);
 
   const frame = await captureSafariFrame(page, screen, 'Reload page');
+
+  playwrightExpect(await withScreenShotMasks(frame.body, screen, page)).toMatchSnapshot(
+    'playground-error-recovery.png',
+  );
+
   const chrome = await sampleSafariChrome(page, frame);
 
   expect(chrome.topSeam, 'The recovery surface joins the Safari status bar')
     .toBeLessThan(5);
   expect(chrome.bottomSeam, 'The recovery surface joins the Safari address bar')
     .toBeLessThan(5);
-  await testInfo.attach('iPhone Safari Playground error recovery', {
-    body: frame.body,
-    contentType: 'image/png',
-  });
   await screen.getByRole('link', { name: 'Return to landing' }).tap();
 
   const returned = await attachSafariTab(device, landingUrl);

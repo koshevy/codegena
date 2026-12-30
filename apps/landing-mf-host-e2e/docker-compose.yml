@@ -23,6 +23,32 @@ services:
       CI: ${CI:-}
       LANDING_E2E_CHROMIUM: /usr/bin/chromium-headless-shell
       VK_LOADER_DRIVERS_SELECT: "*lvp*"
+      CHROMIUM_UPDATE_SNAPSHOTS: ${CHROMIUM_UPDATE_SNAPSHOTS:-}
+    volumes:
+      - ./src:/workspace/apps/landing-mf-host-e2e/src:ro${CHROMIUM_UPDATE_SNAPSHOTS:+,rw}
+    entrypoint:
+      - sh
+      - -ec
+      - |
+        case "$$CHROMIUM_UPDATE_SNAPSHOTS" in
+          true) set -- "$$@" -u ;;
+          '') set -- "$$@" --update-snapshots=none ;;
+          *) echo 'Set CHROMIUM_UPDATE_SNAPSHOTS=true to update snapshots.' >&2; exit 2 ;;
+        esac
+        exec ../../node_modules/.bin/playwright test --retries=0 "$$@"
+      - chromium
+  analytics:
+    <<: *browser-runner
+    profiles: [analytics]
+    shm_size: 1gb
+    network_mode: service:ssr
+    depends_on:
+      ssr:
+        condition: service_healthy
+    environment:
+      BASE_URL: http://127.0.0.1:${LANDING_SSR_PORT:?}
+      LANDING_E2E_CHROMIUM: /usr/bin/chromium-headless-shell
+    command: ["../../node_modules/.bin/playwright", "test", "--config=playwright.analytics.config.mts", "--retries=0", "--update-snapshots=none"]
   iphone-safari:
     <<: *browser-runner
     profiles: [iphone-safari]
@@ -31,6 +57,7 @@ services:
       MOBILECLI_RPC_URL: http://host.docker.internal:12000/rpc
       MOBILECLI_URL: ws://host.docker.internal:12000/ws
       SAFARI_REPORT_DIR: &safari-report-dir ${SAFARI_REPORT_DIR:-${PWD:?}/dist/.playwright/apps/landing-mf-host-e2e/iphone-safari}
+      SAFARI_UPDATE_SNAPSHOTS: ${SAFARI_UPDATE_SNAPSHOTS:-}
     network_mode: service:ssr-safari
     depends_on:
       ssr-safari:
@@ -39,10 +66,20 @@ services:
       - type: bind
         source: *safari-report-dir
         target: *safari-report-dir
-      - type: bind
-        source: ${SAFARI_SCREENSHOT_DIR:-./iphone-safari/screenshots}
-        target: /workspace/apps/landing-mf-host-e2e/iphone-safari/screenshots
-    command: ["../../node_modules/.bin/mobilewright", "test", "--config=mobilewright.config.mts"]
+      - ./iphone-safari:/workspace/apps/landing-mf-host-e2e/iphone-safari:ro${SAFARI_UPDATE_SNAPSHOTS:+,rw}
+    command:
+      - sh
+      - -ec
+      - |
+        case "$$SAFARI_UPDATE_SNAPSHOTS" in
+          true) set -- "$$@" --update-snapshots ;;
+          '') ;;
+          *) echo 'Set SAFARI_UPDATE_SNAPSHOTS=true to update snapshots.' >&2; exit 2 ;;
+        esac
+        exec node ../../node_modules/playwright/cli.js test \
+          --config=mobilewright.config.mts "$$@"
+      - safari
+      - --grep=${SAFARI_TEST_GREP:-}
   ssr-checks:
     <<: *browser-runner
     profiles: [ssr-checks]
@@ -56,8 +93,8 @@ services:
       LANDING_E2E_CHROMIUM: /usr/bin/chromium
     volumes:
       - type: bind
-        source: ../../dist/apps/documentation-mf-remote/hosted/assets/md
-        target: /docs/assets/md
+        source: ../../dist/apps/documentation-mf-remote
+        target: /docs-build
         read_only: true
         bind:
           create_host_path: false
@@ -94,6 +131,7 @@ services:
       - --no-sandbox
       - --ignore-certificate-errors
       - --remote-debugging-port=9222
+      - --enable-bfcache
       - --user-data-dir=/tmp/lighthouse-chrome
     healthcheck:
       test: [CMD, bash, -ec, 'true </dev/tcp/127.0.0.1/9222']
@@ -123,6 +161,8 @@ services:
     extends:
       service: ssr
     profiles: [iphone-safari]
+    environment:
+      LANDING_SAFARI_E2E: "true"
     ports:
       - "127.0.0.1:${LANDING_SSR_PORT:?}:${LANDING_SSR_PORT:?}"
 

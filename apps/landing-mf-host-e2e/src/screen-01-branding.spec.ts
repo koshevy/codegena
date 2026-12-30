@@ -85,17 +85,19 @@ test('01.12 — the welcome scroll hint responds to width and motion preferences
   await expect(featureLabels.getByText('SCROLL TO DISCOVER')).toHaveCount(0);
 
   const widths = [
-    [700, false, 'none'],
-    [701, true, 'block'],
+    [700, false],
+    [701, true],
   ] as const;
 
-  for (const [width, visible, display] of widths) {
+  for (const [width, visible] of widths) {
     await page.setViewportSize({ height, width });
     await expect(heroLabel).toBeVisible({ visible });
     await expect(featureLabels).toBeVisible({ visible });
     await expect(footerCount).toBeVisible({ visible });
-    await expect(scrollbar).toHaveCSS('display', display);
+    await expect(scrollbar).toHaveCount(Number(visible));
   }
+
+  await expect(scrollbar).toHaveCSS('display', 'block');
 
   const hint = page.getByRole('group', { name: 'Scroll to discover', exact: true });
   const featureProgress = featureLabels.getByRole('status');

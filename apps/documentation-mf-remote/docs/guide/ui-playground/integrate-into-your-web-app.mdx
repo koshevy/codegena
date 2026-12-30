@@ -2,6 +2,7 @@
 title: Integrate into your web app
 ---
 
+import { SectionReached } from '@codegena/ui-analytics';
 import { DocsTabs } from '@codegena/ui-unified/docs';
 
 import CodeExampleUseAsAReactComponentTsx from './code-examples/integrate-into-your-web-app-use-as-a-react-component-tsx.md';
@@ -19,6 +20,8 @@ viewer. Add the Codegena Playground next to it, and your users can explore the T
 specification, with its files, relations and warnings.
 
 ## Use as a React component
+
+<SectionReached sectionName="use-as-a-react-component" />
 
 `Playground` from `@codegena/playground-ui/playground` is the whole Playground in one component. Its styles are
 built in, so there is no stylesheet to import. It needs two things:
@@ -67,6 +70,8 @@ wiring for two bundler families:
 
 ## Converting specs to graph right in browser
 
+<SectionReached sectionName="converting-specs-to-graph-right-in-browser" />
+
 You don't have to build the graph ahead of time. The `@codegena/graph-core/conversion` module converts a specification
 in the browser, so the Playground can open whatever specification your portal already serves.
 
@@ -96,6 +101,8 @@ code, and the page sends it the specification text and gets the graph back:
 
 ## Run as standalone or module-federation remote
 
+<SectionReached sectionName="run-as-standalone-or-module-federation-remote" />
+
 The Playground app also runs without the CLI: as a standalone web app, or as a Module Federation remote in your own
 host. Build it from source:
 
@@ -122,12 +129,16 @@ The host has to serve the browser-service files of the build from its own origin
 
 ## White labelling (coming soon)
 
+<SectionReached sectionName="white-labelling-coming-soon" />
+
 Today the Playground keeps Codegena's look: its colors, fonts and wordmark. The next iteration makes the
 component fully customizable, so it can match your portal's brand and blend in with the rest of your UI.
 
 Follow the [roadmap](/roadmap-and-status) to see when it lands.
 
 ## Related
+
+<SectionReached sectionName="related" />
 
 - [Work locally](./work-locally.mdx)
 - [Graph payload](/core-features/graph/graph-payload)

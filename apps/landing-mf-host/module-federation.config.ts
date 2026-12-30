@@ -12,6 +12,7 @@ const config: ModuleFederationConfig = {
       'react-dom',
       '@emotion/react',
       '@emotion/styled',
+      '@codegena/ui-analytics',
       '@codegena/util-dev-mode',
     ].includes(libraryName);
 

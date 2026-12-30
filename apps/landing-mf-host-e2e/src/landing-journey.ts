@@ -146,7 +146,7 @@ export async function waitForLandingScrollbar(
   const isNarrow = await page.evaluate(() => matchMedia('(max-width: 700px)').matches);
 
   if (isNarrow) {
-    await expect(scrollbar).toHaveCSS('display', 'none');
+    await expect(scrollbar).toHaveCount(0);
 
     return;
   }

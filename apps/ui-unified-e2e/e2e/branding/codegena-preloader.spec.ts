@@ -14,29 +14,27 @@ test('cycles through the branded glyphs at the configured interval', async ({ pa
   await expect(frames).toHaveCount(8);
   await expect(frames.first()).toHaveCSS('animation-duration', '2s');
 
-  const glyphs = await frames.evaluateAll((items, interval) => {
-    const animations = items.flatMap((item) => item.getAnimations());
-    const samples = Array.from({ length: 9 }, (_, index) => (index + 0.5) * interval);
+  // Keep a full cycle inside the per-symbol timeout.
+  await artwork.evaluate((element) => element.getAnimations({ subtree: true })
+    .forEach((animation) => animation.updatePlaybackRate(3)));
 
-    animations.forEach((animation) => animation.pause());
+  const symbols = ['C', 'O', 'D', 'E', 'G', 'E', 'N', 'A', 'C'];
+  const fills: (string | null)[] = [];
 
-    return samples.map((time) => {
-      animations.forEach((animation) => {
-        animation.currentTime = time;
-      });
+  for (const [index, symbol] of symbols.entries()) {
+    const frameIndex = index % 8;
+    const frame = frames.nth(frameIndex);
 
-      return items.flatMap((item, index) => (
-        getComputedStyle(item).opacity === '1'
-          ? [{ index, fill: item.lastElementChild?.getAttribute('d') }]
-          : []
-      ));
-    });
-  }, intervalMs);
+    await expect(frame).toHaveAttribute('aria-label', symbol, { timeout: 1000 });
+    await expect.poll(
+      () => frames.evaluateAll((items) => items.flatMap((item, position) => (
+        getComputedStyle(item).opacity === '1' ? [position] : []
+      ))),
+      { intervals: [25], timeout: 1000 },
+    ).toEqual([frameIndex]);
 
-  expect(glyphs.map((sample) => sample.map(({ index }) => index)))
-    .toEqual([[0], [1], [2], [3], [4], [5], [6], [7], [0]]);
-
-  const fills = glyphs.flat().map(({ fill }) => fill);
+    fills.push(await frame.locator('path').last().getAttribute('d'));
+  }
 
   expect(fills.every(Boolean)).toBe(true);
   expect(new Set(fills)).toHaveProperty('size', 7);

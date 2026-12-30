@@ -97,6 +97,7 @@ export const HeroStyles = styled(Box)(({ theme }) => `
   }
 
   .${heroClasses.content} {
+    anchor-name: --hero-copy;
     max-width: 900px;
     position: relative;
     text-align: center;

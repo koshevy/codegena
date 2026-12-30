@@ -1,7 +1,8 @@
+import { AnalyticsProvider } from '@codegena/ui-analytics';
 import { DevModeEnvContext } from '@codegena/util-dev-mode';
 import { type ReactElement, type ReactNode, useContext } from 'react';
 
-import { devModeEnv } from '../environment';
+import { analyticsConfig, devModeEnv } from '../environment';
 import { DocumentationHostContext } from '../navigation';
 
 /**
@@ -15,9 +16,13 @@ export default function DocumentationRoot({
   const { navigation } = useContext(DocumentationHostContext);
   const value = navigation ? hostDevModeEnv : devModeEnv;
 
+  const renderedContent = navigation
+    ? children
+    : <AnalyticsProvider config={analyticsConfig}>{children}</AnalyticsProvider>;
+
   return (
     <DevModeEnvContext.Provider value={value}>
-      {children}
+      {renderedContent}
     </DevModeEnvContext.Provider>
   );
 }

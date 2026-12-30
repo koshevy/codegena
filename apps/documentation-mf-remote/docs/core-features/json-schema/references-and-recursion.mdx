@@ -3,6 +3,7 @@ title: References and recursion
 slug: /core-features/json-schema/references-and-recursion
 ---
 
+import { SectionReached } from '@codegena/ui-analytics';
 import { DocsAlert, DocsInlineCode } from '@codegena/ui-unified/docs';
 
 import CodeExampleNamedReferencesJson from './code-examples/references-and-recursion-named-references-json.md';
@@ -22,6 +23,8 @@ references are resolved without endless loops, and declarations in a cycle are p
 
 ## Named references
 
+<SectionReached sectionName="named-references" />
+
 <SchemaOutputTabs>
   <CodeExampleNamedReferencesJson />
   <CodeExampleNamedReferencesTypescript />
@@ -32,6 +35,8 @@ becomes an interface that extends it. See
 [Extending named objects](/core-features/json-schema/objects#extending-named-objects).
 
 ## Recursion and cycles
+
+<SectionReached sectionName="recursion-and-cycles" />
 
 A schema can refer to itself, like `TreeNode` below. Two schemas can also refer to each other, like `Person` and
 `Company`:
@@ -64,6 +69,8 @@ their own files and are imported as usual.
 
 ## Dynamic references
 
+<SectionReached sectionName="dynamic-references" />
+
 The [$dynamicRef](https://json-schema.org/draft/2020-12/json-schema-core#dynamic-ref)
 keyword resolves against [$dynamicAnchor](https://json-schema.org/draft/2020-12/json-schema-core#anchor)
 and [$anchor](https://json-schema.org/understanding-json-schema/structuring#anchor) declared in the same document.
@@ -84,6 +91,8 @@ and [$anchor](https://json-schema.org/understanding-json-schema/structuring#anch
 </DocsAlert>
 
 ## Related
+
+<SectionReached sectionName="related" />
 
 - [Output modes](/core-features/output/output-modes): how files and imports are formed.
 - [Graph payload](/core-features/graph/graph-payload): references as graph edges.

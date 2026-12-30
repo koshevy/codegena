@@ -1,4 +1,5 @@
 import type { GraphSearchSource } from '@codegena/graph-search-core';
+import { SectionReached } from '@codegena/ui-analytics';
 import { DevModeEnvContext } from '@codegena/util-dev-mode';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import { motion } from 'motion/react';
@@ -163,6 +164,7 @@ export function FeatureSections({
       ref={stageRef}
       style={stageStyle}
     >
+      <SectionReached sectionName="playground" />
       <ProgressBlob
         hasStaticAppearance={hasStaticBlob}
         isPaused={isBlobCoveringScreen}

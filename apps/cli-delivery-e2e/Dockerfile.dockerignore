@@ -20,6 +20,8 @@
 !dist/notification-ui-core/**
 !dist/pwa/
 !dist/pwa/**
+!dist/ui-analytics/
+!dist/ui-analytics/**
 !dist/ui-theme/
 !dist/ui-theme/**
 !dist/ui-unified/

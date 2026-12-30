@@ -1,4 +1,4 @@
-import { createSameOriginUrlSchema } from '@codegena/pwa/common';
+import { createSameOriginUrlSchema } from '@codegena/pwa/url-validation';
 
 import { openConversionWorker } from './open-conversion-worker';
 import { specificationApiPath } from '../specification-contract';

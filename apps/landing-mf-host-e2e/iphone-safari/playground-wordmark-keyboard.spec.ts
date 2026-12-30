@@ -1,4 +1,5 @@
 import { expect, test } from '@mobilewright/test';
+import { expect as playwrightExpect } from 'playwright/test';
 
 import { openReturningSafariLanding, tapSafariPoint } from './landing-safari';
 import {
@@ -8,12 +9,13 @@ import {
   tapHeroPlayground,
   tapSafariControl,
 } from './safari-native-surface';
+import { waitForMonacoEditor, withScreenShotMasks } from './with-screenshot-masks';
 
 test('Safari keeps the Playground wordmark painted through JSON keyboard use', async ({
   device,
   request,
   screen,
-}, info) => {
+}) => {
   const page = await openReturningSafariLanding(device, request, 'light');
   const viewportHeight = (): Promise<number> => page.evaluate(() => (
     window.visualViewport?.height ?? 0
@@ -26,13 +28,23 @@ test('Safari keeps the Playground wordmark painted through JSON keyboard use', a
   await page.getByRole('textbox', { name: 'Source schema code editor' })
     .waitFor({ state: 'attached' });
 
+  await waitForMonacoEditor(page);
+
   const height = await viewportHeight();
   const ready = await captureSafariFrame(page, screen);
+
+  playwrightExpect(
+    await withScreenShotMasks(ready.body, screen, page, { monacoScrollbars: true }),
+  ).toMatchSnapshot('wordmark-before-keyboard-focus.png');
 
   await tapSafariPoint(page, screen, { x: 200, y: height - 94 });
   await expect.poll(() => screen.keyboard.isVisible()).toBe(true);
 
   const tapped = await captureSafariFrame(page, screen);
+
+  playwrightExpect(
+    await withScreenShotMasks(tapped.body, screen, page, { monacoScrollbars: true }),
+  ).toMatchSnapshot('wordmark-after-tapping-editor.png');
 
   // Safari can show its editing controls before expanding the software keyboard.
   await device.driver.typeText(' ');
@@ -40,11 +52,21 @@ test('Safari keeps the Playground wordmark painted through JSON keyboard use', a
 
   const focused = await captureSafariFrame(page, screen);
 
+  playwrightExpect(
+    await withScreenShotMasks(focused.body, screen, page, { monacoScrollbars: true }),
+  ).toMatchSnapshot('wordmark-with-ios-keyboard.png');
+
   await screen.getByRole('button', { name: /^(done|hide keyboard)$/i }).tap();
   await expect.poll(() => screen.keyboard.isVisible()).toBe(false);
   await expect.poll(viewportHeight).toBeCloseTo(height, 0);
 
   const dismissed = await captureSafariFrame(page, screen);
+
+  playwrightExpect(
+    await withScreenShotMasks(dismissed.body, screen, page, { monacoScrollbars: true }),
+  ).toMatchSnapshot(
+    'wordmark-after-keyboard-dismissal.png',
+  );
 
   async function setWordmarkVisibility(visibility: '' | 'hidden'): Promise<void> {
     await page.evaluate(async (value) => {
@@ -77,8 +99,6 @@ test('Safari keeps the Playground wordmark painted through JSON keyboard use', a
     ['Wordmark with the iOS keyboard', focused],
     ['Wordmark after keyboard dismissal', dismissed],
   ] as const) {
-    await info.attach(label, { body: frame.body, contentType: 'image/png' });
-
     const painted = await sampleSafariChrome(page, frame, true);
 
     expect(paintedPixelFraction(painted.wordmark, reference.wordmark), label)

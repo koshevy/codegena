@@ -3,6 +3,7 @@ title: Unions
 slug: /core-features/json-schema/unions
 ---
 
+import { SectionReached } from '@codegena/ui-analytics';
 import { DocsAlert, DocsInlineCode } from '@codegena/ui-unified/docs';
 
 import CodeExampleSeveralTypesInTypeJson from './code-examples/unions-several-types-in-type-json.md';
@@ -19,12 +20,16 @@ All three become TypeScript unions, but `oneOf` needs more care.
 
 ## Several types in `type`
 
+<SectionReached sectionName="several-types-in-type" />
+
 <SchemaOutputTabs>
   <CodeExampleSeveralTypesInTypeJson />
   <CodeExampleSeveralTypesInTypeTypescript />
 </SchemaOutputTabs>
 
 ## `anyOf`
+
+<SectionReached sectionName="anyof" />
 
 The `anyOf` keyword allows a value that matches one or more branches. That is exactly a TypeScript union, so the
 branches are kept as they are. Identical branches appear once.
@@ -35,6 +40,8 @@ branches are kept as they are. Identical branches appear once.
 </SchemaOutputTabs>
 
 ## `oneOf`
+
+<SectionReached sectionName="oneof" />
 
 The `oneOf` keyword requires exactly one branch to match. A plain TypeScript union would also accept an object with
 both `radius` and `side`. Codegena makes inline branches exclude each other:
@@ -61,10 +68,14 @@ With `completeOpposition`, the referenced version becomes:
 
 ## Shared parts
 
+<SectionReached sectionName="shared-parts" />
+
 Properties written next to `oneOf` or `anyOf` apply to every compatible branch, including branches reached
 through references. See [Intersections](/core-features/json-schema/intersections).
 
 ## Related
+
+<SectionReached sectionName="related" />
 
 - [Fidelity options](/core-features/output/fidelity-options)
 - [Intersections](/core-features/json-schema/intersections)

@@ -1,19 +1,20 @@
 import { expect, test } from '@mobilewright/test';
 import type { Page } from 'mobilewright';
+import { expect as playwrightExpect } from 'playwright/test';
 
-import { attachSafariScreenshot } from './attach-safari-screenshot';
 import {
   dismissCookieNotice,
   openFreshSafariLanding,
   scrollToFeatureProgress,
 } from './landing-safari';
 import { captureSafariFrame, sampleSafariChrome } from './safari-native-surface';
+import { withScreenShotMasks } from './with-screenshot-masks';
 
 test('iPhone Safari stays aligned after closing the navigation menu', async ({
   device,
   request,
   screen,
-}, testInfo) => {
+}) => {
   const { page } = await openFreshSafariLanding(device, request);
 
   await dismissCookieNotice(page, screen);
@@ -38,7 +39,11 @@ test('iPhone Safari stays aligned after closing the navigation menu', async ({
 
   await page.getByRole('heading', { name: /^Codegena — OpenAPI and JSON Schema/ })
     .waitFor({ state: 'visible' });
-  await attachSafariScreenshot(testInfo, screen, 'Hero after sideways swipes');
+  playwrightExpect(
+    await withScreenShotMasks(await screen.screenshot(), screen, page),
+  ).toMatchSnapshot(
+    'hero-after-sideways-swipes.png',
+  );
 });
 
 async function expectPaddedHeaderToggle(
@@ -86,7 +91,7 @@ test('iPhone Safari opens JSON Schema and CLI peels with one header tap each', a
   device,
   request,
   screen,
-}, testInfo) => {
+}) => {
   const { page } = await openFreshSafariLanding(device, request);
 
   await dismissCookieNotice(page, screen);
@@ -94,6 +99,7 @@ test('iPhone Safari opens JSON Schema and CLI peels with one header tap each', a
   const peels = [
     {
       kicker: '01 / JSON SCHEMA',
+      snapshot: 'expanded-json-schema.png',
       progress: 0.025,
       expand: /^Expand code example /,
       collapse: /^Collapse code example /,
@@ -101,6 +107,8 @@ test('iPhone Safari opens JSON Schema and CLI peels with one header tap each', a
     },
     {
       kicker: '02 / CLI',
+      isCli: true,
+      snapshot: 'expanded-cli.png',
       progress: 0.4,
       expand: 'Expand CLI terminal',
       collapse: 'Collapse CLI terminal',
@@ -111,10 +119,24 @@ test('iPhone Safari opens JSON Schema and CLI peels with one header tap each', a
   await page.getByRole('progressbar', { name: 'Current feature scroll progress' })
     .waitFor({ state: 'attached' });
 
-  for (const { kicker, expand, collapse, dialog, progress } of peels) {
+  const safariTabs = screen.getByTestId('TabOverviewButton');
+
+  for (const {
+    kicker, expand, collapse, dialog, progress, snapshot, isCli,
+  } of peels) {
     await scrollToFeatureProgress(page, progress);
     await page.getByText(kicker, { exact: true }).waitFor({ state: 'visible' });
     await screen.swipe('up', { distance: 32, duration: 450, startX: 28, startY: 330 });
+
+    if (!(await safariTabs.isVisible())) {
+      await screen.getByTestId('TabBarItemTitle').tap();
+    }
+
+    await safariTabs.waitFor({ state: 'visible' });
+
+    if (isCli) {
+      await scrollToFeatureProgress(page, progress);
+    }
 
     const toggle = page.getByRole('button', { name: expand });
 
@@ -140,13 +162,28 @@ test('iPhone Safari opens JSON Schema and CLI peels with one header tap each', a
 
       return backdrop ? Number(getComputedStyle(backdrop).opacity) : 0;
     }), { message: 'The expanded example backdrop finishes entering' }).toBe(1);
+    await expect.poll(() => drawer.getAttribute('data-transition-state'))
+      .toBe('entered');
+    await safariTabs.waitFor({ state: 'visible' });
+
+    if (isCli) {
+      await drawer.getByRole('img', { name: 'Codegena CLI greeting' })
+        .waitFor({ state: 'visible' });
+
+      await expect.poll(() => drawer.locator('.TerminalImitatorBody__output').count())
+        .toBe(0);
+    }
 
     const frame = await captureSafariFrame(page, screen, anchor);
+
+    playwrightExpect(
+      await withScreenShotMasks(frame.body, screen, page),
+    ).toMatchSnapshot(snapshot);
+
     const chrome = await sampleSafariChrome(page, frame);
 
     expect(chrome.topSeam, `${kicker} paints behind the status bar`)
       .toBeLessThan(14);
-    await testInfo.attach(kicker, { body: frame.body, contentType: 'image/png' });
     await anchor.native.tap();
     await drawer.waitFor({ state: 'hidden' });
     await toggle.waitFor({ state: 'visible' });

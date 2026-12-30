@@ -1,4 +1,4 @@
-# Docusaurus route-loader compatibility
+# Documentation build compatibility
 
 The documentation's Nx build and serve targets apply these patches through
 the workspace's `apply-dependency-patches` target. The target fails if a patch
@@ -25,7 +25,7 @@ patch as a build dependency so applying it invalidates old chunks.
 Strict Mode and browser diagnostic checks stay enabled. Verify with:
 
 ```sh
-npm exec -- nx run landing-mf-host-e2e:e2e:development --skipNxCache --retries=0
+npm exec -- nx run landing-mf-host-e2e:e2e:chromium --skipNxCache
 npm exec -- nx run documentation-mf-remote-e2e:e2e --skipNxCache
 ```
 
@@ -46,3 +46,10 @@ The patch cancels a previous pending start before scheduling another and also
 cancels the pending start when navigation completes. The real loading indicator
 and its delay remain enabled. The landing's article-navigation browser case
 advances browser time after opening the article to catch a late progress start.
+
+## `html-minifier` 5.8.0
+
+The workspace replaces `html-minifier-terser` with `html-minifier` through an
+npm alias. Docusaurus and HtmlWebpackPlugin still load the old package name
+with `require()`. The patch exposes the same ES module to those callers through
+Node’s `module-sync` export condition.

@@ -7,23 +7,23 @@ for (const { action, choice } of [
   { action: 'Accept all', choice: 'acceptAll' },
   { action: 'Disable analytics', choice: 'disableAnalytics' },
 ]) {
-  test(`saves ${action} and updates the choice in the same tab`, async ({ page }) => {
+  test(`applies ${action} until the story reloads`, async ({ page }) => {
     await page.goto(getStoryUrl(`${storyIdPrefix}notice`));
 
     const notice = page.getByRole('region', { name: 'Cookies and privacy' });
-    const saved = page.getByRole('status', { name: 'Saved cookie choice' });
+    const choiceStatus = page.getByRole('status', { name: 'Current cookie choice' });
 
-    await expect(saved).toHaveText('No decision');
+    await expect(choiceStatus).toHaveText('No decision');
     await expect(notice.getByRole('link', { name: 'I don\'t trust at all' }))
       .toHaveAttribute('href', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ');
 
     await notice.getByRole('button', { name: action, exact: true }).click();
     await expect(notice).toBeHidden();
-    await expect(saved).toHaveText(choice);
+    await expect(choiceStatus).toHaveText(choice);
 
     await page.reload();
-    await expect(saved).toHaveText(choice);
-    await expect(notice).toBeHidden();
+    await expect(choiceStatus).toHaveText('No decision');
+    await expect(notice).toBeVisible();
   });
 }
 
@@ -34,14 +34,14 @@ test('follows the configured exit link without recording consent', async ({ page
 
   await notice.getByRole('link', { name: 'I don\'t trust at all' }).click();
   await expect(page).toHaveURL(/#leave$/);
-  await expect(page.getByRole('status', { name: 'Saved cookie choice' }))
+  await expect(page.getByRole('status', { name: 'Current cookie choice' }))
     .toHaveText('No decision');
   await expect(notice).toBeVisible();
 });
 
-test('honors the current choice if storage cannot be written', async ({ page }) => {
-  await page.addInitScript((key) => {
-    localStorage.setItem(key, 'invalid');
+test('ignores saved site consent when storage writes are blocked', async ({ page }) => {
+  await page.addInitScript(({ name, value }) => {
+    localStorage.setItem(name, value);
 
     Object.defineProperty(Storage.prototype, 'setItem', {
       configurable: true,
@@ -49,17 +49,23 @@ test('honors the current choice if storage cannot be written', async ({ page }) 
         throw new DOMException('Storage is full', 'QuotaExceededError');
       },
     });
-  }, returningVisitorConsent.name);
+  }, returningVisitorConsent);
   await page.goto(getStoryUrl(`${storyIdPrefix}notice`));
 
   const notice = page.getByRole('region', { name: 'Cookies and privacy' });
-  const saved = page.getByRole('status', { name: 'Saved cookie choice' });
+  const choiceStatus = page.getByRole('status', { name: 'Current cookie choice' });
 
   await expect(notice).toBeVisible();
-  await expect(saved).toHaveText('No decision');
-  await notice.getByRole('button', { name: 'Disable analytics' }).click();
-  await expect(saved).toHaveText('disableAnalytics');
+  await expect(choiceStatus).toHaveText('No decision');
+  await notice.getByRole('button', { name: 'Accept all' }).click();
+  await expect(choiceStatus).toHaveText('acceptAll');
   await expect(notice).toBeHidden();
+
+  const siteChoice = await page.evaluate((key) => (
+    localStorage.getItem(key)
+  ), returningVisitorConsent.name);
+
+  expect(siteChoice).toBe(returningVisitorConsent.value);
 });
 
 for (const example of ['notice', 'dark']) {
@@ -89,7 +95,7 @@ for (const example of ['notice', 'dark']) {
       await expect(button).toHaveCSS('transform', 'none');
     }
 
-    await expect(page.getByRole('status', { name: 'Saved cookie choice' }))
+    await expect(page.getByRole('status', { name: 'Current cookie choice' }))
       .toHaveText('No decision');
   });
 }

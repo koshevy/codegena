@@ -1,14 +1,31 @@
 import { expect, test } from '@mobilewright/test';
 import type { Page, Screen } from 'mobilewright';
+import { expect as playwrightExpect } from 'playwright/test';
 
 import { openReturningSafariLanding, scrollToFeatureProgress } from './landing-safari';
 import {
+  captureSettledKeyboard,
   focusSafariSearchInput,
   tapSafariControl,
   typeSafariSearchQuery,
+  waitForFullSafariKeyboard,
 } from './safari-native-surface';
+import { type RectMask, withScreenShotMasks } from './with-screenshot-masks';
 
 const searchPlaceholder = 'Try something like "PublicEvent"';
+
+const searchKeyboardMasks: readonly RectMask[] = [
+  {
+    left: 1106,
+    top: 410,
+    input: { create: { width: 28, height: 880, channels: 4, background: '#000000' } },
+  },
+  {
+    left: 0,
+    top: 1638,
+    input: { create: { width: 1206, height: 146, channels: 4, background: '#000000' } },
+  },
+];
 
 interface SafariViewport {
   offsetLeft: number;
@@ -67,7 +84,7 @@ test('iPhone Safari search keeps its scale with the keyboard open', async ({
   device,
   request,
   screen,
-}, testInfo) => {
+}) => {
   const page = await openReturningSafariLanding(device, request);
   const readViewport = (): Promise<SafariViewport> => page.evaluate(() => {
     const viewport = window.visualViewport;
@@ -102,9 +119,11 @@ test('iPhone Safari search keeps its scale with the keyboard open', async ({
     name: 'Search generated files and directories',
   });
 
+  const searchInput = dialog.getByRole('combobox');
+
   await dialog.waitFor({ state: 'visible' });
-  await dialog.getByRole('combobox').waitFor({ state: 'visible' });
-  await focusSafariSearchInput(screen, searchPlaceholder);
+  await searchInput.waitFor({ state: 'visible' });
+  await focusSafariSearchInput(page, screen, searchPlaceholder);
   await expect.poll(() => screen.keyboard.isVisible()).toBe(true);
   await expect.poll(() => page.evaluate(() => {
     const input = document.activeElement;
@@ -122,10 +141,19 @@ test('iPhone Safari search keeps its scale with the keyboard open', async ({
     .toBeGreaterThanOrEqual(16);
 
   await expectSearchBackdropBehindToolbar(page);
-  await testInfo.attach('Search with the native keyboard', {
-    body: await screen.screenshot(),
-    contentType: 'image/png',
-  });
+
+  if (await searchInput.getAttribute('aria-expanded') === 'false') {
+    await device.driver.pressKeys(['down']);
+  }
+
+  await dialog.getByRole('option').first().waitFor({ state: 'visible', timeout: 20_000 });
+  await waitForFullSafariKeyboard(page, screen);
+
+  const keyboardScreenshot = await captureSettledKeyboard(screen);
+
+  playwrightExpect(
+    await withScreenShotMasks(keyboardScreenshot, screen, page, searchKeyboardMasks, 4),
+  ).toMatchSnapshot('search-with-native-keyboard.png');
 
   const focused = await readViewport();
 
@@ -156,7 +184,7 @@ test('iPhone Safari keeps search excerpt line numbers inside the gutter', async 
   device,
   request,
   screen,
-}, testInfo) => {
+}) => {
   const page = await openReturningSafariLanding(device, request);
 
   await scrollToSearch(page, screen);
@@ -173,7 +201,7 @@ test('iPhone Safari keeps search excerpt line numbers inside the gutter', async 
 
   const input = screen.getByPlaceholder(searchPlaceholder);
 
-  await focusSafariSearchInput(screen, searchPlaceholder);
+  await focusSafariSearchInput(page, screen, searchPlaceholder);
   await typeSafariSearchQuery(screen, 'Event');
   await expect.poll(() => screen.keyboard.isVisible()).toBe(true);
 
@@ -239,10 +267,11 @@ test('iPhone Safari keeps search excerpt line numbers inside the gutter', async 
     return bounds?.y;
   }, { message: 'Scrolling an excerpt keeps the native search field in place' })
     .toBe(inputBounds?.y);
-  await testInfo.attach('Search excerpt after horizontal scrolling', {
-    body: await screen.screenshot(),
-    contentType: 'image/png',
-  });
+  playwrightExpect(
+    await withScreenShotMasks(await screen.screenshot(), screen, page, [], 4),
+  ).toMatchSnapshot(
+    'search-excerpt-after-horizontal-scroll.png',
+  );
   expect(layout.scrollLeft).toBeGreaterThan(40);
   expect(layout.columnBackground).toMatch(/^rgba\([^)]*, 0\.[1-9]*[0-9]+\)$/);
   expect(layout.columnSeparation).toBeLessThan(1);

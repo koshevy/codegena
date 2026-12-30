@@ -2,6 +2,7 @@
 title: Get started
 ---
 
+import { SectionReached } from '@codegena/ui-analytics';
 import { DocsAlert, DocsInlineCode } from '@codegena/ui-unified/docs';
 
 import CodeExampleUseWithAnAiAssistantText from './code-examples/get-started-use-with-an-ai-assistant-text.md';
@@ -22,6 +23,8 @@ Still deciding whether Codegena is right for you? Read [Why Codegena?](/overview
 
 ## Use with an AI assistant
 
+<SectionReached sectionName="use-with-an-ai-assistant" />
+
 Codegena publishes an [`llms.txt`](https://codegena.dev/llms.txt) file for AI assistants. Give it to Claude, Codex, Qwen or any other coding assistant and ask for what you need:
 
 <CodeExampleUseWithAnAiAssistantText />
@@ -32,6 +35,8 @@ Codegena publishes an [`llms.txt`](https://codegena.dev/llms.txt) file for AI as
 </DocsAlert>
 
 ## The fastest way
+
+<SectionReached sectionName="the-fastest-way" />
 
 <DocsAlert severity="info">
   ##### You need Node.js 22 or later and npm 11 or later.
@@ -60,6 +65,8 @@ Read the [CLI guide](./cli.mdx) for all commands and options.
 
 ## Install globally using [NPM](https://docs.npmjs.com/downloading-and-installing-node-js-and-npm)
 
+<SectionReached sectionName="install-globally-using-npm" />
+
 To get the `oas3ts` command without `npx`, install it globally:
 
 <CodeExampleInstallGloballyUsingNpmSh />
@@ -70,6 +77,8 @@ Then use as a global binary:
 
 
 ## Use as a library
+
+<SectionReached sectionName="use-as-a-library" />
 
 Call the generator from a build script or your own tool. Add the package to your project:
 
@@ -82,6 +91,8 @@ The `jsonSchemaToTypescript` function returns the generated files, and you decid
 See the [TypeScript library guide](./typescript-library/learn-the-api.mdx) for the full API.
 
 ## Plugins
+
+<SectionReached sectionName="plugins" />
 
 Plugins add more output to the same generation, such as runtime validators. Install them in your project:
 
@@ -98,6 +109,8 @@ In code, pass plugin instances as the second argument:
 The built-in TypeScript generator runs first, then each plugin in order. Browse the available plugins in the [plugins overview](./plugins/overview.mdx).
 
 ## What's next
+
+<SectionReached sectionName="whats-next" />
 
 You've seen the basics. Go deeper with these guides:
 

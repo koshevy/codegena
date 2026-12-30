@@ -1,3 +1,4 @@
+import { type AnalyticsConfig, AnalyticsProvider } from '@codegena/ui-analytics';
 import { type DevModeEnv, DevModeEnvContext } from '@codegena/util-dev-mode';
 import CssBaseline from '@mui/material/CssBaseline';
 import GlobalStyles from '@mui/material/GlobalStyles';
@@ -7,6 +8,7 @@ import type { ReactElement, ReactNode } from 'react';
 import { AppearanceProvider } from './appearance';
 
 interface AppProvidersProps {
+  analyticsConfig?: AnalyticsConfig;
   children: ReactNode;
   devModeEnv: DevModeEnv;
 }
@@ -28,13 +30,19 @@ function getPortraitNoticeTheme({ palette }: Theme): CSSObject {
   };
 }
 
-export function AppProviders({ children, devModeEnv }: AppProvidersProps): ReactElement {
+export function AppProviders({
+  analyticsConfig,
+  children,
+  devModeEnv,
+}: AppProvidersProps): ReactElement {
   return (
     <AppearanceProvider>
       <DevModeEnvContext.Provider value={devModeEnv}>
         <CssBaseline />
         <GlobalStyles styles={getPortraitNoticeTheme} />
-        {children}
+        <AnalyticsProvider config={analyticsConfig}>
+          {children}
+        </AnalyticsProvider>
       </DevModeEnvContext.Provider>
     </AppearanceProvider>
   );

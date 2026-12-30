@@ -17,6 +17,14 @@ interface PeelDrawerProps {
   previewAnchorRef: RefObject<HTMLSpanElement | null>;
 }
 
+function clearPeelTransitionState(paper: HTMLElement): void {
+  delete paper.dataset['transitionState'];
+}
+
+function markPeelEntered(paper: HTMLElement): void {
+  paper.dataset['transitionState'] = 'entered';
+}
+
 /**
  * Shows a mobile illustration above the page in its expanded state.
  */
@@ -53,6 +61,9 @@ export function PeelDrawer({
       SlideProps={{
         // The bottom of this zero-height anchor is the preview's top edge.
         container: () => previewAnchorRef.current ?? document.documentElement,
+        onEnter: clearPeelTransitionState,
+        onEntered: markPeelEntered,
+        onExit: clearPeelTransitionState,
       }}
       slotProps={{
         backdrop: {

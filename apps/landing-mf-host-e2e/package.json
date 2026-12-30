@@ -21,6 +21,8 @@
     "marked": "14.0.0",
     "mobilewright": "0.0.72",
     "nx": "23.3.2",
+    "playwright": "1.63.0",
+    "sharp": "0.35.6",
     "typescript": "6.0.3"
   }
 }

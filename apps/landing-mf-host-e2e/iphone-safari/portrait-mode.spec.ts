@@ -1,19 +1,46 @@
 import { expect, test } from '@mobilewright/test';
+import { expect as playwrightExpect } from 'playwright/test';
 
-import { attachSafariScreenshot } from './attach-safari-screenshot';
 import {
   dismissCookieNotice,
   openFreshSafariLanding,
   scrollToFeatureProgress,
 } from './landing-safari';
+import { type RectMask, withScreenShotMasks } from './with-screenshot-masks';
 
 const portraitNoticeTitle = 'Turn your phone vertically';
+
+const landscapeNavigationBarMask: RectMask = {
+  left: 212,
+  top: 28,
+  input: {
+    create: {
+      width: 2197,
+      height: 136,
+      channels: 4,
+      background: '#000000',
+    },
+  },
+};
+
+const landscapeTabStripMask: RectMask = {
+  left: 180,
+  top: 188,
+  input: {
+    create: {
+      width: 2262,
+      height: 116,
+      channels: 4,
+      background: '#191d23',
+    },
+  },
+};
 
 test('iPhone Safari fills the landscape screen with the portrait notice', async ({
   device,
   request,
   screen,
-}, testInfo) => {
+}) => {
   const { page } = await openFreshSafariLanding(device, request);
   const notice = page.getByRole('heading', { name: portraitNoticeTitle, exact: true });
   const cookies = page.getByRole('region', { name: 'Cookies and privacy' });
@@ -36,7 +63,12 @@ test('iPhone Safari fills the landscape screen with the portrait notice', async 
       width: screenWidth,
     });
     await expect.poll(() => cookies.isVisible()).toBe(false);
-    await attachSafariScreenshot(testInfo, screen, 'Landscape prompt on a first visit');
+    playwrightExpect(
+      await withScreenShotMasks(await screen.screenshot(), screen, page, [
+        landscapeNavigationBarMask,
+        landscapeTabStripMask,
+      ]),
+    ).toMatchSnapshot('landscape-first-visit-prompt.png');
   }
   finally {
     await device.setOrientation('portrait');
@@ -53,7 +85,7 @@ test('iPhone Safari returns to the current section after rotating', async ({
   device,
   request,
   screen,
-}, testInfo) => {
+}) => {
   const { page } = await openFreshSafariLanding(device, request);
   const notice = page.getByRole('heading', { name: portraitNoticeTitle, exact: true });
   const section = page.getByText('04 / COMPREHENSIVE DATA ENGINE', { exact: true });
@@ -78,10 +110,9 @@ test('iPhone Safari returns to the current section after rotating', async ({
 
     await screen.getByText(portraitNoticeTitle, { exact: true })
       .waitFor({ state: 'visible' });
-    await testInfo.attach('Landscape prompt', {
-      body: await screen.screenshot(),
-      contentType: 'image/png',
-    });
+    playwrightExpect(
+      await withScreenShotMasks(await screen.screenshot(), screen, page),
+    ).toMatchSnapshot('landscape-prompt.png');
   }
   finally {
     await device.setOrientation('portrait');

@@ -1,3 +1,4 @@
+import { SectionReached } from '@codegena/ui-analytics';
 import { domAnimation, LazyMotion } from 'motion/react';
 import { div as MotionDiv } from 'motion/react-m';
 import { type ReactElement, type RefObject, useRef } from 'react';
@@ -99,7 +100,9 @@ export function Hero({
   );
 
   const renderedBottomLine = (
-    <div className={heroClasses.bottomLine}>
+    <div
+      className={heroClasses.bottomLine}
+    >
       <ScrollHint />
       <SectionProgress current={1} />
     </div>
@@ -148,6 +151,7 @@ export function Hero({
         className={heroClasses.stage}
         ref={stageRef}
       >
+        <SectionReached sectionName="overview" />
         <LazyMotion features={domAnimation}>
           {renderedStageContent}
         </LazyMotion>

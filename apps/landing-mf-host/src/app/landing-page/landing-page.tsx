@@ -1,3 +1,4 @@
+import useMediaQuery from '@mui/material/useMediaQuery';
 import {
   lazy,
   type ReactElement,
@@ -60,6 +61,7 @@ export function LandingPage({
   onFeaturesReady,
   preview,
 }: LandingPageProps): ReactElement {
+  const isNarrow = useMediaQuery('(max-width: 700px)');
   const pageContentRef = useRef<HTMLDivElement>(null);
   const featureSectionsRef = useRef<HTMLElement>(null);
 
@@ -103,7 +105,7 @@ export function LandingPage({
     ? <Footer />
     : preview?.renderedFooter;
 
-  const renderedScrollbar = hasPainted && (
+  const renderedScrollbar = hasPainted && !isNarrow && (
     <Suspense fallback={null}>
       <WindowScrollbar />
     </Suspense>

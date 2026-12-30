@@ -8,6 +8,7 @@
   },
   "include": [
     "src/**/*.ts",
+    "analytics/**/*.ts",
     "iphone-safari/**/*.ts",
     "iphone-safari/**/*.mts",
     "ssr/**/*.ts",

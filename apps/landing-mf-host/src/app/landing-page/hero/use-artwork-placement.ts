@@ -3,10 +3,10 @@ import { type RefObject, useLayoutEffect, useRef, useState } from 'react';
 
 export function useArtworkPlacement(contentRef: RefObject<HTMLDivElement | null>): {
   artworkRef: RefObject<HTMLDivElement | null>;
-  logoY: number;
+  logoY: number | undefined;
 } {
   const artworkRef = useRef<HTMLDivElement>(null);
-  const [logoY, setLogoY] = useState(0);
+  const [logoY, setLogoY] = useState<number>();
   const isNarrowHeader = useMediaQuery('(max-width: 900px)');
 
   useLayoutEffect(() => {
@@ -28,8 +28,10 @@ export function useArtworkPlacement(contentRef: RefObject<HTMLDivElement | null>
     observer.observe(artwork);
     observer.observe(content);
 
-    if (artwork.offsetParent) {
-      observer.observe(artwork.offsetParent);
+    const stage = content.parentElement;
+
+    if (stage) {
+      observer.observe(stage);
     }
 
     return () => observer.disconnect();

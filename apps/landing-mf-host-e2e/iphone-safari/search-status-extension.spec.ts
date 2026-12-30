@@ -1,6 +1,7 @@
 import { expect, test } from '@mobilewright/test';
 import type { Page, Screen } from 'mobilewright';
 import assert from 'node:assert/strict';
+import { expect as playwrightExpect } from 'playwright/test';
 
 import {
   nativeSafariPoint,
@@ -16,18 +17,27 @@ import {
   tapSafariControl,
   typeSafariSearchQuery,
 } from './safari-native-surface';
+import { type RectMask, withScreenShotMasks } from './with-screenshot-masks';
 
 const searchDialog = 'Search generated files and directories';
 const landingTrigger = 'Try searching GitHub’s API';
 const landingPlaceholder = 'Try something like "PublicEvent"';
 const playgroundPlaceholder = 'Search files, directories…';
 
+const searchOpenMasks: readonly RectMask[] = [
+  {
+    left: 42,
+    top: 2442,
+    input: { create: { width: 1122, height: 156, channels: 4, background: '#000000' } },
+  },
+];
+
 async function checkStatusPanel(
   page: Page,
   screen: Screen,
   placeholder: string,
-  info: ReturnType<typeof test.info>,
-  label: string,
+  snapshot: string,
+  { masks, caretPadding }: { masks?: readonly RectMask[]; caretPadding?: number } = {},
 ): Promise<void> {
   const dialog = page.getByRole('dialog', { name: searchDialog });
   const input = dialog.getByRole('combobox');
@@ -37,9 +47,13 @@ async function checkStatusPanel(
 
   const anchor = { native: screen.getByPlaceholder(placeholder), web: input };
   const frame = await captureSafariFrame(page, screen, anchor);
+
+  playwrightExpect(
+    await withScreenShotMasks(frame.body, screen, page, masks, caretPadding),
+  ).toMatchSnapshot(snapshot);
+
   const painted = await sampleSafariChrome(page, frame, true);
 
-  await info.attach(label, { body: frame.body, contentType: 'image/png' });
   expect.soft(painted.topSeam, 'The drawer joins its status-bar paint smoothly')
     .toBeLessThan(14);
 
@@ -82,11 +96,12 @@ function readViewportHeight(page: Page): Promise<number> {
 }
 
 async function typeSearch(
+  page: Page,
   screen: Screen,
   placeholder: string,
   query: string,
 ): Promise<void> {
-  await focusSafariSearchInput(screen, placeholder);
+  await focusSafariSearchInput(page, screen, placeholder);
   await typeSafariSearchQuery(screen, query);
 }
 
@@ -139,7 +154,7 @@ test('Safari keeps the landing search icon steady and paints its status panel', 
   device,
   request,
   screen,
-}, info) => {
+}) => {
   const page = await openReturningSafariLanding(device, request);
 
   await screen.swipe('up', { distance: 180, startX: 29, startY: 490 });
@@ -181,11 +196,15 @@ test('Safari keeps the landing search icon steady and paints its status panel', 
   expect.soft(measurement.shift, 'The icon stays still during the native press')
     .toBeLessThan(0.5);
 
-  await checkStatusPanel(page, screen, landingPlaceholder, info, 'Landing search opened');
-  await typeSearch(screen, landingPlaceholder, 'Eve');
+  await checkStatusPanel(
+    page, screen, landingPlaceholder, 'landing-search-open.png', {
+      masks: searchOpenMasks, caretPadding: 3,
+    },
+  );
+  await typeSearch(page, screen, landingPlaceholder, 'Eve');
   await expect.poll(() => readViewportHeight(page)).toBeLessThan(viewportHeight - 100);
   await checkStatusPanel(
-    page, screen, landingPlaceholder, info, 'Landing search with iOS keyboard',
+    page, screen, landingPlaceholder, 'landing-search-with-keyboard.png',
   );
 });
 
@@ -193,7 +212,7 @@ test('Safari paints the Playground search panel behind the status bar', async ({
   device,
   request,
   screen,
-}, info) => {
+}) => {
   const page = await openReturningSafariLanding(device, request);
 
   await tapHeroPlayground(page, screen);
@@ -207,12 +226,14 @@ test('Safari paints the Playground search panel behind the status bar', async ({
   }));
 
   await checkStatusPanel(
-    page, screen, playgroundPlaceholder, info, 'Playground search opened',
+    page, screen, playgroundPlaceholder, 'playground-search-open.png', {
+      masks: searchOpenMasks, caretPadding: 3,
+    },
   );
-  await typeSearch(screen, playgroundPlaceholder, 'error');
+  await typeSearch(page, screen, playgroundPlaceholder, 'error');
   await expect.poll(() => readViewportHeight(page)).toBeLessThan(viewportHeight - 100);
 
   await checkStatusPanel(
-    page, screen, playgroundPlaceholder, info, 'Playground search with iOS keyboard',
+    page, screen, playgroundPlaceholder, 'playground-search-with-keyboard.png',
   );
 });

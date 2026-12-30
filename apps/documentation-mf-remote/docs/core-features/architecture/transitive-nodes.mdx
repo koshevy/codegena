@@ -3,6 +3,7 @@ title: Transitive nodes
 slug: /core-features/architecture/transitive-nodes
 ---
 
+import { SectionReached } from '@codegena/ui-analytics';
 import { DocsAlert } from '@codegena/ui-unified/docs';
 
 import CodeExampleOverviewText from './code-examples/transitive-nodes-overview-text.md';
@@ -15,6 +16,8 @@ language-neutral model of **transitive nodes**. A language visitor then renders 
 <CodeExampleOverviewText />
 
 ## What a transitive node is
+
+<SectionReached sectionName="what-a-transitive-node-is" />
 
 A transitive node is the meaning of one schema, already resolved: requiredness, references, value sets,
 exclusions and mixins are explicit fields rather than keywords to re-read.
@@ -36,6 +39,8 @@ what lets a warning, a declaration or a search result point back to the exact li
 
 ## Composition happens here
 
+<SectionReached sectionName="composition-happens-here" />
+
 Merging `allOf`, subtracting `not`, pushing a shared mixin into `oneOf` branches and intersecting value sets
 are operations on transitive nodes, implemented once in `oas3-core`. Visitors receive the result and only
 decide how to write it.
@@ -46,6 +51,8 @@ decide how to write it.
 </DocsAlert>
 
 ## Convertors
+
+<SectionReached sectionName="convertors" />
 
 The parser runs an ordered list of convertors over each schema: annotations, references, anchors,
 variative types, `oneOf`/`anyOf`/`allOf`, `if`, `not`, `const`/`enum`, arrays, scalars, objects and the
@@ -71,6 +78,8 @@ The result is one `array` node with everything inside. You can find all the conv
 Caches and recursion guards live for one generation only.
 
 ## Related
+
+<SectionReached sectionName="related" />
 
 - [Source-aware parsing](/core-features/architecture/source-aware-parsing)
 - [Language visitors](/core-features/architecture/language-visitors)

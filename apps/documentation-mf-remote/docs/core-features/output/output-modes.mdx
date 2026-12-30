@@ -3,6 +3,7 @@ title: Output modes
 slug: /core-features/output/output-modes
 ---
 
+import { SectionReached } from '@codegena/ui-analytics';
 import CodeExampleOverviewSh from './code-examples/output-modes-overview-sh.md';
 import CodeExampleStdoutModeSh from './code-examples/output-modes-stdout-mode-sh.md';
 import CodeExampleStdoutModeTypescript from './code-examples/output-modes-stdout-mode-typescript.md';
@@ -21,6 +22,8 @@ adds a third mode, `stdout`, which prints the single-file shape instead of writi
 
 ## Separate files
 
+<SectionReached sectionName="separate-files" />
+
 - Each named declaration gets its own kebab-case file, such as `tree-node.ts` for `TreeNode`.
 - Declarations that refer to each other in a cycle share one file, so no circular imports are created.
 - A private helper used by several declarations is grouped with them.
@@ -32,10 +35,14 @@ adds a third mode, `stdout`, which prints the single-file shape instead of writi
 
 ## Single file
 
+<SectionReached sectionName="single-file" />
+
 All declarations, helpers and namespaces go into `types.ts`, each exactly once. OpenAPI
 operations are grouped in the document namespace by tag.
 
 ## Stdout mode
+
+<SectionReached sectionName="stdout-mode" />
 
 The `--mode=stdout` option gives the same text as `singleFile`, printed to stdout. Warnings go to stderr, so the output can
 be piped or redirected as it is. With the specification read from stdin, a schema is converted
@@ -51,10 +58,14 @@ The `graph` command accepts the same mode and prints the graph of that single fi
 
 ## Compatibility
 
+<SectionReached sectionName="compatibility" />
+
 Generated files are formatted with Prettier and compile with `verbatimModuleSyntax` enabled.
 The published CLI is tested by compiling its complete output with TypeScript 5, 6 and 7.
 
 ## Related
+
+<SectionReached sectionName="related" />
 
 - [Output layout](/core-features/openapi/output-layout)
 - [References and recursion](/core-features/json-schema/references-and-recursion)

@@ -4,6 +4,7 @@ sidebar_label: Literals
 slug: /core-features/json-schema/literals
 ---
 
+import { SectionReached } from '@codegena/ui-analytics';
 import { DocsAlert } from '@codegena/ui-unified/docs';
 
 import CodeExampleObjectsAndArraysJson from './code-examples/literals-objects-and-arrays-json.md';
@@ -19,6 +20,8 @@ and not only for strings and numbers: any JSON value, including objects and arra
 
 ## Objects and arrays
 
+<SectionReached sectionName="objects-and-arrays" />
+
 An object `const` becomes an object literal type. An `enum` of objects becomes a union of them, and an `enum`
 of arrays becomes a union of tuples.
 
@@ -32,6 +35,8 @@ document.
 
 ## Scalars
 
+<SectionReached sectionName="scalars" />
+
 <SchemaOutputTabs>
   <CodeExampleScalarsJson />
   <CodeExampleScalarsTypescript />
@@ -41,6 +46,8 @@ A literal wins over the declared [type: string](https://json-schema.org/understa
 only `enum` needs no `type` at all, and its values may mix types.
 
 ## Literals in compositions
+
+<SectionReached sectionName="literals-in-compositions" />
 
 Together, `const` and `enum` form one set of allowed values. Composition keywords work on that set:
 
@@ -60,6 +67,8 @@ Together, `const` and `enum` form one set of allowed values. Composition keyword
 </DocsAlert>
 
 ## Related
+
+<SectionReached sectionName="related" />
 
 - [Primitives](/core-features/json-schema/primitives)
 - [Objects](/core-features/json-schema/objects) and [Arrays and tuples](/core-features/json-schema/arrays-and-tuples)

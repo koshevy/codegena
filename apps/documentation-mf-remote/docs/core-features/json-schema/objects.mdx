@@ -3,6 +3,7 @@ title: Objects
 slug: /core-features/json-schema/objects
 ---
 
+import { SectionReached } from '@codegena/ui-analytics';
 import { DocsAlert, DocsInlineCode } from '@codegena/ui-unified/docs';
 
 import CodeExamplePropertiesAndRequirednessJson from './code-examples/objects-properties-and-requiredness-json.md';
@@ -21,6 +22,8 @@ and a `type` alias for you.
 
 ## Properties and requiredness
 
+<SectionReached sectionName="properties-and-requiredness" />
+
 <SchemaOutputTabs>
   <CodeExamplePropertiesAndRequirednessJson />
   <CodeExamplePropertiesAndRequirednessTypescript />
@@ -31,6 +34,8 @@ Properties listed in [required](https://json-schema.org/understanding-json-schem
 `interface`; an object combined with other types becomes a `type` alias.
 
 ## Extra and patterned keys
+
+<SectionReached sectionName="extra-and-patterned-keys" />
 
 The [additionalProperties](https://json-schema.org/understanding-json-schema/reference/object#additionalproperties) keyword describes values of keys not listed in [properties](https://json-schema.org/understanding-json-schema/reference/object#properties).
 The [patternProperties](https://json-schema.org/understanding-json-schema/reference/object#patternProperties) and
@@ -47,6 +52,8 @@ A pattern without fixed text, such as `^[a-z]{2}$`, leaves the key as `string`.
 See [Regular expressions](/core-features/json-schema/regex).
 
 ## Extending named objects
+
+<SectionReached sectionName="extending-named-objects" />
 
 When an object schema sits next to a [$ref](https://json-schema.org/understanding-json-schema/structuring#dollarref), or next to an [allOf](https://json-schema.org/understanding-json-schema/reference/combining#allOf) made only of references, the result is an
 `interface` that extends the named types. The object's own properties become the interface body.
@@ -65,6 +72,8 @@ references themselves are resolved, see
 [References and recursion](/core-features/json-schema/references-and-recursion).
 
 ## Dependent properties
+
+<SectionReached sectionName="dependent-properties" />
 
 The [dependentRequired](https://json-schema.org/understanding-json-schema/reference/conditionals#dependentRequired) keyword says that one property requires others. Codegena produces one variant that
 forbids the property and one where all the dependent properties are required.
@@ -87,6 +96,8 @@ dependency is checked on its own.
 </DocsAlert>
 
 ## Related
+
+<SectionReached sectionName="related" />
 
 - [Intersections](/core-features/json-schema/intersections): merging objects with [allOf](https://json-schema.org/understanding-json-schema/reference/combining#allOf).
 - [Negation](/core-features/json-schema/negation): forbidding properties.

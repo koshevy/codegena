@@ -1,8 +1,10 @@
 import { expect, test } from '@mobilewright/test';
 import type { Page } from 'mobilewright';
+import { expect as playwrightExpect } from 'playwright/test';
 
-import { openReturningSafariLanding } from './landing-safari';
+import { holdPreloaderSymbol, openReturningSafariLanding } from './landing-safari';
 import { captureSafariFrame, tapHeroPlayground } from './safari-native-surface';
+import { withScreenShotMasks } from './with-screenshot-masks';
 
 const finalMessage
   = 'I’m still working on it. Thanks for bearing with me a little longer.';
@@ -130,7 +132,7 @@ function readVisibleGlyph(page: Page): Promise<number> {
 async function expectConversionProgress(
   page: Page,
   message: ReturnType<Page['locator']>,
-  capture: (name: string) => Promise<void>,
+  capture: (snapshot: string, glyph?: string) => Promise<void>,
 ): Promise<void> {
   await expect.poll(() => message.textContent()).toBe(messages[0]);
 
@@ -145,7 +147,8 @@ async function expectConversionProgress(
 
     return glyph >= 0 && glyph !== firstGlyph;
   }).toBe(true);
-  await capture('Playground conversion has started');
+
+  await capture('conversion-started.png', 'D');
 
   for (const [index, caption] of messages.slice(1).entries()) {
     await expect.poll(() => message.textContent(), {
@@ -161,11 +164,11 @@ async function expectConversionProgress(
     expect(await readPosition(page)).toEqual(before);
 
     if (index === 3) {
-      await capture('A multiline conversion caption');
+      await capture('multiline-conversion-caption.png');
     }
   }
 
-  await capture('Final Playground conversion message');
+  await capture('final-conversion-message.png', 'N');
 
   // Keep conversion pending past another caption interval.
   await page.evaluate(() => new Promise<void>((resolve) => {
@@ -176,15 +179,24 @@ async function expectConversionProgress(
 
 test('iPhone Safari cycles the branded artwork and advances its messages', async ({
   device, request, screen,
-}, info) => {
+}) => {
   const page = await openReturningSafariLanding(device, request);
   const pending = page.getByRole('status', { name: 'Specification is converting' });
   const release = await holdConversion(page);
 
-  const capture = async (name: string): Promise<void> => {
-    const frame = await captureSafariFrame(page, screen, cancelName);
+  const capture = async (snapshot: string, glyph?: string): Promise<void> => {
+    const resumeGlyphs = glyph ? await holdPreloaderSymbol(page, glyph) : undefined;
 
-    await info.attach(name, { body: frame.body, contentType: 'image/png' });
+    try {
+      const frame = await captureSafariFrame(page, screen, cancelName);
+
+      playwrightExpect(
+        await withScreenShotMasks(frame.body, screen, page),
+      ).toMatchSnapshot(snapshot);
+    }
+    finally {
+      await resumeGlyphs?.();
+    }
   };
 
   try {

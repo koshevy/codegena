@@ -15,6 +15,7 @@ const welcomeHeading = 'Codegena — OpenAPI and JSON Schema to TypeScript Gener
 const featureBundle = '**/landing-features*.js';
 
 const markdownRoot = new URL('https://codegena.dev/docs/assets/md/');
+const markdownInventoryDirectory = '/docs-build/hosted/assets/md';
 
 interface MarkdownPage {
   anchors: Set<string>;
@@ -84,6 +85,38 @@ async function readStartupAssets(page: Page): Promise<{
 
   return { files, resetStylesheet };
 }
+
+test('keeps the hero logo in place as Landing hydrates', async ({ page }) => {
+  const { promise: hydration, resolve: startHydration } = Promise.withResolvers<void>();
+
+  await page.route(/\/main\.[a-f0-9]+\.js$/, async (route) => {
+    await hydration;
+    await route.continue();
+  });
+
+  const logo = page.getByRole('img', { name: 'Codegena logo', exact: true });
+  const logoContainer = logo.locator('..');
+  const logoTop = (): Promise<number> => logo.evaluate((element) => (
+    element.getBoundingClientRect().top
+  ));
+
+  let firstTop: number;
+
+  try {
+    await page.goto(homeUrl, { waitUntil: 'commit' });
+    await expect(logo).toBeVisible();
+    await expect(logoContainer).toHaveCSS('position', 'absolute');
+    await page.evaluate(() => document.fonts.ready);
+
+    firstTop = await logoTop();
+  }
+  finally {
+    startHydration();
+  }
+
+  await expect(logoContainer).toHaveCSS('position', 'relative');
+  await expect.poll(async () => Math.abs(await logoTop() - firstTop)).toBeLessThan(1);
+});
 
 test('keeps server rendering on reload with cached startup assets', async ({
   context,
@@ -330,7 +363,7 @@ test.describe('Server markup', () => {
 
     // The read-only build directory lists even pages no article links to.
     // Only these local paths are requested. Links are checked against the responses.
-    const files = await readdir(markdownRoot.pathname, { recursive: true });
+    const files = await readdir(markdownInventoryDirectory, { recursive: true });
     const articles = files.filter((file) => file.endsWith('.md'));
 
     const entries = await Promise.all(articles.map(async (file) => {

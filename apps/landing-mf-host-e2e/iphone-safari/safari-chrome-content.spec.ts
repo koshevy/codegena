@@ -1,5 +1,7 @@
 import { expect, test } from '@mobilewright/test';
 import type { Page, Screen } from 'mobilewright';
+import assert from 'node:assert/strict';
+import { expect as playwrightExpect } from 'playwright/test';
 
 import { openReturningSafariLanding, tapSafariPoint } from './landing-safari';
 import {
@@ -7,6 +9,14 @@ import {
   encodeSafariFrame,
   tapHeroPlayground,
 } from './safari-native-surface';
+import {
+  type ScreenshotMasks,
+  waitForMonacoEditor,
+  withScreenShotMasks,
+} from './with-screenshot-masks';
+
+const addressStripOffset = 3;
+const addressStripHeight = 12;
 
 type SafariFrame = Awaited<ReturnType<typeof captureSafariFrame>>;
 
@@ -24,7 +34,12 @@ function chromeStrip({ bounds }: SafariFrame, bar: 'status' | 'address'): Screen
     return { x: 0.55 * width, y: top - 17, width: 0.1 * width, height: 12 };
   }
 
-  return { x: 0.1 * width, y: top + height + 3, width: 0.7 * width, height: 12 };
+  return {
+    x: 0.1 * width,
+    y: top + height + addressStripOffset,
+    width: 0.7 * width,
+    height: addressStripHeight,
+  };
 }
 
 async function tapButton(page: Page, screen: Screen, name: string): Promise<void> {
@@ -105,7 +120,7 @@ function paintedContent(
 
 test('Safari paints the Playground files and code behind its address bar', async ({
   device, request, screen,
-}, info) => {
+}) => {
   const page = await openReturningSafariLanding(device, request);
   const playground = page.getByRole('main', { name: 'Specification playground' });
 
@@ -113,10 +128,15 @@ test('Safari paints the Playground files and code behind its address bar', async
   await playground.getByRole('group', { name: 'Playground panel', exact: true })
     .waitFor({ state: 'visible', timeout: 45_000 });
 
-  async function checkAddressBar(label: string): Promise<void> {
-    const frame = await captureSafariFrame(page, screen);
-
-    await info.attach(label, { body: frame.body, contentType: 'image/png' });
+  async function checkAddressBar(
+    label: string,
+    frame: SafariFrame,
+    snapshot: string,
+    masks?: ScreenshotMasks,
+  ): Promise<void> {
+    playwrightExpect(
+      await withScreenShotMasks(frame.body, screen, page, masks),
+    ).toMatchSnapshot(snapshot);
 
     const content = await paintedContent(page, frame, chromeStrip(frame, 'address'));
 
@@ -129,7 +149,13 @@ test('Safari paints the Playground files and code behind its address bar', async
   await expect.poll(() => page.evaluate(() => (
     document.querySelectorAll('.Playground__source .view-line span[class^="mtk"]').length
   ))).toBeGreaterThan(25);
-  await checkAddressBar('JSON lines continue behind Safari’s address bar');
+  await waitForMonacoEditor(page);
+  await checkAddressBar(
+    'JSON lines continue behind Safari’s address bar',
+    await captureSafariFrame(page, screen),
+    'json-lines-behind-address-bar.png',
+    { monacoScrollbars: true },
+  );
 
   await tapButton(page, screen, 'Open navigation menu');
 
@@ -139,11 +165,13 @@ test('Safari paints the Playground files and code behind its address bar', async
     .waitFor({ state: 'visible' });
 
   const drawer = await captureSafariFrame(page, screen, 'Close navigation menu');
+
+  playwrightExpect(await withScreenShotMasks(drawer.body, screen, page)).toMatchSnapshot(
+    'playground-menu-address-bar-color.png',
+  );
+
   const drawerInk = await paintedContent(page, drawer, chromeStrip(drawer, 'address'));
 
-  await info.attach('Playground menu fills the address bar area with its own color', {
-    body: drawer.body, contentType: 'image/png',
-  });
   expect.soft(drawerInk).toBeLessThan(0.001);
   await screen.getByRole('button', { name: /^Close navigation menu$/ }).tap();
   await menu.waitFor({ state: 'hidden' });
@@ -158,7 +186,34 @@ test('Safari paints the Playground files and code behind its address bar', async
   await warning.waitFor({ state: 'visible' });
   await playground.getByRole('region', { name: /^Generated code editor for / }).first()
     .waitFor({ state: 'visible', timeout: 15_000 });
-  await screen.swipe('up', { distance: 94, duration: 450, startX: 397, startY: 680 });
+
+  const addressStripCenter = addressStripOffset + addressStripHeight / 2;
+
+  await expect.poll(() => page.evaluate((stripCenter) => {
+    const details = document.querySelector('[aria-label="Generated file details"]');
+    const editor = details?.querySelector(
+      '[aria-label="Generated code editor for _common/file.ts"]',
+    );
+    const line = [...(editor?.querySelectorAll('[data-line]') ?? [])]
+      .find(({ textContent }) => textContent?.includes('content_path'));
+    const viewport = window.visualViewport;
+
+    if (!details || !line || !viewport) {
+      return false;
+    }
+
+    const { top, height } = line.getBoundingClientRect();
+    const viewportBottom = viewport.offsetTop + viewport.height;
+    const offset = top + height / 2 - viewportBottom - stripCenter;
+
+    if (Math.abs(offset) <= 1) {
+      return true;
+    }
+
+    details.scrollBy({ top: offset, behavior: 'instant' });
+
+    return false;
+  }, addressStripCenter)).toBe(true);
 
   const warningBottom = await page.evaluate(() => {
     const control = document.querySelector('button[aria-label^="Scroll to warnings"]');
@@ -170,7 +225,11 @@ test('Safari paints the Playground files and code behind its address bar', async
   });
 
   expect.soft(warningBottom).toBeCloseTo(0, 0);
-  await checkAddressBar('TypeScript content continues below the Has warnings button');
+  await checkAddressBar(
+    'TypeScript content continues below the Has warnings button',
+    await captureSafariFrame(page, screen),
+    'typescript-content-below-warning.png',
+  );
 
   await tapButton(page, screen, 'Navigate');
   await tapButton(page, screen, 'List');
@@ -183,8 +242,68 @@ test('Safari paints the Playground files and code behind its address bar', async
   const tree = playground.getByRole('tree', { name: 'Generated files', exact: true });
 
   await expect.poll(() => tree.getByRole('treeitem').count()).toBeGreaterThan(20);
+
+  const readFileListScroll = (): Promise<number> => page.evaluate(() => (
+    document.querySelector('.GeneratedFilesList__root')?.scrollTop ?? -1
+  ));
+  const initialFileListScroll = await readFileListScroll();
+
   await screen.swipe('up', { distance: 140, duration: 500, startX: 235, startY: 680 });
-  await checkAddressBar('Expanded file rows continue behind Safari’s address bar');
+  await expect.poll(readFileListScroll).toBeGreaterThan(initialFileListScroll);
+
+  const checkFileRow = (shouldAlign: boolean): Promise<boolean> => page.evaluate(({
+    shouldAlignRow, stripCenter,
+  }) => {
+    const files = document.querySelector('[role="tree"][aria-label="Generated files"]');
+    const scroller = files?.closest('.GeneratedFilesList__root');
+    const label = files?.querySelector(
+      ':scope > [role="treeitem"]:last-child .GeneratedFilesListFileItem__text',
+    );
+
+    const viewport = window.visualViewport;
+
+    if (!scroller || !label || !viewport) {
+      return false;
+    }
+
+    const { top, height } = label.getBoundingClientRect();
+    const offset = top + height / 2 - viewport.offsetTop - viewport.height - stripCenter;
+
+    if (Math.abs(offset) <= 1) {
+      return true;
+    }
+
+    if (shouldAlignRow) {
+      scroller.scrollBy({ top: offset, behavior: 'instant' });
+    }
+
+    return false;
+  }, { shouldAlignRow: shouldAlign, stripCenter: addressStripCenter });
+
+  let expandedFrame: SafariFrame | undefined;
+
+  await expect.poll(async () => {
+    if (!await checkFileRow(true)) {
+      return false;
+    }
+
+    const frame = await captureSafariFrame(page, screen);
+
+    if (!await checkFileRow(false)) {
+      return false;
+    }
+
+    expandedFrame = frame;
+
+    return true;
+  }, { message: 'The last file name stays in the address-bar sample strip' }).toBe(true);
+  assert(expandedFrame, 'The file row behind Safari’s address bar was not captured.');
+
+  await checkAddressBar(
+    'Expanded file rows continue behind Safari’s address bar',
+    expandedFrame,
+    'expanded-file-rows-behind-address-bar.png',
+  );
 
   await tapButton(page, screen, 'Graph');
 
@@ -195,6 +314,11 @@ test('Safari paints the Playground files and code behind its address bar', async
   await credit.waitFor({ state: 'visible' });
 
   const graph = await captureSafariFrame(page, screen);
+
+  playwrightExpect(await withScreenShotMasks(graph.body, screen, page)).toMatchSnapshot(
+    'graph-attribution-below-address-bar.png',
+  );
+
   const screenHeight = await page.evaluate(() => window.screen.height);
   const { width } = graph.bounds;
   const creditRegion = {
@@ -202,15 +326,12 @@ test('Safari paints the Playground files and code behind its address bar', async
   };
   const creditInk = await paintedContent(page, graph, creditRegion, 8);
 
-  await info.attach('Graph attribution visible below Safari’s address bar', {
-    body: graph.body, contentType: 'image/png',
-  });
   expect(creditInk).toBeGreaterThan(0.001);
 });
 
 test('Safari paints the departing hero prompt behind its status bar', async ({
   device, request, screen,
-}, info) => {
+}) => {
   const page = await openReturningSafariLanding(device, request);
 
   await page.evaluate(() => window.scrollTo({ top: 650, behavior: 'instant' }));
@@ -242,7 +363,7 @@ test('Safari paints the departing hero prompt behind its status bar', async ({
 
   const frame = await captureSafariFrame(page, screen);
 
-  await info.attach('Hero prompt beneath the native status bar', {
-    body: frame.body, contentType: 'image/png',
-  });
+  playwrightExpect(await withScreenShotMasks(frame.body, screen, page)).toMatchSnapshot(
+    'hero-prompt-beneath-status-bar.png',
+  );
 });

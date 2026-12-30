@@ -27,5 +27,5 @@ registry by default.
 Verify rendering, pause/resume, and browser diagnostics on desktop and iPhone 15:
 
 ```sh
-npm exec -- nx run landing-mf-host-e2e:e2e --skipNxCache --args='screen-02-blob-gpu.spec.ts --retries 0'
+npm exec -- nx run landing-mf-host-e2e:e2e:chromium --skipNxCache
 ```

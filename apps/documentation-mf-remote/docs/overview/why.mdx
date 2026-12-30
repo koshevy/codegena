@@ -3,6 +3,7 @@ title: Why Codegena?
 sidebar_label: Why?
 ---
 
+import { SectionReached } from '@codegena/ui-analytics';
 import { DocsAlert, DocsIllustration, DocsTabs } from '@codegena/ui-unified/docs';
 import { DocumentationCodeBlock } from '../../src/code-block';
 
@@ -19,6 +20,8 @@ Right now, Codegena is the most powerful OpenAPI-to-TypeScript type generator wi
 
 ## Motivation
 
+<SectionReached sectionName="motivation" />
+
 Generated code is hard to work with as a whole. It arrives as a bulk of files with no explanation: nothing links the source schema, its place in that schema, and the code that came out of it. No tool gives a complete view:
 
 - **Overall review**: Code Review UI doesn't let you navigate smoothly or see relations and cross-dependencies.
@@ -34,6 +37,8 @@ Generated code is hard to work with as a whole. It arrives as a bulk of files wi
 </DocsAlert>
 
 ## Two abilities, one architecture
+
+<SectionReached sectionName="two-abilities-one-architecture" />
 
 Codegena provides two things:
 
@@ -67,6 +72,8 @@ We treat these two as inseparable. A generator that only maps source to result c
 
 ## One graph for everything
 
+<SectionReached sectionName="one-graph-for-everything" />
+
 All of these are bound together in a single graph. Two core libraries implement it:
 
 | Package | What it does |
@@ -77,6 +84,8 @@ All of these are bound together in a single graph. Two core libraries implement 
 Plugins integrate with these two packages. Every extended generation result becomes part of the same cross-connected graph.
 
 ## Type compiler
+
+<SectionReached sectionName="type-compiler" />
 
 JSON Schema and OpenAPI 3 look simple until constructions start to combine. Real specs mix `allOf`, `oneOf`, `anyOf` and `not`.
 They reference schemas in other places and other files.
@@ -137,6 +146,8 @@ They refer back to themselves. A naive generator handles each case alone. Combin
 
 ## UI Playground
 
+<SectionReached sectionName="ui-playground" />
+
 The Playground is the first UI built on the graph, and it answers the problems listed at the top. It lets you:
 
 - Navigate between items and imports.
@@ -157,6 +168,8 @@ You can try the graph-based explorer in the Playground. Next on the roadmap: col
 
 ## Is it still relevant in the era of AI?
 
+<SectionReached sectionName="is-it-still-relevant-in-the-era-of-ai" />
+
 AI is a real opportunity, but it is not a silver bullet. It relies on predictable tools:
 
 - **Linters and code analyzers (SAST, SCA)** - They enforce standards and catch defects.
@@ -172,6 +185,8 @@ AI is a real opportunity, but it is not a silver bullet. It relies on predictabl
 Code generation is a large, routine and fully predictable operation. Handing it to a deterministic compiler gives AI a solid base. It can then spend its effort on tasks that are impossible without AI.
 
 ## Further reading
+
+<SectionReached sectionName="further-reading" />
 
 - [Roadmap and status](./roadmap-and-status.mdx)
 - [Comparisons](./comparisons.mdx)

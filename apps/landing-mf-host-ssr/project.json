@@ -13,7 +13,12 @@
       "defaultConfiguration": "local",
       "configurations": {
         "local": { "environment": "local" },
-        "uat": { "environment": "uat" }
+        "uat": { "environment": "uat" },
+        "analytics": {
+          "environment": "analytics",
+          "rootEnvFilePath": "apps/landing-mf-host-ssr/.env.local",
+          "services": ["ssr"]
+        }
       }
     },
     "docker-compose-push": {

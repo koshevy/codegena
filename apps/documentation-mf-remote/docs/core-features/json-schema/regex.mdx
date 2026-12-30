@@ -4,6 +4,7 @@ sidebar_label: Regular expressions
 slug: /core-features/json-schema/regex
 ---
 
+import { SectionReached } from '@codegena/ui-analytics';
 import { DocsAlert, DocsInlineCode } from '@codegena/ui-unified/docs';
 
 import CodeExampleOverviewJson from './code-examples/regex-overview-json.md';
@@ -27,6 +28,8 @@ The compiler now rejects `'property.update.x'` and accepts `'event.assign.x'`, b
 
 ## How patterns translate
 
+<SectionReached sectionName="how-patterns-translate" />
+
 | Pattern | Generated type |
 | --- | --- |
 | `^req-[0-9a-f]+$` | `` `req-${string}` `` |
@@ -45,6 +48,8 @@ The compiler now rejects `'property.update.x'` and accepts `'event.assign.x'`, b
 
 ## Patterned keys
 
+<SectionReached sectionName="patterned-keys" />
+
 The same conversion applies to object keys described by
 [patternProperties](https://json-schema.org/understanding-json-schema/reference/object#patternProperties)
 and [propertyNames](https://json-schema.org/understanding-json-schema/reference/object#propertyNames):
@@ -60,6 +65,8 @@ keys combine with named properties.
 
 ## Safety
 
+<SectionReached sectionName="safety" />
+
 <DocsAlert severity="info">
   Codegena checks every pattern for catastrophic backtracking (ReDoS) with
   <DocsInlineCode>recheck</DocsInlineCode> before using it. An unsafe pattern, such as
@@ -74,6 +81,8 @@ backtracking. A few JavaScript features, such as lookarounds and backreferences,
 For such a pattern the generated guard rejects every value, and Codegena reports it during generation.
 
 ## Related
+
+<SectionReached sectionName="related" />
 
 - [Strings](/core-features/json-schema/strings): [format](https://json-schema.org/understanding-json-schema/reference/type#format) and length limits.
 - [Objects](/core-features/json-schema/objects): [patternProperties](https://json-schema.org/understanding-json-schema/reference/object#patternProperties) and [propertyNames](https://json-schema.org/understanding-json-schema/reference/object#propertyNames).
