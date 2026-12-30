@@ -1,6 +1,5 @@
+import { createSameOriginUrlSchema } from '@codegena/pwa/url-validation';
 import { z } from 'zod';
-
-import { createSameOriginUrlSchema } from '../create-same-origin-url-schema';
 
 /**
  * Arguments for a feature module's default function. The companion passes them

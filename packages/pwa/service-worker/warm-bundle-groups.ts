@@ -3,7 +3,7 @@ import {
   bundleWarmupManifestSchema,
   bundleWarmupRequestSchema,
   type BundleWarmupManifest,
-} from '@codegena/pwa/common';
+} from '@codegena/pwa/bundle-warmup-protocol';
 
 async function readWarmupManifest(
   manifestPath = defaultBundleWarmupManifestPath,

@@ -1,4 +1,4 @@
-import { createCompanionExecutionRequestSchema } from '@codegena/pwa/common';
+import { createCompanionExecutionRequestSchema } from '@codegena/pwa/companion-execution';
 
 import { loadModuleImplementation } from './load-module-implementation';
 

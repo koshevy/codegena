@@ -13,10 +13,16 @@
     "bundle-warmup/**/*.ts",
     "bundle-warmup-config/**/*.ts",
     "bundle-warmup-context/**/*.ts",
-    "common/**/*.ts",
+    "bundle-warmup-protocol/**/*.ts",
+    "companion-connection/**/*.ts",
+    "companion-execution/**/*.ts",
+    "route-execution/**/*.ts",
+    "route-registration/**/*.ts",
     "rspack/**/*.ts",
     "service-worker/**/*.ts",
-    "service-worker-client/**/*.ts"
+    "service-worker-client/**/*.ts",
+    "url-validation/**/*.ts",
+    "worker-messaging/**/*.ts"
   ],
   "exclude": [
     "**/*.spec.ts",

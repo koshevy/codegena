@@ -1,6 +1,7 @@
+import type {
+  ServiceWorkerCompanionConnection,
+} from '@codegena/pwa/companion-connection';
 import type { ExecutionContext } from 'hono';
-
-import type { ServiceWorkerCompanionConnection } from './companion';
 
 /**
  * Configuration for the central HTTP router. Its companion connection is owned

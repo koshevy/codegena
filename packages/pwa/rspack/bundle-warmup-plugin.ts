@@ -3,7 +3,7 @@ import {
   bundleWarmupManifestPathSchema,
   bundleWarmupManifestSchema,
   clientShellFilesSchema,
-} from '@codegena/pwa/common';
+} from '@codegena/pwa/bundle-warmup-protocol';
 import type { Compiler, RspackPluginInstance } from '@rspack/core';
 
 import { getWarmupAssetFiles, getWarmupChunkFiles } from './get-warmup-chunk-files';

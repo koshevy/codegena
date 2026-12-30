@@ -1,7 +1,7 @@
+import { serviceWorkerRoutePropsSchema } from '@codegena/pwa/route-registration';
 import { z } from 'zod';
 
 import { serviceWorkerRouteHeadersSchema } from './service-worker-route-headers';
-import { serviceWorkerRoutePropsSchema } from '../service-worker-route-props';
 
 /**
  * Snapshot of a registered route's HTTP request, passed as the implementation's

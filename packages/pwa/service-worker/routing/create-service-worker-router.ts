@@ -1,7 +1,4 @@
-import {
-  serviceWorkerRegistrationPath,
-  type ServiceWorkerRouterOptions,
-} from '@codegena/pwa/common';
+import { serviceWorkerRegistrationPath } from '@codegena/pwa/route-registration';
 import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { HTTPException } from 'hono/http-exception';
@@ -11,6 +8,7 @@ import { createServiceWorkerOriginGuard } from './create-service-worker-origin-g
 import {
   createServiceWorkerRouteRegistrationHandler,
 } from './create-service-worker-route-registration-handler';
+import type { ServiceWorkerRouterOptions } from './service-worker-router-options';
 
 /**
  * TrieRouter accepts new routes after /_register has handled a request.

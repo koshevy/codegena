@@ -1,10 +1,5 @@
-import {
-  type CompanionConnectionRequest,
-  companionConnectionRequestType,
-  companionConnectionResponseSchema,
-  createSameOriginUrlSchema,
-  exchangeWorkerMessage,
-} from '@codegena/pwa/common';
+import type { CompanionConnectionRequest } from '@codegena/pwa/companion-connection';
+import { exchangeWorkerMessage } from '@codegena/pwa/worker-messaging';
 
 /**
  * Call from a controlled page after the central Service Worker is active.
@@ -17,6 +12,13 @@ export async function requestServiceWorkerCompanionConnection(
   worker: ServiceWorker,
   companionUrl: string,
 ): Promise<void> {
+  const [
+    { companionConnectionRequestType, companionConnectionResponseSchema },
+    { createSameOriginUrlSchema },
+  ] = await Promise.all([
+    import('@codegena/pwa/companion-connection'),
+    import('@codegena/pwa/url-validation'),
+  ]);
   const hasControl = worker.state === 'activated'
     && navigator.serviceWorker.controller === worker;
 

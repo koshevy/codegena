@@ -2,10 +2,8 @@ import {
   initializeServiceWorker,
   registerServiceWorkerRoute,
 } from '@codegena/pwa';
-import {
-  type CompanionExecutionRequest,
-  exchangeWorkerMessage,
-} from '@codegena/pwa/common';
+import type { CompanionExecutionRequest } from '@codegena/pwa/companion-execution';
+import { exchangeWorkerMessage } from '@codegena/pwa/worker-messaging';
 
 export async function activateHistoryRoute(buildId = 'test-build-1'): Promise<void> {
   await initializeServiceWorker(buildId);

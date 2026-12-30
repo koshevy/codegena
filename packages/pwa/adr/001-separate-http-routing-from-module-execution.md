@@ -21,11 +21,11 @@ can import modules, but it does not intercept page HTTP requests.
 - **🌐 Central router:** `@codegena/pwa/service-worker` initializes Hono with
   the official `@hono/service-worker` adapter. Hono's `TrieRouter` accepts
   registrations after the first request has been handled.
-- **📦 Shared entrypoint:** `@codegena/pwa/common` **MUST** own the contracts,
-  validation, and messaging shared by the worker and browser client.
-  Both entrypoints **MUST** import these APIs from `common`, which **MUST NOT**
-  depend on either worker entrypoint. The root `@codegena/pwa` re-exports
-  the framework-independent runtime entrypoints. React and Rspack integrations
+- **📦 Protocol entrypoints** expose shared contracts, validation, and messaging
+  through flat package subpaths. The browser client loads validation when it
+  registers a route or connects the companion, so installing a worker for
+  bundle warmup can run without Zod. The root `@codegena/pwa` re-exports the
+  framework-independent runtime entrypoints. React and Rspack integrations
   have dedicated subpaths. Secondary implementations **MUST NOT** import the
   root barrel.
 - **🔌 Registration:** `POST /_register` **MUST** validate
@@ -51,8 +51,8 @@ can import modules, but it does not intercept page HTTP requests.
   introduced.
 - **📦 Feature contract:** `ServiceWorkerRouteHandler` describes plain HTTP
   request/result data for a feature implementation. The central worker adapts
-  that implementation to Hono. The handler type and `ServiceWorkerRouterOptions`
-  **MUST** belong to `common` and **MUST** be imported as types.
+  that implementation to Hono. Import the handler type from `route-execution`
+  and `ServiceWorkerRouterOptions` from `service-worker` as types.
   Feature code **SHOULD** use `defineServiceWorkerRoute` to work with native
   `Request` and `Response` values while the library handles their transport.
 - **🪟 Application owner:** The page **MUST** create the SharedWorker and
@@ -76,9 +76,9 @@ can import modules, but it does not intercept page HTTP requests.
   importing the library in a page must not start worker listeners. Applications
   **MAY** use the startup functions for custom lifecycle behavior.
 - **📝 Shared messages:** Connection and execution messages **MUST** use named
-  models and shared Zod schemas from `common/companion` on both sides.
-  `exchangeWorkerMessage` only owns a reply channel, transfers, cleanup, and
-  timeout; it **MUST NOT** depend on HTTP or the companion's protocol.
+  models and shared Zod schemas from `companion-connection` and
+  `companion-execution` on both sides. The `worker-messaging` entrypoint handles
+  reply channels, transfers, cleanup, and timeouts independently of either protocol.
 
 ## Request and response transport
 

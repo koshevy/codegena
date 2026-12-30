@@ -1,7 +1,5 @@
-import {
-  clientShellBuildHeader,
-  createSameOriginUrlSchema,
-} from '@codegena/pwa/common';
+import { clientShellBuildHeader } from '@codegena/pwa/bundle-warmup-protocol';
+import { createSameOriginUrlSchema } from '@codegena/pwa/url-validation';
 import type { ExecutionContext } from 'hono';
 
 import { hasCachedClientShell, storeClientShellFiles } from './client-shell-cache';

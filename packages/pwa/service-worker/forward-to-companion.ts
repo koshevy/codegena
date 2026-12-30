@@ -1,10 +1,12 @@
-import type { CompanionExecutionRequest } from '@codegena/pwa/common';
 import {
+  type CompanionExecutionRequest,
   companionExecutionResponseSchema,
-  exchangeWorkerMessage,
+} from '@codegena/pwa/companion-execution';
+import {
   mapRequestToServiceWorkerRouteRequest,
   serviceWorkerRouteResponseSchema,
-} from '@codegena/pwa/common';
+} from '@codegena/pwa/route-execution';
+import { exchangeWorkerMessage } from '@codegena/pwa/worker-messaging';
 
 export async function forwardToCompanion(
   port: MessagePort | undefined,

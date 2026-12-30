@@ -53,7 +53,7 @@ example returns a visit from the feature's data:
 
 ```ts
 // features/history/api.ts → /features/history/api.js
-import { defineServiceWorkerRoute } from '@codegena/pwa/common';
+import { defineServiceWorkerRoute } from '@codegena/pwa/route-execution';
 
 const visits = [{ declarationId: 'Pet' }];
 
@@ -133,7 +133,13 @@ definitions immutable and reuse them between meaningful changes.
 ## 📦 Imports
 
 - **`@codegena/pwa/service-worker-client`:** Application initialization and API registration.
-- **`@codegena/pwa/common`:** Route definitions and shared contracts.
+- **`@codegena/pwa/route-registration`:** Route registration contracts and schemas.
+- **`@codegena/pwa/route-execution`:** Route definitions and HTTP request and response transport.
+- **`@codegena/pwa/companion-connection`:** Worker connection contracts and schemas.
+- **`@codegena/pwa/companion-execution`:** Companion request and response models.
+- **`@codegena/pwa/worker-messaging`:** Message exchange with a dedicated reply port.
+- **`@codegena/pwa/url-validation`:** Same-origin URL validation.
+- **`@codegena/pwa/bundle-warmup-protocol`:** Warmup messages and manifest validation.
 - **`@codegena/pwa/service-worker`:** Startup functions for custom worker entries.
 - **`@codegena/pwa`:** The three worker APIs through one entrypoint.
 - **`@codegena/pwa/bundle-warmup`:** React hook for warming named bundle groups.

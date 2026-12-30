@@ -1,11 +1,11 @@
 import {
   createRouteRegistrationSchema,
   type ServiceWorkerRouteProps,
-  type ServiceWorkerRouterOptions,
-} from '@codegena/pwa/common';
+} from '@codegena/pwa/route-registration';
 import type { Context, Handler, Hono } from 'hono';
 
 import { forwardToCompanion } from '../forward-to-companion';
+import type { ServiceWorkerRouterOptions } from './service-worker-router-options';
 
 export function createServiceWorkerRouteRegistrationHandler(
   app: Hono,
