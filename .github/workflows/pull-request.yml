@@ -18,7 +18,7 @@ jobs:
     if: >-
       ${{ github.event.pull_request.head.repo.full_name == github.repository
           && github.actor != 'dependabot[bot]' }}
-    runs-on: ubuntu-24.04
+    runs-on: self-hosted
     permissions: &pages-permissions
       pages: write
       id-token: write
@@ -420,7 +420,7 @@ jobs:
           && (needs.lighthouse.outputs.report-artifact-id != ''
               || needs.nx-targets.outputs.report-artifact-id != ''
               || needs.iphone-safari.outputs.report-artifact-id != '') }}
-    runs-on: ubuntu-24.04
+    runs-on: self-hosted
     permissions: *pages-permissions
     environment:
       name: github-pages
