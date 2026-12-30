@@ -72,6 +72,7 @@ function mapPixelToPaths(
 function mapLetterToFrame(letter: keyof typeof glyphs, index: number): {
   fill: string;
   index: number;
+  letter: keyof typeof glyphs;
   outline: string;
 } {
   const glyph = glyphs[letter];
@@ -85,6 +86,7 @@ function mapLetterToFrame(letter: keyof typeof glyphs, index: number): {
 
   return {
     index,
+    letter,
     fill: pixels.map(({ fill }) => fill).join(''),
     outline: pixels.map(({ outline }) => outline).join(''),
   };

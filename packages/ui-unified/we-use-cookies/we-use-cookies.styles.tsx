@@ -1,3 +1,4 @@
+import type {} from '@codegena/ui-theme';
 import Drawer from '@mui/material/Drawer';
 import { alpha, styled } from '@mui/material/styles';
 

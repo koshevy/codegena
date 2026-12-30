@@ -12,10 +12,10 @@
     ]
   },
   "exclude": [
-    "src/**/*.spec.ts",
-    "src/**/*.spec.tsx",
-    "src/**/*.test.ts",
-    "src/**/*.test.tsx",
+    "**/*.spec.ts",
+    "**/*.spec.tsx",
+    "**/*.test.ts",
+    "**/*.test.tsx",
     "**/story-utils/**",
     "**/*.stories.ts",
     "**/*.stories.tsx"

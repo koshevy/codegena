@@ -32,7 +32,7 @@ these secondary entrypoints:
 | `@codegena/ui-unified/monaco-environment` | JSON and editor worker factories used by the Vite binding |
 | `@codegena/ui-unified/monaco-workers` | Runtime bootstrap for Vite's local Monaco instance |
 | `@codegena/ui-unified/under-construction` | Modal warning acknowledged once per browser tab |
-| `@codegena/ui-unified/we-use-cookies` | Cookie notice and `useSavedUserAcception` hook for reading the saved choice |
+| `@codegena/ui-unified/we-use-cookies` | Cookie notice and consent helpers from `@codegena/ui-analytics/use-consent` |
 
 The root import also exports the controls. Prefer a secondary entrypoint so an
 application can load only the part it uses. Vite 8 applications and Storybook

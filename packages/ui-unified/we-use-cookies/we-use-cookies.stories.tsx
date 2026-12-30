@@ -1,44 +1,68 @@
+import type { CookieConsent } from '@codegena/ui-analytics/use-consent';
+import { faker } from '@faker-js/faker';
 import type { Meta, StoryObj } from '@storybook/react';
-import type { ReactElement } from 'react';
+import { type ReactElement, useState } from 'react';
 
-import { useSavedUserAcception } from './use-saved-user-acception';
 import { WeUseCookies } from './we-use-cookies';
+import { WeUseCookiesNotice } from './we-use-cookies-notice';
 import type { WeUseCookiesProps } from './we-use-cookies.props';
 
+type CookieNoticeStoryArgs = WeUseCookiesProps & { instanceKey: string };
+
 function CookieNoticeExample(props: WeUseCookiesProps): ReactElement {
-  const choice = useSavedUserAcception();
+  const [consent, setConsent] = useState<CookieConsent | null>(null);
 
   return (
     <>
       <p
-        aria-label="Saved cookie choice"
+        aria-label="Current cookie choice"
         role="status"
       >
-        {choice ?? 'No decision'}
+        {consent ?? 'No decision'}
       </p>
-      <WeUseCookies {...props} />
+      <WeUseCookiesNotice
+        {...props}
+        consent={consent}
+        onChoice={setConsent}
+      />
     </>
   );
 }
 
-const meta: Meta<typeof WeUseCookies> = {
+const meta = {
+  argTypes: {
+    instanceKey: { control: false, table: { disable: true } },
+  },
   args: {
     privacyPolicyHref: '#privacy',
     repoLink: 'https://github.com/koshevy/codegena',
   },
   component: WeUseCookies,
-  render: (args) => <CookieNoticeExample {...args} />,
+  render: ({ instanceKey, ...args }) => (
+    <CookieNoticeExample
+      {...args}
+      key={instanceKey}
+    />
+  ),
   title: 'Codegena/Unified UI/We Use Cookies',
-};
+} satisfies Meta<CookieNoticeStoryArgs>;
 
 export default meta;
 
-export const Notice: StoryObj<typeof WeUseCookies> = {};
+type Story = StoryObj<typeof meta>;
 
-export const CustomExit: StoryObj<typeof WeUseCookies> = {
-  args: { rickNRollLink: '#leave' },
+export const Notice: Story = {
+  args: { instanceKey: faker.string.uuid() },
 };
 
-export const Dark: StoryObj<typeof WeUseCookies> = {
+export const CustomExit: Story = {
+  args: {
+    instanceKey: faker.string.uuid(),
+    rickNRollLink: '#leave',
+  },
+};
+
+export const Dark: Story = {
+  args: { instanceKey: faker.string.uuid() },
   parameters: { codegenaTheme: 'dark' },
 };

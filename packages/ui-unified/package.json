@@ -37,8 +37,14 @@
       "typecheck": {
         "executor": "nx:run-commands",
         "cache": true,
-        "inputs": ["default", "^production", "{workspaceRoot}/tsconfig.base.json"],
-        "syncGenerators": ["@nx/js:typescript-sync"],
+        "inputs": [
+          "default",
+          "^production",
+          "{workspaceRoot}/tsconfig.base.json"
+        ],
+        "syncGenerators": [
+          "@nx/js:typescript-sync"
+        ],
         "options": {
           "cwd": "packages/ui-unified",
           "commands": [
@@ -204,6 +210,7 @@
   },
   "dependencies": {
     "@babel/parser": "7.29.14",
+    "@codegena/ui-analytics": "4.0.0-alpha.6.0",
     "@tanstack/highlight": "1.2.12"
   }
 }
