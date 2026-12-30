@@ -75,10 +75,29 @@
     },
     {
       "plugin": "@nx/playwright/plugin",
-      "exclude": ["apps/landing-mf-host-e2e/**"],
+      "exclude": [
+        "apps/landing-mf-host-e2e/**",
+        "apps/playground-mf-remote-e2e/**",
+        "apps/documentation-mf-remote-e2e/**",
+        "apps/ui-unified-e2e/**",
+        "apps/playground-ui-e2e/**"
+      ],
       "options": {
         "targetName": "e2e",
         "ciTargetName": "e2e-ci"
+      }
+    },
+    {
+      "plugin": "@nx/playwright/plugin",
+      "include": [
+        "apps/playground-mf-remote-e2e/**",
+        "apps/documentation-mf-remote-e2e/**",
+        "apps/ui-unified-e2e/**",
+        "apps/playground-ui-e2e/**"
+      ],
+      "options": {
+        "targetName": "e2e",
+        "ciTargetName": ""
       }
     },
     {
@@ -106,6 +125,7 @@
     },
     {
       "plugin": "@nx/jest/plugin",
+      "exclude": ["apps/cli-delivery-e2e/**"],
       "options": {
         "targetName": "test"
       }
@@ -148,6 +168,9 @@
       "cache": true,
       "dependsOn": ["^build"],
       "inputs": ["production", "^production"]
+    },
+    "@nx/js:release-publish": {
+      "options": { "tag": "latest" }
     },
     "@nx/rspack:rspack": {
       "cache": true,
@@ -195,11 +218,14 @@
       "strictPreid": false
     },
     "changelog": {
-      "automaticFromRef": true
+      "automaticFromRef": true,
+      "projectChangelogs": true,
+      "workspaceChangelog": {
+        "createRelease": "github"
+      }
     },
     "git": {
-      "commitMessage": "chore(release): publish {version} [skip ci]",
-      "push": false
+      "commitMessage": "chore(release): publish {version} [skip ci]"
     },
     "version": {
       "conventionalCommits": true,

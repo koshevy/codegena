@@ -36,22 +36,20 @@ jobs:
         run: npm ci --ignore-scripts
       - name: Prepare alpha releases
         id: prepare
-        env:
-          GIT_AUTHOR_NAME: Codegena Release
-          GIT_AUTHOR_EMAIL: release@codegena.invalid
-          GIT_COMMITTER_NAME: Codegena Release
-          GIT_COMMITTER_EMAIL: release@codegena.invalid
         run: |
-          base=$(git rev-parse HEAD)
           npm exec -- nx run @codegena/source:apply-dependency-patches
           npm exec --yes --package="$(node -p 'require("./package.json").packageManager')" -- \
-            nx release --preid "alpha.${GITHUB_RUN_NUMBER}" --skip-publish
-          # Nx can refresh the lockfile without creating a release tag.
-          if ! git diff --quiet "$base" HEAD -- ':(glob)packages/*/package.json'; then
-            tag=$(git describe --exact-match --tags --match 'v*-alpha.*' HEAD)
-            echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
+            nx release version --preid alpha \
+              --git-commit=false --git-tag=false --stage-changes
+          # Nx can refresh the lockfile without bumping the package versions.
+          if ! git diff --cached --quiet -- ':(glob)packages/*/package.json'; then
+            version=$(jq -er '.version' packages/oas3-core/package.json)
+            echo "version=$version" >> "$GITHUB_OUTPUT"
           fi
       - name: Build apps and libraries
+        env:
+          SENTRY_DSN: ${{ vars.SENTRY_DSN }}
+          GA_MEASUREMENT_ID: ${{ vars.GA_MEASUREMENT_ID }}
         run: npm exec -- nx run-many --target=build,build-alias,package-cli --parallel=1
       - name: Package source-only libraries
         if: steps.prepare.outputs.version != ''
@@ -103,15 +101,16 @@ jobs:
           fi
           packages=$(jq -r --arg version "$RELEASE_VERSION" '
             select(.private != true and .version == $version)
-            | [input_filename, .name, (.publishConfig.tag // "v4-latest")] | @tsv
+            | [input_filename, .name] | @tsv
           ' "${manifests[@]}")
           if [[ -z "$packages" ]]; then
             echo "No public packages for $RELEASE_VERSION found under dist/." >&2
             exit 1
           fi
 
+          dist_tag=latest
           staged=$(npm stage list --json --registry "$NPM_REGISTRY")
-          while IFS=$'\t' read -r manifest name dist_tag; do
+          while IFS=$'\t' read -r manifest name; do
             directory="${manifest%/package.json}"
             previous=$(jq -r --arg name "$name" --arg version "$RELEASE_VERSION" --arg tag "$dist_tag" '
               .[] | select(.packageName == $name and .version == $version and .tag == $tag) | .shasum
@@ -126,17 +125,25 @@ jobs:
             fi
             npm stage publish "./$directory" --registry "$NPM_REGISTRY" --tag "$dist_tag" --access public --ignore-scripts
           done <<< "$packages"
-      - name: Push release commit and tag
+      - name: Create GitHub prerelease
         if: ${{ !env.ACT && steps.prepare.outputs.version != '' }}
         env:
           RELEASE_VERSION: ${{ steps.prepare.outputs.version }}
-        run: git push --atomic origin "HEAD:$GITHUB_REF" "refs/tags/v$RELEASE_VERSION"
+          GITHUB_TOKEN: ${{ github.token }}
+          GIT_AUTHOR_NAME: Codegena Release
+          GIT_AUTHOR_EMAIL: release@codegena.invalid
+          GIT_COMMITTER_NAME: Codegena Release
+          GIT_COMMITTER_EMAIL: release@codegena.invalid
+        run: |
+          npm exec -- nx release changelog "$RELEASE_VERSION" \
+            --git-commit --git-tag --stage-changes --git-push-args="HEAD:$GITHUB_REF"
       - name: Push versioned site images
         if: &deploy-production ${{ !env.ACT || env.UAT_DEPLOY == 'true' }}
         env:
           CADDY_IP_ADDRESS: ${{ secrets.UAT_IP_ADDRESS }}
           LANDING_CADDY_IMAGE: ${{ secrets.UAT_CADDY_IMAGE }}
           LANDING_SSR_IMAGE: ${{ secrets.UAT_SSR_IMAGE }}
+          SENTRY_INGEST_ORIGIN: ${{ vars.SENTRY_INGEST_ORIGIN }}
           UAT_REGISTRY_USERNAME: ${{ secrets.UAT_REGISTRY_USERNAME }}
           UAT_REGISTRY_TOKEN: ${{ secrets.UAT_REGISTRY_TOKEN }}
         run: |
