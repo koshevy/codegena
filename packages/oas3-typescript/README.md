@@ -18,6 +18,10 @@ want to read.
 > with other generators in [Comparisons](https://codegena.dev/docs/overview/comparisons),
 > and what is coming next in [Roadmap and status](https://codegena.dev/docs/roadmap-and-status).
 
+> ℹ️ **Note.** The `@codegena/oapi3ts`, `oapi3codegen`, and `oas3ts` aliases for
+> `@codegena/oas3-typescript` preserve compatibility with previously published
+> packages under obsolete names and provide a shorter CLI command, `npx oas3ts`.
+
 ## Contents
 
 - [Use with an AI assistant](#use-with-an-ai-assistant)
@@ -41,7 +45,7 @@ for what you need:
 
 ```text
 Read https://codegena.dev/llms.txt.
-Use npx @codegena/oas3-typescript@v4-latest to generate TypeScript for the 'onepassword-connect' example.
+Use npx @codegena/oas3-typescript@latest to generate TypeScript for the 'onepassword-connect' example.
 Also show graph in web UI and tell me how can I use Codegena to improve my productivity.
 ```
 
@@ -58,14 +62,14 @@ You don't need to install Codegena itself. Run the CLI with `npx` and check that
 it works:
 
 ```sh
-npx @codegena/oas3-typescript@v4-latest --help
+npx @codegena/oas3-typescript@latest --help
 ```
 
 Convert a specification to TypeScript. The schema can be a local path or an
 HTTP(S) URL:
 
 ```sh
-npx @codegena/oas3-typescript@v4-latest convert "https://petstore3.swagger.io/api/v3/openapi.json"
+npx @codegena/oas3-typescript@latest convert "https://petstore3.swagger.io/api/v3/openapi.json"
 ```
 
 The generated files land in `./generated`. Use `-o <directory>` to write them
@@ -74,7 +78,7 @@ somewhere else.
 Open a local specification, here a YAML file, as a graph in the Playground:
 
 ```sh
-npx @codegena/oas3-typescript@v4-latest graph ./openapi.yaml --format=web
+npx @codegena/oas3-typescript@latest graph ./openapi.yaml --format=web
 ```
 
 Read the [CLI guide](https://codegena.dev/docs/guide/cli) for all commands and
@@ -86,14 +90,14 @@ To get the `oas3ts` command without `npx`, install it globally with
 [npm](https://docs.npmjs.com/downloading-and-installing-node-js-and-npm):
 
 ```sh
-npm i @codegena/oas3-typescript@v4-latest -g
+npm i @codegena/oas3-typescript@latest -g
 ```
 
 After installation, use the `oas3ts` executable directly with the same arguments.
 To check which v4 release is currently available on npm, run:
 
 ```sh
-npx @codegena/oas3-typescript@v4-latest --version
+npx @codegena/oas3-typescript@latest --version
 ```
 
 ## Use as a library
@@ -102,7 +106,7 @@ Call the generator from a build script or your own tool. Add the package to your
 project:
 
 ```sh
-npm i -D @codegena/oas3-typescript@v4-latest
+npm i -D @codegena/oas3-typescript@latest
 ```
 
 The `jsonSchemaToTypescript` function returns the generated files, and you
@@ -135,14 +139,14 @@ Plugins add more output to the same generation, such as runtime validators.
 Install them in your project:
 
 ```sh
-npm i -D @codegena/oas3-typescript@v4-latest @codegena/oas3-typescript-plugin-ajv@v4-latest
+npm i -D @codegena/oas3-typescript@latest @codegena/oas3-typescript-plugin-ajv@latest
 ```
 
 With the CLI, pass plugins to `--plugins`. To use several, separate them with
 commas:
 
 ```sh
-npx @codegena/oas3-typescript@v4-latest convert ./openapi.json \
+npx @codegena/oas3-typescript@latest convert ./openapi.json \
   --plugins=@codegena/oas3-typescript-plugin-ajv
 ```
 

@@ -2,6 +2,24 @@
   "name": "@codegena/oas3-typescript",
   "version": "4.0.0-alpha.6.0",
   "license": "MIT",
+  "keywords": [
+    "open-api",
+    "open api",
+    "openapi",
+    "open-api-3",
+    "openapi3",
+    "open api 3",
+    "json-schema",
+    "jsonschema",
+    "json schema",
+    "code-generation",
+    "code generation",
+    "codegeneration",
+    "codegen",
+    "codegena",
+    "swagger",
+    "typescript"
+  ],
   "type": "module",
   "main": "../../dist/oas3-typescript/index.cjs",
   "module": "../../dist/oas3-typescript/index.esm.js",
@@ -53,10 +71,7 @@
         ],
         "options": {
           "buildDirectory": "dist/oas3-typescript",
-          "aliases": ["@codegena/oapi3ts", "oapi3codegen", "oas3ts"],
-          "publishTags": {
-            "oas3ts": "latest"
-          }
+          "aliases": ["@codegena/oapi3ts", "oapi3codegen", "oas3ts"]
         }
       },
       "package-cli": {
