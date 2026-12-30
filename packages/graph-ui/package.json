@@ -43,6 +43,7 @@
   "dependencies": {
     "@codegena/graph-core": "4.0.0-alpha.6.0",
     "@codegena/ui-unified": "4.0.0-alpha.6.0",
+    "@codegena/util-dev-mode": "4.0.0-alpha.6.0",
     "elkjs": "^0.12.0"
   },
   "devDependencies": {

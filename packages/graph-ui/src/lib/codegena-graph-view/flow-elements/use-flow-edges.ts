@@ -1,7 +1,8 @@
 import type { GraphPayloadEdge } from '@codegena/graph-core';
+import { DevModeEnvContext } from '@codegena/util-dev-mode';
 import type { Theme } from '@mui/material/styles';
 import type { Edge } from '@xyflow/react';
-import { useMemo } from 'react';
+import { useContext, useMemo } from 'react';
 
 import { createFlowEdges } from './create-flow-edges';
 
@@ -20,6 +21,8 @@ export function useFlowEdges({
   selectedNodeIds,
   theme,
 }: UseFlowEdgesProps): Edge[] {
+  const { isTestingMode } = useContext(DevModeEnvContext);
+
   return useMemo(() => createFlowEdges({
     appearance: {
       labelBackgroundColor: theme.palette.background.paper,
@@ -35,10 +38,12 @@ export function useFlowEdges({
     edges,
     explicitlySelectedIds,
     selectedNodeIds,
+    shouldAnimate: !isTestingMode,
   }), [
     directedPathEdgeIds,
     edges,
     explicitlySelectedIds,
+    isTestingMode,
     selectedNodeIds,
     theme.palette.background.paper,
     theme.palette.divider,

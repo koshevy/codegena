@@ -3,6 +3,7 @@ import useMediaQuery from '@mui/material/useMediaQuery';
 import {
   type KeyboardEvent,
   type ReactElement,
+  type TouchEvent,
   useCallback,
   useRef,
 } from 'react';
@@ -34,9 +35,26 @@ export function SearchDrawer({
       onClose();
     }
   }, [onClose]);
+
   const handleEntered = useCallback((): void => {
     inputRef.current?.focus(usesTouchSafari ? { preventScroll: true } : undefined);
   }, [usesTouchSafari]);
+
+  const handleSearchTouchEnd = useCallback((event: TouchEvent<HTMLDivElement>): void => {
+    const input = inputRef.current;
+    const viewport = window.visualViewport;
+
+    if (
+      !hasDocumentScrollLock || !input || !viewport || !event.cancelable
+      || event.target !== input
+      || document.documentElement.clientHeight - viewport.height > 100
+    ) {
+      return;
+    }
+
+    event.preventDefault();
+    input.focus({ preventScroll: true });
+  }, [hasDocumentScrollLock]);
 
   return (
     <SearchDrawerStyles
@@ -57,6 +75,7 @@ export function SearchDrawer({
       <Box
         className={searchDrawerClasses.search}
         onKeyDownCapture={handleSearchKeyDown}
+        onTouchEndCapture={handleSearchTouchEnd}
       >
         <SearchAutocomplete
           autoFocus={!usesTouchSafari}
