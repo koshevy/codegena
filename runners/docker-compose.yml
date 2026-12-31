@@ -21,6 +21,7 @@ services:
   pull-request-runner:
     profiles: [github]
     image: codegena-pull-request-runner:local
+    pull_policy: build
     build:
       context: ..
       dockerfile: runners/pull-request/Dockerfile
@@ -30,11 +31,14 @@ services:
       - "${DOCKER_SOCKET_GID:-0}"
     environment:
       RUNNER_NAME: ${RUNNER_NAME:-codegena-pull-request}
-      RUNNER_REPOSITORY_URL: https://github.com/koshevy/codegena
+      RUNNER_REPOSITORY: koshevy/codegena
     volumes:
-      - pull-request-runner:/opt/actions-runner
       - /var/run/docker.sock:/var/run/docker.sock
+    secrets:
+      - source: runner_api_token
+        target: /home/runner/.github-runner-pat
     restart: unless-stopped
 
-volumes:
-  pull-request-runner:
+secrets:
+  runner_api_token:
+    environment: RUNNER_API_TOKEN

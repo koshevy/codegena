@@ -29,19 +29,20 @@ The registry UI is at [localhost:4873](http://127.0.0.1:4873/).
 If the Docker socket belongs to a group other than GID 0, set
 `DOCKER_SOCKET_GID` to that group ID before starting or recreating the runner.
 
-From the repository root, using the Docker context where the runner was registered:
+Use [the registration command](#register-and-start-the-github-runner) to create a runner.
+To start an existing stopped container, run this from the repository root:
 
 ```bash
-docker compose -f runners/docker-compose.yml up -d pull-request-runner
+RUNNER_API_TOKEN= docker compose -f runners/docker-compose.yml start pull-request-runner
 ```
 
 On macOS, keep `caffeinate -i` running in a terminal while the runner accepts
 jobs. Idle sleep interrupts the runner connection and artifact uploads.
 
-After the locked Playwright version changes, rebuild both images and recreate
-the GitHub runner so the Chromium system dependencies match.
+After the locked Playwright version changes, rebuild the act image and use the
+registration command to recreate the GitHub runner.
 
-The Compose volume keeps the registration across restarts. Check the runner in
+The container keeps its registration across restarts. Check the runner in
 [GitHub Settings → Actions → Runners](https://github.com/koshevy/codegena/settings/actions/runners).
 
 To stop it:
@@ -123,38 +124,17 @@ The test container connects to `host.docker.internal:12000`. Safari opens the
 landing server on the Mac's loopback port. The workflow collects screenshots,
 native recordings and the HTML report before removing the test stack.
 
-### Upgrade an existing runner from the root-based image
-
-Run this once to keep the existing registration and make its volume writable
-by the new runner user:
-
-```bash
-compose=(docker compose -f runners/docker-compose.yml)
-"${compose[@]}" build pull-request-runner &&
-  "${compose[@]}" stop pull-request-runner &&
-  "${compose[@]}" run --rm --no-deps --user root pull-request-runner \
-    chown -R runner:runner /opt/actions-runner &&
-  "${compose[@]}" up -d pull-request-runner
-```
-
-### Register on a new Docker host
+### Register and start the GitHub runner
 
 Use a dedicated Docker host for this public repository. Jobs have access to
 that host's Docker socket. See [GitHub's runner security guidance](https://docs.github.com/en/actions/reference/security/secure-use#hardening-for-self-hosted-runners).
 
-Build the image and authenticate `gh` with repository administration access.
-A fine-grained token needs **Administration: write** for `koshevy/codegena`.
-[GitHub registration token API](https://docs.github.com/en/rest/actions/self-hosted-runners#create-a-registration-token-for-a-repository)
+Run this from the repository root while the runner is idle. Use a classic GitHub PAT
+with the `repo` scope and repository admin access. [GitHub runner token permissions](https://docs.github.com/en/rest/actions/self-hosted-runners#create-a-registration-token-for-a-repository)
 
-```bash
-docker compose -f runners/docker-compose.yml build pull-request-runner
-gh api --method POST repos/koshevy/codegena/actions/runners/registration-token --jq .token \
-  | docker compose -f runners/docker-compose.yml run --rm --no-deps -T \
-      pull-request-runner bash -ec '
-        IFS= read -r token
-        exec ./config.sh --unattended --url "$RUNNER_REPOSITORY_URL" \
-          --name "$RUNNER_NAME" --token "$token"
-      '
+```sh
+RUNNER_API_TOKEN='<PAT>' docker compose -f runners/docker-compose.yml up -d --force-recreate pull-request-runner
 ```
 
-Once registration succeeds, run the start command above.
+The container requests a temporary GitHub registration token, downloads the runner,
+then registers and starts it. Recreating the container requires a PAT again.
