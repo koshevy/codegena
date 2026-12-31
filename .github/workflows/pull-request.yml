@@ -160,7 +160,7 @@ jobs:
         run: npm ci --ignore-scripts
       - name: Audit NPM packages
         if: ${{ !cancelled() && steps.install-dependencies.outcome == 'success' }}
-        run: npm exec -- @codegena/audit-ci
+        run: npm exec --package=@codegena/audit-ci -- audit-ci
       - name: Prepare SBOM by package-lock.json (see artifacts)
         id: sbom
         if: ${{ !cancelled() && steps.source.outcome == 'success' }}

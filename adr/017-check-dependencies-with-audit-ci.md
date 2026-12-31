@@ -33,7 +33,7 @@ and the [dependency ownership decision](016-declare-dependencies-in-consuming-pr
 From the repository root, after installing the locked workspace dependencies:
 
 ```bash
-npm exec -- @codegena/audit-ci
+npm exec --package=@codegena/audit-ci -- audit-ci
 ```
 
 - **✅ Success:** The scan completes with no unhandled findings. This can mean

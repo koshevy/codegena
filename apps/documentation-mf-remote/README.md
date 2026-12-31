@@ -121,7 +121,7 @@ text, such as `Operation ID`, and keep inline code for table cells.
 npm exec -- nx run documentation-mf-remote:lint
 npm exec -- nx run documentation-mf-remote:typecheck
 npm exec -- nx run documentation-mf-remote-e2e:e2e
-npm exec -- @codegena/audit-ci
+npm exec --package=@codegena/audit-ci -- audit-ci
 ```
 
 Browser cases live in the [companion E2E project](../documentation-mf-remote-e2e/TESTCASES.md).
