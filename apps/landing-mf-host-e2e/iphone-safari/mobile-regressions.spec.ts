@@ -684,6 +684,16 @@ test('Safari aligns GitHub declaration icons with their generated lines', async 
   assert(after, 'The declaration button must still be visible after the swipe.');
 
   expect(Math.abs(after.x - before.x)).toBeLessThanOrEqual(1);
+
+  // The iPhone 17 baseline shifts the editor content by 693 physical pixels.
+  const snapshotScrollLeft = 231;
+
+  await page.evaluate(({ name, left }) => {
+    document.querySelector(`pre[aria-label="${name}"]`)
+      ?.scrollTo({ left, behavior: 'instant' });
+  }, { name: editorName, left: snapshotScrollLeft });
+  await expect.poll(readScrollLeft).toBe(snapshotScrollLeft);
+
   await checkIcons(
     'GitHub declaration icons after horizontal scrolling',
     'github-declaration-icons-after-scroll.png',

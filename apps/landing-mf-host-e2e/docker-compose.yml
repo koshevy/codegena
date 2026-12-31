@@ -25,7 +25,7 @@ services:
       VK_LOADER_DRIVERS_SELECT: "*lvp*"
       CHROMIUM_UPDATE_SNAPSHOTS: ${CHROMIUM_UPDATE_SNAPSHOTS:-}
     volumes:
-      - ./src:/workspace/apps/landing-mf-host-e2e/src:ro${CHROMIUM_UPDATE_SNAPSHOTS:+,rw}
+      - ${CHROMIUM_TEST_SOURCE:-./src}:/workspace/apps/landing-mf-host-e2e/src:ro${CHROMIUM_UPDATE_SNAPSHOTS:+,rw}
     entrypoint:
       - sh
       - -ec
@@ -66,7 +66,7 @@ services:
       - type: bind
         source: *safari-report-dir
         target: *safari-report-dir
-      - ./iphone-safari:/workspace/apps/landing-mf-host-e2e/iphone-safari:ro${SAFARI_UPDATE_SNAPSHOTS:+,rw}
+      - ${SAFARI_TEST_SOURCE:-./iphone-safari}:/workspace/apps/landing-mf-host-e2e/iphone-safari:ro${SAFARI_UPDATE_SNAPSHOTS:+,rw}
     command:
       - sh
       - -ec
@@ -168,3 +168,5 @@ services:
 
 volumes:
   caddy-data:
+  chromium-test-src:
+  safari-test-src:

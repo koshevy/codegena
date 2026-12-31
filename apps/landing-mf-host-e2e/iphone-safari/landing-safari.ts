@@ -214,6 +214,8 @@ export async function openFreshSafariLanding(
   const [device] = args;
   const { landingUrl, page } = await openSafariLanding(...args);
 
+  // Safari can retain the consent choice after the reset response.
+  await page.evaluate((key) => localStorage.removeItem(key), returningVisitorConsent.name);
   await page.reload();
 
   return { landingUrl, page: await attachSafariTab(device, landingUrl) };

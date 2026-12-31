@@ -264,6 +264,7 @@ jobs:
       report-artifact-id: ${{ steps.pages-artifact.outputs.artifact-id || steps.pages-artifact-local.outputs.artifact-id }}
     env:
       COMPOSE_PROJECT_NAME: codegena-pr-${{ github.run_id }}-${{ github.run_attempt }}
+      CHROMIUM_TEST_SOURCE: chromium-test-src
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         id: source
@@ -352,6 +353,7 @@ jobs:
     env:
       COMPOSE_PROJECT_NAME: codegena-pr-${{ github.run_id }}-${{ github.run_attempt }}-safari
       SAFARI_REPORT_DIR: /private/tmp/codegena-pr-${{ github.run_id }}-${{ github.run_attempt }}-safari
+      SAFARI_TEST_SOURCE: safari-test-src
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         id: source
