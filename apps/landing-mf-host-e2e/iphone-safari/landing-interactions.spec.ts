@@ -4,6 +4,7 @@ import { expect as playwrightExpect } from 'playwright/test';
 
 import {
   dismissCookieNotice,
+  expectFeatureProgress,
   openFreshSafariLanding,
   scrollToFeatureProgress,
 } from './landing-safari';
@@ -134,9 +135,8 @@ test('iPhone Safari opens JSON Schema and CLI peels with one header tap each', a
 
     await safariTabs.waitFor({ state: 'visible' });
 
-    if (isCli) {
-      await scrollToFeatureProgress(page, progress);
-    }
+    await scrollToFeatureProgress(page, progress);
+    await expectFeatureProgress(page, progress);
 
     const toggle = page.getByRole('button', { name: expand });
 
@@ -172,6 +172,26 @@ test('iPhone Safari opens JSON Schema and CLI peels with one header tap each', a
 
       await expect.poll(() => drawer.locator('.TerminalImitatorBody__output').count())
         .toBe(0);
+    }
+    else {
+      // The iPhone 17 baseline starts the JSON Schema drawer at image row 900.
+      const pixelRatio = await page.evaluate(() => window.devicePixelRatio);
+
+      await expect.poll(async () => {
+        const [panel, webButton, nativeButton] = await Promise.all([
+          drawer.boundingBox(),
+          anchor.web.boundingBox(),
+          anchor.native.boundingBox(),
+        ]);
+
+        if (!panel || !webButton || !nativeButton) {
+          return undefined;
+        }
+
+        const buttonTop = nativeButton.y * webButton.width / nativeButton.width;
+
+        return Math.round((buttonTop + panel.y - webButton.y) * pixelRatio);
+      }, { message: 'The JSON Schema drawer matches its baseline screen position' }).toBe(900);
     }
 
     const frame = await captureSafariFrame(page, screen, anchor);

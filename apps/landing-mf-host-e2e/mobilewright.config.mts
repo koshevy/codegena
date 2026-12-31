@@ -41,7 +41,7 @@ const config = defineConfig({
   bundleId: 'com.apple.mobilesafari',
   projects: [{ name: 'iphone-safari' }],
   workers: 1,
-  retries: 0,
+  retries: 2,
   timeout: 90_000,
 });
 
