@@ -185,13 +185,15 @@ test('iPhone Safari opens JSON Schema and CLI peels with one header tap each', a
         ]);
 
         if (!panel || !webButton || !nativeButton) {
-          return undefined;
+          return null;
         }
 
         const buttonTop = nativeButton.y * webButton.width / nativeButton.width;
 
         return Math.round((buttonTop + panel.y - webButton.y) * pixelRatio);
-      }, { message: 'The JSON Schema drawer matches its baseline screen position' }).toBe(900);
+      }, {
+        message: 'The JSON Schema drawer matches its baseline screen position',
+      }).toBe(900);
     }
 
     const frame = await captureSafariFrame(page, screen, anchor);
