@@ -8,7 +8,7 @@ It runs directly from MJS source: no TypeScript, compilation, or bundler is need
 From the repository root:
 
 ```sh
-npm exec -- @codegena/audit-ci
+npm exec --package=@codegena/audit-ci -- audit-ci
 ```
 
 Create `.vulnerabilities-ignore.json` in the directory being audited:
